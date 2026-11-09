@@ -395,7 +395,36 @@ You can debug **confluence vs non-confluence** trades visually.
 >   §D.3). **Opened by the user 2026-11-09** with ten standing reminders for the whole trade build
 >   (`strategy/BUILD_REMINDERS.md`, verbatim) and the strategy thesis (`strategy/STRATEGY_THESIS.md`, the living
 >   copy) — Part 2's breakdown into modules / milestones follows from the thesis.
-> - **Part 3 — Other decisions build & logic** — to be defined by the user.
+>
+> **Parts 2–5 as agreed by the user 2026-11-09** (Claude's proposal after reading the thesis; the user: "The breakdown
+> works"). Each Part ends in something backtestable; the simplest complete loop first, every later layer measured
+> against it. Model / effort: the default is Opus 5.5 at `xhigh`; each Part's plan names the sessions that escalate
+> (memory `feedback_token_budget.md` point 8) — the candidates are marked ⇧ below (Claude Fable 5.2 at `high`).
+> - **Part 2 — The entry baseline: set-and-forget BOS / POI bounce, end to end** (thesis §1, §2 type 2, §6, §8.2).
+>   - **2a Foundations** — stable zone IDs; a "zones as of candle t" view; the no-look-ahead (causality) test — a
+>     decision at t equals the one a run on the data cut at t takes; 5M candles + bid / ask candles.
+>   - **2b Trade model + basic simulator** ⇧ (its spec) — the order / trade lifecycle as events, the fill model with the
+>     spread, stop / TP, results in R, MAE / MFE, a log of every skipped entry with its reason; entries / stops / TPs on
+>     the chart. Moved forward from Week 10's "SimExecutionAdapter": everything after entry starts at a fill.
+>   - **2c The baseline rules** — the entry proximity trigger + entry window (opens on proximity; closes permanently
+>     on a break), the set-and-forget order (entry just outside the inner, stop just outside the outer, TP at the
+>     nearest opposite zone, RR ≥ 3); zone strength factors + WVMI recorded on every trade, not used as filters.
+>     **Milestone:** the first trade list on the reference window — chart + R metrics + the user's visual review (=
+>     this Week's original deliverable, "trade intents visually match your discretionary logic").
+>   - **2d Variants on the baseline** — zone strength scoring, WVMI, the zone-size adjustment of entry / stop (register
+>     §D.3; "Zone size at entry and stop-loss" below), each measured against the baseline.
+> - **Part 3 — Managing open trades** (thesis §7, §8.3–§8.6) — the active-trade MS ⇧ (its spec: a 5M probe + MS per
+>   trade), the stop updates, TP strategies 1–3, risky zones. Replaces "Part 3 — Other decisions build & logic — to be
+>   defined by the user".
+> - **Part 4 — Await-confirmation entries** (thesis §2 type 1, §5, §8.1) — the 5M candle / volume pattern library with
+>   the direction match (absorbs register §D.3's candle-direction / rejection confirmation), await-confirmation orders,
+>   the same library reversed for pattern-based quick exits, WVMI of the active-trade MS. The entry candle patterns
+>   move here from "first in Part 2" (2026-10-27): set-and-forget does not need them.
+> - **Part 5 — Extended strategies** (thesis §1, §10) — the prev-BOS bounce, the double bounces, the parking-lot
+>   items the user picks.
+> - **Week 10** keeps scale (years of data, more pairs), optimisation, walk-forward and the live OANDA adapter.
+> - The register §D.3 "M5 layer" becomes the 5M candles (2a) + the active-trade MS (Part 3) — whether the pooled M5
+>   lens is superseded: thesis Appendix B, "The 5M TF vs the planned M5 lens".
 
 ### **Part 2 / 3 — Zone size at entry and stop-loss (moved from Part 1 by the user 2026-10-27)**
 
