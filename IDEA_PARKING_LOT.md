@@ -651,7 +651,11 @@ SYLLABUS Week 9 Part 2 "Zone size at entry and stop-loss".
   likely will also make the change for wave candles & WVMI, but we'll come back to that later"; one helper since
   2026-10-26 ("WVMI back on the chart" step 3).
 
-**D.3 — Moved out of Part 1 into Parts 2 / 3 (the user 2026-10-27, after item 5; SYLLABUS Week 9).**
+**D.3 — Moved out of Part 1 into Parts 2 / 3 (the user 2026-10-27, after item 5; SYLLABUS Week 9).** **2026-11-09:
+Part 2 opened by the user's strategy thesis** — `engine_v2/strategy/STRATEGY_THESIS.md` (the living copy; its Appendix
+B holds the open questions, §5 the entry candle patterns, §6.2 the stop / TP rules that absorb the zone-size item, §3
+zone strength) + the build reminders `engine_v2/strategy/BUILD_REMINDERS.md`. The items below stay OPEN until the
+user's Part 2 breakdown places them; the thesis's own parking lot is its §10 (not copied here — one home).
 - **Zone size at entry and stop loss** (was D.1 item 3 / SESSION ORDER item 6, "zone size adjustments") — the zones
   stay in their base form; the size adjustment becomes part of the entry decision: the entry price (likely near the
   zone's inner edge) and the stop loss (around its outer edge) are adjusted when a zone is too big or too small. Why

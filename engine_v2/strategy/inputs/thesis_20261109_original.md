@@ -1,0 +1,227 @@
+<!--
+The user's strategy thesis, pasted 2026-11-09 — VERBATIM and UNEDITED (typos and all). Never edit this file: it is
+the provenance every correction in the living copy `../STRATEGY_THESIS.md` traces back to. A later version of the
+user's own text goes in as a new dated file beside this one.
+-->
+
+Title: Strategy Thesis Doc 
+
+#Zone Strategies
+
+Up to now, it should be apparent that our general strategy revolves around defining zones in the MS where we expect a high chance the price will retrace to and then rebound. Around those zones are where we execute our entry trades, and we define each type of strategy based on the zones we enter from: 
+- BOS bounce: when price bounces from an active BOS zone
+- POI bounce: when price bounces from an active POI zone
+- Prev BOS bounce (immediately post reversal only, within active cycle): when price bounces from the last BOS zone of the prior structure. But the bounce is now in the reversed direction & the previous inner and outer now flip (buy/sell also flipped)
+
+These are the simplest strategies we will look to execute. Each is similar in that we look for the price to retrace back close to or into one of these zones on a single TF structure. Then depending on additional signals and conditions, we make decisions to set entries / orders where we expect price to bounce and rebound in the MS direction (e.g. BOS & POI are both confluence with MS zones). We haven’t talked about the Prev BOS as a zone for entry quite yet, but the concept would not be too different from BOS & POI bounce. 
+
+There are 3 more strategies that combine 2 of the above strategies together and are more complex:
+- BOS + POI double bounce
+- POI double bounce
+- Prev BOS + POI double bounce
+
+These are strategies that combine 2 TF structures (likely 1H + 5M, but TBD), where we look for a first zone bounce (BOS / POI / Prev BOS) on a higher TF structure, then after the higher TF bounce, we look for another retracement in a lower TF for the price to bounce again from the lower TF POI. Thus, this combines 2 zone bounces and 2 TFs, making it more complex. However, theoretically these strategies could result in higher accuracy and risk reward ratio due to essentially entering on a 2nd lower TF bounce that reaffirms the higher TF price movement. On the other hand, due to more specific requirements for entry, the number of trades based on these strategies will also be much fewer. We will hammer down the 2 basic strategies BOS & POI bounce first before moving onto the other ones. 
+
+
+#Entries / Order Types
+
+Now let’s get more into how we make entries using these 2 strategies. Fundamentally, at its simplest form, the decision to enter or not (yes/no) at/near a zone comes down to whether we believe the price will move in our take profit/trade direction. But real trading decisions are not that simple: the price could continue to drop significantly after entry before eventually moving in the expected direction. At that point, although your prediction of price movement was correct in the long run, you may have already hit your stop loss, resulting in a losing trade. Ultimately entries are also only part of the win/loss equation. We can control for certain factors such as entry price, stop-loss, and take profit at entry. However, once we are in a trade, we also need additional processes to fully execute our strategy and maximize our win-loss rate and risk/return ratio (covered later on). 
+
+It’s worth mentioning that all orders we create will be limit orders. In some cases, the orders may mimic a market order, but the actual orders we set will always have a limit price. Now I want to go back and rehash the types of entries we would make that I mentioned previously with some additional details:
+
+1. Await entry price pattern confirmation entry: enter only after we see confirmed entry candle/price pattern. We set a limit order immediately after getting confirmation. The limit price we set will generally be close to / around the close & open of the last candle of the entry price confirmation pattern. We expect these orders to fill fairly soon after setting the order given their close proximity in distance to the current price when the orders are set. Therefore, these are the orders that would somewhat mimic market orders, but still with a limit price.
+
+2. Set and forget entry: these orders do not require any entry price pattern confirmation, and can be set as limit orders far in advance and when price is still far from the order price. For these, we don’t expect immediate fill and would wait for price to approach & trigger. 
+
+Next we will cover the indicators that will help us make decisions & considerations for entry. Many of the indicators are not hard requirements for entering a trade. They are meant to be additive and provide higher confidence for entry and indicate opportunities where price is more likely to move in the direction than others. 
+
+
+#Zone Strength
+
+Here’s the flow so far in getting to making an entry decision: 
+MS analysis → define key zones (KL & POI) → first sd side proximity trigger (this may sometimes happen simultaneously with zone definition/activation given proximity could also trigger CTS confirmed)
+
+When proximity is triggered, we come to our first decision, which is which type of entry do we set between the 2 (if any). That determination rests on zone strength. A strong zone does not require any entry price pattern confirmation for us to set an order ahead of time. However, a weaker zone would require us to see additional price patterns to confirm a good opportunity for entry. In theory, we could also forgo set and forget trades completely, and always wait for entry price pattern confirmation. The trade-off could be potentially missed opportunity vs. higher accuracy. These assumptions can all be further tested in the future. For now, given that set & forget entries are much simpler than entries requiring confirmation, we will more so focus on discussing type 2 entries. Even if we just stick to type 2 entries, zone strength ultimately still matter in terms of providing higher confidence for entry (in theory). Entry price pattern confirmation simply further adds to that confidence (again in theory). 
+
+Now when we say a zone is “strong”, what does that mean specifically? In simplest terms, it means the zone covers an important area of interest where the price is unlikely to retrace past or break in the non-sd direction. So entry here gives higher confidence for the price to rebound in the sd direction. On the other end, a weak zone is one where price has a higher chance of breaking past in the non-sd direction. An entry here thus has lower confidence. Each type of zone has their own indicators of strength. We’ve already discussed some for POI zones when we defined the IC search process. 
+
+For KL zones some indicators of strength are:
+1. Base pattern: different base patterns have different strengths (this is similar to how Institutional Patterns have different strengths for IC of POI)
+2. Strength of imbalance after base: will define
+3. Freshness of Zone: price has not previously already retraced close to the zone / broken the zone (non broken zone is one of the few required conditions for entry) 
+4. Momentum/angle of pullback wave & initial wave that meet and form the BOS: will define
+
+Amongst these, 2-3 also apply to POI zones. What we have already defined in IC search is effectively POI zone’s base pattern strength (since the IC forms the base of the zone). 
+
+So for POI zones, strength indicators are:
+1. Base/IC strength: already previously defined
+2. Strength of imbalance after IC
+3. Freshness of Zone
+
+That covers a brief overview of zone strength sufficient for this thesis doc. More details will be discussed in the future. For now, just keep in mind again that although zone strengths can be used by themselves to decide on set & forget entries, they can still factor into determination of entries in general, including ones where we would wait for confirmation. 
+
+
+#WVMI
+
+WVMI is another indicator that we’ve been building up to now as a way to help us determine whether the likelihood of rebound is strong based on the most recent breakout momentum and pullback momentum of the zone of interest. 
+
+Specifically for BOS zones, we look for increasing breakout momentum (>1; >1.2 even more preferable), and decrease / flat pullback momentum (<=1, <=0.8 even more preferable). Higher breakout momentum further indicates strength of the breakout wave & strength of the BOS zone, coupled with weak pullback momentum toward the zone indicates high probability of rebound and continuation from BOS zone toward the next CTS established. So when we see this WVMI pattern, it gives higher confidence for entry at BOS zones for BOS bounce strategy.
+
+Now for POI zones, the preferred indicator is actually the opposite. We want to see decreasing/flat breakout momentum (<=1, <=0.8 more pref) which indicates lack of liquidity for the market trend to continue in sd, then increasing pullback momentum (>1, >1.2 more pref) toward the POI zone that would indicate institutional manipulation driving the retracement to acquire liquidity so price can rebound and continue toward sd direction. When price is near / in the POI zone, and we see this type of WVMI pattern, it gives additional confidence for entry for POI bounce strategy. 
+
+One last note on WVMI is that in theory, it is not really that necessary when trading forex. It’s something that would factor much more into trading other assets. Recall that our overall strategy, although will be used for forex, can apply to any type of asset where we have the opportunity to both long and short. And so, although in theory we don’t need it for forex, I would still like to include it and test its validity. 
+
+
+#Entry Candle / Price Confirmation Pattern
+
+This is the final piece of indicator that provides confidence to immediately enter after the pattern is confirmed. These specific candle / price patterns that occur when / after price retraces back toward / into our zones provide immediately signal that now/soon is a good entry opportunity. These we have not fully discussed yet, but the pattern names are:
+
+1. Engulfing
+2. Morning/Evening star
+3. Tweezer bottom / top
+4. Mopping 
+5. Double/triple bottom 
+6. Single large candle (almost always with volume) - there are multiple variants of this
+
+While 1-4 are simpler 2-5 candle patterns, 5 is more complex and could involve many more candles and be somewhat discretionary to define. In addition to seeing these patterns, when some of them are further combined with volume, and certain specific volume pattern / sequences, they further add strength to these entry price confirmation patterns and confidence for entry. 6 is one we must always use in conjunction with volume, whereas the other ones volume isn’t as important, but certainly adds additional confidence. All of these are applicable to both BOS & POI zones. Lastly, each entry price confirmation pattern should have a direction attached to it (buy/sell). It is not enough to simply see a confirmed pattern, but the confirmed pattern’s direction must match the zone’s direction to signal entry. 
+
+For POI zones specifically, there is a separate price pattern related indicator for confidence / strength to make entry: The shape / angle of retracement into / toward POI zone after CTS. Again this will help indicate whether the price will likely continue to move past the zone or rebound from the zone. We will define in more detail what kinds of price retracement shapes are preferable to others. This, although being a price pattern indicator, isn’t like the 6 mentioned above where their confirmation can trigger immediate entry orders set.
+
+
+#Entry Orders
+
+Thus zone strength, WVMI, and candle / entry price pattern confirmation provide us indications on when entries would have high confidence of succeeding. The next part is how we set the entry orders. As previously mentioned, all our entry orders will be limit orders. The relevant data / parameters that should be attached to each entry order include: 
+
+1. Direction: long/short
+2. Entry_meta: {strategy name; e.g. BOS bounce} | {entry type} & confirmation pattern if await confirmation entry
+3. Entry zone_meta: zone type(s), zone idx, zone strength factors 
+4. WVMI
+5. Entry price: limit order price
+6. Take profit (optional)
+7. Stop loss (optional)
+
+Although 6-7 are optional in most trading platforms, in our in-house engine, we will always make entries with both. 
+
+##Entry Price
+
+When focusing just on trades that require entry price pattern confirmation, the entry price will be set depending on the price pattern we see. In many cases, the entry price will be set close to the close of the last candle of the entry price confirmation pattern and potentially close to the zone in question. 
+
+When it comes to set & forget trades, the entry price will be typically set close to the inner of the zone in question (slightly outside of the inner). 
+
+##Risk-Reward Ratio & Take Profit / Stop Loss
+
+Setting the optimal stop loss & take profit are much more complex decisions to make with widespread downstream impact. The optimizations that we could do around here are numerous to say the least. As previously mentioned, entry decisions are not generally tied to many required conditions. Most times, we judge based on whether we have high confidence or not. However, one required condition for entry for all of our strategies is that the initial risk/reward ratio must be ≥ 1:x (hence why stop loss and take profit are always require for orders). For now the x will be set to 3, meaning for every trade our distance from entry to take profit must be at least 3 times the distance from our entry to stop loss. Below will be general reference points & guidelines for setting stop loss and take profit. Each trade will be a case by case scenario, and may require some discretionary judgement. But regardless, those references should generally be followed. If in order to fulfill the required risk rewards ratio, our stop loss & take profit would deviate too far from acceptable general reference point(s), OR to put another way, if reasonable stop loss & take profits based on references cannot meet the 1:3 ratio, then we will skip the entry (even if other indicators give us high confidence). This is a crucial condition that ensures we maintain a certain level of profitability, and enables us to be more lenient on accuracy to allow for more trades. Of course, in the long run, this parameter can be adjusted when we optimize our engine. 
+
+Take profit will typically be simpler to define. The general guidance for take profit candidates are around areas of past and/or active zones of the opposite direction of the entry. We can choose from the closest (by price distance) such current/past zones (lowest take profit distance) down to further & more historical zones (higher take profit distance). Both sub and parent zones can be used as general take profit regions (but parent TF may be more preferable, tbd). Lastly, the way we set take profit will be the same for both set & forget and await confirmation orders. We will dive into the specifics in more detail and where we would also add discretionary components. 
+
+Setting the stop loss will generally be more rigorous and important than the take profit. A large stop loss distance means higher risk and higher take profit required to enter a trade (to meet the 3:1 risk-reward ratio). A small stop loss distance means stop loss could be easily triggered. 
+
+For set & forget orders, the general guidance for stop losses would be slightly outside the outer of the zone the price is bouncing from. This means set & forget orders stop loss distance will typically be slightly larger than the zone size. However, adjustments will need to be made when the zone size is too large or small. 
+
+For await confirmation orders, the outer zones will often also serve as a reference point for stop losses. However, since we are setting the entry price likely close to the close price of the entry price confirmation pattern, that entry price could be located anywhere from far from the zone inner to within the zone itself. Therefore, depending on where the entry price confirmation pattern closes along with the zone size, await confirmation orders may often require even more adjustments than set & forget orders. E.g. when zone size is large, we may set the stop loss to recent low and inside the zone. In other cases, when the zone size is small, we may set the stop loss further outside the outer of the zone. 
+
+In general, there may not always be a one size fits all way to set stop losses, thus potentially also requiring discretionary aspects. Furthermore, because of the 3x RR ratio requirement, take profits & stop losses must take consideration toward each other in the optimization problem to maximize accuracy and returns. In certain scenarios, we may need to anchor stop loss (within a certain range) and adjust take profit to see what makes sense while in other cases we may have limited options / range for take profit, and must adjust stop loss to fulfill our RR requirement. Each case may be unique and require different solutions. 
+
+
+#When Active in Trade
+
+Once we have entered a trade, we will need to manage the active trade and make decisions around:
+
+If we should update the stop loss
+If we should update the take profit 
+If we should exit
+- If so, what portion of the trade?
+
+Ultimately, the idea is that once we’ve entered a trade, our processes do not stop there. We need systems to continuously monitor the active trade(s) to strategically update take profits & stop losses, as well exit early when price approaches risky zones and/or there are signals that indicate price will not continue to move in our trade direction and may reverse soon, to protect our profits. These factors will all come into play when we optimize our engine, the algo accuracy, risk/reward, and total returns. We will use our existing MS elements as well as a new post entry / active trade MS to provide us signals needed to make these decisions. 
+
+
+#Multi TF & Third TF (5M)
+
+The last key component of our engine that ties everything together is the multi TF infra & framework we’ve built so far. We will use 3 different TFs to run our strategy and make trades. So far I’ve only discussed 2 TF framework, and now I will introduce the 3rd TF. Here’s how these 3 TFs work together (FYI, I may or may not choose to rename certain concepts here as well in terms of multi TF)
+
+Main / parent TF: The parent TF establishes the big picture structure, defining Key Levels (KL) of interest (BOS/CTS) that change the big picture structure or form new cycles when broken. Furthermore, this TF also establishes proximity triggers that initiate subordinate TF MS builds.
+
+Subordinate TF: Despite the name “subordinate”, the Sub TFs is actually the primary TF we operate in for trading. This is why much of our focus on charting has been on the subordinate charts and why we chose to overlay parent chart elements onto sub rather than the other way around. And though we currently have confluence & counter lens separation from a chart visualization perspective, in a live trading scenario, we are able to make decisions across multiple active sub & parent structures simultaneously using our pooled sub structures & lifecycle management systems. With our BOS & POI bounce strategies, it also means that every active POI & BOS zones on both parent & sub TF are potential entry zones at any given time, depending on how price moves (more details to follow).
+
+Entry / Active Trade TF: To start with, let’s use 5M, since parent/main and sub are 1H and 15M. It is important to note that the entry / active trade TF must always be of a TF equal to or lower than the sub TF. Like parent and sub, this should be interchangeable down the line if we choose to use different TFs for any of the structures (and also zone bounce strategies). As the name suggests, the purpose of the lowest TF candle data processing is 2 fold:
+
+1. For making entry decisions, specifically opening the “entry window”, and starting the search/wait for entry price confirmation patterns
+2. Manage trade decisions of each trade that’s active via MS analysis
+
+One unique aspect (and somewhat simplification) of the entry / active trade TF is that in general we will always only be operating in live / realtime since entry & trade decisions are always made in live / realtime. Thus, retroactive and overwrites generally have no place in this TF. 
+
+##1. Entry Price Confirmation Patterns
+The aforementioned entry candle / price confirmation patterns will be built on this TF, which is the reason we’ve delayed discussing those till now. A triggering condition will initiate the search / wait for the confirmation pattern on the lowest TF. We will call this new trigger “zone entry proximity trigger”, or just “entry proximity trigger”. Entry proximity will trigger when the subordinate structure moves within proximity to any active sub and/or parent zones. This trigger opens the “entry window” of a particular zone in question. After the window opens, we start looking for the entry price confirmation candle patterns in the lowest TF for signals to entry. Unlike sd & opp_sd zones proximity triggers, where each trigger is attached to a particular side of the MS cycle and the triggers happen when price approaches the closest zone on each side, entry proximity triggers are attached to a specific zone. This makes it so that every zone has a “potential” entry window, and every zone’s entry window opening is dictated by its own entry proximity trigger. There is no alternating logic, nor any gap threshold rule to allow triggering. Once a window is already open, then additional triggers are meaningless, and only triggers while the window is closed need to be logged and processed. Finally, the thresholds for entry proximity generally must be <= thresholds used for sd & opp_sd zones proximity triggers (to avoid conflicts). 
+
+##Entry Window
+As the name suggests, entry window defines a particular point in time where we can make an entry for each zone. The window will “open” when entry proximity is triggered. Close will be tbd. Once this window is “closed” or no longer active, we can no longer enter at this particular zone. There may be specific conditions / logic that would reopen a zone’s entry window after it is closed and other logic that would close the entry window permanently and not allow reopening (tbd: from proximity trigger to when price gets to within xx% of sub proximity trigger gap; once zone is broken, window is permanently closed → this relates to Zone freshness we mentioned earlier, etc.) 
+
+The entry window will work the same for both await confirmation and set & forget trades. So although for set & forget, we set the parameters of the trade (entry price, stop loss, take profit) far in advance, the trade itself won’t get triggered until the entry window is open. By definition the window will only be open when the price moves within proximity of the zone in question, and so logically, a set & forget trade also would not get triggered without price moving close to the entry price. For trades that await entry price confirmation, we start searching for the entry price confirmation patterns once the entry window is open, and when the pattern is confirmed & window is still open, we set our entry order, looking for short term fill. Once the window is closed permanently, any open unfilled orders attached to a particular zone also gets canceled. If the window is closed but not permanently, any open unfilled order cannot be triggered, but does not get canceled entirely (their fill & entry is in essence simply blocked). 
+
+##2. Active Trade MS
+A unique thing about the lowest TF data processing is that at the point where entry proximity is triggered, we are not actually starting a new MS run yet. All the entry proximity trigger does is open the entry window and begin the search / wait for entry price confirmation pattern. A new MS run does not begin until we have entered a trade (entry filled). The actual trade entry (fill) would be what triggers each new MS on the lowest TF, and every active trade would have its own lowest TF MS. Thus we will name this new MS the Active Trade MS. The active trade MS will follow a similar flow to our other MS after trigger. Once we enter a trade (the trigger), we will first run a probe on the lowest TF, with an initial starting_idx equal to the idx where we entered the trade (order filled), and the direction equal to the direction of the active trade. The finalized probe will then produce the final starting_idx. 
+
+Some starting Identifier & attribution data for each Active Trade MS (more to add later): 
+- zone identifiers of trade 
+- structure identifier of entry/trade zone
+- trade & entry identifiers 
+- at_id or at_sid & cycle_id
+
+###Probe & Lifecycle
+Because active trade MS happens in live realtime, the same structure cannot be re-triggered by a different triggering event (1:1 mapping between trades and MS). A different trade (even if on the same zone) will always trigger a new and unique active trade structure. Since active trade MS are used to manage active trades, we don’t ever create retroactive structures that overwrite previous active structures since we only deal in the present. However, the same candles can still have multiple active trade structures since at any given point in time, we can be active in multiple trades. These are not overwrites, but rather existing independently and concurrently. This makes active trade struct event logging & lifecycle management simpler than sub structures. 
+
+The lifecycle start_idx of is simply the probe finalized idx (when the final starting_idx becomes known), and the lifecycle end_idx is the end of that particular trade (when the position fully exits). When the trigger happens and the probe starts, even though the struct’s lifecycle has started, its final true starting_idx is actually not known yet until the probe finalizes. Lifecycle management of the active trade MS is unique and different from subs. While subs are attributed to, triggered, and dependent on the parent, active trade structures exist completely independent of any subs and parent and solely attributed to, triggered, and dependent on the active trade. Thus its lifecycle is clamped to the trade rather than another structure, and any parent / sub structures & cycles start & end have no impact on the active trade structure’s lifecycle. 
+
+Here the probe run happens in live realtime while its finalization also happens in live realtime. Therefore, the only time when we may need to retroactively define any part of the active trade MS happens at the very beginning between the final starting_idx and the probe finalized dt (the final starting_idx will be on/after the initial starting_idx probe input, but it won’t be fully finalized until the probe is finalized, and will fall before probe finalized dt & start_idx of the active trade structure). 
+
+It is also possible for this probe to not finalize prior to the trade exiting. If that happens, the probe finalize dt will then be set to the trade exit idx. This also makes it the case that probe finalize dt = start_idx = end_idx, meaning this active trade MS becomes a collapsed structure. This collapsed structure though, not only was never active, but actually never existed because the probe did not finalize naturally via its own logic, which means we never output a final starting_idx. Without that starting_idx, there can be no structure. This differ from sub collapsed structures, which never become active but still exists retroactively due to updated structure overwrite. Active trade structures always only deal in live realtime, and so never being active also equates to never existing. When this happens, it becomes more of a logging requirement to indicate that we entered a trade and started the probe, but the trade did not move in the expected direction, which is what results in the probe not finalizing. 
+
+What makes other probes different is that they start with historical data, and a predetermined initial starting_idx that’s located at a key level extreme and a direction we know the price will for sure go in (since we are doing a lookback). From there, the probe gradually moves the starting_idx away from the extreme. The Active Trade probe’s initial input idx is based on a live idx, and we have no idea whether that idx will be an extreme, or if the price will even move toward the trade direction. If after we enter, the trade does not move in the trade direction and hits our stop loss, we would exit the trade before the probe is finalized. 
+
+The probe reset and finalize logic are both different for the active trade MS probe:
+Reset - The probe will reset every time the price makes a new lowest low after entry. The new starting_idx will then be that new lowest low
+Finalize - The probe will be finalized: 
+1. at the very first CTS-established / BOS confirmed moment where the newly established cycle’s BOS anchor is above the entry price (when direction is +1). That first qualifying BOS anchor will be the final starting_idx where a new MS will start
+2. if we reach ⅔ of the way to our take profit from our entry price (set at entry). At this point, if the probe has not finalized yet by condition 1, it will finalize and the current probe’s starting_idx will be the new MS’s final starting_idx. The ⅔ threshold is something we can test & optimize for down the line to maximize risk-reward
+
+##Stop Loss Update
+
+As previously mentioned, once we have entered a trade, there are many trade management decisions we need to make, and as the name suggests, the Active Trade MS will be one of the tools that help us do that, specifically updating stop loss. The Active Trade MS will be much simpler than any of the other MS we’ve built so far. The key structure elements we need are the BOS & CTS anchors of each cycle. After we enter a trade, assuming that price does move in the trade direction and probe finalizes, it will form a wave structure similar to all other MS we’ve built so far on the lower TF.
+
+When the new MS begins after probe finalizes, the stop-loss should be moved slightly below BOS_0 if probe ended via 1. If probe ended via 2, the stop loss should be moved to at / slightly above the entry price. For risk management, when we form a BOS beyond the entry price, we move our stop loss to ensure that this will be effectively at worst a roughly neutral trade. Afterwards, each time a new cycle is formed (CTS established), the stop loss should be moved up to slightly below the newly confirmed BOS (anchor). Based on our market structure & cycle theory, when an active BOS is broken, the trend will have reversed on this TF. Therefore, to protect our profits, we will use this active trade structure’s BOS(s) to help update stop loss. Based on the probe logic mentioned above, if neither conditions 1 or 2 are met, then the probe cannot finalize, and the new MS does not start. Again, in the scenario that before the probe can finalize, the price triggers the stop-loss, then the trade will exit and no active trade MS will be formed. 
+
+##Take Profit Update
+
+When we are in an active trade, the 2nd decision we need to manage is when and how to update the take profit. For now here are a few different simple strategies we can implement around around take profit rule / update when the price reaches our initial take profit set during entry: 
+
+1. When the price reaches our initial take profit, instead of exiting the trade entirely (this is what would happen typically on trading platforms), we will exit ⅓ of our initial position. Afterwards, we don’t set a new take profit level (remove entirely) and just allow the trade to run. Thus in our internal trading system, the take profit will simply function as a price point where we exit ⅓ of our position. If the price continues to move in the positive return direction past the take profit, we will simply use our existing stop-loss strategy along with other Exit strategies discussed below to manage our trade. 
+
+2. After existing ⅓ of our initial position, instead of removing the take profit entirely, we create a new take profit at an arbitrary level. E.g. if initial take profit is 3x of risk, we could set the next take profit to 6x - 7x risk. When we hit this new take profit, we exit ⅓ more of the original trade and then move take profit to 10x - 12x of original risk. If price hits this level, then we exit the remaining trade. In general these are meant to be additional exits past the point where we exit the initial ⅓ at the first take profit level. Some of these levels can be optimized and or variable dependent on other signals and / or initial take profit levels set during the entry. 
+
+3. Alternatively, instead of arbitrary levels, we could also replace them with other opposite direction zone references (active and historical) that are further in the trade direction than the initial take profit. Some of these may have also been reference candidates for the initial take profit when setting the entry order. These opposite direction zones can also be classified as “risky zones” which will be further discussed below. 
+
+##(Quick) Exit 
+
+Finally, the last decision we need to manage during active trade is if we should exit a part or all of our position based on specific signals and logic. The main difference between and exiting & profit taking is that we set take profit levels ahead of time to guarantee our profits if price hits those levels in the future, while exits are in the moment decisions to protect our current profits when market trends are likely to reverse. Thus it’s also apt to call these “quick exits” since time is of the essence that we preserve our current profit levels. 
+
+There are 3 different signals and structure elements that we look to help make exit decisions (may add more later): 
+
+1. Candle & volume patterns lowest TF: certain patterns indicate weakening momentum and warrant active monitoring for decisions to quick exit to preserve profits. Some of these patterns will be similar to our entry price confirmation patterns, but as you can imagine in the opposite direction of the trade. These will be the most important signals for exit / pending quick exit. Some of these patterns may require a second pattern to further trigger exit. 
+2. WVMI of active trade MS: can be used in tandem with candle & volume patterns to evaluate breakout momentum of the active trade MS in the trade direction. As breakout momentum of the trade decreases, that indicates a weakening in momentum and warrants active monitoring for decisions and additional signals to quick exit. 
+3. Risky Zones: After we enter a trade and the probe finalizes, if the price continues to move in the trade direction and reaches within x proximity of an active counter direction zone, the price is now moving close to a risky zone. Any active opposite direction zone will often also be a potential entry opportunity for an opposite direction trade (depending on entry price pattern confirmation, WVMI, and other signals). Therefore, this moment also warrants active monitoring for additional signals to make quick exit decisions. Some of these risky zones may also be the same candidate reference zones we used during entry to set our initial take profit. Some risky zones may be closer to the initial take profit, and others further. Thus there isn’t just a single risky zone, and as price moves we may approach different ones at each level depending on the prior zones established. Risky zones can be both active & inactive. When MS reverses, although the prior structures’ zones all become inactive, as the reversed structure travels further, it will likely pass by different key levels and past inactive zones from the previous structure. Each of these zones can be considered risky zones where the price may get to and rebound / reverse once again. 
+
+
+#Portfolio Risk 
+
+In the long run, when we mimic real trading, we will add in more complex factors such as margin, spreads, loan/borrowing rate, balances, position sizing, portfolio management, etc. We won’t go into too much details on those yet. However, one concept I do want to capture to help with calculating returns and risk is “risk per trade” or “portfolio to risk on each trade”. This will work in conjunction with our entry, stop loss and take profits settings. The idea is that we set a % of portfolio we are willing to risk on each trade. This could be anywhere from 2% - 5% (we can test different levels). So when coupled with risk-reward ratio, this will help anchor the approximate initial portfolio % loss vs. % gain given our stop loss & take price targets relative to entry price and total portfolio value. For simplicity, in the beginning we will just assume our portfolio value is 1. So if we risk 2%, a losing trade will result in 0.98 portfolio (-2%) return) while a winning 3x trade would result in 1.06 (+6% return). 
+
+
+#Additional More Complex Components / Strategies (Parking Lot)
+
+1. Alternate POI zones / POI re-search when initial POI zone is broken
+2. For now there are no rules that prevent multiple entries on the same zone. A basic example would be a set & forget order triggering, then another entry set based on entry price pattern confirmation. We may need to set restrictions & additional rules here to limit total entires from the same zones & conditions for 2nd / 3rd entry, etc. 
+3. Risk management based on confidence: risk higher % of portfolio when signals indicate higher confidence for certain trades vs. others. This may also work in tandem with #2 above where say we risk higher % on the earlier trades on the same zone, or vice versa (would need to be tested & optimized). 
+4. Split a single trade into multiple. This would apply to a trade where we’ve set the entry price, but have various different options for what we can set as stop loss & take profit. In such cases, we can choose to split this trade into different pieces with the same entry price but different risk/reward ratio. E.g. a 3% risk trade can be split into 2% risk at 3x take profit & another 1% at 5x take profit. In this scenario, we would need to consider whether to maintain a single active trade MS (which would break our previous 1:1 between trade & MS rule) OR maintain 2 MS that would be identical since the trade entry price are the same, meaning triggering 1 order would also trigger the other, which make these 2 trades effectively a single trade. 
+5. When making quick exit decisions, we can choose to exit partially rather than the entire position. Would need to optimize 
+
+More will probably be added later on.
