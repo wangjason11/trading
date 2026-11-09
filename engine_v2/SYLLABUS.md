@@ -392,7 +392,9 @@ You can debug **confluence vs non-confluence** trades visually.
 >   patterns (moved here from Part 1 by the user 2026-10-27) and the zone size at entry and stop-loss (below); + since
 >   2026-10-28 the candle-direction / rejection confirmation at a zone touch (an entry condition, next to the
 >   candle patterns), zone strength scoring (with the zone size) and the M5 layer when an entry needs M5 (register
->   §D.3).
+>   §D.3). **Opened by the user 2026-11-09** with ten standing reminders for the whole trade build
+>   (`strategy/BUILD_REMINDERS.md`, verbatim) and the strategy thesis (`strategy/STRATEGY_THESIS.md`, the living
+>   copy) — Part 2's breakdown into modules / milestones follows from the thesis.
 > - **Part 3 — Other decisions build & logic** — to be defined by the user.
 
 ### **Part 2 / 3 — Zone size at entry and stop-loss (moved from Part 1 by the user 2026-10-27)**

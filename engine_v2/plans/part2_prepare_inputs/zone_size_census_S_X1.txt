@@ -1,0 +1,21 @@
+===== H1
+  KL BOS final : n= 5 min=  6.4 p25=  7.6 med= 10.2 p75= 10.9 p90= 13.4 max= 13.4   (expanded zones 0)
+  KL BOS INIT  : n= 5 min=  6.4 p25=  7.6 med= 10.2 p75= 10.9 p90= 13.4 max= 13.4
+  KL CTS final : n= 5 min= 13.0 p25= 16.2 med= 17.0 p75= 18.8 p90= 27.0 max= 27.0   (expanded zones 3)
+  KL CTS INIT  : n= 5 min= 13.0 p25= 13.6 med= 13.8 p75= 14.2 p90= 17.0 max= 17.0
+  POI          : n= 2 min=  3.6 p25=  3.6 med=  5.0 p75=  6.4 p90=  6.4 max=  6.4
+===== confluence
+  KL BOS final : n=21 min=  2.0 p25=  3.7 med=  5.3 p75=  6.8 p90=  9.6 max= 14.0   (expanded zones 5)
+  KL BOS INIT  : n=21 min=  2.0 p25=  2.7 med=  5.0 p75=  5.6 p90=  8.5 max=  9.6
+  KL CTS final : n=20 min=  3.7 p25=  5.4 med=  7.6 p75= 11.6 p90= 15.9 max= 32.2   (expanded zones 12)
+  KL CTS INIT  : n=20 min=  1.2 p25=  4.6 med=  5.2 p75=  6.9 p90=  8.4 max= 15.9
+  POI          : n=17 min=  2.2 p25=  3.0 med=  3.5 p75=  4.4 p90=  5.1 max=  5.2
+===== counter
+  KL BOS final : n= 8 min=  2.2 p25=  2.6 med=  3.9 p75=  5.0 p90=  5.8 max= 15.9   (expanded zones 0)
+  KL BOS INIT  : n= 8 min=  2.2 p25=  2.6 med=  3.9 p75=  5.0 p90=  5.8 max= 15.9
+  KL CTS final : n= 7 min=  3.7 p25=  6.9 med=  9.1 p75= 10.0 p90= 11.6 max= 15.9   (expanded zones 5)
+  KL CTS INIT  : n= 7 min=  2.4 p25=  3.3 med=  4.8 p75=  5.2 p90= 10.0 max= 15.9
+  POI          : n= 7 min=  2.2 p25=  3.0 med=  3.5 p75=  4.0 p90=  4.0 max=  5.1
+===== H1 reference
+  candle range : n=1058 min=  1.4 p25=  5.2 med=  7.0 p75=  9.5 p90= 12.8 max= 56.2
+  ATR14        : n=1045 min=  4.9 p25=  6.8 med=  7.8 p75=  9.0 p90= 10.2 max= 15.1

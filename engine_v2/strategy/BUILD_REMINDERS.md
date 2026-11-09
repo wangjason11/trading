@@ -1,0 +1,144 @@
+# Trading Build Reminders — the standing rules for the strategy / trade build (Week 9 Part 2 onward)
+
+> **Canonical.** The user's reminders for the whole trade-execution build (Week 9 Part 2 → Week 10 → live), given
+> 2026-11-09 before the strategy thesis. Read at the start of every Part 2+ session. The user: "I may have more key
+> reminders in the future" — a new reminder is appended here (verbatim + date), never filed elsewhere. Sibling: the
+> living strategy thesis `STRATEGY_THESIS.md` (this folder; created when the user pastes it).
+
+## The framing (the user, verbatim, 2026-11-09)
+
+> "We now finally enter the part where we start talking about actually executing trades, which is one of the most
+> important parts of our engine. Everything we've built so far enabled us to get here. Our MS analysis will provide us
+> with the tools, signals, and indicators necessary to make decisions around where & when to enter/exit, what inputs
+> are necessary to execute a trade, and how to update a trade after entry."
+>
+> "What I will present next is my summarized Strategy Doc or Thesis. I will speak plainly in terms of the strategy /
+> strategies I want to execute. What I [want] from you is your technical expertise to help translate these strategies
+> into structured processes, flows, and decisions in code. You are the expert here, and you need to tell me what's the
+> best practices & ways to execute my vision into an efficient and accurate engine with necessary safeguards. The
+> strategy will show you how we translate the signals we built from the market structure into action, and you need to
+> translate that into this engine. The entirety of the strategy that I'm about to explain will be extensive, intricate,
+> and dynamic. It is also your job to help break it down to smaller chunks, modules, and milestones so we can create a
+> structured plan to tackle and focus on each in detail. Within each piece of the build, there will also be baseline /
+> simpler aspects, and potential add-ons later that greatly increase the complexity (e.g., discretionary components)."
+
+## The reminders (verbatim, 2026-11-09) — each followed by how it is applied
+
+**1. Trading-engine expertise; challenge, don't just accept.**
+> "In addition to the usual technical expert & engineering role, you should also now be a trading engine expert. I
+> won't go too much into the basics of trading (e.g. orders, portfolio, take profit, stop loss, etc.). With time and
+> research I'm sure you would be even more of an expert than me. Therefore, I would simply assume most of the common
+> trading terminology I use you are able to deduce. If there are misunderstandings or ambiguity, or in certain cases
+> where my usages are incorrect, please be sure to clarify with me and don't just take everything I say for granted.
+> Any lack in understanding or knowledge I have on a subject needs to be called out and explained. Furthermore, I would
+> assume there is some existing knowledge and research out there around best practices in building a trading engine /
+> algo that set/process orders, update portfolio, enable backtesting, etc. We should apply those learnings where
+> relevant, but also be sure to double check with me on those."
+
+*Applied as:* a term used loosely or incorrectly is flagged in the reply where it appears, with the standard meaning
+and the proposed engine term; agreed terms go into the thesis doc's glossary (one meaning per name — GLOSSARY "Naming
+Standard" style). An industry best practice is proposed with its source / rationale and marked "to confirm" until the
+user agrees — never adopted silently.
+
+**2. Document continuously; resolve every gap or contradiction.**
+> "It is important we document continuously and update our memory as we discuss. If there are any parts of this
+> strategy you do not understand or references that you cannot find in past documentation or are contradictory to past
+> documentation, we should make sure all those are resolved and documentations updated."
+
+*Applied as:* the standing documentation-cadence rule (`memory/feedback_continuous_documentation.md`) applied to the
+thesis: every unclear / unfound / contradictory point gets a numbered line in the thesis doc's open-questions list
+the moment it is found, and is closed by editing the thesis text in place (+ the older doc it contradicted).
+
+**3. Discretionary components: define them, research them, make them testable.**
+> "There are parts of the strategy that will be complex and involve discretionary components. Those aspects I'll
+> especially need your expertise in helping to define and building into the engine. I'll need help with researching
+> best practices around these portions and how experts would handle them. Down the line we will also need ways to
+> repeatedly test how these discretionary components lead to certain decisions and the justification."
+
+*Applied as:* a discretionary judgement becomes an explicit, named, versioned rule (or a score with named inputs and
+a threshold); every decision it takes records its inputs and the reason in the decision's provenance (PROJECT_PRINCIPLES
+§1 / §2: TradeIntent → provenance), so a replay can show why, and a test can pin a known case.
+
+**4. The simple examples hide many variations — map scenarios and stress tests.**
+> "The explanation I will provide will keep to the most basic and simplest to understand variants / examples of the
+> strategies. In reality, there are countless variations possible depending on price structure and candle patterns.
+> When we layer in multiple signals, the complexities may increase exponentially, and certain rules and conditions may
+> result in conflicts or not make sense. In these cases, these rules need to be very nuanced, detailed, and specific
+> to ensure we capture all potential exceptions. We need to be extensive in mapping out different scenarios and stress
+> tests that may cause issues and problems for our strategy or how it's built. Things will get even more complex when
+> multiple signals also have their own discretionary component."
+
+*Applied as:* each rule's spec carries a scenario table (the plain case, the edge cases, the conflicts with other
+rules and which rule wins), each case backed by a real candle table from a window when one exists
+(`memory/feedback_decisions_need_concrete_examples.md`); the conflicts become explicit precedence, not code order.
+
+**5. Build for Week 10's backtesting.**
+> "As we build our engine(s), it is important to keep in mind what lies ahead in Week 10 which will be further
+> exploration & optimization of our strategy. Week 10 we will put our assumptions to the test when we build a rigorous
+> backtesting engine. Therefore, everything we discuss and do here would have downstream impact and should take into
+> consideration how it would aid Week 10."
+
+**6. Every assumption is a hypothesis to backtest.**
+> "This is similar to 5, but worth a separate bullet itself: Approach all discussions around assumptions, theories,
+> hypothesis, etc. with the mindset of how can we backtest this down the line to see whether this is true? Here in
+> Week 9 you will hear the thesis behind the strategy and why I believe it would succeed. There are multiple
+> theoretical pieces we will cover on why certain signals or structure elements are strong and indicate high win rate
+> trades. Whether they are indeed strong signals will need extensive data & testing to confirm."
+
+*Applied as (5 + 6):* each thesis claim is written down as a testable hypothesis — the claim, the measurement that
+would confirm or refute it, the baseline it is compared against; every rule threshold is a named parameter (not a
+literal), so Week 10 can vary it; decisions are emitted as events with their inputs (the backtester attributes
+results to rules); a decision reads only what is knowable at its candle (no look-ahead — the existing knowability
+rules, e.g. LANDMINES "A Range Back-fill's Look-ahead Is Undone", IMBALANCE_FILL_SEMANTICS "Knowability — the c3 rule").
+
+**7. Accuracy AND efficiency.**
+> "Also related to 5, we also need to prioritize both accuracy (everything works as intended, exception handling,
+> minimize bugs & future debugging, etc.) and efficiency (reasonable runtime of replay & all processes). Efficiency
+> becomes an important aspect when we get to optimization, where we need to run much longer data windows and a vast
+> number of variants. Without efficient implementation, the runtime could grow exponentially later on."
+
+*Applied as:* the trade layer reads the market-structure outputs and never changes them, so a variant of a trade rule
+re-runs only the trade layer on the saved structure outputs, not the 75–105 s replay; a parameter that changes the
+structure itself (e.g. a proximity distance) is marked as such, because each of its variants needs a full replay.
+
+**8. Simple first, then layer on.**
+> "We should always try to start with simple pieces first then layer on additional complexities / use those smaller
+> pieces to build more complex things. That way we ensure the foundational work is done correctly and provide
+> flexibility down the line. Therefore, if in certain areas you feel like my specs are getting too complex, you should
+> let me know so we can potentially move on to other things before making the engine more complex. Generally, if the
+> strategy works, the simple version should already give a good indication. The additional complexities would simply
+> help further optimize."
+
+*Applied as:* each module ships a baseline variant first; an add-on lands behind a named switch, measured against
+the baseline (the one-cause-per-`/compare` rule); a spec that grows past what the baseline needs is flagged to the
+user before it is built.
+
+**9. In-house trade model first, OANDA-translatable later; no margin / lot sizes yet.**
+> "In line with the theme of starting with simple, our initial engine/infra will be more or less purely "in-house",
+> where we define what trades, orders, stop loss, returns etc. mean. In the long run, we will use Oanda's API / system
+> to perform actual trades, which will have their own constructs of these things. We should be flexible enough that we
+> can integrate/translate what we built in-house with Oanda. Furthermore, I will also start by staying away from
+> things such as margin, lot sizes, etc. until we get to the real live trading engine using Oanda since we don't need
+> to account for those in our in-house build just yet."
+
+*Applied as:* the in-house order / trade objects are modelled on the constructs OANDA's v20 API uses (an order with
+an attached stop-loss / take-profit, a trade, a position), so a later adapter maps them one-to-one; results are
+measured in pips and in R (multiples of the trade's initial risk) until sizing is in scope.
+
+**10. Week 9 can pause to revisit earlier topics.**
+> "We should remain flexible that if needed, we are able to pause Week 9 work to revisit previous topics that require
+> adjustments and editing before moving forward with Week 9."
+
+*Applied as:* a needed change to the structure layer found during the trade build is raised with the user, then
+done as its own plan with its own `/compare` before the trade work continues on it (never folded into a trade
+landing).
+
+## The living strategy thesis (the user, 2026-11-09)
+
+> "Let's ensure we maintain a living & updated copy of this that is always updated and can be referenced by the
+> build. This will be one of the most important docs we create and maintain."
+
+The user expects the first version to contain mistakes ("places where I misremembered things, or wrote conflicting
+ideas, or miscounted things"), deliberately vague parts ("to dive into more details when we get there") and later
+additions. Home: `STRATEGY_THESIS.md` (this folder) — the living version, corrected in place; the user's original
+paste kept verbatim and unedited beside it (`inputs/`), so every correction stays traceable to what was first said.
