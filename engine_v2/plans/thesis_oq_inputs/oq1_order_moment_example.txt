@@ -1,0 +1,37 @@
+H1 structure 0 cycle 1 (buy). Reversal (the structure ends) at 902 01-09 12:00.
+Cycle's first sd proximity trigger: 748 12-31 02:00
+
+=== POI (IC 607): inner 0.57712 outer 0.57676 | entry 0.57722 stop 0.57666 risk 5.6 p
+  A  zone becomes active         652 12-24 02:00  TP candidates known: 1
+      M15 sub 2 c1 CTS         inner 0.58488  + 76.6 p  RR 13.7
+  B  cycle's first sd trigger    748 12-31 02:00  TP candidates known: 3
+      M15 sub 3 c2 POI         inner 0.58096  + 37.4 p  RR  6.7
+      M15 sub 3 c2 BOS         inner 0.58170  + 44.8 p  RR  8.0
+      H1 s0 c1 CTS             inner 0.58404  + 68.2 p  RR 12.2
+  C  its window opens (<= 8 p)   748 12-31 02:00  TP candidates known: 3
+      M15 sub 3 c2 POI         inner 0.58096  + 37.4 p  RR  6.7
+      M15 sub 3 c2 BOS         inner 0.58170  + 44.8 p  RR  8.0
+      H1 s0 c1 CTS             inner 0.58404  + 68.2 p  RR 12.2
+  fill (low <= entry, from the window): 751 12-31 05:00
+  stop hit (low <= stop): 753 12-31 07:00
+    A : nearest RR>=3 TP = M15 sub 2 c1 CTS (0.58488, RR 13.7) -> TP touched None -> STOP first
+    B : nearest RR>=3 TP = M15 sub 3 c2 POI (0.58096, RR 6.7) -> TP touched 825 -> STOP first
+    C : nearest RR>=3 TP = M15 sub 3 c2 POI (0.58096, RR 6.7) -> TP touched 825 -> STOP first
+
+=== BOS zone: inner 0.57494 outer 0.57360 | entry 0.57504 stop 0.57350 risk 15.4 p
+  A  zone becomes active         652 12-24 02:00  TP candidates known: 1
+      M15 sub 2 c1 CTS         inner 0.58488  + 98.4 p  RR  6.4
+  B  cycle's first sd trigger    748 12-31 02:00  TP candidates known: 3
+      M15 sub 3 c2 POI         inner 0.58096  + 59.2 p  RR  3.8
+      M15 sub 3 c2 BOS         inner 0.58170  + 66.6 p  RR  4.3
+      H1 s0 c1 CTS             inner 0.58404  + 90.0 p  RR  5.8
+  C  its window opens (<= 8 p)   761 12-31 15:00  TP candidates known: 3
+      M15 sub 3 c2 POI         inner 0.58096  + 59.2 p  RR  3.8
+      M15 sub 3 c2 BOS         inner 0.58170  + 66.6 p  RR  4.3
+      H1 s0 c1 CTS             inner 0.58404  + 90.0 p  RR  5.8
+  fill (low <= entry, from the window): 761 12-31 15:00
+  stop hit (low <= stop): 897 01-09 07:00
+    A : nearest RR>=3 TP = M15 sub 2 c1 CTS (0.58488, RR 6.4) -> TP touched None -> STOP first
+    B : nearest RR>=3 TP = M15 sub 3 c2 POI (0.58096, RR 3.8) -> TP touched 825 -> TP first
+    C : nearest RR>=3 TP = M15 sub 3 c2 POI (0.58096, RR 3.8) -> TP touched 825 -> TP first
+

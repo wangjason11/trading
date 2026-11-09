@@ -263,7 +263,14 @@ session later. Closed items are struck through with the answer and date, and the
   entry window is open (the per-zone entry proximity trigger). Which moment creates the order and computes its entry /
   stop / TP / RR — the zone's activation, the parent cycle's first sd trigger, or the window's opening? It matters: the
   TP candidates and the RR check use what is known at that moment, and a sub zone does not exist yet at the parent's
-  first sd trigger (the subs start from it).
+  first sd trigger (the subs start from it). **Worked example (2026-11-09, S_X1, H1 structure 0 cycle 1, buy):**
+  `engine_v2/plans/thesis_oq_inputs/oq1_order_moment_example.py` / `.txt` — the fill moment is the same under every
+  option (the window gates it); what changes is the TP candidate set. The POI order (3.6-pip zone → 5.6-pip stop)
+  fills at 751 and stops at 753 under every option. The BOS-zone order fills at 761: created at the zone's activation
+  (652) its nearest TP is an M15 sub 2 CTS zone 98 pips away (RR 6.4), never reached → stopped at 897 (−1R); created
+  at the first sd trigger (748) or the window opening (761) the pullback's own counter sub 3 exists and its c2 POI
+  (59 pips, RR 3.8) is the nearest TP → touched at 825 (+3.8R) — by under a pip (peak 0.58105 at 826 vs TP 0.58096),
+  so with the spread the exit (bid) side may not have reached it (OQ-6 / OQ-7 / BP-4). One example, not evidence.
 - **OQ-2 Which zones take entries** [Before the baseline]. §8: "every active POI & BOS zones on both parent & sub TF".
   Including the counter-lens subs' zones — structures against the H1 direction, i.e. counter-trend trades — or the
   confluence ones only (§1: "BOS & POI are both confluence with MS zones")? CTS zones are not entry zones (they are TP /

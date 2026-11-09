@@ -1,0 +1,679 @@
+{
+ "effective_start": "2025-11-15 00:00:00+00:00",
+ "n_h1": 1058,
+ "triggers": [
+  {
+   "sid": 0,
+   "cycle": 1,
+   "idx": 748,
+   "time": "2025-12-31 02:00:00+00:00",
+   "direction": "sd",
+   "zone_kind": "POI",
+   "trigger_inner": 0.57712,
+   "proximity_pips": 8,
+   "meta": {
+    "prox_ref_gap_pips": 47,
+    "narrow_prox_ref": false,
+    "prox_ref_source": "parent",
+    "prox_ref_sub_id": null,
+    "prox_ref_cycle": null,
+    "prox_ref_usable_idx": null
+   }
+  },
+  {
+   "sid": 0,
+   "cycle": 1,
+   "idx": 820,
+   "time": "2026-01-06 02:00:00+00:00",
+   "direction": "opp_sd",
+   "zone_kind": "POI",
+   "trigger_inner": 0.58096,
+   "proximity_pips": 8,
+   "meta": {
+    "prox_ref_gap_pips": 60,
+    "narrow_prox_ref": false,
+    "prox_ref_source": "sub",
+    "prox_ref_sub_id": 3,
+    "prox_ref_cycle": 2,
+    "prox_ref_usable_idx": 772
+   }
+  },
+  {
+   "sid": 0,
+   "cycle": 1,
+   "idx": 872,
+   "time": "2026-01-08 06:00:00+00:00",
+   "direction": "sd",
+   "zone_kind": "BOS",
+   "trigger_inner": 0.57494,
+   "proximity_pips": 8,
+   "meta": {
+    "prox_ref_gap_pips": 60,
+    "narrow_prox_ref": false,
+    "prox_ref_source": "parent",
+    "prox_ref_sub_id": null,
+    "prox_ref_cycle": null,
+    "prox_ref_usable_idx": null
+   }
+  },
+  {
+   "sid": 1,
+   "cycle": 1,
+   "idx": 820,
+   "time": "2026-01-06 02:00:00+00:00",
+   "direction": "sd",
+   "zone_kind": "BOS",
+   "trigger_inner": 0.58132,
+   "proximity_pips": 8,
+   "meta": {
+    "prox_ref_gap_pips": 59,
+    "narrow_prox_ref": false,
+    "prox_ref_source": "parent",
+    "prox_ref_sub_id": null,
+    "prox_ref_cycle": null,
+    "prox_ref_usable_idx": null
+   }
+  },
+  {
+   "sid": 1,
+   "cycle": 1,
+   "idx": 871,
+   "time": "2026-01-08 05:00:00+00:00",
+   "direction": "opp_sd",
+   "zone_kind": "CTS",
+   "trigger_inner": 0.57538,
+   "proximity_pips": 8,
+   "meta": {
+    "prox_ref_gap_pips": 59,
+    "narrow_prox_ref": false,
+    "prox_ref_source": "parent",
+    "prox_ref_sub_id": null,
+    "prox_ref_cycle": null,
+    "prox_ref_usable_idx": null
+   }
+  },
+  {
+   "sid": 1,
+   "cycle": 2,
+   "idx": 935,
+   "time": "2026-01-12 21:00:00+00:00",
+   "direction": "sd",
+   "zone_kind": "POI",
+   "trigger_inner": 0.57786,
+   "proximity_pips": 8,
+   "meta": {
+    "prox_ref_gap_pips": 50,
+    "narrow_prox_ref": false,
+    "prox_ref_source": "parent",
+    "prox_ref_sub_id": null,
+    "prox_ref_cycle": null,
+    "prox_ref_usable_idx": null
+   }
+  },
+  {
+   "sid": 1,
+   "cycle": 2,
+   "idx": 954,
+   "time": "2026-01-13 16:00:00+00:00",
+   "direction": "opp_sd",
+   "zone_kind": "POI",
+   "trigger_inner": 0.57306,
+   "proximity_pips": 8,
+   "meta": {
+    "prox_ref_gap_pips": 48,
+    "narrow_prox_ref": false,
+    "prox_ref_source": "sub",
+    "prox_ref_sub_id": 6,
+    "prox_ref_cycle": 0,
+    "prox_ref_usable_idx": 947
+   }
+  },
+  {
+   "sid": 1,
+   "cycle": 2,
+   "idx": 1035,
+   "time": "2026-01-19 01:00:00+00:00",
+   "direction": "sd",
+   "zone_kind": "POI",
+   "trigger_inner": 0.57786,
+   "proximity_pips": 8,
+   "meta": {
+    "prox_ref_gap_pips": 48,
+    "narrow_prox_ref": false,
+    "prox_ref_source": "parent",
+    "prox_ref_sub_id": null,
+    "prox_ref_cycle": null,
+    "prox_ref_usable_idx": null
+   }
+  }
+ ],
+ "kl_zones": [
+  {
+   "kind": "BOS",
+   "side": "buy",
+   "top": 0.5591,
+   "bottom": 0.55808,
+   "source_time": "2025-11-21 17:00:00+00:00",
+   "meta": {
+    "structure_id": 0,
+    "struct_direction": 1,
+    "cycle_id": 0,
+    "confirmed_idx": 115,
+    "anchor_idx": 96,
+    "base_idx": 96,
+    "base_pattern": "base inside bar",
+    "outer": 0.55808,
+    "inner": 0.5591,
+    "bounds_steps": [
+     {
+      "base_idx": 96,
+      "top": 0.5591,
+      "bottom": 0.55808,
+      "event": "INIT"
+     }
+    ],
+    "end_idx": 652,
+    "end_reason": "next_cycle",
+    "activation_history": [
+     {
+      "idx": 115,
+      "active": true,
+      "reason": "confirmed"
+     }
+    ],
+    "status": "ended"
+   }
+  },
+  {
+   "kind": "CTS",
+   "side": "sell",
+   "top": 0.58448,
+   "bottom": 0.58178,
+   "source_time": "2025-12-15 03:00:00+00:00",
+   "meta": {
+    "structure_id": 0,
+    "struct_direction": 1,
+    "cycle_id": 0,
+    "confirmed_idx": 485,
+    "anchor_idx": 448,
+    "base_idx": 448,
+    "base_pattern": "base",
+    "outer": 0.58314,
+    "inner": 0.58178,
+    "confirmation_method": "pullback",
+    "bounds_steps": [
+     {
+      "base_idx": 448,
+      "top": 0.58314,
+      "bottom": 0.58178,
+      "event": "INIT"
+     },
+     {
+      "expanded_idx": 634,
+      "top": 0.58328,
+      "bottom": 0.58178,
+      "event": "CTS_THRESHOLD_UPDATED",
+      "price": 0.58328
+     },
+     {
+      "expanded_idx": 635,
+      "top": 0.58381,
+      "bottom": 0.58178,
+      "event": "CTS_THRESHOLD_UPDATED",
+      "price": 0.58381
+     },
+     {
+      "expanded_idx": 636,
+      "top": 0.58412,
+      "bottom": 0.58178,
+      "event": "CTS_THRESHOLD_UPDATED",
+      "price": 0.58412
+     },
+     {
+      "expanded_idx": 637,
+      "top": 0.58415,
+      "bottom": 0.58178,
+      "event": "CTS_THRESHOLD_UPDATED",
+      "price": 0.58415
+     },
+     {
+      "expanded_idx": 638,
+      "top": 0.58422,
+      "bottom": 0.58178,
+      "event": "CTS_THRESHOLD_UPDATED",
+      "price": 0.58422
+     },
+     {
+      "expanded_idx": 639,
+      "top": 0.58434,
+      "bottom": 0.58178,
+      "event": "CTS_THRESHOLD_UPDATED",
+      "price": 0.58434
+     },
+     {
+      "expanded_idx": 650,
+      "top": 0.58448,
+      "bottom": 0.58178,
+      "event": "CTS_THRESHOLD_UPDATED",
+      "price": 0.58448
+     }
+    ],
+    "expanded": true,
+    "end_idx": 652,
+    "end_reason": "next_cycle",
+    "activation_history": [
+     {
+      "idx": 485,
+      "active": true,
+      "reason": "confirmed"
+     }
+    ],
+    "status": "ended"
+   }
+  },
+  {
+   "kind": "BOS",
+   "side": "buy",
+   "top": 0.57494,
+   "bottom": 0.5736,
+   "source_time": "2025-12-24 02:00:00+00:00",
+   "meta": {
+    "structure_id": 0,
+    "struct_direction": 1,
+    "cycle_id": 1,
+    "confirmed_idx": 652,
+    "anchor_idx": 591,
+    "base_idx": 591,
+    "base_pattern": "base",
+    "outer": 0.5736,
+    "inner": 0.57494,
+    "bounds_steps": [
+     {
+      "base_idx": 591,
+      "top": 0.57494,
+      "bottom": 0.5736,
+      "event": "INIT"
+     }
+    ],
+    "end_idx": 902,
+    "end_reason": "reversal",
+    "activation_history": [
+     {
+      "idx": 652,
+      "active": true,
+      "reason": "confirmed"
+     }
+    ],
+    "status": "ended"
+   }
+  },
+  {
+   "kind": "CTS",
+   "side": "sell",
+   "top": 0.58534,
+   "bottom": 0.58404,
+   "source_time": "2025-12-26 09:00:00+00:00",
+   "meta": {
+    "structure_id": 0,
+    "struct_direction": 1,
+    "cycle_id": 1,
+    "confirmed_idx": 683,
+    "anchor_idx": 652,
+    "base_idx": 651,
+    "base_pattern": "no base star 1st big",
+    "outer": 0.58534,
+    "inner": 0.58404,
+    "confirmation_method": "pullback",
+    "bounds_steps": [
+     {
+      "base_idx": 651,
+      "top": 0.58534,
+      "bottom": 0.58404,
+      "event": "INIT"
+     }
+    ],
+    "end_idx": 902,
+    "end_reason": "reversal",
+    "activation_history": [
+     {
+      "idx": 683,
+      "active": true,
+      "reason": "confirmed"
+     }
+    ],
+    "status": "ended"
+   }
+  },
+  {
+   "kind": "BOS",
+   "side": "sell",
+   "top": 0.58424,
+   "bottom": 0.58348,
+   "source_time": "2025-12-29 05:00:00+00:00",
+   "meta": {
+    "structure_id": 1,
+    "struct_direction": -1,
+    "cycle_id": 0,
+    "confirmed_idx": 902,
+    "anchor_idx": 689,
+    "base_idx": 689,
+    "base_pattern": "no base big tail down",
+    "outer": 0.58424,
+    "inner": 0.58348,
+    "bounds_steps": [
+     {
+      "base_idx": 689,
+      "top": 0.58424,
+      "bottom": 0.58348,
+      "event": "INIT"
+     }
+    ],
+    "end_idx": 902,
+    "end_reason": "next_cycle",
+    "activation_history": [],
+    "status": "inactive"
+   }
+  },
+  {
+   "kind": "CTS",
+   "side": "buy",
+   "top": 0.58044,
+   "bottom": 0.57856,
+   "source_time": "2025-12-30 05:00:00+00:00",
+   "meta": {
+    "structure_id": 1,
+    "struct_direction": -1,
+    "cycle_id": 0,
+    "confirmed_idx": 902,
+    "anchor_idx": 710,
+    "base_idx": 710,
+    "base_pattern": "base",
+    "outer": 0.57902,
+    "inner": 0.58044,
+    "confirmation_method": "pullback",
+    "bounds_steps": [
+     {
+      "base_idx": 710,
+      "top": 0.58044,
+      "bottom": 0.57902,
+      "event": "INIT"
+     },
+     {
+      "expanded_idx": 741,
+      "top": 0.58044,
+      "bottom": 0.57899,
+      "event": "CTS_THRESHOLD_UPDATED",
+      "price": 0.57899
+     },
+     {
+      "expanded_idx": 742,
+      "top": 0.58044,
+      "bottom": 0.57886,
+      "event": "CTS_THRESHOLD_UPDATED",
+      "price": 0.57886
+     },
+     {
+      "expanded_idx": 746,
+      "top": 0.58044,
+      "bottom": 0.57856,
+      "event": "CTS_THRESHOLD_UPDATED",
+      "price": 0.57856
+     }
+    ],
+    "expanded": true,
+    "end_idx": 902,
+    "end_reason": "next_cycle",
+    "activation_history": [],
+    "status": "inactive"
+   }
+  },
+  {
+   "kind": "BOS",
+   "side": "sell",
+   "top": 0.58196,
+   "bottom": 0.58132,
+   "source_time": "2025-12-31 02:00:00+00:00",
+   "meta": {
+    "structure_id": 1,
+    "struct_direction": -1,
+    "cycle_id": 1,
+    "confirmed_idx": 902,
+    "anchor_idx": 728,
+    "base_idx": 727,
+    "base_pattern": "no base star",
+    "outer": 0.58196,
+    "inner": 0.58132,
+    "bounds_steps": [
+     {
+      "base_idx": 727,
+      "top": 0.58196,
+      "bottom": 0.58132,
+      "event": "INIT"
+     }
+    ],
+    "end_idx": 902,
+    "end_reason": "next_cycle",
+    "activation_history": [],
+    "status": "inactive"
+   }
+  },
+  {
+   "kind": "CTS",
+   "side": "buy",
+   "top": 0.57538,
+   "bottom": 0.57376,
+   "source_time": "2026-01-05 16:00:00+00:00",
+   "meta": {
+    "structure_id": 1,
+    "struct_direction": -1,
+    "cycle_id": 1,
+    "confirmed_idx": 902,
+    "anchor_idx": 761,
+    "base_idx": 761,
+    "base_pattern": "base inside bar",
+    "outer": 0.574,
+    "inner": 0.57538,
+    "confirmation_method": "pullback",
+    "bounds_steps": [
+     {
+      "base_idx": 761,
+      "top": 0.57538,
+      "bottom": 0.574,
+      "event": "INIT"
+     },
+     {
+      "expanded_idx": 880,
+      "top": 0.57538,
+      "bottom": 0.57376,
+      "event": "CTS_THRESHOLD_UPDATED",
+      "price": 0.57376
+     }
+    ],
+    "expanded": true,
+    "end_idx": 902,
+    "end_reason": "next_cycle",
+    "activation_history": [],
+    "status": "inactive"
+   }
+  },
+  {
+   "kind": "BOS",
+   "side": "sell",
+   "top": 0.58105,
+   "bottom": 0.57996,
+   "source_time": "2026-01-09 12:00:00+00:00",
+   "meta": {
+    "structure_id": 1,
+    "struct_direction": -1,
+    "cycle_id": 2,
+    "confirmed_idx": 902,
+    "anchor_idx": 826,
+    "base_idx": 826,
+    "base_pattern": "base inside bar",
+    "outer": 0.58105,
+    "inner": 0.57996,
+    "bounds_steps": [
+     {
+      "base_idx": 826,
+      "top": 0.58105,
+      "bottom": 0.57996,
+      "event": "INIT"
+     }
+    ],
+    "end_idx": null,
+    "end_reason": null,
+    "activation_history": [
+     {
+      "idx": 902,
+      "active": true,
+      "reason": "confirmed"
+     }
+    ],
+    "status": "active"
+   }
+  },
+  {
+   "kind": "CTS",
+   "side": "buy",
+   "top": 0.57282,
+   "bottom": 0.57112,
+   "source_time": "2026-01-12 21:00:00+00:00",
+   "meta": {
+    "structure_id": 1,
+    "struct_direction": -1,
+    "cycle_id": 2,
+    "confirmed_idx": 935,
+    "anchor_idx": 905,
+    "base_idx": 905,
+    "base_pattern": "base inside bar",
+    "outer": 0.57112,
+    "inner": 0.57282,
+    "confirmation_method": "sd_zone_proximity",
+    "bounds_steps": [
+     {
+      "base_idx": 905,
+      "top": 0.57282,
+      "bottom": 0.57112,
+      "event": "INIT"
+     }
+    ],
+    "end_idx": null,
+    "end_reason": null,
+    "activation_history": [
+     {
+      "idx": 935,
+      "active": true,
+      "reason": "confirmed"
+     }
+    ],
+    "status": "active"
+   }
+  }
+ ],
+ "poi_zones": [
+  {
+   "ic_idx": 607,
+   "side": "buy",
+   "top": 0.57712,
+   "bottom": 0.57676,
+   "meta": {
+    "structure_id": 0,
+    "struct_direction": 1,
+    "cycle_id": 1,
+    "confirmed_idx": 652,
+    "end_idx": 902,
+    "end_reason": "reversal",
+    "ip_outcome": "pattern",
+    "ic_zone_band": "61.8-80",
+    "ip_rank": "3A.iii",
+    "ip_leg_candle_counts": "1-1-3",
+    "pattern_anchor_idx": 606,
+    "opp_leg_first_idx": 607,
+    "pattern_end_idx": 610,
+    "pattern_confirmed_idx": 610,
+    "ip_tiebreak": null,
+    "ip_tb_runner_up_ic_idx": null,
+    "ip_tied_count": null,
+    "ip_tb_imbalance_first_c2_idx": null,
+    "ranking_rule": null,
+    "ranking_runner_up_ic_idx": null,
+    "ranking_in_play_count": null,
+    "ranking_imbalance_first_c2_idx": null,
+    "prior_imbalance_outcome": "preferred",
+    "prior_imbalance_first_c2_idx": 601,
+    "prior_imbalance_passer_count": 1,
+    "ic_candidate_count": 1,
+    "prior_imbalance_outranked_ic_idx": null,
+    "prior_imbalance_outranked_ip_rank": null,
+    "status": "ended",
+    "activation_history": [
+     {
+      "idx": 652,
+      "active": true,
+      "reason": "initial"
+     }
+    ],
+    "bos_anchor_idx": 591,
+    "cts_anchor_idx": 652,
+    "cts_established_idx": 652
+   }
+  },
+  {
+   "ic_idx": 859,
+   "side": "sell",
+   "top": 0.5785,
+   "bottom": 0.57786,
+   "meta": {
+    "structure_id": 1,
+    "struct_direction": -1,
+    "cycle_id": 2,
+    "confirmed_idx": 954,
+    "end_idx": null,
+    "end_reason": null,
+    "ip_outcome": "no_pattern",
+    "ic_zone_band": "61.8-80",
+    "ip_rank": null,
+    "ip_leg_candle_counts": null,
+    "pattern_anchor_idx": null,
+    "opp_leg_first_idx": null,
+    "pattern_end_idx": null,
+    "pattern_confirmed_idx": null,
+    "ip_tiebreak": null,
+    "ip_tb_runner_up_ic_idx": null,
+    "ip_tied_count": null,
+    "ip_tb_imbalance_first_c2_idx": null,
+    "ranking_rule": "exclude_pinbar",
+    "ranking_runner_up_ic_idx": null,
+    "ranking_in_play_count": 3,
+    "ranking_imbalance_first_c2_idx": null,
+    "prior_imbalance_outcome": "preferred",
+    "prior_imbalance_first_c2_idx": 857,
+    "prior_imbalance_passer_count": 3,
+    "ic_candidate_count": 3,
+    "prior_imbalance_outranked_ic_idx": null,
+    "prior_imbalance_outranked_ip_rank": null,
+    "status": "active",
+    "activation_history": [
+     {
+      "idx": 902,
+      "active": true,
+      "reason": "initial"
+     },
+     {
+      "idx": 952,
+      "active": false,
+      "reason": "imbalance_filled"
+     },
+     {
+      "idx": 954,
+      "active": true,
+      "reason": "conditions_re-met"
+     }
+    ],
+    "bos_anchor_idx": 826,
+    "cts_anchor_idx": 905,
+    "cts_established_idx": 902
+   }
+  }
+ ]
+}
