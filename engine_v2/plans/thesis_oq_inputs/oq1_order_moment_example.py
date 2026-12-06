@@ -5,9 +5,15 @@ TP can use) and what the order would be; then where price went.
 ILLUSTRATIVE defaults, NOT decided rules (each is its own open question): entry = 1 pip outside the zone's inner;
 stop = 1 pip outside its outer; window opens when an H1 candle comes within 8 pips of the inner (the H1 proximity
 distance); a "TP candidate" = an opposite-side (sell) zone whose inner is above the entry and that exists at the moment
-(H1 KL / POI by confirmed_idx; an M15 sub zone by its start_time .. end_time); prices are mid (no spread).
+(H1 KL / POI: confirmed_idx .. end_idx; an M15 sub zone: its confirmed_idx .. end_idx put on the clock with the M15
+frame, then the H1 candle holding that M15 candle — known at that H1 candle's close); prices are mid (no spread).
 
-Usage (repo root): python engine_v2/plans/thesis_oq_inputs/oq1_order_moment_example.py <save> <h1 dump json>
+CORRECTED 2026-12-06: the first version (commit 63fd258) placed an M15 zone by its CSV `start_time` .. `end_time` —
+`start_time` is the base / IC candle (a historical, pattern-definition field), NOT the moment the zone became known: a
+look-ahead. An M15 POI never confirmed (confirmed_idx None) is not a candidate.
+
+Usage (repo root): python engine_v2/plans/thesis_oq_inputs/oq1_order_moment_example.py <save> <h1 dump json> <m15 csv>
+  (<m15 csv> = fetch_m15_frame.py's output, m15_candles_S_X1.csv)
 """
 import ast
 import json
@@ -16,13 +22,15 @@ from pathlib import Path
 
 import pandas as pd
 
-SAVE, DUMP = Path(sys.argv[1]), Path(sys.argv[2])
+SAVE, DUMP, M15 = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 RAW = "NZD_USD_H1_2025-11-15_2026-01-20"
 P = RAW + "_sd-1_eps0p0001_rk2-5"
 PIP = 1e-4
 h1 = pd.read_csv(SAVE / f"{RAW}_raw.csv")
 h1["time"] = pd.to_datetime(h1["time"], utc=True)
 dump = json.load(open(DUMP, encoding="utf-8"))
+m15 = pd.read_csv(M15)
+m15["time"] = pd.to_datetime(m15["time"], utc=True)
 SID, CYC = 0, 1
 
 
@@ -67,8 +75,12 @@ for lens in ("confluence", "counter"):
             if key in seen:
                 continue
             seen.add(key)
+            conf, end = m.get("confirmed_idx"), m.get("end_idx")
+            if conf is None:
+                continue  # never confirmed: not a zone a TP can use
             opp.append(dict(name=f"M15 sub {m['sub_id']} c{m['cycle_id']} {kind}", inner=inner,
-                            frm=h1_idx_of(r.start_time), to=h1_idx_of(r.end_time)))
+                            frm=h1_idx_of(m15["time"].iloc[int(conf)]),
+                            to=None if end is None else h1_idx_of(m15["time"].iloc[int(end)])))
 
 
 def tp_candidates(at, entry):

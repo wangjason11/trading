@@ -2198,3 +2198,25 @@ windows, vs 0–2 in the final records). The overlay reads only the BOS zone fro
 moment and the POI only from one capped at the cycle's CTS_CONFIRMED (when the fib is locked), so those records
 never reach a trigger. Filter the views out (or key on `structure_path_id` + the lens) before counting
 (`plans/plan_w_inputs/w9b_gate_census.py`).
+
+---
+
+## A Zone's `start_time` Is Its Base / IC Candle, NOT When It Became Known (thesis worked example, 2026-12-06)
+
+**Signature:** an "as of candle t" query (a TP candidate set, a "which zones exist now" table, any backtest read)
+that filters zones by `start_time <= t` sees zones the engine had not derived yet — a look-ahead.
+
+**Why:** `KLZone.start_time` = the base candle's time (`kl_zones_v1.py`, `start_time=_time(base_idx)`); `POIZone.start_time`
+= the IC candle's time (`poi_zones.py`). Both are pattern-definition (historical) fields that happen to be named like
+lifecycle fields. The moment a zone is KNOWN is `meta["confirmed_idx"]` (KL: the event's moment, floored by a sub's
+lifecycle start; POI: the activation moment — `None` = never confirmed); it ends at `meta["end_idx"]`. On a sub, both
+are M15 entity-absolute indices and the lens CSVs carry no M15 times — put them on the clock with the M15 frame
+(`plans/thesis_oq_inputs/fetch_m15_frame.py` → `m15_candles_S_X1.csv`, checked against every base / IC index in the save).
+
+**Measured:** the first version of the thesis's order-moment example (commit `63fd258`) filtered the M15 zones by
+`start_time`: counter sub 3 cycle 2's POI (IC 12-30 10:30) looked known at the H1 cycle's first sd trigger (12-31 02:00),
+but it was confirmed at M15 3027 = 12-31 10:45 — and sub 2 cycle 1's CTS zone looked known at 652 (12-24 02:00) but was
+confirmed at 12-24 03:00. Two of the three options' outcomes changed (`oq1_order_moment_example.py`, CORRECTED note).
+
+**Rule:** any as-of read of a zone uses `confirmed_idx` .. `end_idx`, never `start_time` .. `end_time` (the same rule as
+"Lifecycle fields are real-time; pattern-definition fields are historical — never mix").

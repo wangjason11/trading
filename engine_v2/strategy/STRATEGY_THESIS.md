@@ -265,15 +265,21 @@ session later. Closed items are struck through with the answer and date, and the
   entry window is open (the per-zone entry proximity trigger). Which moment creates the order and computes its entry /
   stop / TP / RR — the zone's activation, the parent cycle's first sd trigger, or the window's opening? It matters: the
   TP candidates and the RR check use what is known at that moment, and a sub zone that forms later in the pullback does
-  not exist yet at an earlier moment (in the example, the pullback's counter sub 3 cycle 2 POI appears between the
-  zone's activation, 652, and the first sd trigger, 748). **Worked example (2026-11-09, S_X1, H1 structure 0 cycle 1, buy):**
-  `engine_v2/plans/thesis_oq_inputs/oq1_order_moment_example.py` / `.txt` — the fill moment is the same under every
-  option (the window gates it); what changes is the TP candidate set. The POI order (3.6-pip zone → 5.6-pip stop)
-  fills at 751 and stops at 753 under every option. The BOS-zone order fills at 761: created at the zone's activation
-  (652) its nearest TP is an M15 sub 2 CTS zone 98 pips away (RR 6.4), never reached → stopped at 897 (−1R); created
-  at the first sd trigger (748) or the window opening (761) the pullback's own counter sub 3 exists and its c2 POI
-  (59 pips, RR 3.8) is the nearest TP → touched at 825 (+3.8R) — by under a pip (peak 0.58105 at 826 vs TP 0.58096),
-  so with the spread the exit (bid) side may not have reached it (OQ-6 / OQ-7 / BP-4). One example, not evidence.
+  not exist yet at an earlier moment (in the example, the pullback's sub 3 cycle 2 POI is confirmed at 12-31 10:45 —
+  after the first sd trigger, 748 = 12-31 02:00, before the window opens, 761 = 12-31 15:00). **Worked example
+  (2026-11-09, CORRECTED 2026-12-06 — S_X1, H1 structure 0 cycle 1, buy):**
+  `engine_v2/plans/thesis_oq_inputs/oq1_order_moment_example.py` / `.txt` (+ `fetch_m15_frame.py` →
+  `m15_candles_S_X1.csv`) — the fill moment is the same under every option (the window gates it); what changes is the
+  TP candidate set. The POI order (3.6-pip zone → 5.6-pip stop) fills at 751 and stops at 753 under every option that
+  trades. The BOS-zone order fills at 761: created at the zone's activation (652) no opposite zone is known above the
+  entry → no RR ≥ 3 target → SKIP; created at the first sd trigger (748) the nearest is sub 3 cycle 2's BOS zone (67
+  pips, RR 4.3), never reached → stopped at 897 (−1R); created at the window opening (761) sub 3 cycle 2's POI is known
+  (59 pips, RR 3.8) → touched at 825 (+3.8R) — by under a pip (peak 0.58105 at 826 vs TP 0.58096), so with the spread
+  the exit (bid) side may not have reached it (OQ-6 / OQ-7 / BP-4). One example, not evidence. **The correction:**
+  the 2026-11-09 version placed an M15 zone by its CSV `start_time` (its base / IC candle — historical), not its
+  `confirmed_idx` (when it became known), a look-ahead: it showed activation −1R (a sub 2 CTS target not yet known) and
+  the first sd trigger +3.8R (the sub 3 POI not yet known). The user decided on that version; the corrected one points
+  the same way, more strongly (only the window opening wins). GOTCHAS "A Zone's `start_time` Is Its Base / IC Candle".
   **Answer (the user, 2026-12-06):** a set-and-forget order is DRAFTED at the zone's activation — visible on the
   charts / logs, updated as zones appear and end (TP candidates, the RR check), each update using only what is known at
   that candle — and LOCKED when the zone's entry window opens, which is also when it is placed (live: sent to OANDA as a
@@ -427,4 +433,6 @@ baseline variant; judged on windows not used to design the rule (BP-8).
   advance and when price is still far from the order price") and §8.2 ("we set the parameters of the trade … far in
   advance") edited — a set-and-forget order is drafted from the zone's activation, locked and placed when its entry
   window opens; H-16 added (the other lock moments as variants). OQ-1's question text: the "a sub zone does not exist
-  yet at the parent's first sd trigger" wording corrected (the example's sub 3 POI appears between 652 and 748).
+  yet at the parent's first sd trigger" wording corrected. The worked example CORRECTED (an M15 zone placed by its
+  `confirmed_idx`, not its `start_time` — a look-ahead in the 2026-11-09 version): activation → SKIP, first sd
+  trigger → −1R, window opening → +3.8R (was −1R / +3.8R / +3.8R); the decision stands.
