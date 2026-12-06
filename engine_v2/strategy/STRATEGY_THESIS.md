@@ -145,7 +145,7 @@ The last key component of our engine that ties everything together is the multi 
 
 Main / parent TF: The parent TF establishes the big picture structure, defining Key Levels (KL) of interest (BOS/CTS) that change the big picture structure or form new cycles when broken. Furthermore, this TF also establishes proximity triggers that initiate subordinate TF MS builds.
 
-Subordinate TF: Despite the name “subordinate”, the Sub TFs is actually the primary TF we operate in for trading. This is why much of our focus on charting has been on the subordinate charts and why we chose to overlay parent chart elements onto sub rather than the other way around. And though we currently have confluence & counter lens separation from a chart visualization perspective, in a live trading scenario, we are able to make decisions across multiple active sub & parent structures simultaneously using our pooled sub structures & lifecycle management systems. With our BOS & POI bounce strategies, it also means that every active POI & BOS zones on both parent & sub TF are potential entry zones at any given time, depending on how price moves (more details to follow).
+Subordinate TF: Despite the name “subordinate”, the Sub TFs is actually the primary TF we operate in for trading. This is why much of our focus on charting has been on the subordinate charts and why we chose to overlay parent chart elements onto sub rather than the other way around. And though we currently have confluence & counter lens separation from a chart visualization perspective, in a live trading scenario, we are able to make decisions across multiple active sub & parent structures simultaneously using our pooled sub structures & lifecycle management systems. With our BOS & POI bounce strategies, it also means that every active POI & BOS zones on both parent & sub TF are potential entry zones at any given time, depending on how price moves (more details to follow). This includes the sub structures that run against the parent's direction (counter-trend trades, usually the pullback into a parent zone): every trade is tagged WITH or AGAINST the parent trend at the moment its order locks, so a backtest reports both. CTS zones are not entry zones (they are take-profit / risky-zone references).
 
 Entry / Active Trade TF: To start with, let’s use 5M, since parent/main and sub are 1H and 15M. It is important to note that the entry / active trade TF must always be of a TF equal to or lower than the sub TF. Like parent and sub, this should be interchangeable down the line if we choose to use different TFs for any of the structures (and also zone bounce strategies). As the name suggests, the purpose of the lowest TF candle data processing is 2 fold:
 
@@ -289,10 +289,29 @@ session later. Closed items are struck through with the answer and date, and the
   first sd trigger, the per-zone mix (parent zones at the first sd trigger, sub zones at their activation) — stay
   switchable variants to backtest against it (reminder 6; H-16). §3's entry-type decision moment ("when proximity is
   triggered") is not changed by this answer — it is settled with zone strength (Part 2d).
-- **OQ-2 Which zones take entries** [Before the baseline]. §8: "every active POI & BOS zones on both parent & sub TF".
+- ~~**OQ-2 Which zones take entries**~~ **CLOSED 2026-12-06 — every active BOS / POI zone, parent and sub, WITH and
+  AGAINST the parent trend, each trade tagged** (the user's pick, "Both, tagged"; §8 edited to match). [Before the
+  baseline]. §8: "every active POI & BOS zones on both parent & sub TF".
   Including the counter-lens subs' zones — structures against the H1 direction, i.e. counter-trend trades — or the
   confluence ones only (§1: "BOS & POI are both confluence with MS zones")? CTS zones are not entry zones (they are TP /
-  risky-zone references) — confirm.
+  risky-zone references) — confirm. **The label (found building the example):** a sub's LENS is not its trend
+  relation — sub 1 sits in the confluence lens CSV (born by sub 0's reversal there) but is a sell structure while H1
+  is a buy (its `relative_dir_segments` = counter). WITH / AGAINST = the zone's side vs the H1 structure direction at
+  the moment the order locks. **Worked example (2026-12-06, S_X1):**
+  `engine_v2/plans/thesis_oq_inputs/oq2_entry_zones_example.py` / `.txt` — all 39 BOS / POI zones (H1 + every M15 sub,
+  de-duplicated across lenses) through the OQ-1 rule (lock at the window opening), the rest illustrative (entry /
+  stop 1 pip outside the inner / outer; window = within 8 p (H1 zone) / 5 p (M15 zone) of the inner, closed only when
+  the zone ends; TP = the nearest opposite zone known at the lock with RR ≥ 3, else skip; one order per zone; M15 mid
+  candles, a candle touching both stop and TP = the stop). AGAINST (M15 subs): 7 windows, 7 filled, 4 TP / 3 stop,
+  +17.1R; WITH H1 zones: 5 windows, 1 skip, 4 filled, 1 TP / 2 stop / 1 open, +2.0R; WITH M15 sub zones: 10 windows,
+  1 skip, 8 filled, 1 TP / 7 stop, −0.6R; 17 zones never got a window. 19 trades in a window holding an H1 reversal
+  (which flatters pullback trades) — not evidence. The against-trend trade's TP is often the parent zone where the
+  with-trend order waits (sub 3 cycle 2 POI sell → TP the H1 buy POI, +8.9R). **Answer (the user, 2026-12-06):** both
+  — every active BOS / POI zone on the parent and the sub TF takes entries, including the sub structures against the
+  parent trend; every trade carries a WITH / AGAINST tag (the zone's side vs the parent structure direction at the
+  lock moment), so the WITH-only view is a filter of the same run (H-17). CTS zones are not entry zones (§1's
+  strategies are BOS / POI / prev-BOS bounces). Consequence: opposite positions can be open together (S_X1: sub 6's
+  buy and sub 7's sell + the H1 sells, Jan 16–19) — OQ-15.
 - **OQ-3 The entry proximity trigger's candles and distances** [Before the baseline]. §8.1: "when the subordinate
   structure moves within proximity" — tested on the sub TF's candles (M15) or the lowest TF's (5M)? One distance per
   zone TF (an H1 zone vs an M15 zone)? "Must be <= thresholds used for sd & opp_sd zones proximity triggers (to avoid
@@ -345,7 +364,10 @@ session later. Closed items are struck through with the answer and date, and the
 - **OQ-15 Overlapping windows and orders** [Focused session; the baseline: allow + log]. Several zones can sit in one
   price area (a sub BOS zone inside an H1 POI; one sub on two lenses), each with its own window — one move could open
   several same-direction trades. Parking-lot item 2 covers repeat entries on ONE zone; overlap across zones /
-  structures is a separate case.
+  structures is a separate case. Since OQ-2 (both trend relations take entries), OPPOSITE-direction positions can be
+  open together too (S_X1: sub 6 cycle 0's buy vs sub 7 cycle 0's sell + the H1 structure 1 sells, Jan 16–19): the
+  in-house model tracks them as separate trades; an OANDA account that does not allow hedging (US accounts: FIFO,
+  positions net per pair) cannot — the live translation decides (reminder 9).
 - **OQ-16 The 5M TF vs the planned M5 lens** [Before Part 3]. Register §D.3 "The M5 layer" was a pooled sub lens
   `H1.main >> M5.counter` (the Part 4 vision's 4th chart). §8's 5M is an entry / active-trade TF with one MS per trade
   and no pooled structures. Is the M5 lens superseded by it?
@@ -383,6 +405,7 @@ baseline variant; judged on windows not used to design the rule (BP-8).
 | H-14 | The retracement shape / angle into a POI predicts the rebound (§5) | Outcome by the measured shape |
 | H-15 | Risk per trade 2–5% (§9) | Not a signal claim: growth and drawdown of the R series at each % (BP-5) |
 | H-16 | Locking a set-and-forget order at its entry window's opening beats locking it earlier (§8.2; OQ-1's answer) | The baseline (lock at the window opening) vs lock at the zone's activation / at the parent cycle's first sd trigger / the per-zone mix — same fills, different TP / RR-skip sets: expectancy, trades skipped by the RR check |
+| H-17 | Trades against the parent trend (sub structures opposite to H1) earn their place (§8; OQ-2's answer) | The baseline's WITH / AGAINST tag: expectancy, win rate and drawdown of each group, and of WITH-only vs both |
 
 ## D. Proposed practices (to confirm — reminder 1: proposed with the reason, adopted only once agreed)
 
@@ -436,3 +459,7 @@ baseline variant; judged on windows not used to design the rule (BP-8).
   yet at the parent's first sd trigger" wording corrected. The worked example CORRECTED (an M15 zone placed by its
   `confirmed_idx`, not its `start_time` — a look-ahead in the 2026-11-09 version): activation → SKIP, first sd
   trigger → −1R, window opening → +3.8R (was −1R / +3.8R / +3.8R); the decision stands.
+- 2026-12-06 — OQ-2 closed (the user: "Both, tagged"): §8 edited — every active BOS / POI zone on the parent and
+  sub TF takes entries, including the sub structures against the parent trend, each trade tagged WITH / AGAINST;
+  CTS zones are not entry zones. H-17 added; OQ-15 gains the opposite-direction positions (hedging vs a FIFO
+  account). Worked example `plans/thesis_oq_inputs/oq2_entry_zones_example.py` / `.txt`.

@@ -1,0 +1,50 @@
+S_X1 entry-zone census: 39 BOS / POI zones that were ever usable (H1 trend: buy until the reversal at H1 902 = 01-09 12:00, then sell)
+
+            zone        in_lens_csv side src kind  risk       known      window   trend                       tp  rr        fill        exit                 outcome     R
+M15 sub 5 c0 BOS confluence+counter sell M15  BOS   7.0 01-08 06:45           -       -                        - NaN           -           -               no window  0.00
+M15 sub 5 c0 POI confluence+counter sell M15  POI   5.5 01-08 06:45           -       -                        - NaN           -           -               no window  0.00
+M15 sub 8 c0 BOS confluence+counter  buy M15  BOS   4.2 01-19 01:45           -       -                        - NaN           -           -               no window  0.00
+M15 sub 8 c0 POI confluence+counter  buy M15  POI   5.0 01-19 01:45           -       -                        - NaN           -           -               no window  0.00
+M15 sub 8 c1 BOS confluence+counter  buy M15  BOS   6.2 01-19 05:15           -       -                        - NaN           -           -               no window  0.00
+M15 sub 8 c1 POI confluence+counter  buy M15  POI   6.0 01-19 05:15           -       -                        - NaN           -           -               no window  0.00
+M15 sub 8 c2 BOS confluence+counter  buy M15  BOS   5.7 01-19 10:45           -       -                        - NaN           -           -               no window  0.00
+M15 sub 8 c2 POI confluence+counter  buy M15  POI   6.0 01-19 10:45           -       -                        - NaN           -           -               no window  0.00
+M15 sub 0 c2 BOS         confluence  buy M15  BOS   7.0 12-03 16:00           -       -                        - NaN           -           -               no window  0.00
+M15 sub 0 c2 POI         confluence  buy M15  POI   4.5 12-03 16:00           -       -                        - NaN           -           -               no window  0.00
+M15 sub 0 c3 BOS         confluence  buy M15  BOS  10.5 12-10 20:15           -       -                        - NaN           -           -               no window  0.00
+M15 sub 0 c3 POI         confluence  buy M15  POI   4.8 12-10 20:15           -       -                        - NaN           -           -               no window  0.00
+M15 sub 1 c2 POI         confluence sell M15  POI   6.4 12-18 03:30           -       -                        - NaN           -           -               no window  0.00
+M15 sub 1 c3 BOS         confluence sell M15  BOS  11.6 12-18 03:45           -       -                        - NaN           -           -               no window  0.00
+M15 sub 2 c0 BOS         confluence  buy M15  BOS   7.4 12-22 15:30           -       -                        - NaN           -           -               no window  0.00
+M15 sub 3 c1 BOS confluence+counter sell M15  BOS   7.8 12-29 09:15           -       -                        - NaN           -           -               no window  0.00
+M15 sub 3 c2 BOS confluence+counter sell M15  BOS   4.6 12-31 02:00           -       -                        - NaN           -           -               no window  0.00
+M15 sub 6 c0 BOS            counter  buy M15  BOS  17.9 01-12 21:45 01-14 01:15 AGAINST     H1 s1 c2 BOS 0.57996 4.0 01-15 13:45 01-19 21:30                      TP  3.99
+M15 sub 6 c0 POI            counter  buy M15  POI   5.0 01-12 21:45 01-13 16:15 AGAINST M15 sub 6 c0 CTS 0.57758 8.8 01-14 01:15 01-15 14:00                    STOP -1.00
+M15 sub 1 c2 BOS         confluence sell M15  BOS   7.6 12-15 03:00 12-15 13:45 AGAINST M15 sub 1 c2 CTS 0.57730 3.8 12-15 14:45 12-16 00:45                      TP  3.84
+M15 sub 1 c4 BOS         confluence sell M15  BOS  10.8 12-19 07:45 12-22 07:15 AGAINST M15 sub 1 c4 CTS 0.57414 3.4 12-22 07:30 12-22 12:00                    STOP -1.00
+M15 sub 1 c4 POI         confluence sell M15  POI   5.4 12-19 07:45 12-22 01:00 AGAINST M15 sub 1 c4 CTS 0.57414 5.5 12-22 03:00 12-22 07:30                    STOP -1.00
+M15 sub 3 c1 POI confluence+counter sell M15  POI   7.1 12-29 12:15 12-30 04:30 AGAINST M15 sub 3 c1 CTS 0.57935 3.3 12-30 05:15 12-30 15:15                      TP  3.34
+M15 sub 3 c2 POI confluence+counter sell M15  POI   4.2 12-31 10:45 01-06 02:45 AGAINST     H1 s0 c1 POI 0.57712 8.9 01-06 07:00 01-06 16:00                      TP  8.90
+    H1 s1 c2 BOS               main sell  H1  BOS  12.9 01-09 12:45 01-19 15:00    WITH M15 sub 8 c2 POI 0.57462 4.1 01-19 21:30        open        open at data end  0.17
+    H1 s1 c2 POI               main sell  H1  POI   8.4 01-13 16:45 01-19 01:15    WITH M15 sub 7 c0 CTS 0.57337 5.2 01-19 05:15 01-19 12:15                    STOP -1.00
+    H1 s0 c0 BOS               main  buy  H1  BOS  12.2 11-21 17:45 11-24 09:15    WITH                        - NaN           -           -      SKIP (no RR>=3 TP)  0.00
+    H1 s0 c1 BOS               main  buy  H1  BOS  15.4 12-24 02:45 12-31 15:00    WITH M15 sub 3 c2 POI 0.58096 3.8 12-31 15:15 01-06 07:00                      TP  3.84
+    H1 s0 c1 POI               main  buy  H1  POI   5.6 12-24 02:45 12-31 02:00    WITH M15 sub 3 c2 BOS 0.58170 8.0 12-31 05:15 12-31 07:00                    STOP -1.00
+M15 sub 4 c0 BOS         confluence  buy M15  BOS   4.4 01-06 02:45 01-08 08:45    WITH M15 sub 5 c0 POI 0.57885 9.8 01-08 09:15 01-08 09:45                    STOP -1.00
+M15 sub 4 c0 POI         confluence  buy M15  POI   5.0 01-07 08:30 01-07 21:15    WITH M15 sub 4 c0 CTS 0.58055 7.7 01-08 00:45 01-08 05:15                    STOP -1.00
+M15 sub 7 c0 BOS         confluence sell M15  BOS   6.8 01-13 16:45 01-19 01:15    WITH M15 sub 7 c0 CTS 0.57337 6.0 01-19 04:30 01-19 10:30                    STOP -1.00
+M15 sub 7 c0 POI         confluence sell M15  POI   7.2 01-13 16:45 01-16 07:45    WITH M15 sub 7 c0 CTS 0.57337 4.3 01-16 10:45 01-19 01:15                    STOP -1.00
+M15 sub 0 c1 BOS         confluence  buy M15  BOS   4.7 12-01 13:00 12-02 10:45    WITH M15 sub 0 c1 CTS 0.57452 8.0           -           - not filled (zone ended)  0.00
+M15 sub 0 c1 POI         confluence  buy M15  POI   5.2 12-01 13:00 12-02 09:45    WITH M15 sub 0 c1 CTS 0.57452 6.4 12-02 10:45 12-03 01:30                      TP  6.44
+M15 sub 0 c4 BOS         confluence  buy M15  BOS   6.5 12-11 14:15 12-12 15:15    WITH M15 sub 0 c4 CTS 0.58267 5.1 12-12 15:45 12-15 02:00                    STOP -1.00
+M15 sub 0 c4 POI         confluence  buy M15  POI   6.5 12-15 01:00 12-15 01:15    WITH                        - NaN           -           -      SKIP (no RR>=3 TP)  0.00
+M15 sub 2 c1 BOS         confluence  buy M15  BOS   7.0 12-24 02:00 12-26 05:15    WITH M15 sub 2 c1 CTS 0.58488 3.3 12-26 07:00 12-26 10:00                    STOP -1.00
+M15 sub 2 c1 POI         confluence  buy M15  POI   4.3 12-24 02:00 12-24 12:45    WITH M15 sub 2 c1 CTS 0.58488 3.9 12-24 18:00 12-26 06:45                    STOP -1.00
+
+Summary (traded = filled):
+             zones  windows  skipped  filled   tp  stop  sum_R
+trend   src                                                   
+-       M15     17        0        0     0.0  0.0   0.0   0.00
+AGAINST M15      7        7        0     7.0  4.0   3.0  17.07
+WITH    H1       5        5        1     4.0  1.0   2.0   2.01
+        M15     10       10        1     8.0  1.0   7.0  -0.56
