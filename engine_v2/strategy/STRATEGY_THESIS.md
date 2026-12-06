@@ -52,7 +52,7 @@ Now when we say a zone is “strong”, what does that mean specifically? In sim
 For KL zones some indicators of strength are:
 1. Base pattern: different base patterns have different strengths (this is similar to how Institutional Patterns have different strengths for IC of POI)
 2. Strength of imbalance after base: will define
-3. Freshness of Zone: price has not previously already retraced close to the zone / broken the zone (non broken zone is one of the few required conditions for entry) 
+3. Freshness of Zone: price has not previously already retraced close to the zone / broken the zone (non broken zone is one of the few required conditions for entry). These are two separate definitions: **unbroken** — a hard entry requirement; a zone is broken when an M15 candle closes strictly beyond its outer edge, and a broken zone takes no new order, its unfilled order is cancelled and its entry window closes for good (§8.2); and **untouched** — price has not retraced close to the zone since it formed, a graded strength factor defined with zone strength (Part 2d). 
 4. Momentum/angle of pullback wave & initial wave that meet and form the BOS: will define
 
 Amongst these, 2-3 also apply to POI zones. What we have already defined in IC search is effectively POI zone’s base pattern strength (since the IC forms the base of the zone). 
@@ -158,7 +158,7 @@ One unique aspect (and somewhat simplification) of the entry / active trade TF i
 The aforementioned entry candle / price confirmation patterns will be built on this TF, which is the reason we’ve delayed discussing those till now. A triggering condition will initiate the search / wait for the confirmation pattern on the lowest TF. We will call this new trigger “zone entry proximity trigger”, or just “entry proximity trigger”. Entry proximity will trigger when the subordinate structure moves within proximity to any active sub and/or parent zones. This trigger opens the “entry window” of a particular zone in question. After the window opens, we start looking for the entry price confirmation candle patterns in the lowest TF for signals to entry. Unlike sd & opp_sd zones proximity triggers, where each trigger is attached to a particular side of the MS cycle and the triggers happen when price approaches the closest zone on each side, entry proximity triggers are attached to a specific zone. This makes it so that every zone has a “potential” entry window, and every zone’s entry window opening is dictated by its own entry proximity trigger. There is no alternating logic, nor any gap threshold rule to allow triggering. Once a window is already open, then additional triggers are meaningless, and only triggers while the window is closed need to be logged and processed. Finally, the thresholds for entry proximity generally must be <= thresholds used for sd & opp_sd zones proximity triggers (to avoid conflicts). The baseline: entry proximity is tested on the sub TF's (M15) candles — a candle's wick (its low for a buy zone, its high for a sell zone) within the zone's own TF proximity distance of the zone's inner: 8 pips for a parent (H1) zone, 5 pips for a sub (M15) zone, i.e. the same distances as the sd & opp_sd proximity triggers of that TF (the maximum the "<=" allows); the window opens at that candle's close. 
 
 ### 8.2 Entry Window
-As the name suggests, entry window defines a particular point in time where we can make an entry for each zone. The window will “open” when entry proximity is triggered. Close will be tbd. Once this window is “closed” or no longer active, we can no longer enter at this particular zone. There may be specific conditions / logic that would reopen a zone’s entry window after it is closed and other logic that would close the entry window permanently and not allow reopening (tbd: from proximity trigger to when price gets to within xx% of sub proximity trigger gap; once zone is broken, window is permanently closed → this relates to Zone freshness we mentioned earlier, etc.) 
+As the name suggests, entry window defines a particular point in time where we can make an entry for each zone. The window will “open” when entry proximity is triggered. Close will be tbd. Once this window is “closed” or no longer active, we can no longer enter at this particular zone. There may be specific conditions / logic that would reopen a zone’s entry window after it is closed and other logic that would close the entry window permanently and not allow reopening (tbd: from proximity trigger to when price gets to within xx% of sub proximity trigger gap; once zone is broken, window is permanently closed → this relates to Zone freshness we mentioned earlier, etc.; broken = an M15 close strictly beyond the zone's outer edge, §3). An "active" zone is one the engine's per-candle zone lifecycle holds active (a KL zone from its confirmation until it ends — next cycle, reversal, same-direction replacement; a POI the same, and also inactive while its imbalance is filled) 
 
 The entry window will work the same for both await confirmation and set & forget trades. For set & forget, the parameters of the trade (entry price, stop loss, take profit, and the RR check) are drafted far in advance — from the moment the zone becomes active, and updated as zones appear and end, each update using only what is known at that candle — and they are locked when the zone's entry window opens; that is also when the order is placed (live: sent to the broker). The trade itself won’t get triggered until the entry window is open. By definition the window will only be open when the price moves within proximity of the zone in question, and so logically, a set & forget trade also would not get triggered without price moving close to the entry price. For trades that await entry price confirmation, we start searching for the entry price confirmation patterns once the entry window is open, and when the pattern is confirmed & window is still open, we set our entry order, looking for short term fill. Once the window is closed permanently, any open unfilled orders attached to a particular zone also gets canceled. If the window is closed but not permanently, any open unfilled order cannot be triggered, but does not get canceled entirely (their fill & entry is in essence simply blocked). 
 
@@ -331,12 +331,29 @@ session later. Closed items are struck through with the answer and date, and the
   allows, the order placed earliest, the engine's existing parameters (`DEFAULT_PROXIMITY_PIPS`) and wick test. The
   other tests (one smaller distance, a close test, 5M candles once Part 2a builds them, a distance scaled to the
   zone's height) are variants (H-18).
-- **OQ-4 "Active", "broken" and "fresh" — three definitions** [Before the baseline]. (a) Does "active zone" mean the
+- ~~**OQ-4 "Active", "broken" and "fresh" — three definitions**~~ **CLOSED 2026-12-06 — active = the engine's
+  lifecycle; broken = an M15 close strictly beyond the outer; fresh = unbroken (hard) + untouched (graded, Part 2d)**
+  (the user's picks, "M15 close beyond outer" + "Agree as proposed"; §3 and §8.2 edited to match; the answer at the end
+  of this entry). [Before the baseline]. (a) Does "active zone" mean the
   engine's per-candle lifecycle (KL status; POI active / inactive after an imbalance fill / ended)? (b) "Broken": a
   close beyond the outer (like the engine's "passed proximity zone" rule: a close strictly beyond the outer edge) or a
   wick, and on which TF's candles? For a BOS zone a break of its outer is a break of the BOS level, i.e. that
   structure's reversal. (c) §3 "Freshness" holds two things: not retraced close to before (a graded strength factor)
-  and not broken (a hard entry requirement) — proposed as two separate definitions.
+  and not broken (a hard entry requirement) — proposed as two separate definitions. **Worked example (2026-12-06,
+  S_X1):** `engine_v2/plans/thesis_oq_inputs/oq4_zone_break_example.py` / `.txt` — for the 39 BOS / POI zones under
+  OQ-1–3's rules, when price first went beyond the outer while the zone was usable: of the 22 zones with a window,
+  NONE broke before its window opened under any test (M15 close / M15 wick / H1 close), so the definition changes no
+  baseline trade (one order per zone, on its first approach). M15 close: 4 between fill and stop (15–30 min before the
+  stop), 5 by the stop candle, 3 after the exit, 9 never, 1 after an unfilled window; M15 wick: 10 between fill and
+  stop, 1 ON the window candle (M15 sub 0 cycle 4 POI, skipped anyway — no RR ≥ 3 target); H1 close (the 5 H1
+  zones): 3 after the exit, 2 never. It matters later: the window's permanent close / an unfilled order's cancel
+  (OQ-5), re-entries on one zone (§10 item 2), quick exits (§8.6). **Answer (the user, 2026-12-06):** (a) active =
+  the engine's per-candle lifecycle (KL: confirmed → next cycle / reversal / same-direction replacement; POI: the same,
+  inactive while its imbalance is filled); (b) broken = an M15 candle CLOSES strictly beyond the zone's outer edge (the
+  operating TF; the engine's "passed proximity zone" form; wicks do not break) — a broken zone takes no new order,
+  its unfilled order is cancelled, its window closes for good; (c) freshness = two definitions: UNBROKEN (hard, = b)
+  and UNTOUCHED since it formed (a graded zone-strength factor, Part 2d). Variants (H-19): a wick break, the zone's
+  own-TF close, a close ≥ x pips beyond, no price break (lifecycle only).
 - **OQ-5 When an entry window closes** [Before the baseline — a minimum]. §8.2 leaves it TBD; the baseline needs at
   least one rule. Proposed minimum: permanently closed when the zone breaks (OQ-4b) or its lifecycle ends; the "within
   xx% of the sub proximity trigger gap" idea and re-opening later. Without a time / distance close, a set-and-forget
@@ -422,6 +439,7 @@ baseline variant; judged on windows not used to design the rule (BP-8).
 | H-16 | Locking a set-and-forget order at its entry window's opening beats locking it earlier (§8.2; OQ-1's answer) | The baseline (lock at the window opening) vs lock at the zone's activation / at the parent cycle's first sd trigger / the per-zone mix — same fills, different TP / RR-skip sets: expectancy, trades skipped by the RR check |
 | H-17 | Trades against the parent trend (sub structures opposite to H1) earn their place (§8; OQ-2's answer) | The baseline's WITH / AGAINST tag: expectancy, win rate and drawdown of each group, and of WITH-only vs both |
 | H-18 | The entry proximity trigger's test barely matters within the "≤" cap, but a too-tight one loses fills (§8.1; OQ-3's answer) | The baseline (M15 wick, 8 / 5 p) vs one smaller distance / a close test / 5M candles (after Part 2a) / a distance scaled to the zone's height: fills missed, lock moments, expectancy |
+| H-19 | Breaking on an M15 close is the right "broken" test (§3 / §8.2; OQ-4's answer) | Matters once windows close / re-entries / quick exits exist: the M15-close break vs a wick break / the zone's own-TF close / a close ≥ x pips beyond / lifecycle only — orders cancelled, re-entries taken, losses avoided vs winners cut |
 
 ## D. Proposed practices (to confirm — reminder 1: proposed with the reason, adopted only once agreed)
 
@@ -482,3 +500,7 @@ baseline variant; judged on windows not used to design the rule (BP-8).
 - 2026-12-06 — OQ-3 closed (the user: "M15 wick, zone TF's distance"): §8.1 edited — entry proximity = an M15
   candle's wick within the zone TF's own proximity distance of its inner (8 p an H1 zone, 5 p an M15 zone); H-18
   added. Worked example `plans/thesis_oq_inputs/oq3_entry_trigger_variants.py` / `.txt`.
+- 2026-12-06 — OQ-4 closed (the user: "M15 close beyond outer" + "Agree as proposed"): §3 freshness split into
+  unbroken (hard; broken = an M15 close strictly beyond the outer) + untouched (graded, Part 2d); §8.2 gains the
+  broken test and the meaning of "active" (the engine's per-candle zone lifecycle); H-19 added. Worked example
+  `plans/thesis_oq_inputs/oq4_zone_break_example.py` / `.txt`.

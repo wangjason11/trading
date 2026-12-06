@@ -1,0 +1,49 @@
+S_X1 — when each BOS / POI zone first went beyond its OUTER while usable, under three 'broken' tests
+
+            zone   trend                 outcome      window        fill        exit                          m15_close                       m15_wick                   h1_close
+    H1 s0 c0 BOS    WITH      SKIP (no RR>=3 TP) 11-24 09:15           -           -                              never                          never                      never
+    H1 s0 c1 BOS    WITH                      TP 12-31 15:00 12-31 15:15 01-06 07:00         01-09 07:00 after the exit     01-09 07:00 after the exit 01-09 07:45 after the exit
+    H1 s1 c2 BOS    WITH        open at data end 01-19 15:00 01-19 21:30        open                              never                          never                      never
+    H1 s0 c1 POI    WITH                    STOP 12-31 02:00 12-31 05:15 12-31 07:00     12-31 07:00 by the stop candle         12-31 06:45 fill..stop 12-31 08:45 after the exit
+    H1 s1 c2 POI    WITH                    STOP 01-19 01:15 01-19 05:15 01-19 12:15     01-19 12:15 by the stop candle         01-19 10:45 fill..stop 01-19 13:45 after the exit
+M15 sub 0 c1 BOS    WITH not filled (zone ended) 12-02 10:45           -           -                              never                          never                          -
+M15 sub 0 c2 BOS       -               no window           -           -           -                              never                          never                          -
+M15 sub 0 c3 BOS       -               no window           -           -           -                              never                          never                          -
+M15 sub 0 c4 BOS    WITH                    STOP 12-12 15:15 12-12 15:45 12-15 02:00     12-15 02:00 by the stop candle         12-12 16:30 fill..stop                          -
+M15 sub 1 c2 BOS AGAINST                      TP 12-15 13:45 12-15 14:45 12-16 00:45                              never                          never                          -
+M15 sub 1 c3 BOS       -               no window           -           -           -                              never                          never                          -
+M15 sub 1 c4 BOS AGAINST                    STOP 12-22 07:15 12-22 07:30 12-22 12:00             12-22 11:45 fill..stop         12-22 11:45 fill..stop                          -
+M15 sub 2 c0 BOS       -               no window           -           -           -                              never                          never                          -
+M15 sub 2 c1 BOS    WITH                    STOP 12-26 05:15 12-26 07:00 12-26 10:00             12-26 09:30 fill..stop         12-26 09:15 fill..stop                          -
+M15 sub 3 c1 BOS       -               no window           -           -           -                              never                          never                          -
+M15 sub 3 c2 BOS       -               no window           -           -           -                              never                          never                          -
+M15 sub 4 c0 BOS    WITH                    STOP 01-08 08:45 01-08 09:15 01-08 09:45         01-09 01:30 after the exit         01-08 09:30 fill..stop                          -
+M15 sub 5 c0 BOS       -               no window           -           -           -                              never                          never                          -
+M15 sub 7 c0 BOS    WITH                    STOP 01-19 01:15 01-19 04:30 01-19 10:30     01-19 10:30 by the stop candle 01-19 10:30 by the stop candle                          -
+M15 sub 8 c0 BOS       -               no window           -           -           -                              never                          never                          -
+M15 sub 8 c1 BOS       -               no window           -           -           -                              never                          never                          -
+M15 sub 8 c2 BOS       -               no window           -           -           -                              never                          never                          -
+M15 sub 0 c1 POI    WITH                      TP 12-02 09:45 12-02 10:45 12-03 01:30                              never                          never                          -
+M15 sub 0 c2 POI       -               no window           -           -           -                              never                          never                          -
+M15 sub 0 c3 POI       -               no window           -           -           -                              never                          never                          -
+M15 sub 0 c4 POI    WITH      SKIP (no RR>=3 TP) 12-15 01:15           -           - 12-15 02:00 after window, unfilled   12-15 01:15 ON window candle                          -
+M15 sub 1 c2 POI       -               no window           -           -           -                              never                          never                          -
+M15 sub 1 c4 POI AGAINST                    STOP 12-22 01:00 12-22 03:00 12-22 07:30             12-22 07:15 fill..stop         12-22 07:15 fill..stop                          -
+M15 sub 2 c1 POI    WITH                    STOP 12-24 12:45 12-24 18:00 12-26 06:45     12-26 06:45 by the stop candle         12-26 06:30 fill..stop                          -
+M15 sub 3 c1 POI AGAINST                      TP 12-30 04:30 12-30 05:15 12-30 15:15                              never                          never                          -
+M15 sub 3 c2 POI AGAINST                      TP 01-06 02:45 01-06 07:00 01-06 16:00                              never                          never                          -
+M15 sub 4 c0 POI    WITH                    STOP 01-07 21:15 01-08 00:45 01-08 05:15             01-08 05:00 fill..stop         01-08 02:15 fill..stop                          -
+M15 sub 5 c0 POI       -               no window           -           -           -                              never                          never                          -
+M15 sub 7 c0 POI    WITH                    STOP 01-16 07:45 01-16 10:45 01-19 01:15         01-19 04:00 after the exit 01-19 01:15 by the stop candle                          -
+M15 sub 8 c0 POI       -               no window           -           -           -                              never                          never                          -
+M15 sub 8 c1 POI       -               no window           -           -           -                              never                          never                          -
+M15 sub 8 c2 POI       -               no window           -           -           -                              never                          never                          -
+M15 sub 6 c0 BOS AGAINST                      TP 01-14 01:15 01-15 13:45 01-19 21:30                              never                          never                          -
+M15 sub 6 c0 POI AGAINST                    STOP 01-13 16:15 01-14 01:15 01-15 14:00                              never         01-15 13:45 fill..stop                          -
+
+Counts (zones with a window):
+  m15_close {'never': 9, 'by the stop candle': 5, 'fill..stop': 4, 'after the exit': 3, 'after window, unfilled': 1}
+  m15_wick  {'fill..stop': 10, 'never': 8, 'by the stop candle': 2, 'after the exit': 1, 'ON window candle': 1}
+  h1_close  {'-': 17, 'after the exit': 3, 'never': 2}
+
+Stopped trades: 12; zone broken by an M15 CLOSE by the stop candle: 9; broken by a close only AFTER the exit: 2; never closed beyond while usable: 1
