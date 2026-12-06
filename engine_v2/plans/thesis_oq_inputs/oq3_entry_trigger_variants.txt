@@ -1,0 +1,37 @@
+S_X1 — the entry proximity trigger varied (M15 candles; distances = H1 zone / M15 zone, in pips)
+
+              variant  windows  skipped  not_filled  filled  tp  stop  open  sum_R  R_with  R_against  lock_moved  tp_changed  outcome_changed
+8 / 5 wick (baseline)       22        2           1      19   6    12     1  18.52    1.45      17.07           0           0                0
+           5 / 5 wick       22        2           1      19   6    12     1  18.52    1.45      17.07           3           1                0
+           3 / 3 wick       21        2           0      19   6    12     1  18.52    1.45      17.07          16           3                1
+           1 / 1 wick       21        2           1      18   5    12     1  12.08   -4.99      17.07          20           4                2
+          8 / 5 close       21        2           0      19   6    12     1  18.52    1.45      17.07          13           4                1
+          3 / 3 close       20        2           0      18   5    12     1   9.62    1.45       8.17          19           5                2
+
+=== 5 / 5 wick: 1 zones whose outcome or TP differ from the baseline
+  H1 s1 c2 POI           WITH    base: win 01-19 01:15 STOP                     R -1.00 | variant: win 01-19 04:15 STOP                     R -1.00  tp M15 sub 8 c0 POI 0.57484
+
+=== 3 / 3 wick: 3 zones whose outcome or TP differ from the baseline
+  H1 s1 c2 POI           WITH    base: win 01-19 01:15 STOP                     R -1.00 | variant: win 01-19 04:45 STOP                     R -1.00  tp M15 sub 8 c0 POI 0.57484
+  M15 sub 0 c1 BOS       WITH    base: win 12-02 10:45 not filled (zone ended)  R  0.00 | variant: win - no window                R  0.00  tp -
+  M15 sub 6 c0 POI       AGAINST base: win 01-13 16:15 STOP                     R -1.00 | variant: win 01-14 01:00 STOP                     R -1.00  tp M15 sub 7 c0 POI 0.57653
+
+=== 1 / 1 wick: 5 zones whose outcome or TP differ from the baseline
+  H1 s1 c2 POI           WITH    base: win 01-19 01:15 STOP                     R -1.00 | variant: win 01-19 05:15 STOP                     R -1.00  tp M15 sub 8 c1 POI 0.57462
+  M15 sub 0 c1 BOS       WITH    base: win 12-02 10:45 not filled (zone ended)  R  0.00 | variant: win - no window                R  0.00  tp -
+  M15 sub 7 c0 BOS       WITH    base: win 01-19 01:15 STOP                     R -1.00 | variant: win 01-19 04:30 STOP                     R -1.00  tp M15 sub 8 c0 POI 0.57484
+  M15 sub 0 c1 POI       WITH    base: win 12-02 09:45 TP                       R  6.44 | variant: win 12-02 10:45 not filled (zone ended)  R  0.00  tp M15 sub 0 c1 CTS 0.57452
+  M15 sub 6 c0 POI       AGAINST base: win 01-13 16:15 STOP                     R -1.00 | variant: win 01-14 01:15 STOP                     R -1.00  tp M15 sub 7 c0 POI 0.57653
+
+=== 8 / 5 close: 4 zones whose outcome or TP differ from the baseline
+  H1 s1 c2 POI           WITH    base: win 01-19 01:15 STOP                     R -1.00 | variant: win 01-19 04:00 STOP                     R -1.00  tp M15 sub 8 c0 POI 0.57484
+  M15 sub 0 c1 BOS       WITH    base: win 12-02 10:45 not filled (zone ended)  R  0.00 | variant: win - no window                R  0.00  tp -
+  M15 sub 7 c0 BOS       WITH    base: win 01-19 01:15 STOP                     R -1.00 | variant: win 01-19 04:15 STOP                     R -1.00  tp M15 sub 8 c0 POI 0.57484
+  M15 sub 6 c0 POI       AGAINST base: win 01-13 16:15 STOP                     R -1.00 | variant: win 01-14 00:00 STOP                     R -1.00  tp M15 sub 7 c0 POI 0.57653
+
+=== 3 / 3 close: 5 zones whose outcome or TP differ from the baseline
+  H1 s1 c2 POI           WITH    base: win 01-19 01:15 STOP                     R -1.00 | variant: win 01-19 04:45 STOP                     R -1.00  tp M15 sub 8 c0 POI 0.57484
+  M15 sub 0 c1 BOS       WITH    base: win 12-02 10:45 not filled (zone ended)  R  0.00 | variant: win - no window                R  0.00  tp -
+  M15 sub 7 c0 BOS       WITH    base: win 01-19 01:15 STOP                     R -1.00 | variant: win 01-19 04:15 STOP                     R -1.00  tp M15 sub 8 c0 POI 0.57484
+  M15 sub 3 c2 POI       AGAINST base: win 01-06 02:45 TP                       R  8.90 | variant: win - no window                R  0.00  tp -
+  M15 sub 6 c0 POI       AGAINST base: win 01-13 16:15 STOP                     R -1.00 | variant: win 01-14 01:15 STOP                     R -1.00  tp M15 sub 7 c0 POI 0.57653

@@ -23,6 +23,8 @@ candle; a zone is known from its `confirmed_idx` (never `start_time` — GOTCHAS
 IC Candle").
 
 Usage (repo root): python engine_v2/plans/thesis_oq_inputs/oq2_entry_zones_example.py <save> <h1 dump json> <m15 csv>
+  [<h1-zone pips> <m15-zone pips> <wick|close>]  (default 8 5 wick; the entry-proximity-trigger variants of
+  oq3_entry_trigger_variants.py; with "close" the window opens on an M15 CLOSE within the distance)
 """
 import ast
 import json
@@ -32,6 +34,7 @@ from pathlib import Path
 import pandas as pd
 
 SAVE, DUMP, M15 = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+H1_PIPS, M15_PIPS, MODE = (float(sys.argv[4]), float(sys.argv[5]), sys.argv[6]) if len(sys.argv) > 4 else (8, 5, "wick")
 RAW = "NZD_USD_H1_2025-11-15_2026-01-20"
 P = RAW + "_sd-1_eps0p0001_rk2-5"
 PIP = 1e-4
@@ -139,14 +142,15 @@ for z in zones:
     if z["kind"] not in ("BOS", "POI") or not z["stretches"]:
         continue
     buy = z["side"] == "buy"
-    d = (8 if z["src"] == "H1" else 5) * PIP
+    d = (H1_PIPS if z["src"] == "H1" else M15_PIPS) * PIP
     entry = z["inner"] + PIP if buy else z["inner"] - PIP
     stop = z["outer"] - PIP if buy else z["outer"] + PIP
     risk = abs(entry - stop) / PIP
     win = None
     for a, b in z["stretches"]:
         for k in range(a + 1, min(b, N - 1) + 1):
-            if (LO[k] <= z["inner"] + d) if buy else (HI[k] >= z["inner"] - d):
+            near_lo, near_hi = (CL[k], CL[k]) if MODE == "close" else (LO[k], HI[k])
+            if (near_lo <= z["inner"] + d) if buy else (near_hi >= z["inner"] - d):
                 win, until = k, b
                 break
         if win is not None:

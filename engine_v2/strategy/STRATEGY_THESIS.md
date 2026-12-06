@@ -155,7 +155,7 @@ Entry / Active Trade TF: To start with, let’s use 5M, since parent/main and su
 One unique aspect (and somewhat simplification) of the entry / active trade TF is that in general we will always only be operating in live / realtime since entry & trade decisions are always made in live / realtime. Thus, retroactive and overwrites generally have no place in this TF. 
 
 ### 8.1 Entry Price Confirmation Patterns (the lowest TF's purpose 1)
-The aforementioned entry candle / price confirmation patterns will be built on this TF, which is the reason we’ve delayed discussing those till now. A triggering condition will initiate the search / wait for the confirmation pattern on the lowest TF. We will call this new trigger “zone entry proximity trigger”, or just “entry proximity trigger”. Entry proximity will trigger when the subordinate structure moves within proximity to any active sub and/or parent zones. This trigger opens the “entry window” of a particular zone in question. After the window opens, we start looking for the entry price confirmation candle patterns in the lowest TF for signals to entry. Unlike sd & opp_sd zones proximity triggers, where each trigger is attached to a particular side of the MS cycle and the triggers happen when price approaches the closest zone on each side, entry proximity triggers are attached to a specific zone. This makes it so that every zone has a “potential” entry window, and every zone’s entry window opening is dictated by its own entry proximity trigger. There is no alternating logic, nor any gap threshold rule to allow triggering. Once a window is already open, then additional triggers are meaningless, and only triggers while the window is closed need to be logged and processed. Finally, the thresholds for entry proximity generally must be <= thresholds used for sd & opp_sd zones proximity triggers (to avoid conflicts). 
+The aforementioned entry candle / price confirmation patterns will be built on this TF, which is the reason we’ve delayed discussing those till now. A triggering condition will initiate the search / wait for the confirmation pattern on the lowest TF. We will call this new trigger “zone entry proximity trigger”, or just “entry proximity trigger”. Entry proximity will trigger when the subordinate structure moves within proximity to any active sub and/or parent zones. This trigger opens the “entry window” of a particular zone in question. After the window opens, we start looking for the entry price confirmation candle patterns in the lowest TF for signals to entry. Unlike sd & opp_sd zones proximity triggers, where each trigger is attached to a particular side of the MS cycle and the triggers happen when price approaches the closest zone on each side, entry proximity triggers are attached to a specific zone. This makes it so that every zone has a “potential” entry window, and every zone’s entry window opening is dictated by its own entry proximity trigger. There is no alternating logic, nor any gap threshold rule to allow triggering. Once a window is already open, then additional triggers are meaningless, and only triggers while the window is closed need to be logged and processed. Finally, the thresholds for entry proximity generally must be <= thresholds used for sd & opp_sd zones proximity triggers (to avoid conflicts). The baseline: entry proximity is tested on the sub TF's (M15) candles — a candle's wick (its low for a buy zone, its high for a sell zone) within the zone's own TF proximity distance of the zone's inner: 8 pips for a parent (H1) zone, 5 pips for a sub (M15) zone, i.e. the same distances as the sd & opp_sd proximity triggers of that TF (the maximum the "<=" allows); the window opens at that candle's close. 
 
 ### 8.2 Entry Window
 As the name suggests, entry window defines a particular point in time where we can make an entry for each zone. The window will “open” when entry proximity is triggered. Close will be tbd. Once this window is “closed” or no longer active, we can no longer enter at this particular zone. There may be specific conditions / logic that would reopen a zone’s entry window after it is closed and other logic that would close the entry window permanently and not allow reopening (tbd: from proximity trigger to when price gets to within xx% of sub proximity trigger gap; once zone is broken, window is permanently closed → this relates to Zone freshness we mentioned earlier, etc.) 
@@ -312,10 +312,25 @@ session later. Closed items are struck through with the answer and date, and the
   lock moment), so the WITH-only view is a filter of the same run (H-17). CTS zones are not entry zones (§1's
   strategies are BOS / POI / prev-BOS bounces). Consequence: opposite positions can be open together (S_X1: sub 6's
   buy and sub 7's sell + the H1 sells, Jan 16–19) — OQ-15.
-- **OQ-3 The entry proximity trigger's candles and distances** [Before the baseline]. §8.1: "when the subordinate
+- ~~**OQ-3 The entry proximity trigger's candles and distances**~~ **CLOSED 2026-12-06 — M15 candles' wick within
+  the zone TF's own proximity distance (8 p an H1 zone, 5 p an M15 zone)** (the user's pick, "M15 wick, zone TF's
+  distance"; §8.1 edited to match). [Before the baseline]. §8.1: "when the subordinate
   structure moves within proximity" — tested on the sub TF's candles (M15) or the lowest TF's (5M)? One distance per
   zone TF (an H1 zone vs an M15 zone)? "Must be <= thresholds used for sd & opp_sd zones proximity triggers (to avoid
-  conflicts)": which conflict, and ≤ which TF's value (8 / 5 / 3 pips)? Wick (high / low) or close?
+  conflicts)": which conflict, and ≤ which TF's value (8 / 5 / 3 pips)? Wick (high / low) or close? **The conflict
+  (Claude's reading, given with the question):** the sd proximity trigger is §3's entry-type decision point (on H1 it
+  also starts the subs) — a zone's entry window should not open before it; the engine's sd / opp_sd triggers test a
+  candle's WICK within the structure TF's distance (`zone_proximity.py`; H1 8 / M15 5 / M5 3 pips), so "≤" caps an
+  H1 zone at 8 and an M15 zone at 5. **Worked example (2026-12-06, S_X1):**
+  `engine_v2/plans/thesis_oq_inputs/oq3_entry_trigger_variants.py` / `.txt` (the OQ-2 census with the trigger
+  varied; `oq2_entry_zones_example.py` takes `<h1 pips> <m15 pips> <wick|close>`): 8/5, 5/5 and 3/3 pips on the
+  wick → identical trades (19 filled, +18.5R; only lock moments / a few TP targets move); 1/1 wick → a +6.4R trade
+  lost (M15 sub 0 cycle 1 POI: the 12-02 10:45 candle both opens the window and dips to the entry — the order exists
+  only after that close, price never returns); 3/3 on the CLOSE → the +8.9R sub 3 cycle 2 POI trade lost (a wick-only
+  touch). **Answer (the user, 2026-12-06):** M15 candles, wick, the zone TF's own distance — the maximum the "≤"
+  allows, the order placed earliest, the engine's existing parameters (`DEFAULT_PROXIMITY_PIPS`) and wick test. The
+  other tests (one smaller distance, a close test, 5M candles once Part 2a builds them, a distance scaled to the
+  zone's height) are variants (H-18).
 - **OQ-4 "Active", "broken" and "fresh" — three definitions** [Before the baseline]. (a) Does "active zone" mean the
   engine's per-candle lifecycle (KL status; POI active / inactive after an imbalance fill / ended)? (b) "Broken": a
   close beyond the outer (like the engine's "passed proximity zone" rule: a close strictly beyond the outer edge) or a
@@ -406,6 +421,7 @@ baseline variant; judged on windows not used to design the rule (BP-8).
 | H-15 | Risk per trade 2–5% (§9) | Not a signal claim: growth and drawdown of the R series at each % (BP-5) |
 | H-16 | Locking a set-and-forget order at its entry window's opening beats locking it earlier (§8.2; OQ-1's answer) | The baseline (lock at the window opening) vs lock at the zone's activation / at the parent cycle's first sd trigger / the per-zone mix — same fills, different TP / RR-skip sets: expectancy, trades skipped by the RR check |
 | H-17 | Trades against the parent trend (sub structures opposite to H1) earn their place (§8; OQ-2's answer) | The baseline's WITH / AGAINST tag: expectancy, win rate and drawdown of each group, and of WITH-only vs both |
+| H-18 | The entry proximity trigger's test barely matters within the "≤" cap, but a too-tight one loses fills (§8.1; OQ-3's answer) | The baseline (M15 wick, 8 / 5 p) vs one smaller distance / a close test / 5M candles (after Part 2a) / a distance scaled to the zone's height: fills missed, lock moments, expectancy |
 
 ## D. Proposed practices (to confirm — reminder 1: proposed with the reason, adopted only once agreed)
 
@@ -463,3 +479,6 @@ baseline variant; judged on windows not used to design the rule (BP-8).
   sub TF takes entries, including the sub structures against the parent trend, each trade tagged WITH / AGAINST;
   CTS zones are not entry zones. H-17 added; OQ-15 gains the opposite-direction positions (hedging vs a FIFO
   account). Worked example `plans/thesis_oq_inputs/oq2_entry_zones_example.py` / `.txt`.
+- 2026-12-06 — OQ-3 closed (the user: "M15 wick, zone TF's distance"): §8.1 edited — entry proximity = an M15
+  candle's wick within the zone TF's own proximity distance of its inner (8 p an H1 zone, 5 p an M15 zone); H-18
+  added. Worked example `plans/thesis_oq_inputs/oq3_entry_trigger_variants.py` / `.txt`.
