@@ -35,7 +35,7 @@ It’s worth mentioning that all orders we create will be limit orders. In some 
 
 1. Await entry price pattern confirmation entry: enter only after we see confirmed entry candle/price pattern. We set a limit order immediately after getting confirmation. The limit price we set will generally be close to / around the close & open of the last candle of the entry price confirmation pattern. We expect these orders to fill fairly soon after setting the order given their close proximity in distance to the current price when the orders are set. Therefore, these are the orders that would somewhat mimic market orders, but still with a limit price.
 
-2. Set and forget entry: these orders do not require any entry price pattern confirmation, and can be set as limit orders far in advance and when price is still far from the order price. For these, we don’t expect immediate fill and would wait for price to approach & trigger. 
+2. Set and forget entry: these orders do not require any entry price pattern confirmation, and can be set as limit orders in advance, before price reaches the order price: drafted from the moment the zone becomes active, then locked and placed when the zone's entry window opens (§8.2). For these, we don’t expect immediate fill and would wait for price to approach & trigger. 
 
 Next we will cover the indicators that will help us make decisions & considerations for entry. Many of the indicators are not hard requirements for entering a trade. They are meant to be additive and provide higher confidence for entry and indicate opportunities where price is more likely to move in the direction than others. 
 
@@ -160,7 +160,7 @@ The aforementioned entry candle / price confirmation patterns will be built on t
 ### 8.2 Entry Window
 As the name suggests, entry window defines a particular point in time where we can make an entry for each zone. The window will “open” when entry proximity is triggered. Close will be tbd. Once this window is “closed” or no longer active, we can no longer enter at this particular zone. There may be specific conditions / logic that would reopen a zone’s entry window after it is closed and other logic that would close the entry window permanently and not allow reopening (tbd: from proximity trigger to when price gets to within xx% of sub proximity trigger gap; once zone is broken, window is permanently closed → this relates to Zone freshness we mentioned earlier, etc.) 
 
-The entry window will work the same for both await confirmation and set & forget trades. So although for set & forget, we set the parameters of the trade (entry price, stop loss, take profit) far in advance, the trade itself won’t get triggered until the entry window is open. By definition the window will only be open when the price moves within proximity of the zone in question, and so logically, a set & forget trade also would not get triggered without price moving close to the entry price. For trades that await entry price confirmation, we start searching for the entry price confirmation patterns once the entry window is open, and when the pattern is confirmed & window is still open, we set our entry order, looking for short term fill. Once the window is closed permanently, any open unfilled orders attached to a particular zone also gets canceled. If the window is closed but not permanently, any open unfilled order cannot be triggered, but does not get canceled entirely (their fill & entry is in essence simply blocked). 
+The entry window will work the same for both await confirmation and set & forget trades. For set & forget, the parameters of the trade (entry price, stop loss, take profit, and the RR check) are drafted far in advance — from the moment the zone becomes active, and updated as zones appear and end, each update using only what is known at that candle — and they are locked when the zone's entry window opens; that is also when the order is placed (live: sent to the broker). The trade itself won’t get triggered until the entry window is open. By definition the window will only be open when the price moves within proximity of the zone in question, and so logically, a set & forget trade also would not get triggered without price moving close to the entry price. For trades that await entry price confirmation, we start searching for the entry price confirmation patterns once the entry window is open, and when the pattern is confirmed & window is still open, we set our entry order, looking for short term fill. Once the window is closed permanently, any open unfilled orders attached to a particular zone also gets canceled. If the window is closed but not permanently, any open unfilled order cannot be triggered, but does not get canceled entirely (their fill & entry is in essence simply blocked). 
 
 ### 8.3 Active Trade MS (the lowest TF's purpose 2)
 A unique thing about the lowest TF data processing is that at the point where entry proximity is triggered, we are not actually starting a new MS run yet. All the entry proximity trigger does is open the entry window and begin the search / wait for entry price confirmation pattern. A new MS run does not begin until we have entered a trade (entry filled). The actual trade entry (fill) would be what triggers each new MS on the lowest TF, and every active trade would have its own lowest TF MS. Thus we will name this new MS the Active Trade MS. The active trade MS will follow a similar flow to our other MS after trigger. Once we enter a trade (the trigger), we will first run a probe on the lowest TF, with an initial starting_idx equal to the idx where we entered the trade (order filled), and the direction equal to the direction of the active trade. The finalized probe will then produce the final starting_idx. 
@@ -257,13 +257,16 @@ More will probably be added later on.
 **[Before the baseline]** = needed before the first set-and-forget BOS / POI bounce build. **[Focused session]** = its own
 session later. Closed items are struck through with the answer and date, and the thesis text above is edited to match.
 
-- **OQ-1 When a set-and-forget order is created vs when it can fill** [Before the baseline]. §3: the entry-type
+- ~~**OQ-1 When a set-and-forget order is created vs when it can fill**~~ **CLOSED 2026-12-06 — draft at the zone's
+  activation, lock at its entry window's opening** (the user's pick, "Draft early, lock at window"; the answer and its
+  consequences at the end of this entry; §2 item 2 and §8.2 edited to match). [Before the baseline]. §3: the entry-type
   decision is taken "when proximity is triggered" — the cycle's first sd proximity trigger (an H1, per-cycle,
   alternating trigger). §8.2: the order's parameters are set "far in advance", and it fills only while the zone's
   entry window is open (the per-zone entry proximity trigger). Which moment creates the order and computes its entry /
   stop / TP / RR — the zone's activation, the parent cycle's first sd trigger, or the window's opening? It matters: the
-  TP candidates and the RR check use what is known at that moment, and a sub zone does not exist yet at the parent's
-  first sd trigger (the subs start from it). **Worked example (2026-11-09, S_X1, H1 structure 0 cycle 1, buy):**
+  TP candidates and the RR check use what is known at that moment, and a sub zone that forms later in the pullback does
+  not exist yet at an earlier moment (in the example, the pullback's counter sub 3 cycle 2 POI appears between the
+  zone's activation, 652, and the first sd trigger, 748). **Worked example (2026-11-09, S_X1, H1 structure 0 cycle 1, buy):**
   `engine_v2/plans/thesis_oq_inputs/oq1_order_moment_example.py` / `.txt` — the fill moment is the same under every
   option (the window gates it); what changes is the TP candidate set. The POI order (3.6-pip zone → 5.6-pip stop)
   fills at 751 and stops at 753 under every option. The BOS-zone order fills at 761: created at the zone's activation
@@ -271,6 +274,15 @@ session later. Closed items are struck through with the answer and date, and the
   at the first sd trigger (748) or the window opening (761) the pullback's own counter sub 3 exists and its c2 POI
   (59 pips, RR 3.8) is the nearest TP → touched at 825 (+3.8R) — by under a pip (peak 0.58105 at 826 vs TP 0.58096),
   so with the spread the exit (bid) side may not have reached it (OQ-6 / OQ-7 / BP-4). One example, not evidence.
+  **Answer (the user, 2026-12-06):** a set-and-forget order is DRAFTED at the zone's activation — visible on the
+  charts / logs, updated as zones appear and end (TP candidates, the RR check), each update using only what is known at
+  that candle — and LOCKED when the zone's entry window opens, which is also when it is placed (live: sent to OANDA as a
+  limit order; a resting broker order fills on any touch, so "fills only while the window is open" = placed at the
+  opening, cancelled at a permanent close; a temporary close = cancel + re-place, OQ-5). The trades = "lock at the
+  window opening"; the draft is display-only. The other moments — lock at the zone's activation, at the parent cycle's
+  first sd trigger, the per-zone mix (parent zones at the first sd trigger, sub zones at their activation) — stay
+  switchable variants to backtest against it (reminder 6; H-16). §3's entry-type decision moment ("when proximity is
+  triggered") is not changed by this answer — it is settled with zone strength (Part 2d).
 - **OQ-2 Which zones take entries** [Before the baseline]. §8: "every active POI & BOS zones on both parent & sub TF".
   Including the counter-lens subs' zones — structures against the H1 direction, i.e. counter-trend trades — or the
   confluence ones only (§1: "BOS & POI are both confluence with MS zones")? CTS zones are not entry zones (they are TP /
@@ -364,6 +376,7 @@ baseline variant; judged on windows not used to design the rule (BP-8).
 | H-13 | Parent-TF zones are better TP references than sub zones (§6.2, "tbd") | TP hit rate and expectancy by TP source |
 | H-14 | The retracement shape / angle into a POI predicts the rebound (§5) | Outcome by the measured shape |
 | H-15 | Risk per trade 2–5% (§9) | Not a signal claim: growth and drawdown of the R series at each % (BP-5) |
+| H-16 | Locking a set-and-forget order at its entry window's opening beats locking it earlier (§8.2; OQ-1's answer) | The baseline (lock at the window opening) vs lock at the zone's activation / at the parent cycle's first sd trigger / the per-zone mix — same fills, different TP / RR-skip sets: expectancy, trades skipped by the RR check |
 
 ## D. Proposed practices (to confirm — reminder 1: proposed with the reason, adopted only once agreed)
 
@@ -410,3 +423,8 @@ baseline variant; judged on windows not used to design the rule (BP-8).
 
 - 2026-11-09 — v1: the user's paste (`inputs/thesis_20261109_original.md`), headings numbered §1–§10, the body text
   unedited; appendices A–E added by Claude.
+- 2026-12-06 — OQ-1 closed (the user: "Draft early, lock at window"): §2 item 2 ("can be set as limit orders far in
+  advance and when price is still far from the order price") and §8.2 ("we set the parameters of the trade … far in
+  advance") edited — a set-and-forget order is drafted from the zone's activation, locked and placed when its entry
+  window opens; H-16 added (the other lock moments as variants). OQ-1's question text: the "a sub zone does not exist
+  yet at the parent's first sd trigger" wording corrected (the example's sub 3 POI appears between 652 and 748).
