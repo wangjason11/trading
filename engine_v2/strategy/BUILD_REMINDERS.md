@@ -133,6 +133,40 @@ measured in pips and in R (multiples of the trade's initial risk) until sizing i
 done as its own plan with its own `/compare` before the trade work continues on it (never folded into a trade
 landing).
 
+## Addendum 2026-12-19 — show, don't tell (the user, verbatim)
+
+Said while revisiting the first baseline question:
+
+> "I've come to realize the importance and the need for the integrated visualization system / engine that mimics live
+> trading scenarios & environment as we now build and validate our strategy engines. Your worked examples, and all
+> examples you've provided thus far in the past to demonstrate the build, ask for clarification, and make decisions on
+> the specs have been done more through "telling" rather than "showing". Specifically, you would point to the specific
+> idx & describe the scenarios to verify certain patterns and questions based on the chart outputs. I would then
+> proceed to review the charts on your specific examples then provide feedback, inputs, changes, and fixes. I've come
+> to realize that this workflow may not be optimized and become a bottleneck in the upcoming phases of our build where
+> we may dig into a large number of different scenarios and edge cases to ensure that the strategy is implemented
+> correctly. Going forward, my preference would be that: Rather you telling me from the data idxs and areas of the
+> charts to review for specific examples and instances, Instead you "show" me what would happen the way you have been
+> describing it as if we were in a live trading environment as each tick data becomes available and chart elements
+> interact. Now that I've provided my overall strategy with the thesis doc, I think in order for me to fully build,
+> validate, and evaluate the strategies along with their intricate nuances, I need this more advanced visualization
+> system / engine that mimics the live trading environment to accompany me in the build. As we move through each TF
+> unit, whenever price data becomes available at each tick, the new candle information, patterns, market structures &
+> elements should be calculated, appear, become active or live, and end or become inactive in real time at the passing
+> of each TF unit of the TF window / chart we are viewing and operating in. In my mind, this should look maybe like
+> something similar to TradingView where depending on the TF we are operating in, each new candle can / would appear as
+> the time unit passes based on the TF we are in. The various structure & elements logic would run in sync as well:,
+> e.g. pattern recognition & confirmation, market structure, zone triggers & activation, etc. As we implement the
+> strategy, each time we come across an example, it would be much easier for me if I can "see" visually what would
+> happen in real time to help me determine whether I'm answering specific questions correctly, whether the right logic
+> is being implement, and the correct build decisions are being made. I think this is essential before we traverse
+> across the thesis doc and make build decisions and answer baseline questions."
+
+*Applied as:* every example from here on is SHOWN as it would unfold live — candle by candle, each element appearing,
+activating and ending at the moment the engine knows it — not described by candle index. The replay viewer that does
+this is built before the baseline questions continue (its plan: SYLLABUS Week 9 Part 2 once agreed). A table of
+numbers may accompany a replay; it no longer replaces one.
+
 ## The living strategy thesis (the user, 2026-11-09)
 
 > "Let's ensure we maintain a living & updated copy of this that is always updated and can be referenced by the

@@ -116,7 +116,7 @@ When it comes to set & forget trades, the entry price will be typically set clos
 
 Setting the optimal stop loss & take profit are much more complex decisions to make with widespread downstream impact. The optimizations that we could do around here are numerous to say the least. As previously mentioned, entry decisions are not generally tied to many required conditions. Most times, we judge based on whether we have high confidence or not. However, one required condition for entry for all of our strategies is that the initial risk/reward ratio must be ≥ 1:x (hence why stop loss and take profit are always require for orders). For now the x will be set to 3, meaning for every trade our distance from entry to take profit must be at least 3 times the distance from our entry to stop loss. Below will be general reference points & guidelines for setting stop loss and take profit. Each trade will be a case by case scenario, and may require some discretionary judgement. But regardless, those references should generally be followed. If in order to fulfill the required risk rewards ratio, our stop loss & take profit would deviate too far from acceptable general reference point(s), OR to put another way, if reasonable stop loss & take profits based on references cannot meet the 1:3 ratio, then we will skip the entry (even if other indicators give us high confidence). This is a crucial condition that ensures we maintain a certain level of profitability, and enables us to be more lenient on accuracy to allow for more trades. Of course, in the long run, this parameter can be adjusted when we optimize our engine. 
 
-Take profit will typically be simpler to define. The general guidance for take profit candidates are around areas of past and/or active zones of the opposite direction of the entry. We can choose from the closest (by price distance) such current/past zones (lowest take profit distance) down to further & more historical zones (higher take profit distance). Both sub and parent zones can be used as general take profit regions (but parent TF may be more preferable, tbd). Lastly, the way we set take profit will be the same for both set & forget and await confirmation orders. We will dive into the specifics in more detail and where we would also add discretionary components. 
+Take profit will typically be simpler to define. The general guidance for take profit candidates are around areas of past and/or active zones of the opposite direction of the entry. We can choose from the closest (by price distance) such current/past zones (lowest take profit distance) down to further & more historical zones (higher take profit distance). Both sub and parent zones can be used as general take profit regions (but parent TF may be more preferable, tbd). The take profit reference zone of an order must be of the same or a higher TF than the zone the order is made on: an order on a parent (H1) zone takes a parent-TF reference zone; an order on a sub (M15) zone takes a sub- or parent-TF one. The full stop loss & take profit logic is still to be specified (Appendix B, "The stop-loss / take-profit spec"). Lastly, the way we set take profit will be the same for both set & forget and await confirmation orders. We will dive into the specifics in more detail and where we would also add discretionary components. 
 
 Setting the stop loss will generally be more rigorous and important than the take profit. A large stop loss distance means higher risk and higher take profit required to enter a trade (to meet the 3:1 risk-reward ratio). A small stop loss distance means stop loss could be easily triggered. 
 
@@ -256,6 +256,15 @@ More will probably be added later on.
 
 **[Before the baseline]** = needed before the first set-and-forget BOS / POI bounce build. **[Focused session]** = its own
 session later. Closed items are struck through with the answer and date, and the thesis text above is edited to match.
+
+> **RE-OPENED 2026-12-19 — OQ-1…OQ-4's answers are PROVISIONAL.** The user, revisiting them (2026-12-11 → 19): some
+> answers were given "without giving them too much thought"; and every worked example so far let an order on an H1
+> zone take an M15 sub zone as its TP — invalid under the user's TP rule (a TP reference zone is of the same or a
+> higher TF than the order's zone, §6.2), so "this is not an example that I can evaluate your baseline question off
+> of". The stop-loss / take-profit spec (OQ-19) comes first, and the user asked to SEE each example play out candle by
+> candle rather than read candle indices ("show, don't tell" — `BUILD_REMINDERS.md` addendum 2026-12-19): the baseline
+> questions resume in the replay viewer. The answers and their thesis edits stay in place, marked provisional, until
+> each is re-asked; OQ-5 (asked 2026-12-06, session ended before the answer) and OQ-6 wait as well.
 
 - ~~**OQ-1 When a set-and-forget order is created vs when it can fill**~~ **CLOSED 2026-12-06 — draft at the zone's
   activation, lock at its entry window's opening** (the user's pick, "Draft early, lock at window"; the answer and its
@@ -412,6 +421,12 @@ session later. Closed items are struck through with the answer and date, and the
 - **OQ-18 Document structure** [Housekeeping]. §7 lists the three in-trade decisions; their detail sits in §8.4–§8.6
   under the multi-TF heading. Proposed (on your OK): move §8.4–§8.6 under §7, and fix the typos (§8.5 "existing ⅓" →
   "exiting ⅓", "around around"; §9 "take price targets"; §10 "entires"; §8.3.1 "The lifecycle start_idx of is").
+- **OQ-19 The stop-loss / take-profit spec** [Before the baseline — added by the user 2026-12-19]. The user: "I have
+  not specified the exact details of the stop loss & take profit logic yet. That needs to be finalized in of itself.
+  Those specs will include aspects such as for orders that are made on specific zones, the TP of that order should be
+  using a reference zone that is of the same or higher TF." The TF rule is recorded in §6.2; the rest of the spec
+  (which reference zones, past vs active, the edge of the zone used, the stop's buffer and the zone-size adjustment,
+  how stop and TP trade off against the RR ≥ 3 rule) is the user's to give — OQ-7 and OQ-13 fold into it.
 
 ## C. Hypotheses to test (each thesis claim, with its measurement)
 
@@ -504,3 +519,7 @@ baseline variant; judged on windows not used to design the rule (BP-8).
   unbroken (hard; broken = an M15 close strictly beyond the outer) + untouched (graded, Part 2d); §8.2 gains the
   broken test and the meaning of "active" (the engine's per-candle zone lifecycle); H-19 added. Worked example
   `plans/thesis_oq_inputs/oq4_zone_break_example.py` / `.txt`.
+- 2026-12-19 — the user's TP rule added to §6.2 (a TP reference zone is of the same or a higher TF than the
+  order's zone); OQ-19 "The stop-loss / take-profit spec" added [Before the baseline]; OQ-1…OQ-4 RE-OPENED as
+  provisional (their examples used lower-TF TPs for H1 zone orders; the user wants each example shown in a replay
+  viewer — `BUILD_REMINDERS.md` addendum 2026-12-19).
