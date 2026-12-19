@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Replay viewer (prototype) — PLAN_Y</title>
+<!-- PLAN_Y stage 1: the live-style replay viewer prototype. Charting: TradingView Lightweight Charts(TM) 5.4.0
+     (Apache-2.0, https://www.tradingview.com/ — vendored in engine_v2/replay_viewer/vendor/ with its LICENSE); the
+     chart's attribution logo links to tradingview.com. The tape is inlined below by export_tape.py. -->
+<style>
+  html, body { margin: 0; height: 100%; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; color: #222; }
+  body { display: flex; flex-direction: column; }
+  #bar { display: flex; gap: 6px 10px; align-items: center; padding: 6px 8px; border-bottom: 1px solid #ddd;
+         flex-wrap: wrap; background: #fafafa; }
+  #bar .grp { display: flex; gap: 4px; align-items: center; }
+  #bar button { min-width: 30px; padding: 2px 6px; cursor: pointer; }
+  #clock { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: #eef3ff; padding: 2px 6px;
+           border-radius: 3px; }
+  #main { flex: 1; display: flex; min-height: 0; }
+  #chart { flex: 1; position: relative; min-width: 0; }
+  #side { width: 360px; border-left: 1px solid #ddd; overflow: auto; padding: 6px 8px; font-size: 12px; }
+  #side h4 { margin: 6px 0 3px; font-size: 12px; }
+  #side .row { padding: 1px 0; border-bottom: 1px dotted #eee; }
+  #side .t { color: #777; font-family: ui-monospace, Consolas, monospace; }
+  #hover { position: absolute; left: 8px; top: 8px; z-index: 5; background: rgba(255, 255, 255, .94);
+           border: 1px solid #bbb; padding: 4px 6px; font-size: 12px; pointer-events: none; max-width: 460px;
+           display: none; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+  #hover .z { margin-bottom: 3px; }
+  .sw { display: inline-block; width: 10px; height: 10px; border: 1px solid #888; vertical-align: -1px; }
+  .muted { color: #888; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <span class="grp">Chart TF <select id="tf"><option>M15</option><option>H1</option></select></span>
+  <span class="grp">Step by <select id="unit"><option value="tf">the chart TF</option><option value="m15">M15 (forming H1)</option></select></span>
+  <span class="grp">
+    <button id="b0" title="Back to the start">&#x23EE;</button>
+    <button id="bback" title="Step back (Left arrow)">&#x25C0;</button>
+    <button id="bplay" title="Play / pause (Space)">&#x25B6;</button>
+    <button id="bfwd" title="Step forward (Right arrow)">&#x25B6;|</button>
+  </span>
+  <span class="grp">Speed <select id="speed"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option><option>32</option></select>/s</span>
+  <span class="grp">Jump <input id="jump" size="30" placeholder="2025-12-31 02:00 · m15:2992 · h1:748"><button id="bjump">Go</button></span>
+  <span class="grp">
+    <label><input type="checkbox" id="tH1" checked>H1 layer</label>
+    <label><input type="checkbox" id="tM15" checked>M15 sub layer</label>
+    <label><input type="checkbox" id="tCTS" checked>CTS zones</label>
+    <label><input type="checkbox" id="tEnded">ended zones</label>
+    <label><input type="checkbox" id="tEv" checked>events</label>
+    <label><input type="checkbox" id="tFollow" checked>follow</label>
+  </span>
+  <span id="clock"></span>
+</div>
+<div id="main">
+  <div id="chart"><div id="hover"></div></div>
+  <div id="side">
+    <h4>What changed this step</h4><div id="changes"></div>
+    <h4>Zones live now</h4><div id="live"></div>
+    <h4>About</h4><div id="about" class="muted"></div>
+  </div>
+</div>
+<script>/*__LWC__*/</script>
+<script>
+"use strict";
+const T = /*__TAPE__*/null;
+const L = LightweightCharts;
+const $ = id => document.getElementById(id);
+const M = T.m15, H = T.h1, N = M.length, HOUR = T.hour_of, CLOSES = T.closes_hour;
+const ZONES = T.elements.filter(e => e.type === "zone");
+const EVENTS = T.elements.filter(e => e.type === "event");
+const hourFirst = {};
+for (let i = 0; i < N; i++) if (!(HOUR[i] in hourFirst)) hourFirst[HOUR[i]] = i;
+
+const pad = n => String(n).padStart(2, "0");
+function fmt(t) { const d = new Date(t * 1000);
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; }
+const closeTime = kk => M[kk][0] + 900;            // an M15 candle closes 15 min after it opens
+const px = p => p.toFixed(5);
+
+let k = Math.min(T.meta.start_k, N - 1), tf = "M15", cur = [], curT = [], timer = null, rects = [];
+
+const chart = L.createChart($("chart"), {
+  autoSize: true,
+  layout: { background: { color: "#ffffff" }, textColor: "#222", attributionLogo: true },
+  grid: { vertLines: { color: "#f2f2f2" }, horzLines: { color: "#f2f2f2" } },
+  timeScale: { timeVisible: true, secondsVisible: false, rightOffset: 10 },
+  crosshair: { mode: L.CrosshairMode.Normal },
+  localization: { timeFormatter: t => fmt(t) + " UTC" },
+});
+const series = chart.addSeries(L.CandlestickSeries, {
+  upColor: "#26a69a", downColor: "#ef5350", borderVisible: false, wickUpColor: "#26a69a", wickDownColor: "#ef5350",
+  priceFormat: { type: "price", precision: 5, minMove: 0.00001 },
+});
+const markers = L.createSeriesMarkers(series, []);
+
+// ---------------- bars as of the clock ----------------
+const bar = b => ({ time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] });
+function h1BarAt(kk) {            // the H1 candle of kk's hour as of clock kk: the engine's H1 candle once the hour closes
+  const j = HOUR[kk];
+  if (CLOSES[kk]) return bar(H[j]);
+  const f = hourFirst[j]; let hi = -Infinity, lo = Infinity;
+  for (let i = f; i <= kk; i++) { hi = Math.max(hi, M[i][2]); lo = Math.min(lo, M[i][3]); }
+  return { time: H[j][0], open: M[f][1], high: hi, low: lo, close: M[kk][4] };
+}
+function viewBars(kk) {
+  if (tf === "M15") return M.slice(0, kk + 1).map(bar);
+  const out = H.slice(0, HOUR[kk]).map(bar); out.push(h1BarAt(kk)); return out;
+}
+function idxOf(t) {                // the view bar holding time t (floor); -1 before the first bar
+  let lo = 0, hi = curT.length - 1, r = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (curT[m] <= t) { r = m; lo = m + 1; } else hi = m - 1; }
+  return r;
+}
+const xOfIdx = i => chart.timeScale().logicalToCoordinate(i);   // whole bars only: a fractional logical maps to 0
+function barSpacing() { const a = xOfIdx(cur.length - 1), b = xOfIdx(cur.length - 2); return a !== null && b !== null ? a - b : 6; }
+const xLeft = i => { const x = xOfIdx(i); return x === null ? null : x - barSpacing() / 2; };
+const xRightEdge = i => { const x = xOfIdx(i); return x === null ? null : x + barSpacing() / 2; };
+
+// ---------------- element state as of the clock ----------------
+function shown(e) {
+  if (e.layer === "H1" && !$("tH1").checked) return false;
+  if (e.layer === "M15" && !$("tM15").checked) return false;
+  if (e.type === "zone" && e.kind === "CTS" && !$("tCTS").checked) return false;
+  return true;
+}
+function zoneState(z, kk) {
+  if (z.known_k > kk) return null;
+  const ended = z.end_k !== null && z.end_k <= kk;
+  let active = false;
+  for (const s of z.active) if (s[0] <= kk && (s[1] === null || kk < s[1])) active = true;
+  return { ended, active: active && !ended, steps: z.steps.filter(s => s[0] <= kk) };
+}
+function innerOuter(z, top, bottom) { return z.side === "buy" ? [top, bottom] : [bottom, top]; }
+
+// ---------------- the zone boxes (a series primitive) ----------------
+function drawZones(ctx) {
+  rects = [];
+  const lastIdx = cur.length - 1;
+  const order = ZONES.filter(z => shown(z)).sort((a, b) => (a.kind === "POI") - (b.kind === "POI") || (a.layer === "M15") - (b.layer === "M15"));
+  for (const z of order) {
+    const st = zoneState(z, k);
+    if (!st || (st.ended && !$("tEnded").checked)) continue;
+    const sty = T.style[(z.kind === "POI" ? "poi" : "kl") + "." + z.side];
+    const xRight = st.ended ? xRightEdge(idxOf(M[z.end_k][0])) : xRightEdge(lastIdx);
+    const firstRect = rects.length;
+    for (let i = 0; i < st.steps.length; i++) {
+      const s = st.steps[i];
+      const tFrom = i === 0 ? z.left_time : s[1];
+      const x0 = xLeft(idxOf(tFrom));
+      const x1 = i + 1 < st.steps.length ? xLeft(idxOf(st.steps[i + 1][1])) : xRight;
+      const y0 = series.priceToCoordinate(s[2]), y1 = series.priceToCoordinate(s[3]);
+      if (x0 === null || x1 === null || y0 === null || y1 === null || x1 <= x0) continue;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = st.active ? sty.active : sty.inactive;
+      if (z.layer === "H1") ctx.globalAlpha = 0.75;
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = sty.line;
+      ctx.lineWidth = z.layer === "H1" ? 2 : 1;
+      ctx.setLineDash(st.ended ? [5, 4] : (st.active ? [] : [2, 3]));
+      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+      // the inner edge, heavier
+      const [inner] = innerOuter(z, s[2], s[3]);
+      const yi = series.priceToCoordinate(inner);
+      ctx.setLineDash([]); ctx.lineWidth = z.layer === "H1" ? 3 : 2;
+      ctx.beginPath(); ctx.moveTo(x0, yi); ctx.lineTo(x1, yi); ctx.stroke();
+      rects.push({ z, st, s, x0, x1, ya: Math.min(y0, y1), yb: Math.max(y0, y1) });
+    }
+    const first = rects.length > firstRect ? rects[firstRect] : null;
+    // the label at the zone's left edge; a LIVE zone whose left edge is off-screen keeps it pinned to the left
+    // border, an ended one does not (and a zone entirely off-screen gets none)
+    if (first && rects[rects.length - 1].x1 > 0) {
+      const x0 = xLeft(idxOf(z.left_time));
+      if (x0 !== null && (x0 >= 0 || !st.ended)) {
+        ctx.font = z.layer === "H1" ? "bold 11px system-ui, sans-serif" : "10px system-ui, sans-serif";
+        ctx.fillStyle = "#333"; ctx.setLineDash([]);
+        ctx.fillText(z.label, Math.max(x0 + 3, 3), first.ya - 3);
+      }
+    }
+  }
+}
+class ZonePrimitive {
+  constructor() { this._views = [{ zOrder: () => "bottom",
+    renderer: () => ({ draw: target => target.useMediaCoordinateSpace(({ context }) => drawZones(context)) }) }]; }
+  attached(p) { this._req = p.requestUpdate; }
+  detached() {}
+  updateAllViews() {}
+  paneViews() { return this._views; }
+  update() { if (this._req) this._req(); }
+}
+const zp = new ZonePrimitive();
+series.attachPrimitive(zp);
+
+// ---------------- event markers ----------------
+function markerTime(e) {          // drawn at the candle it happened on (an H1 event: on M15, its hour's last candle)
+  if (tf === "M15") return e.layer === "M15" ? e.time : M[e.moment_k][0];
+  return H[HOUR[e.moment_k]][0];
+}
+function updateMarkers() {
+  if (!$("tEv").checked) { markers.setMarkers([]); return; }
+  const ms = EVENTS.filter(e => e.known_k <= k && shown(e)).map(e => ({
+    time: markerTime(e), position: "atPriceMiddle", price: e.price, shape: "circle",
+    color: e.layer === "H1" ? "#000" : (e.ev === "BOS_CONFIRMED" ? "#1f4fbf" : "#6a6a6a"),
+    size: e.layer === "H1" ? 1.4 : 0.9,
+    text: (e.layer === "M15" ? e.owner.replace("M15 sub ", "s") + " " : "H1 ") + e.text,
+  }));
+  ms.sort((a, b) => a.time - b.time);
+  markers.setMarkers(ms);
+}
+
+// ---------------- side panels ----------------
+function changesIn(lo, hi) {     // what became known / changed in clock steps (lo, hi]
+  const out = [];
+  const inR = x => x !== null && x > lo && x <= hi;
+  for (const z of ZONES) {
+    if (!shown(z)) continue;
+    if (inR(z.known_k)) out.push([z.known_k, `<b>+ ${z.label}</b> ${z.side} — known (${zoneState(z, z.known_k).active ? "active" : "inactive"})`]);
+    z.steps.forEach((s, i) => { if (i > 0 && inR(s[0]) && s[0] !== z.known_k) out.push([s[0], `${z.label}: bounds → ${px(s[2])}–${px(s[3])} (${s[4]})`]); });
+    for (const a of z.active) {
+      if (inR(a[0]) && a[0] !== z.known_k) out.push([a[0], `${z.label}: active again`]);
+      if (a[1] !== null && inR(a[1]) && a[1] !== z.end_k) out.push([a[1], `${z.label}: inactive`]);
+    }
+    if (inR(z.end_k)) out.push([z.end_k, `<b>− ${z.label}</b> ended (${z.end_reason})`]);
+  }
+  for (const e of EVENTS) if (shown(e) && inR(e.known_k)) out.push([e.known_k, `• ${e.label} @ ${px(e.price)}` +
+    (e.known_k > e.moment_k ? ` <i>(built now, back-dated to ${fmt(closeTime(e.moment_k))})</i>` : "")]);
+  out.sort((a, b) => a[0] - b[0]);
+  return out;
+}
+function updatePanels(lo) {
+  const ch = changesIn(lo, k);
+  $("changes").innerHTML = ch.length ? ch.map(([kk, s]) => `<div class="row"><span class="t">${fmt(closeTime(kk))}</span> ${s}</div>`).join("")
+    : `<div class="muted">nothing new</div>`;
+  const live = [];
+  for (const z of ZONES) {
+    const st = zoneState(z, k);
+    if (!st || st.ended || !shown(z)) continue;
+    const s = st.steps[st.steps.length - 1], [inner, outer] = innerOuter(z, s[2], s[3]);
+    live.push(`<div class="row"><span class="sw" style="background:${T.style[(z.kind === "POI" ? "poi" : "kl") + "." + z.side].active}"></span>
+      <b>${z.label}</b> ${z.side} · ${st.active ? "active" : "<i>inactive</i>"} · inner ${px(inner)} outer ${px(outer)}
+      <span class="t">since ${fmt(closeTime(z.known_k))}</span></div>`);
+  }
+  $("live").innerHTML = live.join("") || `<div class="muted">none</div>`;
+  const j = HOUR[k], pos = k - hourFirst[j] + 1;
+  $("clock").textContent = `Clock: M15 #${k} closed ${fmt(closeTime(k))} UTC · H1 #${j} ${CLOSES[k] ? "closed" : `forming ${pos}/4`}`;
+}
+
+// ---------------- the clock ----------------
+function render(newK, stepping) {
+  const prevK = k, prevLen = cur.length;
+  k = Math.max(0, Math.min(N - 1, newK));
+  const bars = viewBars(k);
+  if (stepping && k > prevK && (bars.length === prevLen || bars.length === prevLen + 1)) series.update(bars[bars.length - 1]);
+  else series.setData(bars);
+  cur = bars; curT = bars.map(b => b.time);
+  updateMarkers(); zp.update();
+  updatePanels(stepping && k > prevK ? prevK : k - 1);
+  if ($("tFollow").checked) chart.timeScale().scrollToRealTime();
+}
+function nextK(dir) {
+  let kk = k + dir;
+  if ($("unit").value === "tf" && tf === "H1") while (kk > 0 && kk < N - 1 && !CLOSES[kk]) kk += dir;
+  return Math.max(0, Math.min(N - 1, kk));
+}
+function stepFwd() { if (k >= N - 1) { stop(); return; } render(nextK(1), true); }
+function stepBack() { render(nextK(-1), false); }
+function stop() { if (timer) clearInterval(timer); timer = null; $("bplay").innerHTML = "&#x25B6;"; }
+function play() { stop(); timer = setInterval(stepFwd, 1000 / Number($("speed").value)); $("bplay").innerHTML = "&#x23F8;"; }
+function jump(s) {
+  s = s.trim(); let kk = null, m;
+  if ((m = /^m15:(\d+)$/i.exec(s))) kk = Number(m[1]);
+  else if ((m = /^h1:(\d+)$/i.exec(s))) { const j = Number(m[1]); for (let i = N - 1; i >= 0; i--) if (HOUR[i] === j) { kk = i; break; } }
+  else { const t = Date.parse(s.replace(" ", "T") + "Z") / 1000; if (!isNaN(t)) { for (let i = 0; i < N; i++) if (M[i][0] <= t) kk = i; } }
+  if (kk === null) { alertBox("Not understood: use 2025-12-31 02:00, m15:2992 or h1:748"); return; }
+  render(kk, false);
+  const n = cur.length; chart.timeScale().setVisibleLogicalRange({ from: n - 120, to: n + 10 });
+}
+function alertBox(msg) { $("changes").innerHTML = `<div class="row" style="color:#b00">${msg}</div>`; }
+
+$("bplay").onclick = () => (timer ? stop() : play());
+$("bfwd").onclick = () => { stop(); stepFwd(); };
+$("bback").onclick = () => { stop(); stepBack(); };
+$("b0").onclick = () => { stop(); render(T.meta.start_k, false); };
+$("speed").onchange = () => { if (timer) play(); };
+$("bjump").onclick = () => { stop(); jump($("jump").value); };
+$("jump").onkeydown = ev => { if (ev.key === "Enter") { stop(); jump($("jump").value); } };
+$("tf").onchange = () => { tf = $("tf").value; render(k, false); const n = cur.length;
+  chart.timeScale().setVisibleLogicalRange({ from: n - 120, to: n + 10 }); };
+for (const id of ["tH1", "tM15", "tCTS", "tEnded", "tEv"]) $(id).onchange = () => { updateMarkers(); zp.update(); updatePanels(k - 1); };
+document.addEventListener("keydown", ev => {
+  if (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT") return;
+  if (ev.key === " ") { ev.preventDefault(); timer ? stop() : play(); }
+  else if (ev.key === "ArrowRight") { stop(); stepFwd(); }
+  else if (ev.key === "ArrowLeft") { stop(); stepBack(); }
+});
+
+// ---------------- hover ----------------
+chart.subscribeCrosshairMove(p => {
+  const box = $("hover");
+  if (!p.point) { box.style.display = "none"; return; }
+  const hits = rects.filter(r => p.point.x >= r.x0 && p.point.x <= r.x1 && p.point.y >= r.ya && p.point.y <= r.yb);
+  const seen = new Set(), parts = [];
+  for (const r of hits) {
+    if (seen.has(r.z.id)) continue; seen.add(r.z.id);
+    const z = r.z, [inner, outer] = innerOuter(z, r.s[2], r.s[3]);
+    const extra = Object.entries(z.hover).filter(([, v]) => v !== null && v !== undefined).map(([a, v]) => `${a}=${v}`).join(" · ");
+    parts.push(`<div class="z"><b>${z.label}</b> (${z.side}) — ${r.st.ended ? "ended: " + z.end_reason : r.st.active ? "active" : "inactive"}<br>
+      inner ${px(inner)} · outer ${px(outer)} · ${(Math.abs(r.s[2] - r.s[3]) * 1e4).toFixed(1)} pips<br>
+      <span class="muted">known since ${fmt(closeTime(z.known_k))} UTC${z.end_k !== null && r.st.ended ? " · ended " + fmt(closeTime(z.end_k)) : ""} · ${extra}</span></div>`);
+  }
+  if (p.time !== undefined && $("tEv").checked) {
+    for (const e of EVENTS) if (e.known_k <= k && shown(e) && markerTime(e) === p.time)
+      parts.push(`<div class="z">• <b>${e.label}</b> @ ${px(e.price)} <span class="muted">${Object.entries(e.hover).filter(([, v]) => v).map(([a, v]) => `${a}=${v}`).join(" · ")}</span></div>`);
+  }
+  if (!parts.length) { box.style.display = "none"; return; }
+  box.innerHTML = parts.join(""); box.style.display = "block";
+});
+
+$("about").innerHTML = `Prototype (PLAN_Y stage 1). Source: ${T.meta.source}; built ${T.meta.built_at}.<br>
+  Clock = M15 (a step = an M15 candle closing). ${T.meta.n_m15} M15 / ${T.meta.n_h1} H1 candles; H1 vs the M15
+  aggregation: ${T.meta.h1_vs_m15_agg_mismatch} candles differ.<br>
+  Moments are the engine's recorded stamps (confirmation, bound expansions, activation, end, the event moment) — stage 2
+  checks them against cut-off re-runs.<br>Not drawn (${T.meta.skipped.length}): ${T.meta.skipped.join("; ") || "none"}.<br>
+  Keys: Space play/pause · ← → step. Charts by TradingView Lightweight Charts&trade; (logo, bottom left).`;
+
+// a link can open the viewer at a moment: #t=2025-12-31 02:00 | #k=2992 | #h1=748, + &tf=H1 &unit=m15 &ended=1 &zoom=N
+const q = new URLSearchParams(location.hash.slice(1));
+if (q.get("tf")) { tf = q.get("tf").toUpperCase() === "H1" ? "H1" : "M15"; $("tf").value = tf; }
+if (q.get("unit")) $("unit").value = q.get("unit") === "m15" ? "m15" : "tf";
+if (q.get("ended") === "1") $("tEnded").checked = true;
+if (q.get("k")) k = Number(q.get("k"));
+render(k, false);
+if (q.get("t")) jump(q.get("t")); else if (q.get("h1")) jump("h1:" + q.get("h1"));
+const zoom = Number(q.get("zoom") || 120);
+chart.timeScale().setVisibleLogicalRange({ from: cur.length - zoom, to: cur.length + 10 });
+</script>
+</body>
+</html>

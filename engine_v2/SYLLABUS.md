@@ -403,6 +403,12 @@ You can debug **confluence vs non-confluence** trades visually.
 > - **Part 2 — The entry baseline: set-and-forget BOS / POI bounce, end to end** (thesis §1, §2 type 2, §6, §8.2).
 >   - **2a Foundations** — stable zone IDs; a "zones as of candle t" view; the no-look-ahead (causality) test — a
 >     decision at t equals the one a run on the data cut at t takes; 5M candles + bid / ask candles.
+>     **+ the live-style REPLAY VIEWER, first (the user 2026-12-19: "show, don't tell" — `strategy/BUILD_REMINDERS.md`
+>     addendum; "Plan + TradingView library"):** `plans/PLAN_Y_replay_viewer.md` — an as-of tape from one engine run,
+>     played candle by candle in a standalone HTML page on TradingView's open-source Lightweight Charts; stage 1 a
+>     prototype on S_X1 for the user's review; stage 2 ⇧ the full tape + the no-look-ahead check (absorbs the two items
+>     above); stage 3 full element coverage; stage 4 the trade layer (after OQ-19 + 2b). The thesis baseline
+>     questions resume IN the viewer (OQ-1…4 provisional since 2026-12-19).
 >   - **2b Trade model + basic simulator** ⇧ (its spec) — the order / trade lifecycle as events, the fill model with the
 >     spread, stop / TP, results in R, MAE / MFE, a log of every skipped entry with its reason; entries / stops / TPs on
 >     the chart. Moved forward from Week 10's "SimExecutionAdapter": everything after entry starts at a fill.
