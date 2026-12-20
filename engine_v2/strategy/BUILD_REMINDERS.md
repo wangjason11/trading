@@ -167,6 +167,64 @@ activating and ending at the moment the engine knows it — not described by can
 this is built before the baseline questions continue (its plan: SYLLABUS Week 9 Part 2 once agreed). A table of
 numbers may accompany a replay; it no longer replaces one.
 
+## Addendum 2026-12-19 (2) — the guided replay and the case library (the user, verbatim, reviewing the replay viewer prototype)
+
+> "This is a great prototype and exactly what I'm looking for. Feedback on the walkthrough that you provided and our
+> future process & workflow:
+>
+> You should provide specifics on the parameters and options needed to be selected and what I as the end user and
+> validator need to do.
+>
+> The default replay speed should be conservatively slow such that I can digest and read through comments as they come
+> up.
+>
+> Any commentary you provide, such as: "xyz appears, nine hours later, even though both are drawn back..." should be
+> presented to me in a live scenario after I start the replay as they happen on the screen so that I know exactly where
+> and when to reference that information.
+>
+> Using this tool going forward whenever you have an example or scenario where we want to discuss relevant aspects of
+> the build, it should be presented via a replay process where as you demonstrate your points via realtime tick data,
+> relevant questions and feedback related to specific windows & idx appear directly in sync. I would then be able to
+> choose to pause, review, rewind, and resume, if I choose to dig deeper, provide additional input. From an interface
+> perspective, your questions / comments / clarifications should also be presented directly on the replay at relevant
+> idx & triggers that demonstrate the question/note you are trying to ask or make a comment on. Then, I can also
+> directly provide feedback to you to document and save across our decisions along with examples in our systems and
+> project files, or even add any additional notes and comments that are important.
+>
+> This is the kind of tool I have in mind that would help me iterate, visualize, and build this strategy. Something
+> that allows for seamless flow across multiple sessions, where we can address cases & problems visually and
+> intuitively where I can provide input / feedback to what you showed to me directly; and then you can use those
+> inputs / feedback I provide, to alter certain logic and allow me to see the difference visually in terms of what
+> would have happened in live scenario.
+>
+> This can then also be easily referenced for knowledge going forward for purposes of gotchas, landmines, edge cases,
+> when we discuss different scenarios and outputs. This would thus allow us to document a massive library of decision
+> points, examples, edge cases across a multitude of different currency pairs, and timeframes that down the line would
+> enable us to to optimize the engine.
+>
+> Can you see the engine / structure / system I'm picturing in my mind? Something massive that would allow us to speed
+> up development and build something much larger in scale that we would then leverage to fine tune the strategy and
+> test different scenarios, and then run countless outputs to optimize different parameters and nuances of the
+> strategy.
+>
+> An example use case: let's say we are discussing zone strengths, which will depend on various different patterns and
+> factors. One of these would be say strength of imbalance demonstrated by size of the gap. The tool should be able to
+> lock in on windows where relevant imbalance patterns / examples are demonstrated along with the zones they are
+> referencing. I can then provide commentary / feedback / documentation around examples & confirm on zone strength
+> amongst other factors, etc.
+>
+> This is my train of thought. What are your thoughts around this and this tool? Is this something achievable? Do you
+> think it will enable us to successfully, build, validate, scale and test our strategies?
+>
+> Think about how you would proceed across multiple sessions and let me know if we should start a new one."
+
+*Applied as:* (a) at once, no build needed — every walkthrough states the exact chart settings and the steps the
+user takes; the viewer's default speed is slow (1 step / s, 0.5 available); a comment is placed at the moment it
+refers to, not in a text beforehand. (b) The system the user describes — scenarios with cues and questions on the
+chart, the user's feedback saved with its moment into the project files, a case library across sessions / pairs /
+TFs, logic changes replayed as a visual before / after, finders that lock onto every window showing a pattern — is
+PROPOSED in `plans/PLAN_Y_replay_viewer.md` §6 (awaiting the user's agreement).
+
 ## The living strategy thesis (the user, 2026-11-09)
 
 > "Let's ensure we maintain a living & updated copy of this that is always updated and can be referenced by the

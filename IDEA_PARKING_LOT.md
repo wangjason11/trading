@@ -686,6 +686,11 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
 - **The M5 layer** (was D.2; MOVED 2026-10-28) — built when Part 2 needs M5: its own heavy block (plan + cold
   review), before any Entries work that reads M5 (decided 2026-09-30). The footprint and the deeper-path encoding: the
   struck D.2 entry. OPEN.
+- **The replay viewer → the guided replay + the case library** (Part 2a; the user 2026-12-19: "show, don't tell", then
+  the vision — `strategy/BUILD_REMINDERS.md` addenda) — `engine_v2/plans/PLAN_Y_replay_viewer.md`: stage 1 BUILT +
+  reviewed 2026-12-19; §6 PROPOSED: stage 1b guided scenarios + feedback, stage 2 ⇧ the full tape + the no-look-ahead
+  check, then the thesis questions resume IN the viewer; finders / A/B replay / full coverage / the trade layer /
+  other pairs built when a question needs them. OPEN (awaiting the user's agreement of §6).
 
 ## E. Trigger-based (only when the trigger fires)
 

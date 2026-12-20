@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) IN PROGRESS — 2026-12-19.
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 PROPOSED — the guided replay and the case library, awaiting the user's agreement.
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -80,3 +80,57 @@ an empty `activation_history` (confirmed and ended on the same candle) is not dr
   * Stage 2 must audit: a KL bound expansion's `expanded_idx` (some are `range_sync` back-fills — the moment the
     engine KNEW the expansion may be later than the candle it is stamped on); the zones' `confirmed_idx` floors; the
     POI activation toggles.
+- 2026-12-19 — **the user's review of stage 1:** "This is a great prototype and exactly what I'm looking for." The
+  walkthrough format (applied at once): the exact settings and the user's steps; a slow default speed (the speed
+  list gains 0.5 / s, default 1 / s — rebuilt); commentary live at its moment. And the vision: the replay as the
+  shared workspace — §6 (verbatim: `strategy/BUILD_REMINDERS.md` "Addendum 2026-12-19 (2)").
+
+## 6. PROPOSED 2026-12-19 — the guided replay and the case library (awaiting the user's agreement)
+
+The user's review of stage 1 and their vision, verbatim: `strategy/BUILD_REMINDERS.md` "Addendum 2026-12-19 (2)".
+The replay becomes the shared workspace: Claude shows a point AS IT HAPPENS, the question sits on the chart at the
+candle / zone it is about, the user answers there, the answer is saved with its moment, and a logic change is
+replayed as a visual before / after. Claude's response: achievable with ordinary parts — the engine already produces
+every element; the work is correctness (no look-ahead), identity across runs and the discipline of filing.
+
+### 6.1 The parts
+
+| Part | What it is | Status |
+|---|---|---|
+| Tape | one engine run (any pair / TF / window / logic variant) → every element with the moments it became known, changed and ended | have (stage 1); made exact in stage 2 |
+| Scenario | a JSON file: which tape, the start / end moment, the view settings (TF, step unit, layers, speed) and CUES — at a moment, a note or a question pinned on the chart at a candle / zone / price; a question auto-pauses and waits | new |
+| Feedback | the user's answer or note at any moment, anchored to that moment + the elements selected, saved as a file in the repo. A page opened from disk cannot write files → a local server: `python -m engine_v2.replay_viewer.serve` (Python standard library, localhost only, no new dependency) | new |
+| Casebook | `engine_v2/casebook/`: each case = scenario + the user's feedback + the decision it fed + the engine commit / save it ran on, tagged by topic (OQ-n, zone strength, …), with an index. Claude reads new feedback at every session start and files it (thesis, GOTCHAS / LANDMINES, the decision record) | new |
+| Finder | a query over a run's output that lists EVERY window showing a pattern (e.g. an imbalance with a gap ≥ x pips inside an active zone) and writes a scenario per hit | new, one per topic when needed |
+| A/B replay | the same scenario on two runs (the baseline and a logic variant): both drawn, the differences listed and cued | new, with the first logic variant |
+| Regression | after a logic change, every case re-run; the cases whose outcome changed are flagged for review | later |
+
+### 6.2 Design rules
+
+- **Anchor to time + element identity, never a bare idx:** an idx shifts with the window start; a cue or feedback
+  item anchored to the candle time and the element's stable ID (stage 2) can be found again in another run, window or
+  logic variant.
+- **The no-look-ahead check gates trust:** a case recorded before stage 2 passes is marked provisional.
+- **Census before case:** a decision is checked on the finder's full population (later the backtest); the replay shows
+  representative cases, including the ones that go against the proposed rule. A library of hand-picked examples is
+  evidence that overfits.
+- **The viewer inspects, the backtest measures:** parameter optimisation runs headless over many pairs / years (Week
+  10); every backtest trade opens in the viewer.
+- **The clock is candles, not ticks:** OANDA history goes down to 5-second candles; a finer clock (M5 / M1) where
+  fills need it.
+
+### 6.3 Proposed order (revises §3)
+
+1. **Stage 1b — guided scenarios + feedback** (one session): the scenario format and cue playback (notes pinned on
+   the chart, auto-pause on a question, a cue list to jump between), the local server, feedback files, the casebook
+   folder + index. Demo: stage 1's two walkthroughs as scripted scenarios. Acceptance: the user plays both, answers a
+   question in the viewer, and the answer lands in the repo.
+2. **Stage 2 — the full tape + the no-look-ahead check** ⇧ (§3 stage 2; one or two sessions).
+3. **The thesis questions resume IN the viewer:** OQ-19 (the stop-loss / take-profit spec), then OQ-1…6 re-asked as
+   scenarios.
+4. **Built when a question needs them:** finders (first: the entry windows for OQ-1…6; the imbalance gap for zone
+   strength, Part 2d), the A/B replay (the first logic variant), full element coverage (§3 stage 3), the trade layer
+   (§3 stage 4), other pairs / windows (an engine run per pair: config + the OANDA fetch).
+
+Escalation: stage 2's design — Claude Fable 5.2 at `high`; everything else the default Opus 5.5 / `xhigh`; this
+plan's agreement, then a cold plan review (multi-agent allowed: plan review).
