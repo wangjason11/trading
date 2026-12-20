@@ -172,7 +172,8 @@ candle features → structure patterns → imbalance → market structure → KL
 | `LANDMINES.md` | Critical constraints, things to avoid (incl. "Event Contract Rules") |
 | `GLOSSARY.md` | Domain terminology; the candle-index "Naming Standard" |
 | `strategy/BUILD_REMINDERS.md` | The user's standing reminders for the trade build (Week 9 Part 2 →): read at every Part 2+ session start |
-| `plans/PLAN_Y_replay_viewer.md` + `replay_viewer/` | The live-style replay viewer (Week 9 Part 2a, the user 2026-12-19: "show, don't tell"): an as-of tape from one run, played candle by candle on TradingView's Lightweight Charts (vendored); `python -m engine_v2.replay_viewer.export_tape` |
+| `plans/PLAN_Y_replay_viewer.md` + `replay_viewer/` | The live-style replay viewer (Week 9 Part 2a, the user 2026-12-19: "show, don't tell"): an as-of tape from one run, played candle by candle on TradingView's Lightweight Charts (vendored); `python -m engine_v2.replay_viewer.export_tape`. Stage 1b (2026-12-20): guided scenarios — notes / questions pinned on the chart at their moments, the user's answers saved — `python -m engine_v2.replay_viewer.serve` → http://127.0.0.1:8765/ |
+| `casebook/` (+ `README.md`, `INDEX.md`) | The case library (PLAN_Y §6 / §7): one folder per case — `scenario.json` (Claude's), `feedback.jsonl` (the user's answers, never edited), `case.md` (how chosen, what it fed, `## Filed`); `python -m engine_v2.replay_viewer.casebook status` at every session start |
 | `strategy/STRATEGY_THESIS.md` | The living strategy thesis — the user's strategy, corrected in place; its original paste in `strategy/inputs/` |
 | `../IDEA_PARKING_LOT.md` (repo root) | The deferred-items register: every deferred / parked / planned-but-unbuilt item, by bucket (Week 8 close-out, decisions, Part 4 closure, before Entries, trigger-based, Week 10, backlog) |
 ---

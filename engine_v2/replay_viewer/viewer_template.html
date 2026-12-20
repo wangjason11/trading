@@ -2,10 +2,12 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Replay viewer (prototype) — PLAN_Y</title>
-<!-- PLAN_Y stage 1: the live-style replay viewer prototype. Charting: TradingView Lightweight Charts(TM) 5.4.0
-     (Apache-2.0, https://www.tradingview.com/ — vendored in engine_v2/replay_viewer/vendor/ with its LICENSE); the
-     chart's attribution logo links to tradingview.com. The tape is inlined below by export_tape.py. -->
+<title>Replay viewer — PLAN_Y</title>
+<!-- PLAN_Y: the live-style replay viewer — stage 1 (the as-of replay) + stage 1b (guided scenarios: cues pinned on the
+     chart, questions that pause, the user's answers and notes saved through the local server). Charting: TradingView
+     Lightweight Charts(TM) 5.4.0 (Apache-2.0, https://www.tradingview.com/ — vendored in engine_v2/replay_viewer/vendor/
+     with its LICENSE); the chart's attribution logo links to tradingview.com. The tape and the context (scenario,
+     feedback, mode) are inlined below by export_tape.page_html. -->
 <style>
   html, body { margin: 0; height: 100%; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; color: #222; }
   body { display: flex; flex-direction: column; }
@@ -15,6 +17,11 @@
   #bar button { min-width: 30px; padding: 2px 6px; cursor: pointer; }
   #clock { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: #eef3ff; padding: 2px 6px;
            border-radius: 3px; }
+  #scnTitle { font-weight: 600; color: #1a3d7c; }
+  #chip { font-size: 12px; padding: 1px 6px; border-radius: 3px; }
+  #chip.ok { background: #e3f4e6; color: #1b6b2a; } #chip.ro { background: #f1f1f1; color: #777; }
+  #chip.err { background: #fde8e8; color: #a11; }
+  #banner { display: none; background: #fff6d6; border-bottom: 1px solid #e8d48a; padding: 5px 10px; font-size: 12px; }
   #main { flex: 1; display: flex; min-height: 0; }
   #chart { flex: 1; position: relative; min-width: 0; }
   #side { width: 360px; border-left: 1px solid #ddd; overflow: auto; padding: 6px 8px; font-size: 12px; }
@@ -27,10 +34,46 @@
   #hover .z { margin-bottom: 3px; }
   .sw { display: inline-block; width: 10px; height: 10px; border: 1px solid #888; vertical-align: -1px; }
   .muted { color: #888; }
+  /* stage 1b: the cue list, the cards, the leader lines */
+  #scriptBox { display: none; }
+  .cue-row { padding: 3px 4px; border-bottom: 1px dotted #e4e4e4; cursor: pointer; }
+  .cue-row:hover { background: #f4f7ff; }
+  .cue-row.upcoming { color: #9a9a9a; }
+  .cue-row.current { background: #eaf1ff; }
+  .cue-row .txt { color: #555; margin: 2px 0 0 18px; white-space: normal; }
+  .cue-row .st { float: right; font-weight: bold; }
+  .st.ok { color: #1b8a3a; } .st.skip { color: #c98a00; } .st.open { color: #c62828; }
+  #cards { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+  #leaders { position: absolute; inset: 0; pointer-events: none; z-index: 6; width: 100%; height: 100%; }
+  .card { position: absolute; width: 340px; max-width: calc(100% - 16px); background: #fff; pointer-events: auto;
+          border: 1px solid #c9d3e6; border-left: 4px solid #3b6fd8; border-radius: 4px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, .18); font-size: 12.5px; }
+  .card.question { border-left-color: #e09b00; width: 380px; } .card.mine { border-left-color: #2e9d4f; }
+  .card.question .bd { max-height: 440px; }
+  .card.endc { border-left-color: #888; }
+  .card .hd { padding: 4px 6px; background: #f5f7fb; border-bottom: 1px solid #e4e8f0; cursor: move;
+              display: flex; gap: 6px; align-items: baseline; user-select: none; }
+  .card .hd .x { margin-left: auto; cursor: pointer; color: #777; padding: 0 3px; }
+  .card .hd .arrow { color: #d35400; font-weight: bold; }
+  .card .bd { padding: 6px 8px; max-height: 260px; overflow: auto; }
+  .card .bd p { margin: 0 0 6px; }
+  .card .opts { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+  .card .opt { text-align: left; padding: 4px 6px; border: 1px solid #c8c8c8; background: #fafafa; border-radius: 3px;
+               cursor: pointer; font: inherit; }
+  .card .opt.on { background: #fff0cc; border-color: #e09b00; font-weight: 600; }
+  .card textarea { width: 100%; box-sizing: border-box; min-height: 54px; font: inherit; margin: 4px 0; }
+  .card .att { margin: 2px 0; } .card .att button { font-size: 11px; }
+  .card .attl { color: #555; font-size: 11.5px; margin: 2px 0; }
+  .card .acts { display: flex; gap: 6px; margin-top: 4px; }
+  .card .ans { background: #eef8f0; border: 1px solid #cfe9d6; padding: 4px 6px; border-radius: 3px; margin-top: 6px; }
+  .card .err { color: #b00; margin-top: 4px; }
+  .card .rec { background: #fff8e6; border: 1px dashed #e0b45a; padding: 3px 6px; border-radius: 3px; margin: 6px 0 2px; }
+  .num { font-weight: bold; color: #d35400; }
 </style>
 </head>
 <body>
 <div id="bar">
+  <span id="scnTitle"></span>
   <span class="grp">Chart TF <select id="tf"><option>M15</option><option>H1</option></select></span>
   <span class="grp">Step by <select id="unit"><option value="tf">the chart TF</option><option value="m15">M15 (forming H1)</option></select></span>
   <span class="grp">
@@ -40,7 +83,7 @@
     <button id="bfwd" title="Step forward (Right arrow)">&#x25B6;|</button>
   </span>
   <span class="grp">Speed <select id="speed"><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option></select>/s</span>
-  <span class="grp">Jump <input id="jump" size="30" placeholder="2025-12-31 02:00 · m15:2992 · h1:748"><button id="bjump">Go</button></span>
+  <span class="grp">Jump <input id="jump" size="24" placeholder="2025-12-31 02:00 · m15:2992 · h1:748"><button id="bjump">Go</button></span>
   <span class="grp">
     <label><input type="checkbox" id="tH1" checked>H1 layer</label>
     <label><input type="checkbox" id="tM15" checked>M15 sub layer</label>
@@ -49,11 +92,19 @@
     <label><input type="checkbox" id="tEv" checked>events</label>
     <label><input type="checkbox" id="tFollow" checked>follow</label>
   </span>
+  <span class="grp">
+    <label id="lPause"><input type="checkbox" id="tPause" checked>Pause at each note</label>
+    <label><input type="checkbox" id="tFb" checked>Show my feedback</label>
+    <button id="bNote" title="Add a note at this moment (N)">Add note (N)</button>
+    <span id="chip"></span>
+  </span>
   <span id="clock"></span>
 </div>
+<div id="banner"></div>
 <div id="main">
-  <div id="chart"><div id="hover"></div></div>
+  <div id="chart"><div id="hover"></div><svg id="leaders"></svg><div id="cards"></div></div>
   <div id="side">
+    <div id="scriptBox"><h4>Script</h4><div id="script"></div></div>
     <h4>What changed this step</h4><div id="changes"></div>
     <h4>Zones live now</h4><div id="live"></div>
     <h4>About</h4><div id="about" class="muted"></div>
@@ -63,19 +114,31 @@
 <script>
 "use strict";
 const T = /*__TAPE__*/null;
+const CTX = /*__CTX__*/null;          // stage 1b: { mode, case, scenario, feedback, tape_src } — null = the plain replay
 const L = LightweightCharts;
 const $ = id => document.getElementById(id);
 const M = T.m15, H = T.h1, N = M.length, HOUR = T.hour_of, CLOSES = T.closes_hour;
 const ZONES = T.elements.filter(e => e.type === "zone");
 const EVENTS = T.elements.filter(e => e.type === "event");
+const BY_ID = {}; for (const e of T.elements) BY_ID[e.id] = e;
 const hourFirst = {};
 for (let i = 0; i < N; i++) if (!(HOUR[i] in hourFirst)) hourFirst[HOUR[i]] = i;
+const SC = CTX && CTX.scenario ? CTX.scenario : null;
+const CUES = SC ? SC.cues : [];
+const MODE = CTX ? CTX.mode : "disk";
+const CAN_WRITE = MODE === "served";
+const FEEDBACK = CTX && CTX.feedback ? CTX.feedback.slice() : [];
 
 const pad = n => String(n).padStart(2, "0");
 function fmt(t) { const d = new Date(t * 1000);
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; }
 const closeTime = kk => M[kk][0] + 900;            // an M15 candle closes 15 min after it opens
 const px = p => p.toFixed(5);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rich = s => esc(s).split(/\n\s*\n/).map(p => `<p>${p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")}</p>`).join("");
+const circled = n => n >= 1 && n <= 20 ? String.fromCharCode(0x245F + n) : `(${n})`;
+function bsearch(arr, t) { let lo = 0, hi = arr.length - 1, r = -1;          // the last index with arr[i][0] <= t
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (arr[m][0] <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
 
 let k = Math.min(T.meta.start_k, N - 1), tf = "M15", cur = [], curT = [], timer = null, rects = [];
 
@@ -133,6 +196,7 @@ function zoneState(z, kk) {
 function innerOuter(z, top, bottom) { return z.side === "buy" ? [top, bottom] : [bottom, top]; }
 
 // ---------------- the zone boxes (a series primitive) ----------------
+let pinnedZones = new Set();
 function drawZones(ctx) {
   rects = [];
   const lastIdx = cur.length - 1;
@@ -164,6 +228,10 @@ function drawZones(ctx) {
       const yi = series.priceToCoordinate(inner);
       ctx.setLineDash([]); ctx.lineWidth = z.layer === "H1" ? 3 : 2;
       ctx.beginPath(); ctx.moveTo(x0, yi); ctx.lineTo(x1, yi); ctx.stroke();
+      if (pinnedZones.has(z.id)) {          // a cue's pin: an orange outline (stage 1b)
+        ctx.strokeStyle = "#ff6d00"; ctx.lineWidth = 3; ctx.setLineDash([]);
+        ctx.strokeRect(x0 - 1.5, Math.min(y0, y1) - 1.5, x1 - x0 + 3, Math.abs(y1 - y0) + 3);
+      }
       rects.push({ z, st, s, x0, x1, ya: Math.min(y0, y1), yb: Math.max(y0, y1) });
     }
     const first = rects.length > firstRect ? rects[firstRect] : null;
@@ -178,6 +246,7 @@ function drawZones(ctx) {
       }
     }
   }
+  scheduleCards();
 }
 class ZonePrimitive {
   constructor() { this._views = [{ zOrder: () => "bottom",
@@ -191,19 +260,26 @@ class ZonePrimitive {
 const zp = new ZonePrimitive();
 series.attachPrimitive(zp);
 
-// ---------------- event markers ----------------
+// ---------------- event markers (+ the cues' candle pins) ----------------
 function markerTime(e) {          // drawn at the candle it happened on (an H1 event: on M15, its hour's last candle)
   if (tf === "M15") return e.layer === "M15" ? e.time : M[e.moment_k][0];
   return H[HOUR[e.moment_k]][0];
 }
+function viewTimeOf(t, ptf) {     // the view bar holding a candle of TF ptf opening at t
+  if (tf === "M15") return ptf === "M15" ? t : M[hourFirst[bsearch(H, t)]][0];
+  return ptf === "H1" ? t : H[HOUR[bsearch(M, t)]][0];
+}
+let pinMarkers = [];
 function updateMarkers() {
-  if (!$("tEv").checked) { markers.setMarkers([]); return; }
-  const ms = EVENTS.filter(e => e.known_k <= k && shown(e)).map(e => ({
+  const ms = !$("tEv").checked ? [] : EVENTS.filter(e => e.known_k <= k && shown(e)).map(e => ({
     time: markerTime(e), position: "atPriceMiddle", price: e.price, shape: "circle",
     color: e.layer === "H1" ? "#000" : (e.ev === "BOS_CONFIRMED" ? "#1f4fbf" : "#6a6a6a"),
     size: e.layer === "H1" ? 1.4 : 0.9,
     text: (e.layer === "M15" ? e.owner.replace("M15 sub ", "s") + " " : "H1 ") + e.text,
   }));
+  const last = curT.length ? curT[curT.length - 1] : -Infinity;
+  for (const pm of pinMarkers) { const t = viewTimeOf(pm.t, pm.tf);
+    if (t <= last) ms.push({ time: t, position: "aboveBar", shape: "arrowDown", color: "#ff6d00", size: 1.3, text: circled(pm.n) }); }
   ms.sort((a, b) => a.time - b.time);
   markers.setMarkers(ms);
 }
@@ -245,15 +321,339 @@ function updatePanels(lo) {
   $("clock").textContent = `Clock: M15 #${k} closed ${fmt(closeTime(k))} UTC · H1 #${j} ${CLOSES[k] ? "closed" : `forming ${pos}/4`}`;
 }
 
+// ================= stage 1b: cues, cards, answers, notes (PLAN_Y §7.4, §7.5) =================
+const answers = {};               // cue id -> the latest saved answer entry
+const skipped = new Set(), closed = new Set(), dragOff = {}, drafts = {};
+let endPassed = false, curKeys = "", priceLines = [], composer = null, armed = null;
+function indexFeedback() { for (const e of FEEDBACK) if (e.kind === "answer") answers[e.cue] = e; }
+indexFeedback();
+const K_OF_CLOSE = {}; for (let i = 0; i < N; i++) K_OF_CLOSE[M[i][0] + 900] = i;
+function kOfClock(s) { const t = Date.parse(String(s).replace(" ", "T") + "Z") / 1000; return t in K_OF_CLOSE ? K_OF_CLOSE[t] : null; }
+function cueItems() {             // every cue + the scenario's end
+  const out = CUES.map(c => ({ key: "c:" + c.id, k: c.k, cue: c }));
+  if (SC) out.push({ key: "end", k: SC.end_k, end: true });
+  return out;
+}
+function noteItems() {            // (Show my feedback) the user's saved notes, placed by their CLOCK reading on this tape
+  if (!$("tFb").checked) return [];
+  return FEEDBACK.filter(e => e.kind === "note").map(e => ({ key: "f:" + e.id, k: kOfClock(e.clock), note: e })).filter(it => it.k !== null);
+}
+function items() { return cueItems().concat(noteItems()); }
+function latestAt(list, kk) { let m = -1; for (const it of list) if (it.k <= kk && it.k > m) m = it.k; return m; }
+function currentItems(kk) {       // the cues at the latest fired cue moment <= kk (several at one moment show together),
+  const cs = cueItems(), lc = latestAt(cs, kk);           // + the user's notes at their latest moment, unless a cue came
+  const out = cs.filter(it => it.k === lc && !(it.end && it.k !== kk));   // after them — a note never evicts a cue
+  const ns = noteItems(), ln = latestAt(ns, kk);
+  if (ln >= 0 && ln >= lc) for (const it of ns) if (it.k === ln) out.push(it);
+  return out;
+}
+function pausesAt(it) {           // the user's notes never pause; a question pauses until it is ANSWERED (D3)
+  if (it.end) return !endPassed;
+  const c = it.cue;
+  if (c.kind === "question") return !answers[c.id];
+  return c.pause === true || $("tPause").checked;
+}
+function firstPauseIn(lo, hi) {   // the earliest moment in (lo, hi] where a cue pauses playback
+  let best = null;
+  for (const it of cueItems()) if (it.k > lo && it.k <= hi && pausesAt(it) && (best === null || it.k < best)) best = it.k;
+  return best;
+}
+function zoneAsOf(z, kk) {        // a zone anchor's snapshot as of clock kk (D4 4b)
+  const st = zoneState(z, kk); if (!st) return null;
+  const s = st.steps[st.steps.length - 1], [inner, outer] = innerOuter(z, s[2], s[3]);
+  return { zone: z.label, base: fmt(z.left_time), as_of: { known: fmt(closeTime(z.known_k)), active: st.active, ended: st.ended, inner, outer } };
+}
+function pinsOf(it) {             // [{type: zone|candle|price, ...}] — a cue's resolved pins, a saved note's anchors
+  if (it.cue) return it.cue.pins;
+  if (!it.note) return [];
+  return it.note.anchors.map(a => a.zone !== undefined ? { type: "zone", id: (ZONES.find(z => z.label === a.zone && fmt(z.left_time) === a.base) || {}).id }
+    : a.candle !== undefined ? { type: "candle", t: Date.parse(a.candle.replace(" ", "T") + "Z") / 1000, tf: a.tf }
+    : { type: "price", p: a.price, label: "" }).filter(p => p.type !== "zone" || p.id !== undefined);
+}
+function updateCues() {
+  if (!SC && !FEEDBACK.length && !composer) return;
+  const cur = currentItems(k).filter(it => !closed.has(it.key));
+  const keys = cur.map(it => it.key).join("|");
+  pinnedZones = new Set(); pinMarkers = [];
+  for (const it of cur) for (const p of pinsOf(it)) {
+    if (p.type === "zone") pinnedZones.add(p.id);
+    if (p.type === "candle") pinMarkers.push({ t: p.t, tf: p.tf, n: it.cue ? it.cue.n : 0 });
+  }
+  if (keys !== curKeys) {         // the set changed: rebuild the cards + the price lines
+    curKeys = keys;
+    for (const pl of priceLines) series.removePriceLine(pl);
+    priceLines = [];
+    for (const it of cur) for (const p of pinsOf(it)) if (p.type === "price")
+      priceLines.push(series.createPriceLine({ price: p.p, color: "#ff6d00", lineWidth: 1, lineStyle: L.LineStyle.Dashed, axisLabelVisible: true, title: p.label || "" }));
+    $("cards").innerHTML = "";
+    for (const it of cur) $("cards").appendChild(cardFor(it));
+    if (composer) $("cards").appendChild(composer.el);
+  }
+  renderScript();
+  scheduleCards();
+}
+function hdr(it, label, cls) {
+  const n = it.cue ? `<span class="num">${circled(it.cue.n)}</span>` : "";
+  return `<div class="hd">${n}<span class="arrow"></span><span class="t">${fmt(closeTime(it.k)).slice(11)}</span>
+    <span>${label}</span><span class="x" title="Close">×</span></div>`;
+}
+function cardFor(it) {
+  const el = document.createElement("div");
+  el.dataset.key = it.key;
+  if (it.end) {
+    el.className = "card endc";
+    el.innerHTML = hdr(it, "<b>End of the scenario</b>") + `<div class="bd">▶ keeps playing past the end; ⏮ goes back to the start.</div>`;
+  } else if (it.note) {
+    const e = it.note;
+    el.className = "card mine";
+    el.innerHTML = hdr(it, "<b>Your note</b>") + `<div class="bd">${rich(e.text)}${anchorList(e.anchors)}
+      <div class="muted">written ${esc(when(e.written_at))}</div></div>`;
+  } else if (it.cue.kind === "note") {
+    el.className = "card";
+    el.innerHTML = hdr(it, `note · <b>${esc(it.cue.title)}</b>`) + `<div class="bd">${rich(it.cue.text)}</div>`;
+  } else {
+    el.className = "card question";
+    el.innerHTML = hdr(it, `question · <b>${esc(it.cue.title)}</b>`) + `<div class="bd">${rich(it.cue.text)}<div class="qa"></div></div>`;
+    fillQuestion(el.querySelector(".qa"), it.cue);
+  }
+  el.querySelector(".x").onclick = () => { closed.add(it.key); curKeys = ""; updateCues(); };
+  dragHandle(el, it.key);
+  return el;
+}
+function anchorText(a) {
+  if (a.zone !== undefined) return `zone ${esc(a.zone)} (${a.as_of.active ? "active" : a.as_of.ended ? "ended" : "inactive"}, inner ${px(a.as_of.inner)} outer ${px(a.as_of.outer)})`;
+  if (a.candle !== undefined) return `${a.tf} candle ${esc(a.candle)}`;
+  return `price ${px(a.price)}`;
+}
+function anchorList(anchors) {
+  const own = (anchors || []).filter(a => !a.from_cue);
+  return own.length ? `<div class="attl">Attached: ${own.map(anchorText).join(" · ")}</div>` : "";
+}
+function fillQuestion(box, cue) {
+  const prev = answers[cue.id], d = drafts[cue.id];
+  if (prev && !d) {
+    box.innerHTML = $("tFb").checked ? `<div class="ans"><b>Your answer</b> <span class="muted">(${esc(when(prev.written_at))})</span>:
+      ${prev.choice.map(esc).join(", ") || "—"}${prev.text ? " — " + rich(prev.text) : ""}${anchorList(prev.anchors)}</div>` : `<div class="ans">Answered ✓</div>`;
+    if (CAN_WRITE) { const b = document.createElement("button"); b.textContent = "Answer again"; b.style.marginTop = "4px";
+      b.onclick = () => { drafts[cue.id] = { choice: [], text: "", anchors: [] }; fillQuestion(box, cue); scheduleCards(); }; box.appendChild(b); }
+    return;
+  }
+  const dr = drafts[cue.id] || (drafts[cue.id] = { choice: [], text: "", anchors: [] });
+  box.innerHTML = `<div class="rec">Claude recommends: <b>${esc(cue.recommend.option)}</b> — ${esc(cue.recommend.why)}</div>
+    <div class="opts"></div>${editorHtml()}<div class="acts"><button class="sub">Submit</button>
+    <button class="skip">Skip for now</button></div><div class="err"></div>`;
+  const opts = box.querySelector(".opts");
+  for (const o of cue.options) {
+    const b = document.createElement("button"); b.className = "opt" + (dr.choice.includes(o) ? " on" : "");
+    b.textContent = o + (o === cue.recommend.option ? "  ★" : "");
+    b.onclick = () => { if (cue.multi) dr.choice = dr.choice.includes(o) ? dr.choice.filter(x => x !== o) : dr.choice.concat([o]);
+      else dr.choice = dr.choice[0] === o ? [] : [o]; fillQuestion(box, cue); scheduleCards(); };
+    opts.appendChild(b);
+  }
+  wireEditor(box, dr, () => fillQuestion(box, cue));
+  const sub = box.querySelector(".sub");
+  const ready = () => { sub.disabled = !CAN_WRITE || (!dr.choice.length && !dr.text.trim()); };
+  box.querySelector("textarea").addEventListener("input", ready); ready();
+  sub.onclick = () => submit(box, { kind: "answer", cue: cue.id, cue_clock: cue.clock, question: cue.text,
+    options: cue.options.slice(), choice: dr.choice.slice(),
+    text: dr.text, anchors: dr.anchors.concat(cueAnchors(cue)) }, () => { delete drafts[cue.id]; });
+  box.querySelector(".skip").onclick = () => { skipped.add(cue.id); delete drafts[cue.id]; closed.add("c:" + cue.id); curKeys = ""; updateCues(); };
+  if (!CAN_WRITE) box.querySelector(".err").textContent = "Read-only page — start the server to answer (banner above).";
+}
+function cueAnchors(cue) {        // an answer's cue pins, snapshotted as of the clock (from_cue)
+  const out = [];
+  for (const p of cue.pins) {
+    if (p.type === "zone") { const a = zoneAsOf(BY_ID[p.id], k); if (a) out.push(Object.assign(a, { from_cue: true })); }
+    else if (p.type === "candle") out.push({ candle: fmt(p.t), tf: p.tf, from_cue: true });
+    else out.push({ price: Number(px(p.p)), from_cue: true });
+  }
+  return out;
+}
+function editorHtml() {
+  return `<textarea placeholder="Your words (optional with a choice)"></textarea>
+    <div class="att">Attach from the chart: <button data-a="zone">+ zone</button> <button data-a="candle">+ candle</button>
+    <button data-a="price">+ price</button></div><div class="attl"></div>`;
+}
+function wireEditor(box, dr, redraw) {
+  const ta = box.querySelector("textarea");
+  ta.value = dr.text; ta.oninput = () => { dr.text = ta.value; };
+  const list = box.querySelector(".attl");
+  list.innerHTML = dr.anchors.map((a, i) => `<span>${anchorText(a)} <a href="#" data-i="${i}">×</a></span>`).join(" · ");
+  list.querySelectorAll("a").forEach(x => x.onclick = ev => { ev.preventDefault(); dr.anchors.splice(Number(x.dataset.i), 1); redraw(); scheduleCards(); });
+  box.querySelectorAll(".att button").forEach(b => b.onclick = () => {
+    armed = { kind: b.dataset.a, add: a => { dr.anchors.push(a); redraw(); scheduleCards(); } };
+    $("chart").style.cursor = "crosshair";
+    setChip(`click the chart to attach a ${b.dataset.a}`, "ro");
+  });
+  box.querySelectorAll("button, textarea").forEach(x => { if (!CAN_WRITE) x.disabled = true; });
+}
+chart.subscribeClick(p => {
+  if (!armed || !p.point) return;
+  let a = null;
+  if (armed.kind === "zone") {
+    const hit = rects.filter(r => p.point.x >= r.x0 && p.point.x <= r.x1 && p.point.y >= r.ya && p.point.y <= r.yb).pop();
+    if (hit) a = zoneAsOf(hit.z, k);
+  } else if (armed.kind === "candle") {
+    if (p.time !== undefined) a = { candle: fmt(p.time), tf };
+  } else {
+    const pr = series.coordinateToPrice(p.point.y);
+    if (pr !== null) a = { price: Number(px(pr)) };
+  }
+  if (!a) { setChip(`no ${armed.kind} there — click again`, "err"); return; }
+  armed.add(a); armed = null; $("chart").style.cursor = ""; setChip("attached", "ok");
+});
+function entryBase() {
+  return { case: CTX.case, clock: fmt(closeTime(k)), k, tape: CTX.tape_src,
+    view: { tf, step: $("unit").value, layers: { H1: $("tH1").checked, M15: $("tM15").checked, CTS: $("tCTS").checked,
+            ended: $("tEnded").checked, events: $("tEv").checked } } };
+}
+function submit(box, part, done) {
+  const err = box.querySelector(".err"); err.textContent = "saving…";
+  fetch("/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign(entryBase(), part)) })
+    .then(r => r.json().then(j => ({ ok: r.ok, j })))
+    .then(({ ok, j }) => {
+      if (!ok) { err.textContent = "Not saved: " + j.error; setChip("not saved", "err"); return; }
+      FEEDBACK.push(j); indexFeedback(); done();
+      setChip(`saved ✓ ${j.id}`, "ok"); curKeys = ""; updateCues();
+    })
+    .catch(e => { err.textContent = "Not saved: " + e; setChip("not saved", "err"); });
+}
+function openComposer() {
+  if (!CAN_WRITE) { setChip("read-only — start the server", "ro"); return; }
+  stop();
+  if (composer) return;
+  const dr = { text: "", anchors: [] };
+  const el = document.createElement("div");
+  el.className = "card mine"; el.dataset.key = "composer";
+  const draw = () => {
+    el.innerHTML = `<div class="hd"><span class="t">${fmt(closeTime(k)).slice(11)}</span><span><b>Your note</b> at this moment</span>
+      <span class="x" title="Cancel">×</span></div><div class="bd">${editorHtml()}<div class="acts"><button class="sub">Save</button>
+      <button class="can">Cancel</button></div><div class="err"></div></div>`;
+    wireEditor(el, dr, draw);
+    el.querySelector(".x").onclick = el.querySelector(".can").onclick = closeComposer;
+    el.querySelector(".sub").onclick = () => { if (!dr.text.trim()) { el.querySelector(".err").textContent = "Write the note first."; return; }
+      submit(el, { kind: "note", text: dr.text, anchors: dr.anchors }, closeComposer); };
+    dragHandle(el, "composer");
+    setTimeout(() => el.querySelector("textarea").focus(), 0);
+  };
+  draw();
+  composer = { el };
+  $("cards").appendChild(el); scheduleCards();
+}
+function closeComposer() { if (composer) { composer.el.remove(); composer = null; armed = null; $("chart").style.cursor = ""; scheduleCards(); } }
+const when = iso => String(iso).replace("T", " ").replace(/:\d\d\+00:00$/, " UTC");
+function setChip(s, cls) { const c = $("chip"); c.textContent = s; c.className = cls; }
+
+// ---------------- card placement + leader lines ----------------
+let cardsQueued = false;
+function scheduleCards() { if (!cardsQueued) { cardsQueued = true; requestAnimationFrame(() => { cardsQueued = false; placeCards(); }); } }
+function anchorPoint(p) {         // {x, y, off} of a pin on screen; null when it is not on the chart (yet)
+  const W = chart.timeScale().width();
+  if (p.type === "zone") {
+    const rs = rects.filter(r => r.z.id === p.id); if (!rs.length) return null;
+    const r = rs[0], [inner] = innerOuter(r.z, r.s[2], r.s[3]), y = series.priceToCoordinate(inner);
+    const xEnd = rs[rs.length - 1].x1;
+    if (xEnd < 0) return { x: 0, y, off: -1 };
+    return { x: Math.min(Math.max(r.x0, 4), W - 4), y, off: r.x0 > W ? 1 : 0 };
+  }
+  if (p.type === "candle") {
+    const t = viewTimeOf(p.t, p.tf), i = idxOf(t);
+    if (i < 0 || curT[i] !== t) return null;
+    const x = xOfIdx(i), y = series.priceToCoordinate(cur[i].high);
+    if (x === null || y === null) return null;
+    return { x: Math.min(Math.max(x, 0), W), y: y - 14, off: x < 0 ? -1 : x > W ? 1 : 0 };
+  }
+  const y = series.priceToCoordinate(p.p);
+  return y === null ? null : { x: W - 6, y, off: 0 };
+}
+function placeCards() {
+  const svg = $("leaders"); svg.innerHTML = "";
+  const W = chart.timeScale().width(), Hh = $("chart").clientHeight - chart.timeScale().height(), placed = [];
+  const its = currentItems(k).filter(it => !closed.has(it.key));
+  const els = [...$("cards").children];
+  for (const el of els) {
+    const key = el.dataset.key, it = its.find(x => x.key === key);
+    const pins = it ? pinsOf(it) : [];
+    const a = pins.length ? anchorPoint(pins[0]) : null;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    let left, top;
+    if (key === "composer") { left = W - w - 8; top = 8; }
+    else if (a) { left = a.x + 14; top = a.y - h - 26; if (top < 4) top = a.y + 26; }
+    else { left = 12; top = 12; }
+    const off = dragOff[key] || { dx: 0, dy: 0 };
+    const cl = l => Math.min(Math.max(l, 4), Math.max(W - w - 4, 4)), ct = t => Math.min(Math.max(t, 4), Math.max(Hh - h, 4));
+    left = cl(left + off.dx); top = ct(top + off.dy);
+    if (!dragOff[key]) {           // not on a card already placed: below it, right of it, above it — else accept the overlap
+      const free = (l, t) => !placed.some(r => l < r.l + r.w && l + w > r.l && t < r.t + r.h && t + h > r.t);
+      const cands = [[left, top]];
+      for (const r of placed) cands.push([left, r.t + r.h + 8], [r.l + r.w + 8, top], [r.l + r.w + 8, r.t], [left, r.t - h - 8], [r.l - w - 8, r.t]);
+      const ok = cands.map(([l, t]) => [cl(l), ct(t)]).find(([l, t]) => free(l, t));
+      if (ok) [left, top] = ok;
+    }
+    el.style.left = left + "px"; el.style.top = top + "px";
+    placed.push({ l: left, t: top, w, h });
+    const arrow = el.querySelector(".arrow"); if (arrow) arrow.textContent = a && a.off < 0 ? "◀" : a && a.off > 0 ? "▶" : "";
+    if (a && key !== "composer") {   // the leader line: from the card's nearest point to the pin
+      const cx = Math.min(Math.max(a.x, left), left + w), cy = Math.min(Math.max(a.y, top), top + h);
+      svg.insertAdjacentHTML("beforeend", `<line x1="${cx}" y1="${cy}" x2="${a.x}" y2="${a.y}" stroke="#ff6d00" stroke-width="1.5"/>
+        <circle cx="${a.x}" cy="${a.y}" r="3.5" fill="#ff6d00"/>`);
+    }
+  }
+}
+function dragHandle(el, key) {
+  const hd = el.querySelector(".hd"); if (!hd) return;
+  hd.addEventListener("pointerdown", ev => {
+    if (ev.target.classList.contains("x")) return;
+    ev.preventDefault();
+    const o = dragOff[key] || { dx: 0, dy: 0 }, sx = ev.clientX - o.dx, sy = ev.clientY - o.dy;
+    const mv = e => { dragOff[key] = { dx: e.clientX - sx, dy: e.clientY - sy }; placeCards(); };
+    const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+  });
+}
+chart.timeScale().subscribeVisibleLogicalRangeChange(scheduleCards);
+new ResizeObserver(scheduleCards).observe($("chart"));
+
+// ---------------- the cue list ----------------
+function renderScript() {
+  if (!SC) return;
+  const curSet = new Set(currentItems(k).map(it => it.key));
+  $("script").innerHTML = CUES.map(c => {
+    const fired = c.k <= k, isQ = c.kind === "question";
+    const st = isQ ? (answers[c.id] ? `<span class="st ok" title="answered">✓</span>` : skipped.has(c.id) ? `<span class="st skip" title="skipped for now">⚠</span>`
+      : fired ? `<span class="st open" title="not answered yet">?</span>` : "") : "";
+    return `<div class="cue-row ${curSet.has("c:" + c.id) ? "current" : fired ? "fired" : "upcoming"}" data-id="${esc(c.id)}">${st}
+      <span class="num">${circled(c.n)}</span> <span class="t">${c.clock.slice(5)}</span> ${isQ ? "❓" : "📝"} ${esc(c.title)}
+      ${curSet.has("c:" + c.id) ? `<div class="txt">${rich(c.text)}</div>` : ""}</div>`;
+  }).join("") + (() => {          // a saved note whose clock reading is not on this tape is listed, never dropped
+    const off = $("tFb").checked ? FEEDBACK.filter(e => e.kind === "note" && kOfClock(e.clock) === null) : [];
+    return off.length ? `<div class="muted">Your notes not on this tape: ${off.map(e => esc(e.clock)).join(", ")}</div>` : "";
+  })();
+  $("script").querySelectorAll(".cue-row").forEach(r => r.onclick = () => jumpToCue(r.dataset.id));
+}
+function jumpToCue(id) {
+  const c = CUES.find(x => x.id === id); if (!c) return;
+  stop(); closed.delete("c:" + c.id);
+  const r = chart.timeScale().getVisibleLogicalRange(), width = r ? r.to - r.from : (SC ? SC.view.zoom : 120);
+  render(c.k, false);
+  const n = cur.length; let from = n - width + 10;
+  for (const p of c.pins) if (p.type === "candle") {
+    const i = idxOf(viewTimeOf(p.t, p.tf));
+    if (i >= 0 && i - 5 < from) from = Math.max(i - 5, n - 400);
+  }
+  chart.timeScale().setVisibleLogicalRange({ from, to: n + 10 });
+}
+
 // ---------------- the clock ----------------
 function render(newK, stepping) {
   const prevK = k, prevLen = cur.length;
   k = Math.max(0, Math.min(N - 1, newK));
+  if (k < prevK) { for (const it of items()) if (it.k > k) closed.delete(it.key); if (SC && k < SC.end_k) endPassed = false; }
   const bars = viewBars(k);
   if (stepping && k > prevK && (bars.length === prevLen || bars.length === prevLen + 1)) series.update(bars[bars.length - 1]);
   else series.setData(bars);
   cur = bars; curT = bars.map(b => b.time);
-  updateMarkers(); zp.update();
+  updateCues(); updateMarkers(); zp.update();
   updatePanels(stepping && k > prevK ? prevK : k - 1);
   if ($("tFollow").checked) chart.timeScale().scrollToRealTime();
 }
@@ -262,7 +662,17 @@ function nextK(dir) {
   if ($("unit").value === "tf" && tf === "H1") while (kk > 0 && kk < N - 1 && !CLOSES[kk]) kk += dir;
   return Math.max(0, Math.min(N - 1, kk));
 }
-function stepFwd() { if (k >= N - 1) { stop(); return; } render(nextK(1), true); }
+function stepFwd() {
+  if (k >= N - 1) { stop(); return; }
+  const k1 = nextK(1), p = firstPauseIn(k, k1);
+  if (p !== null) {               // land exactly on the pausing moment and stop (PLAN_Y §7.4)
+    stop();
+    if (SC && p === SC.end_k) endPassed = true;
+    render(p, true);
+    return;
+  }
+  render(k1, true);
+}
 function stepBack() { render(nextK(-1), false); }
 function stop() { if (timer) clearInterval(timer); timer = null; $("bplay").innerHTML = "&#x25B6;"; }
 function play() { stop(); timer = setInterval(stepFwd, 1000 / Number($("speed").value)); $("bplay").innerHTML = "&#x23F8;"; }
@@ -276,22 +686,27 @@ function jump(s) {
   const n = cur.length; chart.timeScale().setVisibleLogicalRange({ from: n - 120, to: n + 10 });
 }
 function alertBox(msg) { $("changes").innerHTML = `<div class="row" style="color:#b00">${msg}</div>`; }
+const START_K = SC ? SC.start_k : T.meta.start_k;
 
 $("bplay").onclick = () => (timer ? stop() : play());
 $("bfwd").onclick = () => { stop(); stepFwd(); };
 $("bback").onclick = () => { stop(); stepBack(); };
-$("b0").onclick = () => { stop(); render(T.meta.start_k, false); };
+$("b0").onclick = () => { stop(); render(START_K, false); };
 $("speed").onchange = () => { if (timer) play(); };
 $("bjump").onclick = () => { stop(); jump($("jump").value); };
 $("jump").onkeydown = ev => { if (ev.key === "Enter") { stop(); jump($("jump").value); } };
 $("tf").onchange = () => { tf = $("tf").value; render(k, false); const n = cur.length;
   chart.timeScale().setVisibleLogicalRange({ from: n - 120, to: n + 10 }); };
-for (const id of ["tH1", "tM15", "tCTS", "tEnded", "tEv"]) $(id).onchange = () => { updateMarkers(); zp.update(); updatePanels(k - 1); };
+for (const id of ["tH1", "tM15", "tCTS", "tEnded", "tEv"]) $(id).onchange = () => { updateCues(); updateMarkers(); zp.update(); updatePanels(k - 1); };
+$("tFb").onchange = () => { curKeys = ""; updateCues(); updateMarkers(); zp.update(); };
+$("bNote").onclick = openComposer;
 document.addEventListener("keydown", ev => {
-  if (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT") return;
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(ev.target.tagName) || ev.target.isContentEditable) return;   // typing
   if (ev.key === " ") { ev.preventDefault(); timer ? stop() : play(); }
   else if (ev.key === "ArrowRight") { stop(); stepFwd(); }
   else if (ev.key === "ArrowLeft") { stop(); stepBack(); }
+  else if (ev.key === "n" || ev.key === "N") { ev.preventDefault(); openComposer(); }
+  else if (ev.key === "Escape" && armed) { armed = null; $("chart").style.cursor = ""; setChip("", ""); }
 });
 
 // ---------------- hover ----------------
@@ -316,23 +731,44 @@ chart.subscribeCrosshairMove(p => {
   box.innerHTML = parts.join(""); box.style.display = "block";
 });
 
-$("about").innerHTML = `Prototype (PLAN_Y stage 1). Source: ${T.meta.source}; built ${T.meta.built_at}.<br>
+$("about").innerHTML = `PLAN_Y stage 1b. Source: ${T.meta.source}; built ${T.meta.built_at}.${SC ? ` Case: ${esc(CTX.case)}.` : ""}<br>
   Clock = M15 (a step = an M15 candle closing). ${T.meta.n_m15} M15 / ${T.meta.n_h1} H1 candles; H1 vs the M15
   aggregation: ${T.meta.h1_vs_m15_agg_mismatch} candles differ.<br>
   Moments are the engine's recorded stamps (confirmation, bound expansions, activation, end, the event moment) — stage 2
-  checks them against cut-off re-runs.<br>Not drawn (${T.meta.skipped.length}): ${T.meta.skipped.join("; ") || "none"}.<br>
-  Keys: Space play/pause · ← → step. Charts by TradingView Lightweight Charts&trade; (logo, bottom left).`;
+  checks them against cut-off re-runs; every case is provisional until then.<br>Not drawn (${T.meta.skipped.length}): ${T.meta.skipped.join("; ") || "none"}.<br>
+  Keys: Space play/pause · ← → step · N add a note · Esc cancels an attach. Charts by TradingView Lightweight Charts&trade; (logo, bottom left).`;
 
-// a link can open the viewer at a moment: #t=2025-12-31 02:00 | #k=2992 | #h1=748, + &tf=H1 &unit=m15 &ended=1 &zoom=N
-const q = new URLSearchParams(location.hash.slice(1));
-if (q.get("tf")) { tf = q.get("tf").toUpperCase() === "H1" ? "H1" : "M15"; $("tf").value = tf; }
-if (q.get("unit")) $("unit").value = q.get("unit") === "m15" ? "m15" : "tf";
-if (q.get("ended") === "1") $("tEnded").checked = true;
-if (q.get("k")) k = Number(q.get("k"));
-render(k, false);
-if (q.get("t")) jump(q.get("t")); else if (q.get("h1")) jump("h1:" + q.get("h1"));
-const zoom = Number(q.get("zoom") || 120);
-chart.timeScale().setVisibleLogicalRange({ from: cur.length - zoom, to: cur.length + 10 });
+// ---------------- the mode + the scenario's view ----------------
+if (SC) {
+  $("scnTitle").textContent = SC.title; $("scriptBox").style.display = "block";
+  const v = SC.view;
+  tf = v.tf; $("tf").value = v.tf; $("unit").value = v.step; $("speed").value = String(v.speed); $("tPause").checked = v.pause_on_notes;
+  for (const [id, key] of [["tH1", "H1"], ["tM15", "M15"], ["tCTS", "CTS"], ["tEnded", "ended"], ["tEv", "events"]]) $(id).checked = v.layers[key];
+  k = SC.start_k;
+}
+if (!CAN_WRITE) {
+  $("bNote").disabled = true; $("bNote").title = "Read-only page — start the server to add notes";
+  setChip("read-only", "ro");
+  if (SC) { $("banner").style.display = "block";
+    $("banner").innerHTML = `Read-only — to save answers and notes run <code>python -m engine_v2.replay_viewer.serve</code> (repo root) and open <a href="http://127.0.0.1:8765/">http://127.0.0.1:8765/</a>.`; }
+} else setChip(CTX.case === "_inbox" ? "notes → the inbox" : "answers save to the casebook", "ok");
+if (!SC) $("lPause").style.display = "none";
+
+// a link opens the viewer at a moment — on load AND on an open page (hashchange): #t=2025-12-31 02:00 | #k=2992 |
+// #h1=748 | #cue=<id>, + &tf=H1 &unit=m15 &ended=1 &zoom=N
+function applyHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (q.get("tf")) { tf = q.get("tf").toUpperCase() === "H1" ? "H1" : "M15"; $("tf").value = tf; }
+  if (q.get("unit")) $("unit").value = q.get("unit") === "m15" ? "m15" : "tf";
+  if (q.get("ended") === "1") $("tEnded").checked = true;
+  render(q.get("k") ? Number(q.get("k")) : k, false);
+  if (q.get("t")) jump(q.get("t")); else if (q.get("h1")) jump("h1:" + q.get("h1"));
+  const zoom = Number(q.get("zoom") || (SC ? SC.view.zoom : 120));
+  chart.timeScale().setVisibleLogicalRange({ from: cur.length - zoom, to: cur.length + 10 });
+  if (q.get("cue")) jumpToCue(q.get("cue"));
+}
+applyHash();
+window.addEventListener("hashchange", () => { stop(); applyHash(); });
 </script>
 </body>
 </html>

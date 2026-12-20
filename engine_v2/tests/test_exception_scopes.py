@@ -33,6 +33,9 @@ ALLOWED = {
     ("structure/reference_zone.py", "_derive_zone_ad_hoc"): [("Exception",)],
     ("zones/kl_zones_v1.py", "derive_kl_zones_v1"): [("Exception",)],
     ("zones/kl_zones_v1.py", "compute_bos_inner_from_event"): [("Exception",)],
+    # the replay viewer's local server (PLAN_Y §7.6, 2026-12-20): a page that fails to build shows its traceback in
+    # the browser (500) — the viewer reads a SAVED run's CSVs and never runs MS or the IP selector
+    ("replay_viewer/serve.py", "do_GET"): [("Exception",)],
 }
 
 

@@ -1,0 +1,58 @@
+{
+  "id": "viewer-demo-m15-zones-known-late",
+  "title": "M15: sub 3 cycle 2's zones appear late, drawn back, while price trades into the H1 POI",
+  "tape": {
+    "kind": "save",
+    "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+    "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+  },
+  "start": "2025-12-30 22:00",
+  "end": "2025-12-31 12:00",
+  "view": {
+    "tf": "M15", "step": "tf", "speed": 1, "pause_on_notes": true, "zoom": 160,
+    "layers": { "H1": true, "M15": true, "CTS": true, "ended": false, "events": true }
+  },
+  "cues": [
+    {
+      "id": "intro", "kind": "note", "clock": "2025-12-30 22:00",
+      "title": "About this replay",
+      "text": "Settings (already set): Chart TF **M15**, Step by **the chart TF**, Speed **1 / s**, every layer on except \"ended zones\", **Pause at each note** ticked.\n\nOver the next 14 hours, sub 3 (an M15 sub-structure, selling) moves from its cycle 1 to its cycle 2; cycle 2's zones appear while price trades down into an H1 POI.\n\nPress Space (or ▶) to play; each note stops the replay until you press Space again. ← / → step one candle; the side panel lists what changed at each step."
+    },
+    {
+      "id": "bos-known", "kind": "note",
+      "on": { "zone": "M15 sub 3 c2 BOS", "change": "known" },
+      "pin": [ { "zone": "M15 sub 3 c2 BOS" }, { "candle": "2025-12-30 06:45" } ],
+      "title": "Sub 3 cycle 2's BOS zone",
+      "text": "The 02:00 candle just closed and confirmed sub 3 cycle 2's BOS, so its sell BOS zone (0.58170–0.58196) is known now. Its box starts at its base candle, 2025-12-30 06:45 (the orange marker), **19.5 hours back**: drawn where it belongs, the way a live platform draws a zone it learns about late.\n\nAt the same moment cycle 1's three zones end (reason: next_cycle) and disappear — tick \"ended zones\" to keep them on screen, dashed."
+    },
+    {
+      "id": "h1-poi-touch", "kind": "note", "clock": "2025-12-31 06:00",
+      "pin": [ { "zone": "H1 s0 c1 POI" }, { "candle": "2025-12-31 05:45" } ],
+      "title": "The H1 structure 0 POI",
+      "text": "The 05:45 candle's low (0.57703) trades into H1 structure 0 cycle 1's buy POI (0.57676–0.57712) — the parent's zone — while sub 3 is in its sell cycle 2."
+    },
+    {
+      "id": "poi-known", "kind": "note",
+      "on": { "zone": "M15 sub 3 c2 POI", "change": "known" },
+      "pin": [ { "zone": "M15 sub 3 c2 POI" }, { "candle": "2025-12-30 10:30" } ],
+      "title": "Sub 3 cycle 2's POI",
+      "text": "Sub 3 cycle 2's sell POI (0.58096–0.58118) is known now, 8 h 45 m after its BOS zone, and it too is drawn back — to its IC candle, 2025-12-30 10:30 (the orange marker)."
+    },
+    {
+      "id": "drawn-back", "kind": "question", "clock": "2025-12-31 11:00",
+      "pin": [ { "zone": "M15 sub 3 c2 BOS" }, { "zone": "M15 sub 3 c2 POI" } ],
+      "title": "Drawing a zone known late",
+      "text": "Re-confirming a rule now that you have seen it played. The viewer plan you agreed on 2026-12-19 draws a zone that becomes known late where it belongs — its box from its base candle, as a live platform does. Sub 3 cycle 2's zones became known long after their base candles (the BOS zone 19.5 h after, the POI 24.5 h after). How should the viewer draw a zone known late?",
+      "options": [
+        "Keep it: from its base candle (the current behaviour)",
+        "From its base candle, the part before the known moment shaded lighter",
+        "From its base candle, with a marker at the moment it became known",
+        "Only from the moment it became known"
+      ],
+      "recommend": {
+        "option": "From its base candle, the part before the known moment shaded lighter",
+        "why": "it keeps the zone where it belongs and shows at a glance which part of the box was not knowable yet — the look-ahead every entry question has to avoid."
+      }
+    }
+  ]
+}

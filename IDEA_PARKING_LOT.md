@@ -693,7 +693,9 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   the thesis questions resume IN the viewer; finders / A/B replay / full coverage / the trade layer / other pairs
   built when a question needs them. Stage 1b's design settled 2026-12-20 (PLAN_Y §7.1: JSON scenarios, one folder per
   case under `engine_v2/casebook/`, cues fired by clock or by an element's change and shown as cards at their pins,
-  `feedback.jsonl` with as-of snapshots, the stdlib local server). OPEN (stage 1b being planned + built).
+  `feedback.jsonl` with as-of snapshots, the stdlib local server); **stage 1b BUILT 2026-12-20** (PLAN_Y §7: two demo
+  cases in `engine_v2/casebook/`; suite 2,231; the end-to-end check 39 / 39) — awaiting the user's acceptance. NEXT:
+  stage 2 ⇧. OPEN.
 
 ## E. Trigger-based (only when the trigger fires)
 

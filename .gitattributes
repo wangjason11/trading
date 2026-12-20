@@ -1,0 +1,3 @@
+# The casebook feedback files are appended with LF by the replay viewer server (PLAN_Y 7.6): keep them LF on
+# every checkout, so an append never mixes line endings.
+engine_v2/casebook/**/*.jsonl text eol=lf

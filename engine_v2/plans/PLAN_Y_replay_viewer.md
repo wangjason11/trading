@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; stage 1b (guided scenarios + feedback) being designed (§7).
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7), awaiting the user's acceptance (they play both demo cases and answer in the viewer).
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -86,6 +86,11 @@ an empty `activation_history` (confirmed and ended on the same candle) is not dr
   shared workspace — §6 (verbatim: `strategy/BUILD_REMINDERS.md` "Addendum 2026-12-19 (2)").
 - 2026-12-20 — **§6 AGREED** by the user, with Claude's two additions (a case records how it was chosen; the
   scenario's tape source is a field). Stage 1b's design points settled one at a time with the user → §7.1.
+- 2026-12-20 — **stage 1b BUILT** (§7.2–§7.10; cold plan review §7.12): scenarios (`scenario.py`), the casebook
+  (`casebook.py`, `engine_v2/casebook/`), the local server (`serve.py`), the cue layer in the page; the two demo
+  cases. Engine code unchanged; the plain replay's tape byte-identical to stage 1's; suite 2,231 (+55); mutants 6 / 6;
+  the end-to-end check 39 / 39 in headless Chrome. Play: `python -m engine_v2.replay_viewer.serve`, then
+  http://127.0.0.1:8765/.
 
 ## 6. AGREED 2026-12-20 — the guided replay and the case library
 
@@ -221,3 +226,242 @@ Claude's session, Ctrl+C stops it) or Claude (a background task while playing to
 browser writing the file itself (File System Access API — a folder dialog at every open, Chrome-only, no validation);
 answers in browser storage + an Export button (a manual step, answers stuck in one browser); a web framework (a new
 dependency for nothing the standard library cannot do).
+
+### 7.2 What gets built (planned 2026-12-20, cold-reviewed §7.12, BUILT the same day — this text = the code as built)
+
+Scope: `engine_v2/replay_viewer/` + the new `engine_v2/casebook/` + tests + docs. **The engine code does not change**
+(no `/compare`; if it ever does: `/compare` vs S_X1, then `/commit-save`). The tape builds in 0.1 s (+ 0.3 s of
+imports), so a case's page is rebuilt on every open — no tape cache.
+
+| File | Role |
+|---|---|
+| `replay_viewer/export_tape.py` | the tape unchanged; `page_html(tape, ctx=None) -> str` substitutes the library, the tape and the context (scenario, feedback, mode, case, tape source) in ONE pass (inserted text is never re-scanned); every inlined JSON has `<` `>` `&` as `\u` escapes (a note holding `</script>` or `<!--<script>` cannot break the page); `write_html` wraps it; the CLI still writes the plain full-window replay (read-only) |
+| `replay_viewer/scenario.py` (new) | load + validate a scenario against its tape; resolve every cue's moment and pins; every failure names the cue (`ScenarioError`) |
+| `replay_viewer/casebook.py` (new) | case records (`case.md` front matter, `## Filed`), `feedback.jsonl` (read; validate + append), `status`, `index`, `build <case-id>` |
+| `replay_viewer/serve.py` (new) | the local server (D5) |
+| `replay_viewer/viewer_template.html` | the cue layer: cards, pins, the Script list, answering, notes, the two modes (§7.4, §7.5) |
+| `casebook/README.md`, `INDEX.md` (generated), `_inbox/case.md`, the two demo cases (§7.8) | the casebook |
+| `.gitattributes` | `engine_v2/casebook/**/*.jsonl text eol=lf` — the repo checks out CRLF (`core.autocrlf=true`); an LF append to a CRLF checkout would mix line endings |
+| `tests/test_replay_viewer_casebook.py` | 55 tests (§7.10) |
+| `plans/plan_y_inputs/e2e_feedback_check.mjs` + `.txt` | the end-to-end check in headless Chrome and its output (§7.10) |
+
+### 7.3 The scenario file (D1) — exact schema
+
+```json
+{ "id": "<case-id>", "title": "<one line>",
+  "tape": { "kind": "save", "save": "<repo-relative save dir>", "m15": "<repo-relative M15 frame csv>" },
+  "start": "YYYY-MM-DD HH:MM", "end": "YYYY-MM-DD HH:MM",
+  "view": { "tf": "M15" | "H1", "step": "tf" | "m15", "speed": 0.5|1|2|4|8|16|32, "pause_on_notes": true, "zoom": 160,
+            "layers": { "H1": true, "M15": true, "CTS": true, "ended": false, "events": true } },
+  "cues": [ { "id": "<slug>", "kind": "note" | "question",
+              "clock": "YYYY-MM-DD HH:MM"  |  "on": { "zone": "<label>", "base": "<optional>",
+                                                      "change": "known" | "bounds" | "active" | "inactive" | "ended",
+                                                      "n": 1 },
+              "pin": <pin> | [<pin>, …],
+              "title": "<topic; shown in the Script list before its moment>", "text": "<revealed at its moment>",
+              "options": ["…", "…"], "multi": false,
+              "recommend": { "option": "<one of the options>", "why": "<one line>" },
+              "pause": true } ] }
+```
+
+- Every time string is UTC `YYYY-MM-DD HH:MM`, parsed strictly. `start` / `end` / `clock` are CLOCK READINGS (§7.1);
+  a reading that is no M15 close on the tape fails. Every unknown key fails.
+- `tape.kind` = `"save"` (stage 1b); stage 2 adds `"run"` (the §6 addition). Paths are relative to the repo root.
+- `id` = the case folder's name (checked); cue ids unique slugs. `title` + `text` required; a TITLE names the topic,
+  not the observation (it shows before its moment; addendum (2): "not in a text beforehand"). `text` is plain text
+  (escaped) with `**bold**` and blank-line paragraphs.
+- `on` (D3a), zones only in 1b: exactly one of `clock` / `on`. More than one zone with the label → `base` (its base
+  candle, open time) required. `known` → its known moment; `bounds` → the n-th DISTINCT moment after it is known at
+  which its bounds change (a step stamped before the confirmation is clamped to the known moment and is not a change);
+  `active` → the start of its n-th active stretch (n = 1 is the known moment on every S_X1 zone); `inactive` → the end
+  of its n-th stretch that is not its end (a deactivation exactly AT the end cannot be told from the end); `ended` →
+  its end. The build prints every cue's resolved clock reading.
+- `pin` (D3), checked against the cue's moment (no look-ahead in a pin): a zone `{"zone", "base"?}` — known by the
+  cue's moment; a candle `{"candle": "<open time>", "tf": "M15" | "H1"}` — on the tape and OPENED before the cue's clock
+  reading (an M15 candle has then closed; an H1 candle may be forming); a price `{"price": <number>, "label"}`.
+  Optional.
+- A QUESTION has `options` (2–6 distinct labels — every candidate, the user's decision rule) and `recommend` (one of
+  them + why — shown on the card, the option marked ★); `multi` = several may be chosen. A NOTE has `pause: true`
+  optionally — it then pauses even with "Pause at each note" unticked; nothing can stop a note from pausing when the
+  box is ticked (the user's 3c pick). A cue outside start..end fails.
+
+### 7.4 Cue playback (D3)
+
+- **What shows (as of the clock k):** the CUES at the latest cue moment ≤ k (several at one moment stack), and — with
+  "Show my feedback" — the user's saved NOTES at their latest moment ≤ k unless a cue fired after them: a note shows
+  BESIDE the cues, never replaces them. A saved note is placed by its CLOCK READING resolved on the current tape (never
+  its stored `k` — §6.2 "never a bare idx"); one whose reading is not on the tape is listed under the Script list
+  ("Your notes not on this tape"). The scenario's end shows a small card at exactly `end`. A closed card (×) re-opens
+  once the clock goes back before it.
+- **Pausing:** a forward step from k₀ to k₁ (1 M15, up to 4 when the H1 view steps by H1) that passes a PAUSING cue
+  lands exactly on that cue's moment (on the H1 view, a forming H1 candle) and stops. Pausing = a question not yet
+  ANSWERED (skipping it closes its card and marks it ⚠, but it pauses again on the next pass — D3 "always stops at an
+  unanswered question"); a note with `pause: true` or while "Pause at each note" is ticked; the end, once per pass.
+  The user's own notes never pause. A jump (jump box, Script list, link, ⏮ = the scenario's start) never stops; ◀
+  never pauses. Space / ▶ at a stopped question continues (it stays unanswered).
+- **The card:** a DOM card in the chart pane (a note 340 px wide, a question 380 px) with a header (cue number ·
+  `HH:MM` · note / question · title · ×), the text, and a thin orange leader line (SVG) from its nearest edge to its
+  first pin: a zone — its drawn box's left edge clipped to the pane, at the inner edge (docked ◀ only when none of the
+  zone's boxes is visible); a candle — above its high; a price — the line's right end. Placed above the anchor (else
+  below), inside the PANE (the time-scale width × the container height minus the time-scale height); when it would
+  cover a card already placed it tries below, right of, above and left of that card. A pinned zone hidden by a layer
+  box draws no outline and its card has no leader line. The header drags a card (the offset kept per cue).
+  Re-placed after every render, scroll / zoom, resize and paint. Edges: Claude's note blue, a question amber, the
+  user's note green.
+- **Pins:** a pinned zone — a 3 px orange outline on all its boxes; a pinned candle — an orange ▼ marker with the cue's
+  number (on the H1 view at the H1 candle holding an M15 pin; on M15 at an H1 pin's first M15 candle), merged into the
+  event-marker list; a pinned price — an orange dashed price line with its label (`createPriceLine`, removed when the
+  cue leaves). Pins show while their card does.
+- **The Script list** (the side panel's top, with a scenario): every cue — number, `MM-DD HH:MM`, 📝 / ❓, title; an
+  upcoming cue greyed; the CURRENT cue(s) highlighted with their text; status ✓ answered / ⚠ skipped / ? fired and
+  unanswered. A click jumps there (keeps the zoom width; widens — up to 400 bars — only for a candle pin).
+- **Links:** `#cue=<id>` (and stage 1's `#t=` / `#k=` / `#h1=` with `&tf=` `&unit=` `&ended=` `&zoom=`) work on load
+  AND on an open page (`hashchange`).
+- **Keys:** Space play / pause, ← → step, N add a note, Esc cancels an attach — all ignored while typing (an input,
+  a text box, a select, editable content).
+- **The bar:** the scenario title; `Pause at each note` (the scenario's `pause_on_notes`; hidden without a scenario);
+  `Show my feedback` (on); `Add note (N)`; a status chip (`answers save to the casebook` / `notes → the inbox` /
+  `read-only` / `saved ✓ <id>` / `not saved`).
+
+### 7.5 Answering and noting (D4)
+
+- **A question card** (unanswered): Claude's recommendation (the option + why), the option buttons (★ on the
+  recommended one; one or several per `multi`), a text box, `+ zone` / `+ candle` / `+ price` (each arms the NEXT
+  chart click — a zone = the top-most box under it; a candle = the bar under it, in the view's TF; a price = the
+  click's price; the cursor turns to a crosshair, Esc cancels), the attachments listed with ×, `Submit` (enabled once
+  an option is chosen or text written) and `Skip for now`. After Submit: "Your answer (YYYY-MM-DD HH:MM UTC): choice —
+  text", the attachments, `Answer again` (a new entry). A saved answer shows the same way on replay (with "Show my
+  feedback" off: "Answered ✓").
+- **Add note** (button or N, any moment, served pages only): a green card at the pane's top-right (clear of the hover
+  box) with the text box, the attach buttons, `Save` / `Cancel`; it stops playback.
+- **The entry** (one JSON line): `id` + `written_at` set by the SERVER (`YYYYMMDDTHHMMSSZ-<n>`, n = the line number;
+  UTC ISO); `case`; `kind` (answer | note); on an answer `cue`, `cue_clock`, `question` (the text), `options` (all of
+  them — the alternatives not taken stay on record), `choice`; `text`; `clock` + `k` (when written; `k` a cross-check
+  only); `view` (`tf`, `step`, `layers`); `anchors` — the user's attachments, then an answer's cue pins
+  (`from_cue: true`): a zone `{zone, base, as_of: {known, active, ended, inner, outer}}` as of `k`; a candle
+  `{candle, tf}`; a price `{price}` (5 decimals); `tape` (`kind`, `save`, `m15`).
+- **Read-only** (a page opened from a file): it plays; Add note and the answer controls are disabled; with a scenario a
+  banner gives the server command and URL.
+- **An answer that asks for a viewer change** is filed as a decision (PLAN_Y + the register) and built in a later
+  landing — never folded into the session that filed it unasked.
+
+### 7.6 The server (D5)
+
+`python -m engine_v2.replay_viewer.serve [--port 8765] [--open] [--save DIR --m15 CSV] [--casebook DIR]` — a
+`ThreadingHTTPServer` subclass bound to 127.0.0.1 with `allow_reuse_address = False` (on Windows SO_REUSEADDR lets a
+second server share the port silently — the second now fails); `--port 0` = any free port (the bound URL is printed);
+`--save` / `--m15` = the full-window replay's tape (default: S_X1); `--casebook` = the casebook root (default
+`engine_v2/casebook/`; another root only for tests). Routes: `GET /` the casebook home (every case: title, topic,
+pair / TF, status, questions answered, entries, unfiled; the full-window replay; "How to play a case", the steps);
+`GET /case/<id>` the case's page built now; `GET /replay` the full-window replay (notes → `_inbox`); `POST /feedback`.
+Every request: `Host` ∈ {`127.0.0.1:P`, `localhost:P`} (P = the bound port; refuses DNS rebinding). A POST: `Origin`,
+when sent (Chrome sends it on every POST, never on a GET), ∈ {`http://127.0.0.1:P`, `http://localhost:P`};
+`Content-Type`'s media type `application/json` (a page on another site then needs a preflight; the server has NO
+`do_OPTIONS` / CORS headers — the refused preflight is the guard); body 1 … 64 KB; JSON; `case` a case folder or
+`_inbox`; the entry valid (§7.5; an answer's cue a question of that case, `cue_clock` / `question` / `options` equal to
+the scenario's, `choice` distinct options — one unless `multi`; `text` ≤ 20,000 characters). The append: under a lock,
+binary (`\n` on every OS), refused if the file does not end with a newline. 400 / 403 / 413 / 415 / 422 carry the
+reason; nothing is written. The server never writes anything else and never edits a line.
+
+### 7.7 The casebook (D2)
+
+- `casebook/<case-id>/case.md` starts with front matter between `---` lines, flat `key: value` (split at the FIRST
+  colon; no YAML): `title`, `topic` (comma-separated), `pair`, `tf`, `status` (`provisional` until stage 2 passes /
+  `trusted`), `chosen` (how it was chosen — the §6.2 addition), `created`. Then prose (what it shows, the question it
+  asks, the decisions it fed) and `## Filed` — `- <entry id> → <doc §> (<commit>)`.
+- `python -m engine_v2.replay_viewer.casebook status` — every entry not listed under its case's `## Filed`, in full.
+  **Run at every session start** — the rule lives in memory `MEMORY.md` (loaded at every start) beside the `_INBOX`
+  rule, and in `casebook/README.md`; then file each entry and add its `## Filed` line in the same commit as the doc.
+- `… casebook index` rewrites `INDEX.md` (cases by topic: title, pair, TF, status, how chosen, questions answered,
+  entries, unfiled; the inbox count). `… casebook build <case-id> [--out]` → the read-only page
+  `artifacts/replay/<case-id>.html`.
+
+### 7.8 The demo cases — the stage-1 walkthroughs, scripted (moments read from the S_X1 tape 2026-12-20)
+
+Both `chosen: hand-picked: the first / second of the two walkthroughs given with the stage-1 prototype`, topic
+`viewer`, status `provisional`. Trimmed after the spec review to what the acceptance describes (a cue on an M15 close
+beyond the H1 POI's outer edge — the thesis's broken-zone question, re-asked after OQ-19 — and one on the cycle's CTS
+zone were cut).
+
+**(a) `viewer-demo-m15-zones-known-late`** — M15 view, step tf, speed 1, layers default; 2025-12-30 22:00 → 2025-12-31
+12:00.
+
+| # | Moment (clock) | Kind | Pin | Content |
+|---|---|---|---|---|
+| 1 | 2025-12-30 22:00 (start) | note | — | the settings (already set) + what the replay shows + the keys |
+| 2 | `on` sub 3 c2 BOS known → 2025-12-31 02:15 | note | zone sub 3 c2 BOS + candle 2025-12-30 06:45 | the sell BOS zone (0.58170–0.58196) known as the 02:00 candle closes; its box from its base candle 19.5 h back; cycle 1's three zones end (`next_cycle`) |
+| 3 | 2025-12-31 06:00 | note | zone H1 s0 c1 POI + candle 2025-12-31 05:45 | price trades into H1 structure 0 cycle 1's buy POI (0.57676–0.57712; the 05:45 low 0.57703) |
+| 4 | `on` sub 3 c2 POI known → 2025-12-31 11:00 | note | zone sub 3 c2 POI + candle 2025-12-30 10:30 | the POI (0.58096–0.58118) known 8 h 45 m after the BOS zone, drawn back to its IC candle |
+| 5 | 2025-12-31 11:00 | question | zones sub 3 c2 BOS + POI | re-confirming the 2026-12-19 rule "drawn where it belongs": keep (from the base candle) / the part before the known moment shaded lighter ★ / a marker at the known moment / only from the known moment |
+
+**(b) `viewer-demo-h1-reversal`** — H1 view, step m15, speed 1, layers + `ended`; 2026-01-09 08:00 → 16:00.
+
+| # | Moment (clock) | Kind | Pin | Content |
+|---|---|---|---|---|
+| 1 | 2026-01-09 08:00 (start) | note | — | the settings (already set): each step closes an M15 candle, the H1 candle builds in 4 steps, H1 changes only at H1 closes |
+| 2 | 2026-01-09 12:15 | note | H1 candle 2026-01-09 12:00 | the reversal candle starts forming (1 / 4) |
+| 3 | `on` H1 s0 c1 BOS ended → 13:00 | note | zones H1 s0 c1 BOS + POI | the candle closes; structure 0's zones end (`reversal`), drawn dashed |
+| 4 | `on` H1 s1 c2 BOS known → 13:00 | note | zone H1 s1 c2 BOS + H1 candle 2026-01-06 08:00 | structure 1 appears, built now: its BOS zone drawn back to 2026-01-06 08:00, its events back-dated to 2025-12-29 — none knowable before 13:00 |
+| 5 | 13:00 | question | zone H1 s0 c1 BOS | ended zones by default after a reversal: hidden on every view (the current behaviour) ★ / shown on every view / shown on H1 only / the just-ended structure's for a number of H1 candles, then hidden — untick "ended zones" to compare |
+
+Each question is a real viewer decision; its answer is filed into this plan (§2 / §4) and the viewer's defaults.
+
+### 7.9 Predictions (before code) and what was measured
+
+| Prediction | Measured |
+|---|---|
+| the engine code and outputs unchanged | no engine file touched |
+| the plain replay's tape JSON byte-identical to stage 1's apart from `built_at` | identical (312,575 characters, parsed equal) |
+| (a) 22:00 k 2975, 02:15 k 2992, 06:00 k 3007, 11:00 k 3027 (×2), end 12:00 k 3031 (after the trim; the plan's first version also had 07:15 k 3012 and 2026-01-02 01:45 k 3086, end k 3087 — measured equal before they were cut) | equal |
+| (b) 08:00 k 3591, 12:15 k 3608, 13:00 k 3611 (×3), end 16:00 k 3623 | equal |
+| the end-to-end check: one line in a TEST copy's `feedback.jsonl`, none in the real casebook | one line; the real casebook unchanged |
+| the suite: 2,176 + the new tests, all passing | 2,231 passed (§7.10) |
+
+### 7.10 Verification (2026-12-20)
+
+- `tests/test_replay_viewer_casebook.py` — 55 tests: the demo moments; the `on` rules on a synthetic tape (incl. the
+  clamped bound step, `inactive` vs the end); 21 scenario validations; the tape source's `kind`; the inlined-JSON
+  escaping (`</script>`, `<!--<script>`, `&`) and the one-pass substitution; front matter + `## Filed`; append (LF, the
+  server id), `status`, `index`; the newline-terminated guard; 13 entry validations; single-choice; case ids; the
+  server (pages, Host, Origin incl. `localhost`, Content-Type, size, JSON, case, choice; a valid POST appends; a second
+  server on the port fails). Mutants 6 / 6 killed (the clamped bound step; the port sharing; the Origin check; the `<`
+  escaping; a look-ahead candle pin; the choice validation — the last needed the single-choice test).
+- `plans/plan_y_inputs/e2e_feedback_check.mjs` → `.txt`: 39 / 39 in headless Chrome (Node 24, no package): every cue of
+  both cases at its exact clock step with its card and pinned zones; playback stops at 2992 → 3007 → 3027 → 3031 (each
+  note, the question, the end) and, with "Pause at each note" off, still at the unanswered question; an answer typed
+  with real key events (a space did not start the replay), a zone attached by a real chart click, Submit → the entry's
+  every field; on reload the answer in its card and the question no longer pausing; key N → a note with an H1 candle →
+  shown beside the cues at its clock reading; an inbox note from `/replay`; the read-only page; a price pin's line
+  appears and goes; a zone pinned before it is known refuses the page; the server's refusals (403 / 415 / 422 ×3) with
+  nothing appended; no page error. Screenshots: `artifacts/replay/shots/` (inspected).
+- Found by the end-to-end check: a `#cue=` link opened on an already-open page only changes the hash — the page did
+  not follow it (fixed: `hashchange`); the first check passed anyway because it asked only for "a card" (tightened:
+  the exact clock step + the cue's title). Found in the screenshots: three cards at one moment overlapped (fixed: the
+  placement search); the question card scrolled inside (now 380 px wide, 440 px tall).
+
+### 7.11 Out of scope (each where it is parked)
+
+Stage 2 (the full tape, the no-look-ahead check, stable element IDs — the labels used as identity here are
+provisional: a sub's number can change with the logic; `export_tape` still names this window's files); finders, the
+A/B replay, regression, full coverage, the trade layer, other pairs (§6.3 item 4); authoring cues in the viewer (the
+user's notes are feedback, not cues); `on` for events.
+
+### 7.12 Cold plan review (2026-12-20; 2 read-only lenses, ≈0.31M tokens — 153k + 154.5k; estimate 0.5M)
+
+**(a) Spec fidelity** — taken: saved feedback placed by its clock reading, not its idx (MUST); a wrong number in the
+table (0.57654 is the close, 0.57676 the outer edge) (MUST); the demo trimmed to the acceptance (the broken-zone cue
+previewed a question placed after OQ-19); every question lists all candidates + Claude's recommendation (`recommend`,
+options required); `pause` can only force a pause (no silencing the user's checkbox); a skipped question still
+pauses (D3); the user's notes never evict a cue or pause; neutral titles; descriptive slugs (no sub number); the
+casebook drain rule in MEMORY.md (loaded at every start); the play steps on the home page + each case's first note
+states its settings; `tape.kind`; the options copied into the answer; ⏮ = the scenario's start; a viewer change asked
+by an answer is filed, not built unasked. Not taken: cutting the card drag (12 lines — the one sure fix when a card
+covers the price action); `on.event` was cut instead (unused).
+**(b) Code path / feasibility** — every predicted k and every §7.8 fact recomputed equal; every API exists in 5.4.0.
+Taken: keys ignored while typing (MUST — handled, + contentEditable); the zone leader anchor clipped to the pane,
+docked only when nothing is visible, the range widened only for a candle pin; `bounds` = distinct moments after the
+known moment; `allow_reuse_address = False` + `--port 0`; LF appends + `.gitattributes` + the newline guard; the
+Origin comparison with its scheme, the media type, no OPTIONS; every `<` `>` `&` escaped (the `<!--` case); `--save` /
+`--m15` for `/replay`, tape paths from the repo root; pins checked against the cue's moment (no look-ahead); the
+end-to-end check's method (a temp profile, `Input.insertText`, `Input.dispatchMouseEvent` at a box); the pane size;
+the note card clear of the hover box; `view.speed` validated.

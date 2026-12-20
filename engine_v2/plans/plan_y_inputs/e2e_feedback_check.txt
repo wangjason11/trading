@@ -1,0 +1,42 @@
+server http://127.0.0.1:59209 on the temp copy C:\Users\wangj\AppData\Local\Temp\plany_e2e_yvwuPs\casebook
+PASS  viewer-demo-m15-zones-known-late #cue=intro: clock k 2975, its card, 0 pinned zone(s)  -> {"k":2975,"cards":["① 22:00 note · About this replay ×"],"pinned":0,"leaders":0,"priceLines":0}
+PASS  viewer-demo-m15-zones-known-late #cue=bos-known: clock k 2992, its card, 1 pinned zone(s)  -> {"k":2992,"cards":["② 02:15 note · Sub 3 cycle 2's BOS zone ×"],"pinned":1,"leaders":1,"priceLines":0}
+PASS  viewer-demo-m15-zones-known-late #cue=h1-poi-touch: clock k 3007, its card, 1 pinned zone(s)  -> {"k":3007,"cards":["③ 06:00 note · The H1 structure 0 POI ×"],"pinned":1,"leaders":1,"priceLines":0}
+PASS  viewer-demo-m15-zones-known-late #cue=poi-known: clock k 3027, its card, 2 pinned zone(s)  -> {"k":3027,"cards":["④ 11:00 note · Sub 3 cycle 2's POI ×","⑤ 11:00 question · Drawing a zone known late ×"],"pinned":2,"leaders":2,"priceLines":0}
+PASS  viewer-demo-m15-zones-known-late #cue=drawn-back: clock k 3027, its card, 2 pinned zone(s)  -> {"k":3027,"cards":["④ 11:00 note · Sub 3 cycle 2's POI ×","⑤ 11:00 question · Drawing a zone known late ×"],"pinned":2,"leaders":2,"priceLines":0}
+PASS  viewer-demo-h1-reversal #cue=intro: clock k 3591, its card, 0 pinned zone(s)  -> {"k":3591,"cards":["① 08:00 note · About this replay ×"],"pinned":0,"leaders":0,"priceLines":0}
+PASS  viewer-demo-h1-reversal #cue=reversal-forming: clock k 3608, its card, 0 pinned zone(s)  -> {"k":3608,"cards":["② 12:15 note · The 12:00 H1 candle ×"],"pinned":0,"leaders":1,"priceLines":0}
+PASS  viewer-demo-h1-reversal #cue=s0-ends: clock k 3611, its card, 3 pinned zone(s)  -> {"k":3611,"cards":["③ 13:00 note · Structure 0's zones ×","④ 13:00 note · Structure 1 ×","⑤ 13:00 question · Ended zones on the H1 view ×"],"pinned":3,"leaders":3,"priceLines":0}
+PASS  viewer-demo-h1-reversal #cue=s1-appears: clock k 3611, its card, 3 pinned zone(s)  -> {"k":3611,"cards":["③ 13:00 note · Structure 0's zones ×","④ 13:00 note · Structure 1 ×","⑤ 13:00 question · Ended zones on the H1 view ×"],"pinned":3,"leaders":3,"priceLines":0}
+PASS  viewer-demo-h1-reversal #cue=ended-default: clock k 3611, its card, 3 pinned zone(s)  -> {"k":3611,"cards":["③ 13:00 note · Structure 0's zones ×","④ 13:00 note · Structure 1 ×","⑤ 13:00 question · Ended zones on the H1 view ×"],"pinned":3,"leaders":3,"priceLines":0}
+PASS  case (a) play stops at each note, the question, the end  -> [2992,3007,3027,3031]
+PASS  with Pause at each note OFF, the unanswered question still stops the replay  -> 3027
+PASS  typing a space in the answer box does not start the replay
+PASS  a point of the zone box not covered by a card  -> {"x":978.1131644708491,"y":300.5602693602689}
+PASS  one line in the copy's feedback.jsonl  -> 1
+PASS  the entry: answer to drawn-back at 2025-12-31 11:00 (k 3027)  -> ["answer","drawn-back","2025-12-31 11:00",3027]
+PASS  choice + the 4 options copied  -> ["From its base candle, the part before the known moment shaded lighter"]
+PASS  the typed text, spaces included  -> "Shaded lighter please - e2e check"
+PASS  the attached zone with its as-of snapshot  -> {"zone":"M15 sub 3 c2 POI","base":"2025-12-30 10:30","as_of":{"known":"2025-12-31 11:00","active":true,"ended":false,"inner":0.58096,"outer":0.58118}}
+PASS  the question's two pinned zones snapshotted (from_cue)  -> ["M15 sub 3 c2 BOS","M15 sub 3 c2 POI"]
+PASS  server-set id + the tape source  -> ["20261220T061157Z-1",{"kind":"save","save":"artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223","m15":"engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"}]
+PASS  the REAL casebook unchanged
+PASS  on reload the question card shows the saved answer
+PASS  the answered question no longer stops the replay (stops at the end)  -> 3031
+PASS  key N opens the note card
+PASS  the note saved at 13:00 with an H1 candle attached  -> ["note","2026-01-09 13:00",[{"candle":"2026-01-09 10:00","tf":"H1"}]]
+PASS  on reload the note shows beside the cues at its moment  -> ["③ 13:00 note · Structure 0's zones ×","④ 13:00 note · Structure 1 ×","⑤ 13:00 question · Ended zones on the H1 view ×","13:00 Your note ×"]
+PASS  a note on the full-window replay lands in _inbox  -> 1
+PASS  a page opened from a file is read-only (banner, no note, no submit)  -> {"banner":"block","note":true,"submit":"answered"}
+PASS  a price pin draws one price line at its cue  -> {"k":3012,"priceLines":1}
+PASS  the price line goes when the next cue fires  -> 3027
+PASS  a zone pinned before it is known -> the page is refused (build error)
+PASS  a foreign Origin -> 403
+PASS  a non-JSON content type -> 415
+PASS  a bad case id -> 422
+PASS  a choice not among the options -> 422
+PASS  an answer to a note -> 422
+PASS  nothing appended by the refused posts  -> 1
+PASS  no page errors  -> []
+
+ALL PASSED — screenshots in artifacts/replay/shots/

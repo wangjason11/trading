@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -235,12 +236,28 @@ def build_tape(save: Path, m15_csv: Path, start_k: int | None):
     return tape
 
 
-def write_html(tape: dict, out: Path):
+def _inline_json(obj) -> str:
+    """JSON safe inside a <script>: every '<', '>' and '&' as a \\u escape, so no string (a user's note) can close the
+    script element or open an HTML comment inside it ('</script>', '<!--<script>')."""
+    return (json.dumps(obj, separators=(",", ":"))
+            .replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
+
+
+def page_html(tape: dict, ctx: dict | None = None) -> str:
+    """The self-contained page: the library, the tape and the context (stage 1b: the scenario, the feedback, the mode
+    — PLAN_Y §7.2; None = the plain replay, read-only) substituted in ONE pass, so inserted text is never re-scanned."""
     page = (HERE / "viewer_template.html").read_text(encoding="utf-8")
-    lib = (HERE / "vendor" / "lightweight-charts.standalone.production.js").read_text(encoding="utf-8")
-    page = page.replace("/*__LWC__*/", lib).replace("/*__TAPE__*/null", json.dumps(tape, separators=(",", ":")))
+    parts = {"/*__LWC__*/": (HERE / "vendor" / "lightweight-charts.standalone.production.js").read_text(encoding="utf-8"),
+             "/*__TAPE__*/null": _inline_json(tape),
+             "/*__CTX__*/null": _inline_json(ctx)}
+    for key in parts:
+        assert page.count(key) == 1, f"viewer_template.html must hold {key} exactly once"
+    return re.sub("|".join(re.escape(key) for key in parts), lambda m: parts[m.group(0)], page)
+
+
+def write_html(tape: dict, out: Path, ctx: dict | None = None):
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page, encoding="utf-8")
+    out.write_text(page_html(tape, ctx), encoding="utf-8")
 
 
 def main():
