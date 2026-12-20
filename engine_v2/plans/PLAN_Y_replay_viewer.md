@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 PROPOSED — the guided replay and the case library, awaiting the user's agreement.
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; stage 1b (guided scenarios + feedback) being designed (§7).
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -84,8 +84,14 @@ an empty `activation_history` (confirmed and ended on the same candle) is not dr
   walkthrough format (applied at once): the exact settings and the user's steps; a slow default speed (the speed
   list gains 0.5 / s, default 1 / s — rebuilt); commentary live at its moment. And the vision: the replay as the
   shared workspace — §6 (verbatim: `strategy/BUILD_REMINDERS.md` "Addendum 2026-12-19 (2)").
+- 2026-12-20 — **§6 AGREED** by the user, with Claude's two additions (a case records how it was chosen; the
+  scenario's tape source is a field). Stage 1b's design points settled one at a time with the user → §7.1.
 
-## 6. PROPOSED 2026-12-19 — the guided replay and the case library (awaiting the user's agreement)
+## 6. AGREED 2026-12-20 — the guided replay and the case library
+
+Proposed 2026-12-19; agreed by the user 2026-12-20 ("Agree + 2 additions", Claude's recommendation): §6 as written
+plus the two additions marked **(added 2026-12-20)** in §6.1 and §6.2 — each case records how it was chosen; a
+scenario names its tape source as a field.
 
 The user's review of stage 1 and their vision, verbatim: `strategy/BUILD_REMINDERS.md` "Addendum 2026-12-19 (2)".
 The replay becomes the shared workspace: Claude shows a point AS IT HAPPENS, the question sits on the chart at the
@@ -98,7 +104,7 @@ every element; the work is correctness (no look-ahead), identity across runs and
 | Part | What it is | Status |
 |---|---|---|
 | Tape | one engine run (any pair / TF / window / logic variant) → every element with the moments it became known, changed and ended | have (stage 1); made exact in stage 2 |
-| Scenario | a JSON file: which tape, the start / end moment, the view settings (TF, step unit, layers, speed) and CUES — at a moment, a note or a question pinned on the chart at a candle / zone / price; a question auto-pauses and waits | new |
+| Scenario | a JSON file: which tape, the start / end moment, the view settings (TF, step unit, layers, speed) and CUES — at a moment, a note or a question pinned on the chart at a candle / zone / price; a question auto-pauses and waits. **(added 2026-12-20)** The tape source is a FIELD of the scenario (stage 1b: a save + the M15 frame; from stage 2: a run), so a case recorded now keeps working when stage 2 changes how the tape is built | new |
 | Feedback | the user's answer or note at any moment, anchored to that moment + the elements selected, saved as a file in the repo. A page opened from disk cannot write files → a local server: `python -m engine_v2.replay_viewer.serve` (Python standard library, localhost only, no new dependency) | new |
 | Casebook | `engine_v2/casebook/`: each case = scenario + the user's feedback + the decision it fed + the engine commit / save it ran on, tagged by topic (OQ-n, zone strength, …), with an index. Claude reads new feedback at every session start and files it (thesis, GOTCHAS / LANDMINES, the decision record) | new |
 | Finder | a query over a run's output that lists EVERY window showing a pattern (e.g. an imbalance with a gap ≥ x pips inside an active zone) and writes a scenario per hit | new, one per topic when needed |
@@ -113,7 +119,8 @@ every element; the work is correctness (no look-ahead), identity across runs and
 - **The no-look-ahead check gates trust:** a case recorded before stage 2 passes is marked provisional.
 - **Census before case:** a decision is checked on the finder's full population (later the backtest); the replay shows
   representative cases, including the ones that go against the proposed rule. A library of hand-picked examples is
-  evidence that overfits.
+  evidence that overfits. **(added 2026-12-20)** Every case records HOW it was chosen — "finder hit 3 of 41 (query
+  …)" or "hand-picked: <why this one>" — so the selection stays visible in the library.
 - **The viewer inspects, the backtest measures:** parameter optimisation runs headless over many pairs / years (Week
   10); every backtest trade opens in the viewer.
 - **The clock is candles, not ticks:** OANDA history goes down to 5-second candles; a finer clock (M5 / M1) where
@@ -134,3 +141,83 @@ every element; the work is correctness (no look-ahead), identity across runs and
 
 Escalation: stage 2's design — Claude Fable 5.2 at `high`; everything else the default Opus 5.5 / `xhigh`; this
 plan's agreement, then a cold plan review (multi-agent allowed: plan review).
+
+## 7. Stage 1b — guided scenarios + feedback
+
+### 7.1 Design decisions (the user, 2026-12-20 — one at a time, each with every option + Claude's recommendation)
+
+The clock convention every decision below uses: **the clock reading** = the moment an M15 candle CLOSES (UTC), as the
+viewer's clock bar shows it ("M15 #2992 closed 2025-12-31 02:15 UTC" = the candle that opened at 02:00 has closed); a
+**candle** is named by its OPEN time, as the chart's time axis labels it.
+
+**D1 — the scenario file format: JSON, one file per scenario** (the user 2026-12-20, Claude's recommendation).
+Candidates shown: JSON; YAML (readable + comments, but PyYAML is not installed and the browser needs JSON anyway); a
+Markdown "script" (cue headings + text — a custom parser, a malformed line silently becomes text); Python code
+(computes moments, but code not data — hard to diff, finders cannot emit it). Why JSON: no new dependency, Python and
+the browser read it natively, strict (a typo fails the build loudly), the same format as the feedback; the user
+never writes the file by hand — the viewer's cue list shows the script readably. Fields: `id`, `title`, `tape`
+(`save` + `m15` in stage 1b — the §6 addition), `start` / `end` (clock readings), `view` (`tf`, `step`, `speed`,
+`layers`), `cues` (each `id`, `kind` note | question, its moment, `pin`, `text`, a question's `options`).
+
+**D2 — where it lives: one folder per case under `engine_v2/casebook/`** (the user 2026-12-20, Claude's
+recommendation). `casebook/<case-id>/` = `scenario.json` (Claude's) + `feedback.jsonl` (the user's answers and notes,
+appended by the viewer, never edited) + `case.md` (what it shows, how it was chosen, tags, the decisions it fed, where
+each answer was filed); `casebook/INDEX.md` generated from the case records; `casebook/README.md` the rules (how a case
+is made, played, filed); the built page `artifacts/replay/<case-id>.html` (gitignored, rebuilt from the scenario + the
+save). Tags from day one: topic, pair, TF, status (`provisional` until stage 2), how chosen; case IDs are descriptive
+slugs, never bare numbers. Candidates not taken: scenarios split from the casebook by role (one case in two places);
+each case in the asking plan's `*_inputs/` folder (no single index; a two-topic case has no home); feedback outside
+git (fails the ask that feedback lands in the project files). A plan that asks a question links to its case — the
+case folder IS that question's saved example + script (the `*_inputs/` rule, satisfied by the link).
+
+**D3 — how a cue is anchored and shown** (the user 2026-12-20, Claude's recommendation on all three):
+- **3a, when it fires — both forms:** `"on": {"zone": "<label>", "change": "known" | "bounds" | "active" | "inactive"
+  | "ended"}` when the note is ABOUT that change (resolved from the tape at build time, so the cue moves with its
+  element on another tape / logic variant — what the later A/B replay and regression need); `"clock": "<UTC clock
+  reading>"` for everything else (e.g. price trading into a zone over hours). The build prints each resolved moment
+  and FAILS if an `on` element is not on the tape. Not taken: `clock` only (a cue would not follow its element),
+  `on` only (general observations have no element to hang on).
+- **3b, how a note shows — a card at its pin:** a card on the chart next to the pinned candle / zone / price with a
+  thin leader line, following the pin as the chart scrolls, docked at the chart's edge with an arrow when the pin is
+  off-screen; it stays until the next cue fires or the user closes it. Not taken: text drawn on the canvas (no
+  buttons, clutters), the side panel only (eyes travel), a subtitle banner.
+- **3c, notes pausing — a "Pause at each note" checkbox, default ON** (a scenario may set its own default); a
+  QUESTION always pauses and waits. Not taken: default OFF (two close cues — the first replaced unread), per-cue
+  `pause` only.
+- Built in any case (stated to the user with the question, not objected to): a cue's `pin` = one or more of a candle
+  (its open time; a numbered marker above it; on the H1 view the H1 candle holding an M15 pin), a zone (its label; a
+  thick outline), a price (a dashed line + label); the cue list at the top of the side panel — every cue in order,
+  an upcoming one shows its title only (its text revealed at its moment), an answered question ✓, a click jumps
+  there; stepping back before a cue hides its card; play always stops at an UNANSWERED question, never again at an
+  answered one; a jump never stops at a cue.
+
+**D4 — answering, commenting, and what is saved** (the user 2026-12-20, Claude's recommendation on all four):
+- Built in any case (stated with the question): a question card = its options as buttons (single / multi-select per
+  the question) + always a free-text box + Submit / Skip for now; a re-answer is a NEW entry (the latest counts, the
+  history kept); **Add note** (button or key N) at any moment, with chart clicks attaching a zone (a click inside its
+  box), a candle or a price (each listed in the box, removable); Claude never edits an entry — at every session start
+  `python -m engine_v2.replay_viewer.casebook status` lists the unfiled feedback, Claude files each item (thesis,
+  decision record, GOTCHAS …) and logs where in the case's `case.md`, by the entry's ID.
+- **4a — `feedback.jsonl` per case, one JSON line per entry, append-only.** Not taken: one file per entry; Markdown
+  appended to `case.md` (mixes the user's words with Claude's record, parsed unreliably).
+- **4b — an attached zone records a SNAPSHOT as of the moment:** label + base candle + `as_of` (known since, active,
+  inner, outer) — self-contained after a rebuild or a logic change; the regression's baseline. Not taken: the
+  reference only.
+- **4c — a replayed case shows the user's saved feedback at its moments** as the user's own cards (a different
+  colour), behind a "Show my feedback" checkbox, default ON. Not taken: feedback in the file only.
+- **4d — notes made outside a case go to `casebook/_inbox/feedback.jsonl`;** at the next session start Claude turns
+  each into a case (a scenario around its moment) or files it. Not taken: the plain replay read-only.
+- The entry's fields: `id` (UTC timestamp + a counter), `case`, `written_at`, `kind` (answer | note), `cue` (+ the
+  question's text and the `choice` labels, copied — the entry reads without the scenario), `text`, `clock` + `k`,
+  `view` (TF, step, layers), `anchors` (zone with `as_of` / candle with its TF / price), `tape` (save, M15 frame).
+
+**D5 — the local server: `python -m engine_v2.replay_viewer.serve`** (the user 2026-12-20, Claude's recommendation).
+Python standard library only (no new dependency), bound to 127.0.0.1 (default port 8765). `/` = the casebook home page
+(every case: title, topic, status, answers saved, open questions; a click plays it); a case's page is built when it is
+opened; each answer / note is appended as one line to that case's `feedback.jsonl` after validation (a known case,
+valid JSON, a sane size; nothing outside `engine_v2/casebook/` is ever written). A page opened from disk still plays,
+read-only, with a banner ("start the server to save your answers"). Either the user (their own terminal — it outlives
+Claude's session, Ctrl+C stops it) or Claude (a background task while playing together) starts it. Not taken: the
+browser writing the file itself (File System Access API — a folder dialog at every open, Chrome-only, no validation);
+answers in browser storage + an Export button (a manual step, answers stuck in one browser); a web framework (a new
+dependency for nothing the standard library cannot do).

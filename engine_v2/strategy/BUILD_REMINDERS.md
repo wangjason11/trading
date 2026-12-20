@@ -223,7 +223,8 @@ user takes; the viewer's default speed is slow (1 step / s, 0.5 available); a co
 refers to, not in a text beforehand. (b) The system the user describes — scenarios with cues and questions on the
 chart, the user's feedback saved with its moment into the project files, a case library across sessions / pairs /
 TFs, logic changes replayed as a visual before / after, finders that lock onto every window showing a pattern — is
-PROPOSED in `plans/PLAN_Y_replay_viewer.md` §6 (awaiting the user's agreement).
+planned in `plans/PLAN_Y_replay_viewer.md` §6 (AGREED by the user 2026-12-20, with two additions; stage 1b — the
+guided scenarios + feedback — §7).
 
 ## The living strategy thesis (the user, 2026-11-09)
 

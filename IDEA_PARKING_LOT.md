@@ -688,9 +688,12 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   struck D.2 entry. OPEN.
 - **The replay viewer → the guided replay + the case library** (Part 2a; the user 2026-12-19: "show, don't tell", then
   the vision — `strategy/BUILD_REMINDERS.md` addenda) — `engine_v2/plans/PLAN_Y_replay_viewer.md`: stage 1 BUILT +
-  reviewed 2026-12-19; §6 PROPOSED: stage 1b guided scenarios + feedback, stage 2 ⇧ the full tape + the no-look-ahead
-  check, then the thesis questions resume IN the viewer; finders / A/B replay / full coverage / the trade layer /
-  other pairs built when a question needs them. OPEN (awaiting the user's agreement of §6).
+  reviewed 2026-12-19; §6 AGREED 2026-12-20 (+ two additions: a case records how it was chosen; the scenario's tape
+  source is a field): stage 1b guided scenarios + feedback, stage 2 ⇧ the full tape + the no-look-ahead check, then
+  the thesis questions resume IN the viewer; finders / A/B replay / full coverage / the trade layer / other pairs
+  built when a question needs them. Stage 1b's design settled 2026-12-20 (PLAN_Y §7.1: JSON scenarios, one folder per
+  case under `engine_v2/casebook/`, cues fired by clock or by an element's change and shown as cards at their pins,
+  `feedback.jsonl` with as-of snapshots, the stdlib local server). OPEN (stage 1b being planned + built).
 
 ## E. Trigger-based (only when the trigger fires)
 
