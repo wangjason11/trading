@@ -406,7 +406,8 @@ You can debug **confluence vs non-confluence** trades visually.
 >     **+ the live-style REPLAY VIEWER, first (the user 2026-12-19: "show, don't tell" — `strategy/BUILD_REMINDERS.md`
 >     addendum; "Plan + TradingView library"):** `plans/PLAN_Y_replay_viewer.md` — an as-of tape from one engine run,
 >     played candle by candle in a standalone HTML page on TradingView's open-source Lightweight Charts; stage 1 a
->     prototype on S_X1 for the user's review; stage 2 ⇧ the full tape + the no-look-ahead check (absorbs the two items
+>     prototype on S_X1 (BUILT + reviewed 2026-12-19 — the user: "exactly what I'm looking for"; their vision of the
+>     replay as the shared workspace → PLAN_Y §6 PROPOSED: guided scenarios + feedback first); stage 2 ⇧ the full tape + the no-look-ahead check (absorbs the two items
 >     above); stage 3 full element coverage; stage 4 the trade layer (after OQ-19 + 2b). The thesis baseline
 >     questions resume IN the viewer (OQ-1…4 provisional since 2026-12-19).
 >   - **2b Trade model + basic simulator** ⇧ (its spec) — the order / trade lifecycle as events, the fill model with the
