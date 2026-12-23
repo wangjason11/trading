@@ -63,7 +63,7 @@
   .card .opt.on { background: #fff0cc; border-color: #e09b00; font-weight: 600; }
   .card textarea { width: 100%; box-sizing: border-box; min-height: 54px; font: inherit; margin: 4px 0; }
   .card .att { margin: 2px 0; } .card .att button { font-size: 11px; }
-  .card .attl { color: #555; font-size: 11.5px; margin: 2px 0; }
+  .card .attl { color: #555; font-size: 11.5px; margin: 2px 0; } .card .warn { color: #c62828; }
   .card .acts { display: flex; gap: 6px; margin-top: 4px; }
   .card .ans { background: #eef8f0; border: 1px solid #cfe9d6; padding: 4px 6px; border-radius: 3px; margin-top: 6px; }
   .card .err { color: #b00; margin-top: 4px; }
@@ -279,7 +279,7 @@ function updateMarkers() {
   }));
   const last = curT.length ? curT[curT.length - 1] : -Infinity;
   for (const pm of pinMarkers) { const t = viewTimeOf(pm.t, pm.tf);
-    if (t <= last) ms.push({ time: t, position: "aboveBar", shape: "arrowDown", color: "#ff6d00", size: 1.3, text: circled(pm.n) }); }
+    if (t <= last) ms.push({ time: t, position: "aboveBar", shape: "arrowDown", color: "#ff6d00", size: 1.3, text: pm.n ? circled(pm.n) : "✎" }); }
   ms.sort((a, b) => a.time - b.time);
   markers.setMarkers(ms);
 }
@@ -322,10 +322,16 @@ function updatePanels(lo) {
 }
 
 // ================= stage 1b: cues, cards, answers, notes (PLAN_Y §7.4, §7.5) =================
-const answers = {};               // cue id -> the latest saved answer entry
+const answers = {}, oldAnswers = {};   // cue id -> the latest saved answer to its CURRENT wording / to an earlier one
 const skipped = new Set(), closed = new Set(), dragOff = {}, drafts = {};
 let endPassed = false, curKeys = "", priceLines = [], composer = null, armed = null;
-function indexFeedback() { for (const e of FEEDBACK) if (e.kind === "answer") answers[e.cue] = e; }
+function indexFeedback() {        // an answer counts only for the question text + options it answered (§7.5)
+  for (const e of FEEDBACK) if (e.kind === "answer") {
+    const c = CUES.find(c => c.id === e.cue);
+    if (c && e.question === c.text && JSON.stringify(e.options) === JSON.stringify(c.options)) answers[e.cue] = e;
+    else oldAnswers[e.cue] = e;
+  }
+}
 indexFeedback();
 const K_OF_CLOSE = {}; for (let i = 0; i < N; i++) K_OF_CLOSE[M[i][0] + 900] = i;
 function kOfClock(s) { const t = Date.parse(String(s).replace(" ", "T") + "Z") / 1000; return t in K_OF_CLOSE ? K_OF_CLOSE[t] : null; }
@@ -343,8 +349,8 @@ function latestAt(list, kk) { let m = -1; for (const it of list) if (it.k <= kk 
 function currentItems(kk) {       // the cues at the latest fired cue moment <= kk (several at one moment show together),
   const cs = cueItems(), lc = latestAt(cs, kk);           // + the user's notes at their latest moment, unless a cue came
   const out = cs.filter(it => it.k === lc && !(it.end && it.k !== kk));   // after them — a note never evicts a cue
-  const ns = noteItems(), ln = latestAt(ns, kk);
-  if (ln >= 0 && ln >= lc) for (const it of ns) if (it.k === ln) out.push(it);
+  const ns = noteItems(), ln = latestAt(ns, kk), lcue = latestAt(cs.filter(it => !it.end), kk);
+  if (ln >= 0 && ln >= lcue) for (const it of ns) if (it.k === ln) out.push(it);
   return out;
 }
 function pausesAt(it) {           // the user's notes never pause; a question pauses until it is ANSWERED (D3)
@@ -371,6 +377,8 @@ function pinsOf(it) {             // [{type: zone|candle|price, ...}] — a cue'
     : { type: "price", p: a.price, label: "" }).filter(p => p.type !== "zone" || p.id !== undefined);
 }
 function updateCues() {
+  for (const d of Object.values(drafts)) if (d.refresh) d.refresh();
+  if (composer && composer.dr.refresh) composer.dr.refresh();
   if (!SC && !FEEDBACK.length && !composer) return;
   const cur = currentItems(k).filter(it => !closed.has(it.key));
   const keys = cur.map(it => it.key).join("|");
@@ -439,7 +447,9 @@ function fillQuestion(box, cue) {
     return;
   }
   const dr = drafts[cue.id] || (drafts[cue.id] = { choice: [], text: "", anchors: [] });
-  box.innerHTML = `<div class="rec">Claude recommends: <b>${esc(cue.recommend.option)}</b> — ${esc(cue.recommend.why)}</div>
+  const old = oldAnswers[cue.id] && $("tFb").checked ? `<div class="muted">Your earlier answer was to another wording of this
+    question (${esc(when(oldAnswers[cue.id].written_at))}): ${(oldAnswers[cue.id].choice || []).map(esc).join(", ") || "—"}</div>` : "";
+  box.innerHTML = old + `<div class="rec">Claude recommends: <b>${esc(cue.recommend.option)}</b> — ${esc(cue.recommend.why)}</div>
     <div class="opts"></div>${editorHtml()}<div class="acts"><button class="sub">Submit</button>
     <button class="skip">Skip for now</button></div><div class="err"></div>`;
   const opts = box.querySelector(".opts");
@@ -454,9 +464,10 @@ function fillQuestion(box, cue) {
   const sub = box.querySelector(".sub");
   const ready = () => { sub.disabled = !CAN_WRITE || (!dr.choice.length && !dr.text.trim()); };
   box.querySelector("textarea").addEventListener("input", ready); ready();
-  sub.onclick = () => submit(box, { kind: "answer", cue: cue.id, cue_clock: cue.clock, question: cue.text,
-    options: cue.options.slice(), choice: dr.choice.slice(),
-    text: dr.text, anchors: dr.anchors.concat(cueAnchors(cue)) }, () => { delete drafts[cue.id]; });
+  sub.onclick = () => { const own = anchorsNow(dr, box); if (!own) return;
+    submit(box, { kind: "answer", cue: cue.id, cue_clock: cue.clock, question: cue.text,
+      options: cue.options.slice(), choice: dr.choice.slice(),
+      text: dr.text, anchors: own.concat(cueAnchors(cue)) }, () => { delete drafts[cue.id]; }); };
   box.querySelector(".skip").onclick = () => { skipped.add(cue.id); delete drafts[cue.id]; closed.add("c:" + cue.id); curKeys = ""; updateCues(); };
   if (!CAN_WRITE) box.querySelector(".err").textContent = "Read-only page — start the server to answer (banner above).";
 }
@@ -478,8 +489,12 @@ function wireEditor(box, dr, redraw) {
   const ta = box.querySelector("textarea");
   ta.value = dr.text; ta.oninput = () => { dr.text = ta.value; };
   const list = box.querySelector(".attl");
-  list.innerHTML = dr.anchors.map((a, i) => `<span>${anchorText(a)} <a href="#" data-i="${i}">×</a></span>`).join(" · ");
-  list.querySelectorAll("a").forEach(x => x.onclick = ev => { ev.preventDefault(); dr.anchors.splice(Number(x.dataset.i), 1); redraw(); scheduleCards(); });
+  dr.refresh = () => {            // as of the clock NOW (the attachment is saved as of the moment it is saved)
+    list.innerHTML = dr.anchors.map((r, i) => { const [a, why] = anchorAt(r, k);
+      return `<span>${a ? anchorText(a) : `<span class="warn">${esc(why)}</span>`} <a href="#" data-i="${i}">×</a></span>`; }).join(" · ");
+    list.querySelectorAll("a").forEach(x => x.onclick = ev => { ev.preventDefault(); dr.anchors.splice(Number(x.dataset.i), 1); redraw(); scheduleCards(); });
+  };
+  dr.refresh();
   box.querySelectorAll(".att button").forEach(b => b.onclick = () => {
     armed = { kind: b.dataset.a, add: a => { dr.anchors.push(a); redraw(); scheduleCards(); } };
     $("chart").style.cursor = "crosshair";
@@ -490,18 +505,30 @@ function wireEditor(box, dr, redraw) {
 chart.subscribeClick(p => {
   if (!armed || !p.point) return;
   let a = null;
-  if (armed.kind === "zone") {
+  if (armed.kind === "zone") {   // a reference; its snapshot is taken when the entry is saved (anchorAt)
     const hit = rects.filter(r => p.point.x >= r.x0 && p.point.x <= r.x1 && p.point.y >= r.ya && p.point.y <= r.yb).pop();
-    if (hit) a = zoneAsOf(hit.z, k);
+    if (hit) a = { type: "zone", id: hit.z.id };
   } else if (armed.kind === "candle") {
-    if (p.time !== undefined) a = { candle: fmt(p.time), tf };
+    if (p.time !== undefined) a = { type: "candle", t: p.time, tf };
   } else {
     const pr = series.coordinateToPrice(p.point.y);
-    if (pr !== null) a = { price: Number(px(pr)) };
+    if (pr !== null) a = { type: "price", p: Number(px(pr)) };
   }
   if (!a) { setChip(`no ${armed.kind} there — click again`, "err"); return; }
   armed.add(a); armed = null; $("chart").style.cursor = ""; setChip("attached", "ok");
 });
+function anchorAt(r, kk) {        // a draft attachment as of clock kk: [the entry's anchor, null] or [null, why not]
+  if (r.type === "zone") { const z = BY_ID[r.id], a = zoneAsOf(z, kk);
+    return a ? [a, null] : [null, `${z.label} is not known at this clock (known from ${fmt(closeTime(z.known_k))})`]; }
+  if (r.type === "candle") return r.t < closeTime(kk) ? [{ candle: fmt(r.t), tf: r.tf }, null]
+    : [null, `the ${r.tf} candle ${fmt(r.t)} has not opened at this clock`];
+  return [{ price: r.p }, null];
+}
+function anchorsNow(dr, box) {     // the attachments as of the clock now, or null + the reason on the card (no look-ahead)
+  const got = dr.anchors.map(r => anchorAt(r, k)), bad = got.find(g => g[1]);
+  if (bad) { box.querySelector(".err").textContent = `Not saved: ${bad[1]} — step forward to it, or remove it (×).`; setChip("not saved", "err"); return null; }
+  return got.map(g => g[0]);
+}
 function entryBase() {
   return { case: CTX.case, clock: fmt(closeTime(k)), k, tape: CTX.tape_src,
     view: { tf, step: $("unit").value, layers: { H1: $("tH1").checked, M15: $("tM15").checked, CTS: $("tCTS").checked,
@@ -532,12 +559,12 @@ function openComposer() {
     wireEditor(el, dr, draw);
     el.querySelector(".x").onclick = el.querySelector(".can").onclick = closeComposer;
     el.querySelector(".sub").onclick = () => { if (!dr.text.trim()) { el.querySelector(".err").textContent = "Write the note first."; return; }
-      submit(el, { kind: "note", text: dr.text, anchors: dr.anchors }, closeComposer); };
+      const own = anchorsNow(dr, el); if (own) submit(el, { kind: "note", text: dr.text, anchors: own }, closeComposer); };
     dragHandle(el, "composer");
     setTimeout(() => el.querySelector("textarea").focus(), 0);
   };
   draw();
-  composer = { el };
+  composer = { el, dr };
   $("cards").appendChild(el); scheduleCards();
 }
 function closeComposer() { if (composer) { composer.el.remove(); composer = null; armed = null; $("chart").style.cursor = ""; scheduleCards(); } }

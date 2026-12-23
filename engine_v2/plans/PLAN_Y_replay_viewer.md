@@ -91,6 +91,9 @@ an empty `activation_history` (confirmed and ended on the same candle) is not dr
   cases. Engine code unchanged; the plain replay's tape byte-identical to stage 1's; suite 2,231 (+55); mutants 6 / 6;
   the end-to-end check 39 / 39 in headless Chrome. Play: `python -m engine_v2.replay_viewer.serve`, then
   http://127.0.0.1:8765/.
+- 2026-12-23 — the landing review (1 lens, 197k tokens): 1 MUST (an entry could record a zone / candle not knowable
+  at its clock), 4 SHOULD, 5 NIT fixed (§7.12); suite 2,253; mutants 12 / 12; the end-to-end check 48 / 48. One
+  finding (the Script list shows upcoming cues' times + titles) put to the user.
 
 ## 6. AGREED 2026-12-20 — the guided replay and the case library
 
@@ -275,7 +278,9 @@ imports), so a case's page is rebuilt on every open — no tape cache.
   which its bounds change (a step stamped before the confirmation is clamped to the known moment and is not a change);
   `active` → the start of its n-th active stretch (n = 1 is the known moment on every S_X1 zone); `inactive` → the end
   of its n-th stretch that is not its end (a deactivation exactly AT the end cannot be told from the end); `ended` →
-  its end. The build prints every cue's resolved clock reading.
+  its end. `n` (default 1) is refused on `known` / `ended` (each happens once). The build prints every cue's resolved
+  clock reading. `view`: `speed` one of the listed speeds, `zoom` an integer ≥ 1, `pause_on_notes` and every layer
+  true / false.
 - `pin` (D3), checked against the cue's moment (no look-ahead in a pin): a zone `{"zone", "base"?}` — known by the
   cue's moment; a candle `{"candle": "<open time>", "tf": "M15" | "H1"}` — on the tape and OPENED before the cue's clock
   reading (an M15 candle has then closed; an H1 candle may be forming); a price `{"price": <number>, "label"}`.
@@ -288,8 +293,8 @@ imports), so a case's page is rebuilt on every open — no tape cache.
 ### 7.4 Cue playback (D3)
 
 - **What shows (as of the clock k):** the CUES at the latest cue moment ≤ k (several at one moment stack), and — with
-  "Show my feedback" — the user's saved NOTES at their latest moment ≤ k unless a cue fired after them: a note shows
-  BESIDE the cues, never replaces them. A saved note is placed by its CLOCK READING resolved on the current tape (never
+  "Show my feedback" — the user's saved NOTES at their latest moment ≤ k unless a cue fired after them (the end card
+  is not a cue: a note made after the last cue stays at the end): a note shows BESIDE the cues, never replaces them. A saved note is placed by its CLOCK READING resolved on the current tape (never
   its stored `k` — §6.2 "never a bare idx"); one whose reading is not on the tape is listed under the Script list
   ("Your notes not on this tape"). The scenario's end shows a small card at exactly `end`. A closed card (×) re-opens
   once the clock goes back before it.
@@ -309,7 +314,7 @@ imports), so a case's page is rebuilt on every open — no tape cache.
   Re-placed after every render, scroll / zoom, resize and paint. Edges: Claude's note blue, a question amber, the
   user's note green.
 - **Pins:** a pinned zone — a 3 px orange outline on all its boxes; a pinned candle — an orange ▼ marker with the cue's
-  number (on the H1 view at the H1 candle holding an M15 pin; on M15 at an H1 pin's first M15 candle), merged into the
+  number (✎ for a candle attached to the user's saved note) (on the H1 view at the H1 candle holding an M15 pin; on M15 at an H1 pin's first M15 candle), merged into the
   event-marker list; a pinned price — an orange dashed price line with its label (`createPriceLine`, removed when the
   cue leaves). Pins show while their card does.
 - **The Script list** (the side panel's top, with a scenario): every cue — number, `MM-DD HH:MM`, 📝 / ❓, title; an
@@ -328,10 +333,13 @@ imports), so a case's page is rebuilt on every open — no tape cache.
 - **A question card** (unanswered): Claude's recommendation (the option + why), the option buttons (★ on the
   recommended one; one or several per `multi`), a text box, `+ zone` / `+ candle` / `+ price` (each arms the NEXT
   chart click — a zone = the top-most box under it; a candle = the bar under it, in the view's TF; a price = the
-  click's price; the cursor turns to a crosshair, Esc cancels), the attachments listed with ×, `Submit` (enabled once
+  click's price; the cursor turns to a crosshair, Esc cancels), the attachments listed with × — each AS OF THE CLOCK
+  NOW, in red when it is not knowable at this clock (a zone not known yet, a candle not opened yet: the draft survives
+  clock moves); `Submit` (enabled once
   an option is chosen or text written) and `Skip for now`. After Submit: "Your answer (YYYY-MM-DD HH:MM UTC): choice —
   text", the attachments, `Answer again` (a new entry). A saved answer shows the same way on replay (with "Show my
-  feedback" off: "Answered ✓").
+  feedback" off: "Answered ✓"). An answer counts only for the wording it answered (its `question` + `options`): a
+  reworded question is unanswered again — it pauses, and shows "Your earlier answer was to another wording".
 - **Add note** (button or N, any moment, served pages only): a green card at the pane's top-right (clear of the hover
   box) with the text box, the attach buttons, `Save` / `Cancel`; it stops playback.
 - **The entry** (one JSON line): `id` + `written_at` set by the SERVER (`YYYYMMDDTHHMMSSZ-<n>`, n = the line number;
@@ -339,7 +347,10 @@ imports), so a case's page is rebuilt on every open — no tape cache.
   them — the alternatives not taken stay on record), `choice`; `text`; `clock` + `k` (when written; `k` a cross-check
   only); `view` (`tf`, `step`, `layers`); `anchors` — the user's attachments, then an answer's cue pins
   (`from_cue: true`): a zone `{zone, base, as_of: {known, active, ended, inner, outer}}` as of `k`; a candle
-  `{candle, tf}`; a price `{price}` (5 decimals); `tape` (`kind`, `save`, `m15`).
+  `{candle, tf}`; a price `{price}` (5 decimals); `tape` (`kind`, `save`, `m15`). **Every attachment is snapshotted
+  when the entry is SAVED, at the entry's clock** (an attachment is a reference until then); one not knowable at that
+  clock refuses the save with the reason ("step forward to it, or remove it") — no look-ahead in what an entry records
+  (landing review 2026-12-23).
 - **Read-only** (a page opened from a file): it plays; Add note and the answer controls are disabled; with a scenario a
   banner gives the server command and URL.
 - **An answer that asks for a viewer change** is filed as a decision (PLAN_Y + the register) and built in a later
@@ -359,9 +370,17 @@ when sent (Chrome sends it on every POST, never on a GET), ∈ {`http://127.0.0.
 `Content-Type`'s media type `application/json` (a page on another site then needs a preflight; the server has NO
 `do_OPTIONS` / CORS headers — the refused preflight is the guard); body 1 … 64 KB; JSON; `case` a case folder or
 `_inbox`; the entry valid (§7.5; an answer's cue a question of that case, `cue_clock` / `question` / `options` equal to
-the scenario's, `choice` distinct options — one unless `multi`; `text` ≤ 20,000 characters). The append: under a lock,
-binary (`\n` on every OS), refused if the file does not end with a newline. 400 / 403 / 413 / 415 / 422 carry the
-reason; nothing is written. The server never writes anything else and never edits a line.
+the scenario's, `choice` distinct options — one unless `multi`; `text` ≤ 20,000 characters) AND checked on the page's
+tape (the landing review: the server is the backstop for look-ahead, not the page): `tape` = the scenario's tape
+source (an inbox note: the server's `--save` / `--m15`); `clock` an M15 close on it and `k` its step; an answer at or
+after its question's moment; a zone anchor known at `k` with `as_of` EXACTLY its state at `k` (`TapeIndex.zone_as_of`
+= the page's `zoneAsOf`); a candle anchor on the tape, opened by the clock reading. The append: under a lock,
+binary (`\n` on every OS), refused if the file does not end with a newline. 400 / 403 / 413 / 415 / 422 / 500 carry
+the reason (500 = an unexpected error, its trace on the server's console; a too-deeply-nested body = 400); nothing is
+written. The server never writes anything else and never edits a line. Every response: `X-Frame-Options: DENY` +
+`Content-Security-Policy: frame-ancestors 'none'` (no other site can frame a page and click its buttons) +
+`nosniff`; a request that stalls ends after 30 s. ONE server per casebook: the append lock is per process (a second
+server on another port over the same casebook could interleave appends).
 
 ### 7.7 The casebook (D2)
 
@@ -372,6 +391,10 @@ reason; nothing is written. The server never writes anything else and never edit
 - `python -m engine_v2.replay_viewer.casebook status` — every entry not listed under its case's `## Filed`, in full.
   **Run at every session start** — the rule lives in memory `MEMORY.md` (loaded at every start) beside the `_INBOX`
   rule, and in `casebook/README.md`; then file each entry and add its `## Filed` line in the same commit as the doc.
+- A case that cannot be read (its scenario or its `feedback.jsonl` — e.g. a half-written last line) never takes the
+  others down: `status` prints `[error] <case>: <reason>`, the home page and INDEX show it `UNREADABLE: <reason>`;
+  opening a case whose scenario does not resolve shows the reason (404). "Questions answered" counts answers to the
+  question's CURRENT wording.
 - `… casebook index` rewrites `INDEX.md` (cases by topic: title, pair, TF, status, how chosen, questions answered,
   entries, unfiled; the inbox count). `… casebook build <case-id> [--out]` → the read-only page
   `artifacts/replay/<case-id>.html`.
@@ -415,17 +438,22 @@ Each question is a real viewer decision; its answer is filed into this plan (§2
 | (a) 22:00 k 2975, 02:15 k 2992, 06:00 k 3007, 11:00 k 3027 (×2), end 12:00 k 3031 (after the trim; the plan's first version also had 07:15 k 3012 and 2026-01-02 01:45 k 3086, end k 3087 — measured equal before they were cut) | equal |
 | (b) 08:00 k 3591, 12:15 k 3608, 13:00 k 3611 (×3), end 16:00 k 3623 | equal |
 | the end-to-end check: one line in a TEST copy's `feedback.jsonl`, none in the real casebook | one line; the real casebook unchanged |
-| the suite: 2,176 + the new tests, all passing | 2,231 passed (§7.10) |
+| the suite: 2,176 + the new tests, all passing | 2,231 passed at the landing; 2,253 after the landing review's fixes (§7.10) |
 
 ### 7.10 Verification (2026-12-20)
 
-- `tests/test_replay_viewer_casebook.py` — 55 tests: the demo moments; the `on` rules on a synthetic tape (incl. the
+- `tests/test_replay_viewer_casebook.py` — 55 tests at the landing, 77 after the landing review (+ the look-ahead
+  guard on an entry's anchors / clock / tape, the as-of snapshot, the wording rule, per-case isolation, the inbox
+  tape, `/case/_inbox`, deep JSON, the framing headers, the view / `n` validation): the demo moments; the `on` rules on a synthetic tape (incl. the
   clamped bound step, `inactive` vs the end); 21 scenario validations; the tape source's `kind`; the inlined-JSON
   escaping (`</script>`, `<!--<script>`, `&`) and the one-pass substitution; front matter + `## Filed`; append (LF, the
   server id), `status`, `index`; the newline-terminated guard; 13 entry validations; single-choice; case ids; the
   server (pages, Host, Origin incl. `localhost`, Content-Type, size, JSON, case, choice; a valid POST appends; a second
   server on the port fails). Mutants 6 / 6 killed (the clamped bound step; the port sharing; the Origin check; the `<`
-  escaping; a look-ahead candle pin; the choice validation — the last needed the single-choice test).
+  escaping; a look-ahead candle pin; the choice validation — the last needed the single-choice test); after the landing
+  review 12 / 12 more (the `as_of` equality; the zone known at the clock; the candle opened by it; clock / k; the page's
+  tape; an answer at or after its question; the wording rule; per-case isolation; deep JSON → 400; the framing header;
+  `n` on a one-time change; `zoom`).
 - `plans/plan_y_inputs/e2e_feedback_check.mjs` → `.txt`: 39 / 39 in headless Chrome (Node 24, no package): every cue of
   both cases at its exact clock step with its card and pinned zones; playback stops at 2992 → 3007 → 3027 → 3031 (each
   note, the question, the end) and, with "Pause at each note" off, still at the unanswered question; an answer typed
@@ -433,7 +461,12 @@ Each question is a real viewer decision; its answer is filed into this plan (§2
   every field; on reload the answer in its card and the question no longer pausing; key N → a note with an H1 candle →
   shown beside the cues at its clock reading; an inbox note from `/replay`; the read-only page; a price pin's line
   appears and goes; a zone pinned before it is known refuses the page; the server's refusals (403 / 415 / 422 ×3) with
-  nothing appended; no page error. Screenshots: `artifacts/replay/shots/` (inspected).
+  nothing appended; no page error. After the landing review 48 / 48: a zone attached at 11:15 and the clock stepped
+  back to 02:15 → the card says it is not known yet, Save refuses, nothing appended; back at 11:15 it saves with the
+  zone as of 11:15 (the server's exact re-check of the page's snapshot passes — the two as-of computations agree); an
+  H1 13:00 candle attached at 15:00, submitted at 13:00 → refused; a reworded question asks again (the earlier answer
+  shown) and stops the replay; a note after the last cue stays at the end, its candle marker ✎. Screenshots:
+  `artifacts/replay/shots/` (inspected).
 - Found by the end-to-end check: a `#cue=` link opened on an already-open page only changes the hash — the page did
   not follow it (fixed: `hashchange`); the first check passed anyway because it asked only for "a card" (tightened:
   the exact clock step + the cue's title). Found in the screenshots: three cards at one moment overlapped (fixed: the
@@ -465,3 +498,30 @@ Origin comparison with its scheme, the media type, no OPTIONS; every `<` `>` `&`
 `--m15` for `/replay`, tape paths from the repo root; pins checked against the cue's moment (no look-ahead); the
 end-to-end check's method (a temp profile, `Input.insertText`, `Input.dispatchMouseEvent` at a box); the pane size;
 the note card clear of the hover box; `view.speed` validated.
+
+**Landing review (2026-12-23; 1 read-only lens on `4f947ac`, 197k tokens — the estimate 0.3M; the user: "do you
+recommend running it? if so then please do").** Each finding re-checked against the code before acting. Taken (fixed,
+the follow-up commit):
+1. MUST — an entry could record a zone / candle not knowable at its own clock: attachments were snapshotted at the
+   CLICK, the entry's clock read at the SAVE, and a draft survives clock moves (verified by the reviewer in headless
+   Chrome on both the note and the question path). Fixed: an attachment is a reference until saved, snapshotted at the
+   save's clock, refused with the reason when not knowable there; the draft's list shows each as of the clock now.
+2. SHOULD — the server checked an entry's shape, not its tape: fixed, the server re-checks clock / k / tape / every
+   anchor on the tape, the zone snapshot exactly (§7.6) — the backstop.
+3. SHOULD — a reworded question kept its old answer (never paused again, against D3): fixed, an answer counts only for
+   its wording (page + the casebook's count).
+4. SHOULD — one unreadable case took the home page and `casebook status` down (and a non-object cue raised an
+   `AttributeError` before its own check): fixed, per-case isolation + `[error]` lines; the check order.
+5. SHOULD — an unexpected error in a POST closed the connection with no status: fixed, 500 with its reason; deep JSON
+   → 400.
+7–11. NITs — the end card hid a note made after the last cue (fixed); a saved note's candle marker read "(0)" (✎);
+   `GET /case/_inbox` → 500 (now 404 with the reason); `view.layers` / `zoom` / `speed` / `on.n` gaps (validated);
+   no framing guard / no request timeout (headers + 30 s); two servers over one casebook could interleave appends
+   (documented: one server per casebook, §7.6).
+Not yet decided — put to the user (a viewer-behaviour change): 6. the Script list shows every UPCOMING cue's time +
+title, and an `on` cue's time IS the element's change moment ("④ 01-09 13:00 Structure 1" is listed from 08:00) —
+against addendum (2) "not in a text beforehand" and §7.3's own title rule.
+Checked sound by the reviewer: the inlined-JSON escaping; every user / scenario string escaped in the page; Host /
+Origin / media type / size / path traversal; the LF append + newline guard + `.gitattributes`; pausing on both views
+incl. the forming H1 candle and speed 32; pin look-ahead; the as-of snapshot on both views; `validate_entry`'s
+refusals; `resolve`'s rules.

@@ -165,6 +165,58 @@ check(await post({ ...good, case: "../x" }, {}) === 422, "a bad case id -> 422")
 check(await post({ ...good, choice: ["not an option"] }, {}) === 422, "a choice not among the options -> 422");
 check(await post({ ...good, cue: "intro" }, {}) === 422, "an answer to a note -> 422");
 check(lines(A).length === 1, "nothing appended by the refused posts", lines(A).length);
+// ---- 9. (landing review) an attachment is saved as of the moment the entry is saved — never look-ahead
+const zoneAt = label => ev(`(() => { const r = rects.find(r => r.z.label === "${label}"); const b = $("chart").getBoundingClientRect();
+  return r ? freePoint(b, Math.max(r.x0, 2), Math.min(r.x1, chart.timeScale().width() - 2), (r.ya + r.yb) / 2, (r.ya + r.yb) / 2) : null; })()`);
+const setText = sel => ev(`(() => { const t = document.querySelector('${sel} textarea'); t.value = "e2e: attached later, saved earlier?"; t.dispatchEvent(new Event("input")); })(); 0`);
+await open(`${BASE}/case/${A}#k=3028`);
+await key("n"); await setText('[data-key="composer"]');
+await ev(`[...document.querySelectorAll('[data-key="composer"] .att button')].find(b => b.dataset.a === "zone").click(); 0`);
+const zp9 = await zoneAt("M15 sub 3 c2 POI"); await click(zp9.x, zp9.y);
+await ev(`location.hash = "k=2992"; 0`); await sleep(700);
+const warn9 = await ev(`document.querySelector('[data-key="composer"] .warn')?.innerText || ""`);
+check(warn9.includes("is not known at this clock"), "note: attached at 11:15, stepped back to 02:15 -> the card says the zone is not known yet", warn9);
+await ev(`document.querySelector('[data-key="composer"] .sub').click(); 0`); await sleep(500);
+const err9 = await ev(`document.querySelector('[data-key="composer"] .err').innerText`);
+check(err9.startsWith("Not saved") && lines(A).length === 1, "... and Save refuses it, nothing appended", [err9, lines(A).length]);
+await ev(`location.hash = "k=3028"; 0`); await sleep(700);
+await ev(`document.querySelector('[data-key="composer"] .sub').click(); 0`); await sleep(900);
+const n9 = lines(A)[1] || {};
+check(n9.kind === "note" && n9.k === 3028 && n9.anchors?.[0]?.zone === "M15 sub 3 c2 POI" && n9.anchors?.[0]?.as_of?.known === "2025-12-31 11:00",
+  "... back at 11:15 it saves, the zone as of 11:15 (the server re-checks the snapshot)", [n9.k, n9.anchors]);
+await open(`${BASE}/case/${B}#cue=ended-default`);
+await ev(`document.querySelector(".card.question .opt").click(); location.hash = "k=3619"; 0`); await sleep(700);
+await ev(`[...document.querySelectorAll(".card.question .att button")].find(b => b.dataset.a === "candle").click(); 0`);
+const cx = await ev(`(() => { const b = $("chart").getBoundingClientRect(), x = chart.timeScale().timeToCoordinate(Date.UTC(2026, 0, 9, 13) / 1000);
+  return freePoint(b, x, x, 60, b.height - 60); })()`);
+await click(cx.x, cx.y);
+await ev(`location.hash = "cue=ended-default"; 0`); await sleep(700);
+await ev(`document.querySelector(".card.question .sub").click(); 0`); await sleep(500);
+const err9b = await ev(`document.querySelector(".card.question .err").innerText`);
+check(err9b.includes("has not opened at this clock") && lines(B).length === 1, "question: the H1 13:00 candle attached at 15:00, submitted at 13:00 -> refused", [err9b, lines(B).length]);
+// ---- 10. (landing review) a reworded question is unanswered again: it pauses, and shows the earlier answer
+const scA = JSON.parse(fs.readFileSync(path.join(BOOK, A, "scenario.json"), "utf8"));
+scA.cues.find(c => c.kind === "question").text += " (reworded)";
+fs.writeFileSync(path.join(BOOK, A, "scenario.json"), JSON.stringify(scA));
+await open(`${BASE}/case/${A}#cue=drawn-back`);
+const q10 = await ev(`document.querySelector(".card.question").innerText`);
+check(q10.includes("earlier answer was to another wording") && !q10.includes("Your answer ("), "a reworded question shows the earlier answer and asks again", q10.slice(0, 160));
+await ev(`$("b0").click(); $("tPause").checked = false; 0`);
+check(await playUntilStop() === 3027, "... and stops the replay again", await ev("k"));
+// ---- 11. (landing review) a note after the last cue stays at the end; a saved note's candle marker is a pencil
+await open(`${BASE}/case/${B}#k=3622`);
+await key("n"); await setText('[data-key="composer"]');
+await ev(`[...document.querySelectorAll('[data-key="composer"] .att button')].find(b => b.dataset.a === "candle").click(); 0`);
+const cx11 = await ev(`(() => { const b = $("chart").getBoundingClientRect(), x = chart.timeScale().logicalToCoordinate(cur.length - 2);
+  return freePoint(b, x, x, 60, b.height - 60); })()`);
+await click(cx11.x, cx11.y);
+await ev(`document.querySelector('[data-key="composer"] .sub').click(); 0`); await sleep(900);
+check(lines(B).length === 2 && lines(B)[1].k === 3622, "a note at 15:15, after the last cue", lines(B).map(e => e.k));
+await open(`${BASE}/case/${B}#k=3623`);
+const s11 = await state();
+check(s11.cards.some(c => c.includes("End of the scenario")) && s11.cards.some(c => c.includes("Your note")), "at the end: the end card AND the note", s11.cards);
+check((await ev(`markers.markers().map(m => m.text)`)).includes("✎"), "the note's candle marker is ✎ (not a number)", await ev(`markers.markers().map(m => m.text)`));
+await shot(`${B}__note-at-end`);
 check(errors.length === 0, "no page errors", errors);
 
 ws.close(); chrome.kill(); srv.kill();

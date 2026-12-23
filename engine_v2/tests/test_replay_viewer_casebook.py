@@ -53,7 +53,7 @@ def test_every_demo_question_lists_its_options_and_a_recommendation(demo):
 def _tape(n=40):
     m15 = [[T0 + 900 * i, 1.0, 1.1, 0.9, 1.0] for i in range(n)]
     h1 = [[T0 + 3600 * j, 1.0, 1.1, 0.9, 1.0] for j in range(n // 4)]
-    zone = dict(type="zone", id=0, label="M15 sub 9 c1 BOS", left_time=T0 + 900 * 2, known_k=5, end_k=30,
+    zone = dict(type="zone", id=0, label="M15 sub 9 c1 BOS", side="sell", left_time=T0 + 900 * 2, known_k=5, end_k=30,
                 steps=[[5, T0, 1.2, 1.1, "INIT"], [5, T0 + 900 * 4, 1.2, 1.09, "X"], [12, T0, 1.2, 1.08, "X"],
                        [12, T0, 1.2, 1.07, "X"], [20, T0, 1.2, 1.06, "X"]],
                 active=[[5, 9], [11, 18], [22, 30]])
@@ -61,9 +61,9 @@ def _tape(n=40):
     return dict(m15=m15, h1=h1, elements=[zone, twin])
 
 
-def _scn(**cue):
+def _scn(view=None, **cue):
     return dict(id="t", title="t", tape={}, start=sc.fmt(T0 + 900 * 4), end=sc.fmt(T0 + 900 * 40),
-                cues=[dict(dict(id="c", kind="note", title="x", text="y"), **cue)])
+                cues=[dict(dict(id="c", kind="note", title="x", text="y"), **cue)], **({"view": view} if view else {}))
 
 
 def _k(tape, **on):
@@ -114,6 +114,40 @@ def test_scenario_validation(cue, msg):
     else:
         with pytest.raises(sc.ScenarioError, match=msg):
             sc.resolve(_scn(**cue), _tape())
+
+
+@pytest.mark.parametrize("view, msg", [
+    (dict(speed=True), "speed one of"), (dict(zoom=True), "zoom an integer"), (dict(zoom=0), "zoom an integer"),
+    (dict(layers=dict(H1="yes")), "every layer true / false"), (dict(speed=4, zoom=80), None),
+])
+def test_view_validation(view, msg):
+    s = _scn(view=view, clock="2026-01-05 01:00")
+    if msg is None:
+        assert sc.resolve(s, _tape())["view"]["zoom"] == 80
+    else:
+        with pytest.raises(sc.ScenarioError, match=msg):
+            sc.resolve(s, _tape())
+
+
+def test_n_is_refused_on_a_change_that_happens_once():
+    with pytest.raises(sc.ScenarioError, match="known and ends once"):
+        _k(_tape(), change="known", n=1)
+
+
+def test_a_cue_that_is_not_an_object_is_a_scenario_error():
+    s = _scn(clock="2026-01-05 01:00")
+    s["cues"].append("not a cue")
+    with pytest.raises(sc.ScenarioError, match="cue 2: a cue is an object"):
+        sc.resolve(s, _tape())
+
+
+def test_zone_as_of_follows_the_clock():
+    ix = sc.TapeIndex(_tape())
+    z = ix.tape["elements"][0]                                     # a sell zone: inner = bottom, outer = top
+    assert ix.zone_as_of(z, 4) is None
+    assert ix.zone_as_of(z, 5) == dict(known=ix.clock(5), active=True, ended=False, inner=1.09, outer=1.2)
+    assert ix.zone_as_of(z, 10)["active"] is False and ix.zone_as_of(z, 12)["inner"] == 1.07
+    assert ix.zone_as_of(z, 30) == dict(known=ix.clock(5), active=False, ended=True, inner=1.06, outer=1.2)
 
 
 def test_the_tape_source_is_a_field_with_its_kind(tmp_path):
@@ -190,6 +224,39 @@ def test_append_refuses_a_file_not_ending_in_a_newline(book, demo):
         cb.append_entry(book, _answer(demo[A][1]))
 
 
+def _v(demo, e, case=A):
+    tape, r = demo[case]
+    return cb.validate_entry(e, r if e.get("case") != "_inbox" else None, tape, r["tape"])
+
+
+@pytest.mark.parametrize("over, msg", [
+    # the attached POI is known only at 11:00: recorded at 02:15 it would be look-ahead
+    (dict(clock="2025-12-31 02:15", k=2992), "is not known at 2025-12-31 02:15"),
+    (dict(anchors=[dict(candle="2025-12-31 11:00", tf="M15")]), "has not opened at 2025-12-31 11:00"),
+    (dict(anchors=[dict(candle="2025-12-31 11:00", tf="H1")]), "has not opened"),
+    (dict(anchors=[dict(candle="2025-12-31 10:00", tf="H1")]), None),
+    (dict(anchors=[dict(candle="2025-12-31 10:50", tf="M15")]), "no M15 candle opening"),
+    (dict(anchors=[dict(zone="M15 sub 3 c2 POI", base="2025-12-30 10:30",
+                        as_of=dict(known="2025-12-31 11:00", active=True, ended=False, inner=0.581, outer=0.58118))]),
+     "is not M15 sub 3 c2 POI's state"),
+    (dict(clock="2025-12-31 11:00", k=3026), "not one clock step"),
+    (dict(clock="2025-12-31 11:07"), "not one clock step"),
+    (dict(tape=dict(kind="save", save="somewhere/else", m15="x.csv")), "not this page's tape"),
+    (dict(clock="2025-12-31 10:45", k=3026, anchors=[]), "at or after its question's moment"),
+])
+def test_an_entry_records_nothing_unknowable_at_its_clock(demo, over, msg):
+    e = _answer(demo[A][1], **over)
+    if msg is None:
+        _v(demo, e)
+    else:
+        with pytest.raises(cb.FeedbackError, match=msg):
+            _v(demo, e)
+
+
+def test_an_h1_candle_forming_at_the_clock_can_be_attached(demo):
+    _v(demo, _answer(demo[A][1], clock="2025-12-31 11:15", k=3028, anchors=[dict(candle="2025-12-31 11:00", tf="H1")]))
+
+
 @pytest.mark.parametrize("over, msg", [
     (dict(kind="vote"), "kind"),
     (dict(choice=["not an option"]), "not among"),
@@ -208,15 +275,54 @@ def test_append_refuses_a_file_not_ending_in_a_newline(book, demo):
 def test_entry_validation(demo, over, msg):
     r = demo[A][1]
     if msg is None:
-        cb.validate_entry(_answer(r, **over), r)
+        _v(demo, _answer(r, **over))
     else:
         with pytest.raises(cb.FeedbackError, match=msg):
-            cb.validate_entry(_answer(r, **over), r)
+            _v(demo, _answer(r, **over))
 
 
 def test_the_inbox_takes_notes_only(demo):
     with pytest.raises(cb.FeedbackError, match="notes only"):
-        cb.validate_entry(_answer(demo[A][1], case="_inbox"), None)
+        _v(demo, _answer(demo[A][1], case="_inbox"))
+
+
+def _note(r, **over):
+    return {k: v for k, v in _answer(r, kind="note", text="a note", **over).items()
+            if k not in ("cue", "cue_clock", "question", "options", "choice")}
+
+
+def test_an_inbox_note_is_checked_on_the_servers_replay_tape(book, demo):
+    note = _note(demo[A][1], case="_inbox", tape=dict(serve.DEFAULT_REPLAY_TAPE))
+    with pytest.raises(cb.FeedbackError, match="no replay tape given"):
+        cb.append_entry(book, note)
+    assert cb.append_entry(book, note, inbox_tape=serve.DEFAULT_REPLAY_TAPE)["id"].endswith("-1")
+
+
+def test_a_reworded_question_counts_as_unanswered(book, demo):
+    cb.append_entry(book, _answer(demo[A][1]))
+    assert cb.case_summary(book, A)["answered"] == 1
+    p = book / A / "scenario.json"
+    scn = json.loads(p.read_text(encoding="utf-8"))
+    next(c for c in scn["cues"] if c["kind"] == "question")["text"] += " (reworded)"
+    p.write_text(json.dumps(scn), encoding="utf-8")
+    s = cb.case_summary(book, A)
+    assert (s["answered"], s["entries"], len(s["unfiled"])) == (0, 1, 1)
+
+
+def test_an_unreadable_case_never_takes_the_others_down(server):
+    httpd, book = server
+    p = book / B / "scenario.json"
+    scn = json.loads(p.read_text(encoding="utf-8"))
+    scn["cues"].append("not a cue")
+    p.write_text(json.dumps(scn), encoding="utf-8")
+    (book / A / "feedback.jsonl").write_bytes(b'{"id": "half-writ')
+    st, html = _req(httpd, "GET", "/")
+    assert st == 200 and html.count("UNREADABLE") == 1 and B in html       # A's feedback unreadable; B still listed
+    st, page = _req(httpd, "GET", f"/case/{B}")
+    assert st == 404 and "a cue is an object" in page                      # the reason, not a traceback
+    out = "\n".join(cb.status(book))
+    assert out.count("[error]") == 1 and "line 1: not JSON" in out
+    assert "UNREADABLE" in cb.write_index(book).read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("case", ["../x", "A", "", "nope", "_inboxx"])
@@ -256,7 +362,13 @@ def test_server_pages(server):
     st, html = _req(httpd, "GET", f"/case/{A}")
     assert st == 200 and '"mode":"served"' in html and A in html
     assert _req(httpd, "GET", "/case/..%2Fx")[0] == 404
+    assert _req(httpd, "GET", "/case/_inbox")[0] == 404
     assert _req(httpd, "GET", "/", headers={"Host": "evil.example"})[0] == 403
+    port = httpd.server_address[1]
+    c = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+    c.request("GET", "/", headers={"Host": f"127.0.0.1:{port}"})
+    r = c.getresponse()
+    assert r.getheader("X-Frame-Options") == "DENY" and "frame-ancestors 'none'" in r.getheader("Content-Security-Policy")
 
 
 def test_server_appends_a_valid_answer_and_refuses_the_rest(server, demo):
@@ -270,6 +382,7 @@ def test_server_appends_a_valid_answer_and_refuses_the_rest(server, demo):
     assert _req(httpd, "POST", "/feedback", good, {"Content-Type": "text/plain"})[0] == 415
     assert _req(httpd, "POST", "/feedback", b"x" * (serve.MAX_BODY + 1))[0] == 413
     assert _req(httpd, "POST", "/feedback", b"{not json")[0] == 400
+    assert _req(httpd, "POST", "/feedback", b"[" * 60_000)[0] == 400          # too deep for the parser: a refusal
     assert _req(httpd, "POST", "/feedback", dict(good, case="../x"))[0] == 422
     assert _req(httpd, "POST", "/feedback", dict(good, choice=["nope"]))[0] == 422
     st, body = _req(httpd, "POST", "/feedback", good)
@@ -289,4 +402,4 @@ def test_a_single_choice_question_takes_one_distinct_choice(demo):
     assert not q["multi"]
     for choice in (q["options"][:2], [q["options"][0]] * 2):
         with pytest.raises(cb.FeedbackError, match="not among"):
-            cb.validate_entry(_answer(r, choice=choice), r)
+            _v(demo, _answer(r, choice=choice))

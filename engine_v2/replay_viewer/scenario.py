@@ -62,6 +62,17 @@ class TapeIndex:
     def clock(self, k: int) -> str:
         return fmt(self.m15_open[k] + M15_SECONDS)
 
+    def zone_as_of(self, z: dict, k: int) -> dict | None:
+        """A zone's state as of clock step k — the page's `zoneAsOf` (viewer_template.html), the snapshot a feedback
+        anchor records (D4 4b); None while the zone is not known yet."""
+        if z["known_k"] > k:
+            return None
+        ended = z["end_k"] is not None and z["end_k"] <= k
+        active = any(a <= k and (b is None or k < b) for a, b in z["active"]) and not ended
+        top, bottom = [s for s in z["steps"] if s[0] <= k][-1][2:4]
+        inner, outer = (top, bottom) if z["side"] == "buy" else (bottom, top)
+        return dict(known=self.clock(z["known_k"]), active=active, ended=ended, inner=inner, outer=outer)
+
     def k_at(self, s, what: str) -> int:
         t = parse_time(s, what)
         if t not in self.k_of_close:
@@ -94,6 +105,8 @@ def _moment_on(ix: TapeIndex, on, what: str) -> int:
     change, n = on.get("change"), on.get("n", 1)
     if change not in CHANGES:
         raise ScenarioError(f"{what}: 'change' must be one of {CHANGES}")
+    if "n" in on and change in ("known", "ended"):
+        raise ScenarioError(f"{what}: 'n' counts bounds / active / inactive changes — a zone is known and ends once")
     if not isinstance(n, int) or isinstance(n, bool) or n < 1:
         raise ScenarioError(f"{what}: 'n' must be an integer >= 1")
     e = ix.element(kind, on[kind], on.get("base"), what)
@@ -186,15 +199,19 @@ def resolve(scn: dict, tape: dict) -> dict:
     if set(v.get("layers", {})) - set(VIEW_DEFAULTS["layers"]):
         raise ScenarioError(f"unknown layer(s): {sorted(set(v['layers']) - set(VIEW_DEFAULTS['layers']))}")
     view["layers"].update(v.get("layers", {}))
-    if view["tf"] not in ("M15", "H1") or view["step"] not in ("tf", "m15") or view["speed"] not in SPEEDS \
-            or not isinstance(view["pause_on_notes"], bool) or not isinstance(view["zoom"], int):
-        raise ScenarioError(f"view {view}: tf M15|H1, step tf|m15, speed one of {SPEEDS}, pause_on_notes bool, zoom int")
+    if view["tf"] not in ("M15", "H1") or view["step"] not in ("tf", "m15") \
+            or isinstance(view["speed"], bool) or view["speed"] not in SPEEDS \
+            or not isinstance(view["pause_on_notes"], bool) \
+            or not isinstance(view["zoom"], int) or isinstance(view["zoom"], bool) or view["zoom"] < 1 \
+            or not all(isinstance(b, bool) for b in view["layers"].values()):
+        raise ScenarioError(f"view {view}: tf M15|H1, step tf|m15, speed one of {SPEEDS}, pause_on_notes true / false, "
+                            f"zoom an integer >= 1, every layer true / false")
 
     cues, ids = [], set()
     for i, c in enumerate(scn["cues"]):
-        what = f"cue {i + 1} ({c.get('id', '?')})"
         if not isinstance(c, dict):
-            raise ScenarioError(f"{what}: a cue is an object")
+            raise ScenarioError(f"cue {i + 1}: a cue is an object")
+        what = f"cue {i + 1} ({c.get('id', '?')})"
         unknown = set(c) - {"id", "kind", "clock", "on", "pin", "title", "text", "options", "multi", "recommend", "pause"}
         if unknown:
             raise ScenarioError(f"{what}: unknown key(s) {sorted(unknown)}")

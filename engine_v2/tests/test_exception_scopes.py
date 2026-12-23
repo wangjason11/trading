@@ -36,6 +36,8 @@ ALLOWED = {
     # the replay viewer's local server (PLAN_Y §7.6, 2026-12-20): a page that fails to build shows its traceback in
     # the browser (500) — the viewer reads a SAVED run's CSVs and never runs MS or the IP selector
     ("replay_viewer/serve.py", "do_GET"): [("Exception",)],
+    # ... and a POST that fails unexpectedly answers 500 with its reason (landing review 2026-12-23) — same reason
+    ("replay_viewer/serve.py", "do_POST"): [("Exception",)],
 }
 
 

@@ -93,6 +93,8 @@ def read_feedback(d: Path) -> list[dict]:
 
 def resolved_case(casebook: Path, case_id: str) -> tuple[dict, dict]:
     """(the tape, the resolved scenario) of a case — built now (0.1 s)."""
+    if case_id == INBOX:
+        raise FeedbackError("the inbox has no scenario — its notes are made on the full-window replay (/replay)")
     scn = sc.load(case_dir(casebook, case_id) / "scenario.json")
     if scn.get("id") != case_id:
         raise sc.ScenarioError(f"{case_id}/scenario.json: its id is {scn.get('id')!r}, not the folder's name")
@@ -144,9 +146,32 @@ def _anchor(a, what):
     return a
 
 
-def validate_entry(e, resolved: dict | None) -> dict:
+def _anchor_on_tape(ix: sc.TapeIndex, a: dict, k: int, what: str):
+    """No look-ahead in what an entry records (landing review 2026-12-23): a zone known at the entry's clock step k,
+    its `as_of` exactly the zone's state at k; a candle on the tape that has opened by the entry's clock reading."""
+    try:
+        if "zone" in a:
+            z = ix.element("zone", a["zone"], a["base"], what)
+            snap = ix.zone_as_of(z, k)
+            if snap is None:
+                raise FeedbackError(f"{what}: {z['label']} is not known at {ix.clock(k)} (known from {ix.clock(z['known_k'])})")
+            if a["as_of"] != snap:
+                raise FeedbackError(f"{what}: as_of {a['as_of']} is not {z['label']}'s state at {ix.clock(k)} ({snap})")
+        elif "candle" in a:
+            t = sc.parse_time(a["candle"], f"{what} candle")
+            if t not in (ix.m15_opens if a["tf"] == "M15" else ix.h1_opens):
+                raise FeedbackError(f"{what}: no {a['tf']} candle opening {a['candle']} on the tape")
+            if t >= ix.m15_open[k] + sc.M15_SECONDS:
+                raise FeedbackError(f"{what}: the {a['tf']} candle {a['candle']} has not opened at {ix.clock(k)}")
+    except sc.ScenarioError as exc:
+        raise FeedbackError(str(exc)) from None
+
+
+def validate_entry(e, resolved: dict | None, tape: dict, tape_src: dict) -> dict:
     """An entry as the page posts it (PLAN_Y §7.5, §7.6) — returned unchanged, or FeedbackError with the reason.
-    `resolved` = the case's resolved scenario (None for the inbox: notes only)."""
+    `resolved` = the case's resolved scenario (None for the inbox: notes only); `tape` = the page's tape, built from
+    `tape_src` (the scenario's tape source, or the server's for the inbox) — the entry's clock, k and anchors are
+    checked on it."""
     if not isinstance(e, dict):
         raise FeedbackError("the entry is a JSON object")
     common = {"case", "kind", "text", "clock", "k", "view", "anchors", "tape"}
@@ -175,6 +200,13 @@ def validate_entry(e, resolved: dict | None) -> dict:
     if not isinstance(t, dict) or set(t) != {"kind", "save", "m15"}:
         raise FeedbackError("tape: {kind, save, m15}")
     _str(t["kind"], "tape.kind"); _str(t["save"], "tape.save"); _str(t["m15"], "tape.m15")
+    if t != tape_src:
+        raise FeedbackError(f"tape {t}: not this page's tape ({tape_src})")
+    ix = sc.TapeIndex(tape)
+    if ix.k_of_close.get(sc.parse_time(e["clock"], "clock")) != e["k"]:
+        raise FeedbackError(f"clock {e['clock']} / k {e['k']}: not one clock step on the tape")
+    for i, a in enumerate(e["anchors"]):
+        _anchor_on_tape(ix, a, e["k"], f"anchor {i + 1}")
     if e["kind"] == "note":
         if set(e) & answer_only:
             raise FeedbackError("a note has no cue / cue_clock / question / options / choice")
@@ -190,6 +222,8 @@ def validate_entry(e, resolved: dict | None) -> dict:
         raise FeedbackError(f"cue {e['cue']!r}: not a question of case {resolved['id']}")
     if e["cue_clock"] != cue["clock"] or e["question"] != cue["text"] or e["options"] != cue["options"]:
         raise FeedbackError(f"cue {e['cue']!r}: cue_clock / question / options do not match the scenario")
+    if e["k"] < cue["k"]:
+        raise FeedbackError(f"an answer is written at or after its question's moment ({cue['clock']}), not {e['clock']}")
     if not isinstance(e["choice"], list) or any(c not in cue["options"] for c in e["choice"]) \
             or len(set(e["choice"])) != len(e["choice"]) or (len(e["choice"]) > 1 and not cue["multi"]):
         raise FeedbackError(f"choice {e['choice']!r}: not among the question's options")
@@ -198,12 +232,20 @@ def validate_entry(e, resolved: dict | None) -> dict:
     return e
 
 
-def append_entry(casebook: Path, entry: dict, now: datetime | None = None) -> dict:
-    """Validate + append one entry to its case's feedback.jsonl; the server sets `id` and `written_at`."""
+def append_entry(casebook: Path, entry: dict, now: datetime | None = None, inbox_tape: dict | None = None) -> dict:
+    """Validate + append one entry to its case's feedback.jsonl; the server sets `id` and `written_at`.
+    `inbox_tape` = the full-window replay's tape source (the server's), against which an inbox note is checked."""
     case_id = entry.get("case") if isinstance(entry, dict) else None
     d = case_dir(casebook, case_id if isinstance(case_id, str) else "")
-    resolved = None if case_id == INBOX else resolved_case(casebook, case_id)[1]
-    validate_entry(entry, resolved)
+    if case_id == INBOX:
+        if inbox_tape is None:
+            raise FeedbackError("the inbox takes notes made on the full-window replay (no replay tape given)")
+        save, m15 = sc.tape_paths(dict(tape=inbox_tape), ROOT)
+        tape, resolved, src = build_tape(save, m15, None), None, inbox_tape
+    else:
+        tape, resolved = resolved_case(casebook, case_id)
+        src = resolved["tape"]
+    validate_entry(entry, resolved, tape, src)
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     with _append_lock:
         p = d / "feedback.jsonl"
@@ -219,6 +261,16 @@ def append_entry(casebook: Path, entry: dict, now: datetime | None = None) -> di
 
 # ---------------------------------------------------------------- status / index / build
 def case_summary(casebook: Path, case_id: str) -> dict:
+    """One case's line for the home page / INDEX / status; a case that cannot be read gets an `error` (it never takes
+    the others down — landing review 2026-12-23)."""
+    try:
+        return _case_summary(casebook, case_id)
+    except (ValueError, OSError) as exc:         # FeedbackError / ScenarioError / a JSON or encoding error
+        return dict(id=case_id, meta={}, entries=0, unfiled=[], title=f"UNREADABLE: {exc}", questions=0,
+                    answered=0, error=str(exc))
+
+
+def _case_summary(casebook: Path, case_id: str) -> dict:
     d = casebook / case_id
     md = (d / "case.md").read_text(encoding="utf-8") if (d / "case.md").is_file() else ""
     meta, _ = parse_front_matter(md)
@@ -227,10 +279,12 @@ def case_summary(casebook: Path, case_id: str) -> dict:
     out = dict(id=case_id, meta=meta, entries=len(fb), unfiled=[e for e in fb if e.get("id") not in filed])
     if case_id != INBOX:
         scn = sc.load(d / "scenario.json")
-        qs = [c["id"] for c in scn.get("cues", []) if c.get("kind") == "question"]
-        answered = {e.get("cue") for e in fb if e.get("kind") == "answer"}
-        out.update(title=meta.get("title") or scn.get("title", ""), questions=len(qs),
-                   answered=sum(q in answered for q in qs))
+        if not isinstance(scn, dict) or not isinstance(scn.get("cues"), list):
+            raise sc.ScenarioError(f"{d / 'scenario.json'}: not a scenario (an object with a 'cues' list)")
+        qs = {c.get("id"): c for c in scn["cues"] if isinstance(c, dict) and c.get("kind") == "question"}
+        answered = {e.get("cue") for e in fb if e.get("kind") == "answer" and e.get("cue") in qs   # its wording now
+                    and e.get("question") == qs[e["cue"]].get("text") and e.get("options") == qs[e["cue"]].get("options")}
+        out.update(title=meta.get("title") or str(scn.get("title", "")), questions=len(qs), answered=len(answered))
     else:
         out.update(title="Notes made outside a case", questions=0, answered=0)
     return out
@@ -240,6 +294,8 @@ def status(casebook: Path) -> list[str]:
     lines = []
     for cid in case_ids(casebook) + ([INBOX] if (casebook / INBOX).is_dir() else []):
         s = case_summary(casebook, cid)
+        if s.get("error"):
+            lines.append(f"[error] {cid}: {s['error']} — its entries cannot be listed until this is fixed")
         for e in s["unfiled"]:
             lines.append(f"[unfiled] {cid} {e.get('id')} ({e.get('kind')}, clock {e.get('clock')}):")
             lines.append("  " + json.dumps(e, ensure_ascii=False))
