@@ -163,6 +163,7 @@ def make_server(casebook: Path, port: int, replay_tape: dict | None = None) -> S
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")       # a Windows console / pipe defaults to cp1252
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--casebook", type=Path, default=cb.CASEBOOK)

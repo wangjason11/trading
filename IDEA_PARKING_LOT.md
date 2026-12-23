@@ -694,8 +694,12 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   built when a question needs them. Stage 1b's design settled 2026-12-20 (PLAN_Y §7.1: JSON scenarios, one folder per
   case under `engine_v2/casebook/`, cues fired by clock or by an element's change and shown as cards at their pins,
   `feedback.jsonl` with as-of snapshots, the stdlib local server); **stage 1b BUILT 2026-12-20** (PLAN_Y §7: two demo
-  cases in `engine_v2/casebook/`; suite 2,231; the end-to-end check 39 / 39) — awaiting the user's acceptance. NEXT:
-  stage 2 ⇧. OPEN.
+  cases in `engine_v2/casebook/`; the landing review's fixes; suite 2,253) — ACCEPTED 2026-12-23 (the user played
+  both cases and answered both questions in the viewer; filed). NEXT: **stage 1c** — the user's feedback after
+  playing (PLAN_Y §8: 1c-1 a late zone outlined before its known moment, shaded only where active; 1c-2 collapsed
+  zones hidden behind their own filter; + the feedback being collected), then stage 2 ⇧. PARKED (the user: "in the
+  future when the data gets larger"): a hierarchical ended-zones filter — by parent structure, within the current one
+  by recency, POI / KL (PLAN_Y §8.1 1c-P1). OPEN.
 
 ## E. Trigger-based (only when the trigger fires)
 

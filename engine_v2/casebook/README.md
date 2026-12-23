@@ -49,6 +49,6 @@ read-only.
 1. `python -m engine_v2.replay_viewer.casebook status` — every entry not yet filed, in full.
 2. File each entry where it belongs (the thesis, a plan's decision record, GOTCHAS / LANDMINES, the viewer's defaults)
    — the user's words verbatim + why it matters, as every decision is filed.
-3. Add its line under `## Filed` in the case's `case.md` — `- <entry id> → <doc §> (<commit>)` — in the SAME commit
+3. Add its line under `## Filed` in the case's `case.md` — `- <entry id> → <doc §> (<date>)` — in the SAME commit
    as the doc it went to.
 4. `python -m engine_v2.replay_viewer.casebook index` — rewrites `INDEX.md`.

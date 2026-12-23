@@ -17,6 +17,10 @@ cycle 2's sell BOS zone becomes known at 02:15 and its POI at 11:00, each drawn 
 **The question it asks.** Re-confirming, now that it has been played, the drawing rule agreed with the viewer plan on
 2026-12-19 (PLAN_Y §2 "An element known late is drawn where it belongs"): how a zone known late is drawn.
 
-**Decisions it fed.** (filled in when the answer is filed)
+**Decisions it fed.** Answered 2026-12-23 in words (no option picked): from the base candle, but the part before the
+known moment unshaded — the fill only from the moment it became known, the charts' rule (fill = active); never-active
+zones hidden, behind their own "collapsed zones" filter (separate from ended zones). Filed as PLAN_Y §8.1 items 1c-1 +
+1c-2, built in stage 1c; PLAN_Y §2's drawing rule refined in place.
 
 ## Filed
+- 20261223T232539Z-1 → PLAN_Y §8.1 (1c-1, 1c-2) + §2 (2026-12-23)

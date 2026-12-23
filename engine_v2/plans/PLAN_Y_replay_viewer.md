@@ -26,7 +26,9 @@ added).
   candle k has CLOSED". Viewing H1 while the clock steps M15: the current H1 candle builds up across its four steps,
   as on TradingView; H1 elements change only at H1 closes. OANDA serves historical candles (down to 5 s), not ticks.
 - **An element known late is drawn where it belongs:** e.g. a BOS zone appears at its confirmation, its box starting
-  at its base candle — what a live platform does.
+  at its base candle — what a live platform does. Refined by the user 2026-12-23 (§8.1 item 1c-1, to build in stage
+  1c): the part before the known moment is an outline, unshaded — the fill only where the zone is active (the charts'
+  rule).
 - Every engine element type eventually; style values from `charting/style_registry.py` so the colours match.
 
 ## 3. Stages (each one something the user looks at)
@@ -406,7 +408,8 @@ server on another port over the same casebook could interleave appends).
 - `casebook/<case-id>/case.md` starts with front matter between `---` lines, flat `key: value` (split at the FIRST
   colon; no YAML): `title`, `topic` (comma-separated), `pair`, `tf`, `status` (`provisional` until stage 2 passes /
   `trusted`), `chosen` (how it was chosen — the §6.2 addition), `created`. Then prose (what it shows, the question it
-  asks, the decisions it fed) and `## Filed` — `- <entry id> → <doc §> (<commit>)`.
+  asks, the decisions it fed) and `## Filed` — `- <entry id> → <doc §> (<date>)` (the date, not a hash: the line is in
+  the commit that files it; `git log` on the case.md finds it).
 - `python -m engine_v2.replay_viewer.casebook status` — every entry not listed under its case's `## Filed`, in full.
   **Run at every session start** — the rule lives in memory `MEMORY.md` (loaded at every start) beside the `_INBOX`
   rule, and in `casebook/README.md`; then file each entry and add its `## Filed` line in the same commit as the doc.
@@ -545,3 +548,48 @@ Checked sound by the reviewer: the inlined-JSON escaping; every user / scenario 
 Origin / media type / size / path traversal; the LF append + newline guard + `.gitattributes`; pausing on both views
 incl. the forming H1 candle and speed 32; pin look-ahead; the as-of snapshot on both views; `validate_entry`'s
 refusals; `resolve`'s rules.
+
+## 8. Stage 1c — the user's feedback after playing stage 1b (2026-12-23): the list the next session builds from
+
+Status: COLLECTING (captured this session, verbatim; planned + built in the next session — Opus 5.5 `xhigh`; then stage
+2 ⇧). Each item: the user's words, where they came from, Claude's reading, what is open.
+
+### 8.1 The two demo questions — answered in the viewer 2026-12-23
+
+The acceptance loop worked end to end: both answered in the page, appended by the server to the cases'
+`feedback.jsonl`, read back with `casebook status`, filed here. Both were answered in words with no option picked (the
+form allows it); the first answer is a fifth option the question did not offer.
+
+**1c-1 — a zone known late: outlined before its known moment, shaded only where it is active** (case
+`viewer-demo-m15-zones-known-late`, entry `20261223T232539Z-1`, clock 2025-12-31 11:00). The user: "The preferred behavior would be from the base candle, the part before the known moment is not shaded at all, the shading should start only from the moment it became known. Similar to chart behavior, anytime we have a zone where the entirety of the zone is not shaded (or in other words zone was never active), then those should also be hidden. However, they may still contain useful information down the line (e.g. for future TP references, amongst other things), so we should perhaps also have a filter for collapsed zones (this would be separate from ended zones, though all collapsed zones are ended zones)"
+Claude's reading: the box still starts at the base candle (§2 "drawn where it belongs" stands), but only as an
+OUTLINE until the known moment; the fill = the zone's ACTIVE stretches — the Plotly charts' rule (CHARTING_SPEC KL
+"Fill (Item 5)": only the active stretch is filled, the pre-activation region outline only; POI: inactive stretches
+outline only). The viewer today fills the whole box from the base candle and fills inactive stretches lighter
+(`fill_opacity_inactive`) — the divergence 1c fixes. To confirm at 1c's plan: an inactive stretch AFTER the known
+moment is an outline too (the user's "not shaded … in other words … never active" equates shading with active).
+
+**1c-2 — never-active ("collapsed") zones hidden, behind their own filter** (same entry). The user's words above:
+hidden by default, "a filter for collapsed zones (this would be separate from ended zones, though all collapsed zones
+are ended zones)" — kept for later uses ("future TP references"). Claude's reading: a zone is collapsed once it has
+ENDED without ever having been active — classified only at its end, so no look-ahead (§7.1 D6: lifecycles are never
+known ahead): while it is live, a zone not yet active shows as an outline. Open for 1c's plan: the charts' collapsed
+rule is narrower (confirmed and ended on one candle — `_zone_render.is_collapsed_cycle_zone`; the viewer already
+leaves those out, its About panel lists them "Not drawn"); the user's "never active" is broader — 1c uses "ended
+without an active stretch" unless the user says otherwise; with "ended zones" ticked, collapsed ones still need
+"collapsed zones" ticked.
+
+**Ended zones stay hidden by default on every view** (case `viewer-demo-h1-reversal`, entry `20261223T232551Z-1`,
+clock 2026-01-09 13:00). The user: "Yes we should hide ended zones by default. For ended zones filter, I think we may need some additional hierarchical filtering in the future when the data gets larger and we have numerous ended zones. Specifically, we should be able to filter for current parent structure, and each previous parent structure (multi-select). Within the current parent structure, we should have one filter for inactive zones since the most recent previous parent cycle, one filter for all remaining inactive zones in the current parent structure (again multiselect). Then separately, we should also be able to filter for POI & KL zones." — the current behaviour, kept (no change; the option Claude recommended,
+answered in words).
+
+**1c-P1 — a hierarchical ended-zones filter — PARKED** (same entry; the user: "in the future when the data gets larger
+and we have numerous ended zones"; register §D.3): by parent structure (the current one + each previous, multi-select);
+within the current parent structure, "inactive zones since the most recent previous parent cycle" and "all remaining
+inactive zones in the current parent structure" (multi-select); separately POI / KL. To clarify when it is built:
+whether "inactive" here means the ENDED zones the filter is for, and what "since the most recent previous parent
+cycle" bounds (the zones that ended since the parent's previous cycle began?).
+
+### 8.2 The user's other feedback (2026-12-23)
+
+(Filled in as it is given.)

@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -338,6 +339,7 @@ def build_page(casebook: Path, case_id: str, mode: str) -> str:
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")       # a Windows console / pipe defaults to cp1252
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=("status", "index", "build"))
     ap.add_argument("case", nargs="?")

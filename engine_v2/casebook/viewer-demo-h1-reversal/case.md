@@ -18,6 +18,9 @@ back-dated to 2025-12-29.
 **The question it asks.** Whether an ended structure's zones are shown by default after a reversal (a viewer
 default).
 
-**Decisions it fed.** (filled in when the answer is filed)
+**Decisions it fed.** Answered 2026-12-23 in words (no option picked): ended zones stay hidden by default on every
+view (the current behaviour, kept); later, when the data grows, a hierarchical ended-zones filter (by parent structure,
+within the current one by recency, POI / KL) — PARKED: PLAN_Y §8.1 item 1c-P1, register §D.3.
 
 ## Filed
+- 20261223T232551Z-1 → PLAN_Y §8.1 (the default kept; 1c-P1 parked) + register §D.3 (2026-12-23)
