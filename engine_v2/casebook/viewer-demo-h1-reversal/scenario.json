@@ -21,27 +21,27 @@
     {
       "id": "reversal-forming", "kind": "note", "clock": "2026-01-09 12:15",
       "pin": { "candle": "2026-01-09 12:00", "tf": "H1" },
-      "title": "The 12:00 H1 candle",
+      "title": "The forming H1 candle",
       "text": "The 12:00 H1 candle starts forming: 1 of its 4 M15 steps. Nothing on H1 can change until it closes at 13:00."
     },
     {
       "id": "s0-ends", "kind": "note",
       "on": { "zone": "H1 s0 c1 BOS", "change": "ended" },
       "pin": [ { "zone": "H1 s0 c1 BOS" }, { "zone": "H1 s0 c1 POI" } ],
-      "title": "Structure 0's zones",
+      "title": "At the H1 close",
       "text": "The 12:00 H1 candle closed and the engine marks the reversal. Structure 0's zones end (reason: reversal) and are drawn dashed from here: its BOS zone, its POI and its CTS zone."
     },
     {
       "id": "s1-appears", "kind": "note",
       "on": { "zone": "H1 s1 c2 BOS", "change": "known" },
       "pin": [ { "zone": "H1 s1 c2 BOS" }, { "candle": "2026-01-06 08:00", "tf": "H1" } ],
-      "title": "Structure 1",
+      "title": "At the H1 close, continued",
       "text": "At the same close the sell structure 1 appears with its history built **now**: its BOS zone (0.57996–0.58105) is drawn back to its base candle, 2026-01-06 08:00 (the orange marker), and its earlier events are back-dated as far as 2025-12-29 — the side panel says \"built now, back-dated to …\". None of it was knowable before 13:00."
     },
     {
       "id": "ended-default", "kind": "question", "clock": "2026-01-09 13:00",
       "pin": { "zone": "H1 s0 c1 BOS" },
-      "title": "Ended zones on the H1 view",
+      "title": "What the H1 view shows by default",
       "text": "This replay shows ended zones (dashed); the viewer hides them by default today, on both views. Untick \"ended zones\" in the bar to compare, then tick it again. After a reversal, should the ended structure's zones be visible by default?",
       "options": [
         "Hidden by default on every view (the current behaviour); a replay that needs them ticks the box",

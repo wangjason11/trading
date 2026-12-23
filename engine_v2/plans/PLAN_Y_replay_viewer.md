@@ -38,7 +38,7 @@ added).
    and the controls — chart rules need a rendered example before they are locked.
 2. **The full as-of tape + the no-look-ahead check** ⇧ (its design: escalation candidate — Claude Fable 5.2 at `high`):
    the tape exported from the run itself (`run_replay` / the orchestrator's attrs + events), every element type's
-   knowable-from stamp audited; the check re-runs the pipeline on data cut at sampled moments and compares with the
+   knowable-from stamp audited (the scope: §7.1 D6); the check re-runs the pipeline on data cut at sampled moments and compares with the
    tape's state there. Absorbs Part 2a's "zones as of candle t" + "the causality test"; the stable zone IDs land here.
 3. **Full coverage:** candle patterns, imbalances, fibs, wave candles, WVMI, proximity triggers, the sub lifecycle;
    hovers as of the clock; 5M candles (Part 2a).
@@ -124,7 +124,9 @@ every element; the work is correctness (no look-ahead), identity across runs and
 - **Anchor to time + element identity, never a bare idx:** an idx shifts with the window start; a cue or feedback
   item anchored to the candle time and the element's stable ID (stage 2) can be found again in another run, window or
   logic variant.
-- **The no-look-ahead check gates trust:** a case recorded before stage 2 passes is marked provisional.
+- **The no-look-ahead check gates trust:** a case recorded before stage 2 passes is marked provisional. Its scope (the
+  user 2026-12-23, §7.1 D6): the MS elements that change when we can / cannot act and anything with a lifecycle —
+  not Claude's annotations of a replay.
 - **Census before case:** a decision is checked on the finder's full population (later the backtest); the replay shows
   representative cases, including the ones that go against the proposed rule. A library of hand-picked examples is
   evidence that overfits. **(added 2026-12-20)** Every case records HOW it was chosen — "finder hit 3 of 41 (query
@@ -230,6 +232,22 @@ browser writing the file itself (File System Access API — a folder dialog at e
 answers in browser storage + an Export button (a manual step, answers stuck in one browser); a web framework (a new
 dependency for nothing the standard library cannot do).
 
+**D6 — the Script list keeps every cue's time + title; the titles vaguer. And WHAT the no-look-ahead rule covers**
+(the user 2026-12-23, after the landing review's finding 6 — the list shows upcoming cues' times + titles, e.g. "④
+01-09 13:00 Structure 1" from 08:00). The options: (1) upcoming cues as number + icon only (Claude's recommendation);
+(2) titles without times; (3) upcoming cues hidden; (4) keep times + titles, the titles vaguer. The user picked (4):
+"I think for this we can go with 4. Keep times and titles, but make the titles vaguer. The Script usage is for making
+notes for debugging. From that perspective, it does not need to adhere to being not known ahead of time. Generally the
+things we care about that we should not know ahead of time are MS elements that change when we can/cannot act (ie when
+zones become active, when new cycles / structures form), and things that specifically have lifecycles. Things like
+this script that notates certain events are not relevant."
+Why it matters: it SCOPES the no-look-ahead rule — for the viewer, the casebook and stage 2's check (§3 stage 2,
+§6.2): what must never be shown or recorded before it is knowable = the MS elements that change when we can / cannot
+act (a zone becoming known / active, a new cycle or structure forming) and anything with a lifecycle; Claude's
+annotations of a replay (the Script list, a cue's time and title) are debugging notes, outside the rule. Applied: the
+demo cues' titles name where to look, not what happens ("Watch sub 3", "At the H1 close"); a question's title names
+its topic.
+
 ### 7.2 What gets built (planned 2026-12-20, cold-reviewed §7.12, BUILT the same day — this text = the code as built)
 
 Scope: `engine_v2/replay_viewer/` + the new `engine_v2/casebook/` + tests + docs. **The engine code does not change**
@@ -270,8 +288,9 @@ imports), so a case's page is rebuilt on every open — no tape cache.
 - Every time string is UTC `YYYY-MM-DD HH:MM`, parsed strictly. `start` / `end` / `clock` are CLOCK READINGS (§7.1);
   a reading that is no M15 close on the tape fails. Every unknown key fails.
 - `tape.kind` = `"save"` (stage 1b); stage 2 adds `"run"` (the §6 addition). Paths are relative to the repo root.
-- `id` = the case folder's name (checked); cue ids unique slugs. `title` + `text` required; a TITLE names the topic,
-  not the observation (it shows before its moment; addendum (2): "not in a text beforehand"). `text` is plain text
+- `id` = the case folder's name (checked); cue ids unique slugs. `title` + `text` required; a TITLE is listed with its
+  time from the start (D6: the Script list is a debugging aid, outside the no-look-ahead rule) — kept vague, where to
+  look, not what happens; the TEXT shows at its moment (addendum (2)). `text` is plain text
   (escaped) with `**bold**` and blank-line paragraphs.
 - `on` (D3a), zones only in 1b: exactly one of `clock` / `on`. More than one zone with the label → `base` (its base
   candle, open time) required. `known` → its known moment; `bounds` → the n-th DISTINCT moment after it is known at
@@ -518,9 +537,10 @@ the follow-up commit):
    `GET /case/_inbox` → 500 (now 404 with the reason); `view.layers` / `zoom` / `speed` / `on.n` gaps (validated);
    no framing guard / no request timeout (headers + 30 s); two servers over one casebook could interleave appends
    (documented: one server per casebook, §7.6).
-Not yet decided — put to the user (a viewer-behaviour change): 6. the Script list shows every UPCOMING cue's time +
-title, and an `on` cue's time IS the element's change moment ("④ 01-09 13:00 Structure 1" is listed from 08:00) —
-against addendum (2) "not in a text beforehand" and §7.3's own title rule.
+Put to the user (a viewer-behaviour change): 6. the Script list shows every UPCOMING cue's time + title, and an `on`
+cue's time IS the element's change moment ("④ 01-09 13:00 Structure 1" is listed from 08:00) — DECIDED 2026-12-23
+(§7.1 D6): keep the times + titles, the titles vaguer; the Script list is a debugging aid, outside the no-look-ahead
+rule, whose scope the user set there.
 Checked sound by the reviewer: the inlined-JSON escaping; every user / scenario string escaped in the page; Host /
 Origin / media type / size / path traversal; the LF append + newline guard + `.gitattributes`; pausing on both views
 incl. the forming H1 candle and speed 32; pin look-ahead; the as-of snapshot on both views; `validate_entry`'s

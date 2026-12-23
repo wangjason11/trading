@@ -67,10 +67,10 @@ const state = () => ev(`({ k, clock: $("clock").textContent, cards: [...document
 
 // ---- 1. every cue of both cases renders (screenshot + state)
 // expected: [cue id, its clock step k, its title, zones it pins, candle pins] (PLAN_Y §7.9's moments)
-const CUES = { [A]: [["intro", 2975, "About this replay", 0], ["bos-known", 2992, "Sub 3 cycle 2's BOS zone", 1], ["h1-poi-touch", 3007, "The H1 structure 0 POI", 1],
-                     ["poi-known", 3027, "Sub 3 cycle 2's POI", 2], ["drawn-back", 3027, "Drawing a zone known late", 2]],
-               [B]: [["intro", 3591, "About this replay", 0], ["reversal-forming", 3608, "The 12:00 H1 candle", 0], ["s0-ends", 3611, "Structure 0's zones", 3],
-                     ["s1-appears", 3611, "Structure 1", 3], ["ended-default", 3611, "Ended zones on the H1 view", 3]] };
+const CUES = { [A]: [["intro", 2975, "About this replay", 0], ["bos-known", 2992, "Watch sub 3", 1], ["h1-poi-touch", 3007, "The H1 zones", 1],
+                     ["poi-known", 3027, "Sub 3 again", 2], ["drawn-back", 3027, "How the viewer draws zones", 2]],
+               [B]: [["intro", 3591, "About this replay", 0], ["reversal-forming", 3608, "The forming H1 candle", 0], ["s0-ends", 3611, "At the H1 close", 3],
+                     ["s1-appears", 3611, "At the H1 close, continued", 3], ["ended-default", 3611, "What the H1 view shows by default", 3]] };
 for (const cid of [A, B]) {
   for (const [c, kk, title, zones] of CUES[cid]) {
     await open(`${BASE}/case/${cid}#cue=${c}`); await shot(`${cid}__${c}`); const s = await state();

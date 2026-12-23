@@ -22,26 +22,26 @@
       "id": "bos-known", "kind": "note",
       "on": { "zone": "M15 sub 3 c2 BOS", "change": "known" },
       "pin": [ { "zone": "M15 sub 3 c2 BOS" }, { "candle": "2025-12-30 06:45" } ],
-      "title": "Sub 3 cycle 2's BOS zone",
+      "title": "Watch sub 3",
       "text": "The 02:00 candle just closed and confirmed sub 3 cycle 2's BOS, so its sell BOS zone (0.58170–0.58196) is known now. Its box starts at its base candle, 2025-12-30 06:45 (the orange marker), **19.5 hours back**: drawn where it belongs, the way a live platform draws a zone it learns about late.\n\nAt the same moment cycle 1's three zones end (reason: next_cycle) and disappear — tick \"ended zones\" to keep them on screen, dashed."
     },
     {
       "id": "h1-poi-touch", "kind": "note", "clock": "2025-12-31 06:00",
       "pin": [ { "zone": "H1 s0 c1 POI" }, { "candle": "2025-12-31 05:45" } ],
-      "title": "The H1 structure 0 POI",
+      "title": "The H1 zones",
       "text": "The 05:45 candle's low (0.57703) trades into H1 structure 0 cycle 1's buy POI (0.57676–0.57712) — the parent's zone — while sub 3 is in its sell cycle 2."
     },
     {
       "id": "poi-known", "kind": "note",
       "on": { "zone": "M15 sub 3 c2 POI", "change": "known" },
       "pin": [ { "zone": "M15 sub 3 c2 POI" }, { "candle": "2025-12-30 10:30" } ],
-      "title": "Sub 3 cycle 2's POI",
+      "title": "Sub 3 again",
       "text": "Sub 3 cycle 2's sell POI (0.58096–0.58118) is known now, 8 h 45 m after its BOS zone, and it too is drawn back — to its IC candle, 2025-12-30 10:30 (the orange marker)."
     },
     {
       "id": "drawn-back", "kind": "question", "clock": "2025-12-31 11:00",
       "pin": [ { "zone": "M15 sub 3 c2 BOS" }, { "zone": "M15 sub 3 c2 POI" } ],
-      "title": "Drawing a zone known late",
+      "title": "How the viewer draws zones",
       "text": "Re-confirming a rule now that you have seen it played. The viewer plan you agreed on 2026-12-19 draws a zone that becomes known late where it belongs — its box from its base candle, as a live platform does. Sub 3 cycle 2's zones became known long after their base candles (the BOS zone 19.5 h after, the POI 24.5 h after). How should the viewer draw a zone known late?",
       "options": [
         "Keep it: from its base candle (the current behaviour)",
