@@ -566,18 +566,29 @@ Claude's reading: the box still starts at the base candle (§2 "drawn where it b
 OUTLINE until the known moment; the fill = the zone's ACTIVE stretches — the Plotly charts' rule (CHARTING_SPEC KL
 "Fill (Item 5)": only the active stretch is filled, the pre-activation region outline only; POI: inactive stretches
 outline only). The viewer today fills the whole box from the base candle and fills inactive stretches lighter
-(`fill_opacity_inactive`) — the divergence 1c fixes. To confirm at 1c's plan: an inactive stretch AFTER the known
-moment is an outline too (the user's "not shaded … in other words … never active" equates shading with active).
+(`fill_opacity_inactive`) — the divergence 1c fixes. Confirmed by the user 2026-12-23 ("Correct on inactive
+stretches"): an inactive stretch after the known moment is an outline too — the fill = the active stretches only.
 
-**1c-2 — never-active ("collapsed") zones hidden, behind their own filter** (same entry). The user's words above:
+**1c-2 — collapsed zones hidden by default, viewable behind their own filter** (same entry). The user's words above:
 hidden by default, "a filter for collapsed zones (this would be separate from ended zones, though all collapsed zones
-are ended zones)" — kept for later uses ("future TP references"). Claude's reading: a zone is collapsed once it has
-ENDED without ever having been active — classified only at its end, so no look-ahead (§7.1 D6: lifecycles are never
-known ahead): while it is live, a zone not yet active shows as an outline. Open for 1c's plan: the charts' collapsed
-rule is narrower (confirmed and ended on one candle — `_zone_render.is_collapsed_cycle_zone`; the viewer already
-leaves those out, its About panel lists them "Not drawn"); the user's "never active" is broader — 1c uses "ended
-without an active stretch" unless the user says otherwise; with "ended zones" ticked, collapsed ones still need
-"collapsed zones" ticked.
+are ended zones)" — kept for later uses ("future TP references"). WHICH zones are collapsed — settled 2026-12-23,
+after the comparison below: the user, "let's just keep the viewer definition. That should be the correct collapsed
+definition, I think my definition was not as carefully worded." So collapsed = the set the viewer leaves out today =
+the charts' rule: a KL zone confirmed and ended on one candle (its cycle collapsed; never active in real time); a POI
+never confirmed is never known and stays out. A POI confirmed inside a live cycle that never activates is NOT
+collapsed: an outline while live (1c-1), an ordinary ended zone after its end. What 1c builds: those zones (12 KL zones
+on S_X1, now left out of the tape entirely) drawn only when a "collapsed zones" box is ticked — separate from "ended
+zones", off by default. Detail for 1c's plan (0 cases on S_X1): the charts also hide the POIs of a collapsed cycle
+(`collapsed_cycles`); the viewer has no such rule yet — align with the charts. The charts' collapsed rule is narrower:
+a KL zone confirmed and ended on one candle + the POIs of that cycle (`_zone_render.is_collapsed_cycle_zone`,
+`collapsed_cycles`); "a zone inactive for any OTHER reason (a POI that never met its activation conditions inside a
+live window …) is NOT collapsed and is still drawn as an outline" (its docstring). Where they differ (measured on
+S_X1 2026-12-23, `plans/plan_y_inputs/collapsed_definitions.py` + `.txt`): NOWHERE on this window — the 59 zones the
+viewer draws were all active at some point; the 14 left out are the 12 KL zones confirmed and ended on one candle +
+2 POIs never confirmed. In principle only a POI can differ (a KL zone is active from its confirmation to its end, so
+for KL "never active" = "confirmed and ended on one candle"): a POI confirmed inside a live cycle that never meets
+its activation conditions before it ends — the charts draw it as an outline, the user's first wording hid it —
+the user chose the charts' / the viewer's rule (above).
 
 **Ended zones stay hidden by default on every view** (case `viewer-demo-h1-reversal`, entry `20261223T232551Z-1`,
 clock 2026-01-09 13:00). The user: "Yes we should hide ended zones by default. For ended zones filter, I think we may need some additional hierarchical filtering in the future when the data gets larger and we have numerous ended zones. Specifically, we should be able to filter for current parent structure, and each previous parent structure (multi-select). Within the current parent structure, we should have one filter for inactive zones since the most recent previous parent cycle, one filter for all remaining inactive zones in the current parent structure (again multiselect). Then separately, we should also be able to filter for POI & KL zones." — the current behaviour, kept (no change; the option Claude recommended,

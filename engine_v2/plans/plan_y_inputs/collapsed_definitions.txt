@@ -1,0 +1,28 @@
+S_X1 tape: 59 zones drawn by the viewer; 14 left out
+
+A. The charts' collapsed KL zones (confirmed and ended on one candle) — left out by the viewer too: 12
+    H1 s1 c0 BOS (confirmed and ended on one candle: never active)
+    H1 s1 c0 CTS (confirmed and ended on one candle: never active)
+    H1 s1 c1 BOS (confirmed and ended on one candle: never active)
+    H1 s1 c1 CTS (confirmed and ended on one candle: never active)
+    M15 sub 0 c0 BOS (confirmed and ended on one candle: never active)
+    M15 sub 0 c0 CTS (confirmed and ended on one candle: never active)
+    M15 sub 1 c0 BOS (confirmed and ended on one candle: never active)
+    M15 sub 1 c0 CTS (confirmed and ended on one candle: never active)
+    M15 sub 1 c1 BOS (confirmed and ended on one candle: never active)
+    M15 sub 1 c1 CTS (confirmed and ended on one candle: never active)
+    M15 sub 3 c0 BOS (confirmed and ended on one candle: never active)
+    M15 sub 3 c0 CTS (confirmed and ended on one candle: never active)
+
+B. POIs never confirmed — left out by both (never known): 2
+    M15 sub 0 c0 POI (IC 650: never confirmed)
+    M15 sub 1 c1 POI (IC 1890: never confirmed)
+
+C. POIs of a collapsed cycle that the viewer DRAWS (the charts hide them): 0
+
+D. Zones that ENDED without ever being active — the user's definition adds these (the charts draw them as an outline): 0
+    zone                     kind known             ended              live for  end reason
+
+E. Zones still live at the window's end, never active yet — not collapsed under either rule (not ended), drawn as an outline: 0
+
+D by kind: {}; of 54 zones that ended on the tape
