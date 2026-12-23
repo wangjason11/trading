@@ -133,6 +133,10 @@ every element; the work is correctness (no look-ahead), identity across runs and
   representative cases, including the ones that go against the proposed rule. A library of hand-picked examples is
   evidence that overfits. **(added 2026-12-20)** Every case records HOW it was chosen — "finder hit 3 of 41 (query
   …)" or "hand-picked: <why this one>" — so the selection stays visible in the library.
+- **View-only vs engine changes (the user 2026-12-23, verbatim in `strategy/BUILD_REMINDERS.md` "Addendum
+  2026-12-23"):** a change that only alters how the data is SHOWN stays in the viewer (no `/compare`); one that alters
+  the logic, data, events, structures or logs is made in the ENGINE — every downstream output (the CSVs, the Plotly
+  charts, the replay's tape) moves with it, through `/compare` + `/commit-save`. The viewer only reads a run's outputs.
 - **The viewer inspects, the backtest measures:** parameter optimisation runs headless over many pairs / years (Week
   10); every backtest trade opens in the viewer.
 - **The clock is candles, not ticks:** OANDA history goes down to 5-second candles; a finer clock (M5 / M1) where
@@ -551,7 +555,7 @@ refusals; `resolve`'s rules.
 
 ## 8. Stage 1c — the user's feedback after playing stage 1b (2026-12-23): the list the next session builds from
 
-Status: COLLECTING (captured this session, verbatim; planned + built in the next session — Opus 5.5 `xhigh`; then stage
+Status: CAPTURED 2026-12-23 (verbatim; planned + built in the next session — Opus 5.5 `xhigh`; then stage
 2 ⇧). Each item: the user's words, where they came from, Claude's reading, what is open.
 
 ### 8.1 The two demo questions — answered in the viewer 2026-12-23
@@ -603,4 +607,122 @@ cycle" bounds (the zones that ended since the parent's previous cycle began?).
 
 ### 8.2 The user's other feedback (2026-12-23)
 
-(Filled in as it is given.)
+**Two questions, answered 2026-12-23.**
+- "Is the viz always running and always accessible via http://127.0.0.1:8765/? When does it turn off?" — No: it is a
+  process. Started by Claude (a background task), it runs until Claude stops it, the Claude Code session ends, or the
+  computer restarts / shuts down (sleep pauses it). Started by the user in their own terminal (`python -m
+  engine_v2.replay_viewer.serve` at the repo root; `--open` opens the browser), it runs until Ctrl+C or that terminal
+  closes. A page already open keeps playing without it (self-contained) but cannot save ("not saved");
+  `casebook build <case-id>` writes a read-only page.
+- "Can you clarify what are the current dots you are plotting? I’m a bit confused as to what the difference sizes and
+  coloring mean." — Each dot = one MS event: `CTS est` (CTS_ESTABLISHED), `CTS conf` (CTS_CONFIRMED), `BOS`
+  (BOS_CONFIRMED), `Rev cand` (REVERSAL_CANDIDATE); the label's prefix = whose: `H1` the parent structure, `s<N>` M15
+  sub N. Size = the layer (H1 1.4, M15 0.9). Colour = the layer + the type, NOT the direction: black every H1 event;
+  an M15 sub's BOS blue, its other events grey. Position: on the candle of the event's MOMENT (`ev.idx`), at the
+  event's price = its ANCHOR candle's extreme; shown once known. So a CTS est dot lands on its anchor (on all 5 H1
+  cycles of S_X1 the CTS est anchor IS the moment candle), but a BOS or CTS conf dot sits at its moment, right of its
+  anchor by hours to days (s0 c0's BOS: the dot at 2025-11-21 17:00 at 0.55808, its anchor 2025-11-20 22:00) —
+  `plans/plan_y_inputs/ms_line_events.py` + `.txt` table A. CTS_UPDATED (55 on H1) is not drawn.
+
+**1c-3 — the MS lines** (the user, verbatim):
+
+> "I think everything generally looks good. The one thing still missing are the market structure lines connecting BOS
+> & CTS anchors. The current MS event dots you charted are good, the viz would be more helpful if we have the MS lines
+> as well. The end of the MS line should always be the current moment.
+>
+> The lines should start initially at the very first confirmed BOS. The start of the line should be based on the
+> anchor_idx however, at the moment when BOS is confirmed, the line should connect from the BOS anchor to the
+> anchor_idx of CTS_established, which happens simultaneously as BOS confirmed. Note that the moment for
+> CTS_established may not always be the same as the CTS_established anchor. In the event that the anchor idx is before
+> the moment, at the moment of BOS confirmed / CTS established, we should have a line connecting from BOS anchor to the
+> CTS established anchor, then another line from the CTS anchor to the close of the moment. This follows our previous
+> rule that end of the MS line should always be on the current moment.
+>
+> At this point the current cycle CTS anchor is not locked (not yet confirmed), and each subsequent CTS event (CTS
+> updated) will update the current cycle CTS anchor to the new anchor candle. In between each of these CTS_updated, the
+> price will be moving below the previous CTS_updated or the initial CTS_established. The line behavior should then
+> still be connecting the CTS anchor to the current moment (so if MS is up, it would look like a mini retracement).
+> This is similar behavior to the abovementioned CTS established where the anchor is prior to the moment candle.
+>
+> When we reach CTS confirmed, the current cycle’s CTS anchor will be locked and will no longer move. Again, the
+> locking of the anchor happens at the moment CTS is confirmed (when chart elements are updated), and the locked CTS
+> will be the CTS_confirmed anchor, which resides in the past.
+>
+> At this point the next anchor would be the BOS. However, the confirmed BOS will not be found until the CTS
+> established of the next cycle. However, there are still candidates for the next BOS that we will use as anchors
+> (essentially unlocked anchors). The logic should be the mirror of the unlocked CTS anchor logic for the lines. After
+> CTS confirmed, each time the pullback goes further, we move the next BOS candidate anchor the same way we do each
+> time we have a CTS_updated. There should be an equivalent event (I think called pullback?) we are currently logging
+> that outputs the label “pb” in the current charts. The end of the MS line will again always connect the last moment
+> candle to the most recent pb candidate anchor. Finally, when we do have a new CTS established, then the BOS anchor
+> will lock, and in that moment we immediately have a new line from the BOS anchor to the new CTS anchor from the CTS
+> established event.
+>
+> For all MS lines, the color should be based on the direction of the structure. The colors can be the same as the
+> candle colors. The parent line thickness should be higher than sub lines. We can play around with the values to see
+> what’s good.
+>
+> Next, all lines connected to an unlocked anchor (CTS updated or pullback), should have a lighter shade. Once those
+> anchors lock, the lines will update to the full shade. If a line is connected 1 locked anchor and another unlocked
+> anchor, it should have a lighter shade. The exception would be any line that starts with a confirmed BOS (locked BOS)
+> will always have the full fill (regardless whether the ending CTS anchor is locked or not). The rationale here is
+> that whenever anchors are not locked, we do not have true market structure, and the current line structures are
+> somewhat “projected”. When things “lock” then those structures are confirmed, so the lines should now have the full
+> fill to replace the previous lighter filled structures. This will probably also coincide with zones appearing as well
+> since zone activeness is often tied to anchor locking / confirmation events.
+>
+> Finally, I believe some of the current dots will be the anchors that connect the MS lines. But in general, the
+> thickness of the lines should match the dots they are connected to, so be sure to adjust these in accordance to what
+> thickness we use for the lines once you answer my previous questions around the dots to help me get a better idea of
+> what they actually are."
+
+Claude's reading — one state machine per structure (an up structure; a down one mirrors); the line's vertices are
+ANCHORS (the anchor candle at the anchor's price) and its last vertex is the CURRENT close:
+1. Nothing before the structure's first BOS_CONFIRMED.
+2. At a BOS_CONFIRMED (= the same cycle's CTS_ESTABLISHED moment): BOS anchor → CTS anchor [full: starts at a locked
+   BOS]; CTS anchor → the current close [lighter].
+3. Each CTS_UPDATED: the CTS anchor moves to the new extreme; BOS → CTS redrawn [full]; CTS → current close [lighter]
+   (a mini retracement between updates).
+4. CTS_CONFIRMED: the CTS anchor locks at the CTS_CONFIRMED anchor (in the past); BOS → CTS [full]; CTS → the BOS
+   candidate (the pullback's extreme so far) [lighter]; the candidate → current close [lighter]; the candidate moves
+   as the pullback extends.
+5. The next CTS_ESTABLISHED + BOS_CONFIRMED: the BOS anchor locks (that BOS's `bos_anchor_idx`); CTS (previous) →
+   BOS [full, both locked]; BOS → the new CTS anchor [full]; back to 2.
+
+Facts + points to settle at 1c's plan (data: `plans/plan_y_inputs/ms_line_events.txt`):
+- (a) **No event marks each new pullback extreme.** The charts' "PB" = a STATE_CHANGED event `to: pullback` (the
+  engine toggling pullback ⇄ pullback_range); the M15 chart takes the latest one and draws it at that candle's low /
+  high. The BOS anchor that locks at the next CTS_ESTABLISHED is not one of those candles (s0 c0 → c1: entries to
+  pullback 12-15 03:00, 12-16 01:00, 12-18 03:00, 12-19 07:00, 12-19 11:00; the BOS anchor locked 2025-12-24 02:00 =
+  2025-12-19 13:00, low 0.57360). So the unlocked BOS candidate as of the clock must be DERIVED (the pullback's
+  running extreme since the CTS confirmation, checked against the engine's BOS-anchor rule — MARKET_STRUCTURE_SPEC)
+  or LOGGED by the engine (an event mirroring CTS_UPDATED — an engine change: the rule below applies). Claude's
+  recommendation: the derivation first, accepted only if it equals the locked BOS anchor on every cycle of S_X1 (H1 +
+  subs); any mismatch → the engine event.
+- (b) **The dots vs the vertices:** the lines pass through ANCHORS; a BOS / CTS conf dot sits at its MOMENT. Options:
+  each dot moved to its anchor once known (on the line, as the Plotly charts draw them; drawn back like a zone), the
+  moment kept in the hover / side panel; or the dots kept at the moment, beside the line. Claude's recommendation:
+  the dots at the anchors. 1c-6 then sizes the vertices.
+- (c) A CTS anchor ON the moment candle (all 5 H1 cycles of S_X1): "CTS anchor → the close of the moment" runs from the
+  candle's extreme to its close on one candle.
+- (d) A structure known late (H1 s1: built at the 2026-01-09 13:00 reversal, its events back-dated to 2025-12-29): its
+  lines appear when it becomes known, drawn back to its anchors, each locked / unlocked as of that moment; its
+  collapsed cycles (s1 c0, c1 — their zones behind 1c-2's box): their lines too?
+- (e) At a reversal: what happens to the ended structure's unlocked tail.
+- (f) An H1 anchor on the M15 view → the price-extreme M15 candle (`map_candle_to_lower_tf`, the structural-anchor
+  mapper; never the last-of-hour one).
+- (g) A layer box for the lines.
+
+**1c-4 — colour + thickness:** the structure's direction, in the candle colours; the parent (H1) thicker than the subs;
+the values tuned on a rendered example (a chart rule needs one before it is locked).
+
+**1c-5 — locked vs unlocked:** lighter for a line touching an unlocked anchor (a CTS updated, the pullback candidate),
+full once its anchors lock; a line starting at a confirmed (locked) BOS always full. The rationale (the user):
+"whenever anchors are not locked, we do not have true market structure, and the current line structures are somewhat
+“projected”".
+
+**1c-6 — the dots match the lines:** dot sizes and line thickness consistent per layer, after (b) and 1c-4.
+
+**The viewer vs the engine — a standing rule (the user 2026-12-23):** verbatim in `strategy/BUILD_REMINDERS.md`
+"Addendum 2026-12-23"; §6.2. Every 1c item is view-only (no engine change, no `/compare`) — except (a)'s engine-event
+fallback, which would be an engine change.

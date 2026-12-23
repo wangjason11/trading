@@ -1,0 +1,110 @@
+H1 frame: 1058 candles (2025-11-16 22:00 .. 2026-01-19 23:00); events NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5_structure_events.csv
+
+A. Where the viewer's dots sit: an event dot is drawn at ev.idx (= the MOMENT, PLAN_E) at ev.price; the anchor is meta cts_anchor_idx / bos_anchor_idx
+   event            sid.c moment (dot)      anchor               price  anchor H / L      same candle?
+   CTS_ESTABLISHED  0.0   2025-11-21 17:00  2025-11-21 17:00   0.56126  0.56126 / 0.56042  yes
+   BOS_CONFIRMED    0.0   2025-11-21 17:00  2025-11-20 22:00   0.55808  0.55964 / 0.55808  no
+   CTS_CONFIRMED    0.0   2025-12-15 03:00  2025-12-11 14:00   0.58314  0.58314 / 0.58162  no
+   CTS_ESTABLISHED  0.1   2025-12-24 02:00  2025-12-24 02:00   0.58534  0.58534 / 0.58476  yes
+   BOS_CONFIRMED    0.1   2025-12-24 02:00  2025-12-19 13:00   0.57360  0.57454 / 0.57360  no
+   CTS_CONFIRMED    0.1   2025-12-26 09:00  2025-12-24 02:00   0.58534  0.58534 / 0.58476  no
+   CTS_ESTABLISHED  1.0   2025-12-29 05:00  2025-12-29 05:00   0.58195  0.58254 / 0.58195  yes
+   BOS_CONFIRMED    1.0   2025-12-29 05:00  2025-12-26 15:00   0.58424  0.58424 / 0.58320  no
+   CTS_CONFIRMED    1.0   2025-12-30 05:00  2025-12-29 12:00   0.57902  0.57998 / 0.57902  no
+   CTS_ESTABLISHED  1.1   2025-12-31 02:00  2025-12-31 02:00   0.57764  0.57835 / 0.57764  yes
+   BOS_CONFIRMED    1.1   2025-12-31 02:00  2025-12-30 06:00   0.58196  0.58196 / 0.58148  no
+   CTS_CONFIRMED    1.1   2026-01-05 16:00  2025-12-31 15:00   0.57400  0.57591 / 0.57400  no
+   CTS_ESTABLISHED  1.2   2026-01-09 12:00  2026-01-09 12:00   0.57228  0.57291 / 0.57228  yes
+   BOS_CONFIRMED    1.2   2026-01-09 12:00  2026-01-06 08:00   0.58105  0.58105 / 0.57951  no
+   CTS_CONFIRMED    1.2   2026-01-12 21:00  2026-01-09 15:00   0.57112  0.57332 / 0.57112  no
+
+B. Structure 0's events in order (what is logged between a CTS confirmation and the next BOS — the user's 'pb' candidates)
+   2025-11-21 17:00  c0   CTS_ESTABLISHED       0.56126  anchor 2025-11-21 17:00
+   2025-11-21 17:00  c0   BOS_CONFIRMED         0.55808  anchor 2025-11-20 22:00
+   2025-11-21 17:00  cNone STATE_CHANGED             nan  to=breakout from=none
+   2025-11-21 19:00  cNone STATE_CHANGED             nan  to=range from=breakout
+   2025-11-21 19:00  c0   CTS_UPDATED           0.56154  
+   2025-11-21 21:00  c0   CTS_UPDATED           0.56158  
+   2025-11-25 01:00  c0   CTS_UPDATED           0.56218  
+   2025-11-25 17:00  c0   CTS_UPDATED           0.56287  
+   2025-11-26 00:00  c0   CTS_UPDATED           0.56320  
+   2025-11-26 01:00  c0   CTS_UPDATED           0.56824  
+   2025-11-26 02:00  c0   CTS_UPDATED           0.56920  
+   2025-11-26 02:00  cNone STATE_CHANGED             nan  to=breakout from=range
+   2025-11-26 03:00  c0   CTS_UPDATED           0.56966  
+   2025-11-26 05:00  cNone STATE_CHANGED             nan  to=range from=breakout
+   2025-11-26 19:00  c0   CTS_UPDATED           0.56974  
+   2025-11-26 21:00  c0   CTS_UPDATED           0.57018  
+   2025-11-26 22:00  c0   CTS_UPDATED           0.57038  
+   2025-11-26 23:00  c0   CTS_UPDATED           0.57064  
+   2025-11-27 00:00  c0   CTS_UPDATED           0.57125  
+   2025-11-27 01:00  c0   CTS_UPDATED           0.57208  
+   2025-11-27 01:00  cNone STATE_CHANGED             nan  to=breakout from=range
+   2025-11-27 02:00  c0   CTS_UPDATED           0.57320  
+   2025-11-27 04:00  cNone STATE_CHANGED             nan  to=range from=breakout
+   2025-11-28 15:00  c0   CTS_UPDATED           0.57438  
+   2025-12-01 01:00  c0   CTS_UPDATED           0.57444  
+   2025-12-01 12:00  c0   CTS_UPDATED           0.57482  
+   2025-12-01 13:00  c0   CTS_UPDATED           0.57520  
+   2025-12-03 02:00  c0   CTS_UPDATED           0.57525  
+   2025-12-03 04:00  c0   CTS_UPDATED           0.57532  
+   2025-12-03 05:00  c0   CTS_UPDATED           0.57557  
+   2025-12-03 13:00  c0   CTS_UPDATED           0.57572  
+   2025-12-03 15:00  c0   CTS_UPDATED           0.57660  
+   2025-12-03 16:00  c0   CTS_UPDATED           0.57714  
+   2025-12-03 16:00  cNone STATE_CHANGED             nan  to=breakout from=range
+   2025-12-03 17:00  c0   CTS_UPDATED           0.57730  
+   2025-12-03 18:00  c0   CTS_UPDATED           0.57754  
+   2025-12-03 19:00  c0   CTS_UPDATED           0.57766  
+   2025-12-03 21:00  c0   CTS_UPDATED           0.57774  
+   2025-12-03 23:00  cNone STATE_CHANGED             nan  to=range from=breakout
+   2025-12-04 08:00  c0   CTS_UPDATED           0.57788  
+   2025-12-05 07:00  c0   CTS_UPDATED           0.57810  
+   2025-12-05 13:00  c0   CTS_UPDATED           0.57831  
+   2025-12-05 14:00  c0   CTS_UPDATED           0.57870  
+   2025-12-08 01:00  c0   CTS_UPDATED           0.57914  
+   2025-12-08 13:00  c0   CTS_UPDATED           0.57927  
+   2025-12-09 09:00  c0   CTS_UPDATED           0.57947  
+   2025-12-09 15:00  c0   CTS_UPDATED           0.57950  
+   2025-12-10 19:00  c0   CTS_UPDATED           0.58084  
+   2025-12-10 20:00  c0   CTS_UPDATED           0.58246  
+   2025-12-10 20:00  cNone STATE_CHANGED             nan  to=breakout from=range
+   2025-12-10 23:00  cNone STATE_CHANGED             nan  to=range from=breakout
+   2025-12-11 13:00  c0   CTS_UPDATED           0.58267  
+   2025-12-11 14:00  c0   CTS_UPDATED           0.58314  
+   2025-12-15 03:00  c0   CTS_CONFIRMED         0.58314  anchor 2025-12-11 14:00
+   2025-12-15 03:00  cNone STATE_CHANGED             nan  to=pullback from=range
+   2025-12-15 05:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2025-12-16 01:00  cNone STATE_CHANGED             nan  to=pullback from=pullback_range
+   2025-12-16 02:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2025-12-18 03:00  cNone STATE_CHANGED             nan  to=pullback from=pullback_range
+   2025-12-18 04:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2025-12-19 07:00  cNone STATE_CHANGED             nan  to=pullback from=pullback_range
+   2025-12-19 08:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2025-12-19 11:00  cNone STATE_CHANGED             nan  to=pullback from=pullback_range
+   2025-12-19 14:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2025-12-24 02:00  c1   CTS_ESTABLISHED       0.58534  anchor 2025-12-24 02:00
+   2025-12-24 02:00  c1   BOS_CONFIRMED         0.57360  anchor 2025-12-19 13:00
+   2025-12-24 02:00  cNone STATE_CHANGED             nan  to=breakout from=pullback_range
+   2025-12-24 05:00  cNone STATE_CHANGED             nan  to=range from=breakout
+   2025-12-26 09:00  c1   CTS_CONFIRMED         0.58534  anchor 2025-12-24 02:00
+   2025-12-26 09:00  cNone STATE_CHANGED             nan  to=pullback from=range
+   2025-12-26 11:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2025-12-29 06:00  cNone STATE_CHANGED             nan  to=pullback from=pullback_range
+   2025-12-29 10:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2025-12-29 11:00  cNone STATE_CHANGED             nan  to=pullback from=pullback_range
+   2025-12-29 13:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2025-12-30 19:00  cNone STATE_CHANGED             nan  to=pullback from=pullback_range
+   2025-12-30 21:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2025-12-31 00:00  cNone STATE_CHANGED             nan  to=pullback from=pullback_range
+   2025-12-31 03:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2025-12-31 05:00  cNone STATE_CHANGED             nan  to=pullback from=pullback_range
+   2025-12-31 08:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2025-12-31 10:00  cNone STATE_CHANGED             nan  to=pullback from=pullback_range
+   2025-12-31 11:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2025-12-31 14:00  cNone STATE_CHANGED             nan  to=pullback from=pullback_range
+   2025-12-31 16:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2026-01-08 14:00  cNone STATE_CHANGED             nan  to=pullback from=pullback_range
+   2026-01-08 15:00  cNone STATE_CHANGED             nan  to=pullback_range from=pullback
+   2026-01-09 07:00  cNone REVERSAL_CANDIDATE    0.57360  
+   2026-01-09 12:00  cNone STATE_CHANGED             nan  to=reversal from=pullback_range

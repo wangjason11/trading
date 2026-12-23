@@ -226,6 +226,27 @@ TFs, logic changes replayed as a visual before / after, finders that lock onto e
 planned in `plans/PLAN_Y_replay_viewer.md` §6 (AGREED by the user 2026-12-20, with two additions; stage 1b — the
 guided scenarios + feedback — §7).
 
+## Addendum 2026-12-23 — viewer changes vs engine changes (the user, verbatim, closing the stage-1b review)
+
+> "Lastly, a general note:
+>
+> Currently as we are continuing to build the visualization tool, the changes we are making right now does not alter
+> any of the underlying strategy & analysis logic along with the data, events, structures, and loggings that are
+> logged.
+>
+> But when we use this tool down the line to make changes to the underlying engine, it should reflect across all
+> downstream outputs, including the existing charts. It doesn’t mean that every change coming from the viz will
+> require this, specifically ones that simply change how we visualize the data and nothing underlying. This way we also
+> maintain our existing workflow with compare to ensure all changes are captured and we are comparing the correct
+> outputs that matter."
+
+*Applied as:* a change asked for through the viewer is first classed. VIEW-ONLY — how the data is shown (the viewer's
+page, its tape builder, the casebook): no engine output moves, no `/compare`. ENGINE — the strategy / analysis logic,
+the data, events, structures or logs: made in the engine, never patched into the viewer, so it reaches every
+downstream output (the CSVs, the Plotly charts, the replay's tape) and goes through `/compare` vs the latest save and
+`/commit-save`, as every engine change does. The viewer only ever reads a run's outputs. Every stage-1c item is
+view-only (`plans/PLAN_Y_replay_viewer.md` §8.2), except one possible engine-event fallback named there.
+
 ## The living strategy thesis (the user, 2026-11-09)
 
 > "Let's ensure we maintain a living & updated copy of this that is always updated and can be referenced by the

@@ -697,7 +697,8 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   cases in `engine_v2/casebook/`; the landing review's fixes; suite 2,253) — ACCEPTED 2026-12-23 (the user played
   both cases and answered both questions in the viewer; filed). NEXT: **stage 1c** — the user's feedback after
   playing (PLAN_Y §8: 1c-1 a late zone outlined before its known moment, shaded only where active; 1c-2 collapsed
-  zones hidden behind their own filter; + the feedback being collected), then stage 2 ⇧. PARKED (the user: "in the
+  zones viewable behind their own box; 1c-3 the MS lines — locked / unlocked anchors, the end at the current close;
+  1c-4 colour + thickness; 1c-5 lighter while unlocked; 1c-6 the dots match the lines), then stage 2 ⇧. PARKED (the user: "in the
   future when the data gets larger"): a hierarchical ended-zones filter — by parent structure, within the current one
   by recency, POI / KL (PLAN_Y §8.1 1c-P1). OPEN.
 
