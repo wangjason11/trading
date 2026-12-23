@@ -72,8 +72,14 @@ reference window; + every KL zone hover's `kind=BOS / CTS`, PLAN_W §4); item 10
 (`plans/part1_sweep_inputs/part1_sweep.md`) and its picks (`plans/PLAN_X_part1_ms_checks.md`): X1 the
 REVERSAL_CANDIDATE pattern-name fix (saved S_X1), X2 the MS risk census on 5 windows (every check 0 in effect), X3
 the fib re-ask built as a variant — 0 MS decisions flip on 5 windows, the line closed by the user); **Week 9 Part 1
-CLOSED 2026-10-28**. NEXT: **Part 2** entry decisions (+ the entry confirmation candle patterns, zone size at entry /
-stop, the candle-direction confirmation, zone strength, M5 — register §D.3), Part 3 other decisions.
+CLOSED 2026-10-28**. **Week 9 Part 2 OPENED 2026-11-09** (`SYLLABUS.md` Week 9 2a–2d): the user's build reminders
+(`strategy/BUILD_REMINDERS.md`) + the living strategy thesis (`strategy/STRATEGY_THESIS.md`; its baseline open
+questions OQ-1…4 provisional since 2026-12-19); **Part 2a = the replay viewer** (`plans/PLAN_Y_replay_viewer.md`, the
+user's "show, don't tell"): stage 1 built 2026-12-19, stage 1b (guided scenarios + feedback, the casebook) built
+2026-12-20 and ACCEPTED 2026-12-23; NEXT stage 1c (the user's feedback, PLAN_Y §8: zone shading, collapsed zones, the
+MS lines), then stage 2 (the full tape + the no-look-ahead check), then OQ-19 and OQ-1…6 asked in the viewer. Still
+ahead in Part 2: the entry decisions (+ the entry confirmation candle patterns, zone size at entry / stop, the
+candle-direction confirmation, zone strength, M5 — register §D.3); Part 3 other decisions.
 
 **Pre-Week 8 fix:** Exception 2 probe relaxed from CTS_CONFIRMED to CTS_ESTABLISHED (`bbb6d32`).
 
@@ -172,7 +178,7 @@ candle features → structure patterns → imbalance → market structure → KL
 | `LANDMINES.md` | Critical constraints, things to avoid (incl. "Event Contract Rules") |
 | `GLOSSARY.md` | Domain terminology; the candle-index "Naming Standard" |
 | `strategy/BUILD_REMINDERS.md` | The user's standing reminders for the trade build (Week 9 Part 2 →): read at every Part 2+ session start |
-| `plans/PLAN_Y_replay_viewer.md` + `replay_viewer/` | The live-style replay viewer (Week 9 Part 2a, the user 2026-12-19: "show, don't tell"): an as-of tape from one run, played candle by candle on TradingView's Lightweight Charts (vendored); `python -m engine_v2.replay_viewer.export_tape`. Stage 1b (2026-12-20): guided scenarios — notes / questions pinned on the chart at their moments, the user's answers saved — `python -m engine_v2.replay_viewer.serve` → http://127.0.0.1:8765/ |
+| `plans/PLAN_Y_replay_viewer.md` + `replay_viewer/` | The live-style replay viewer (Week 9 Part 2a, the user 2026-12-19: "show, don't tell"): an as-of tape from one run, played candle by candle on TradingView's Lightweight Charts (vendored); `python -m engine_v2.replay_viewer.export_tape`. Stage 1b (2026-12-20, accepted 2026-12-23): guided scenarios — notes / questions pinned on the chart at their moments, the user's answers saved — `python -m engine_v2.replay_viewer.serve` → http://127.0.0.1:8765/ (runs until Ctrl+C / its terminal closes). Next: stage 1c, PLAN_Y §8 |
 | `casebook/` (+ `README.md`, `INDEX.md`) | The case library (PLAN_Y §6 / §7): one folder per case — `scenario.json` (Claude's), `feedback.jsonl` (the user's answers, never edited), `case.md` (how chosen, what it fed, `## Filed`); `python -m engine_v2.replay_viewer.casebook status` at every session start |
 | `strategy/STRATEGY_THESIS.md` | The living strategy thesis — the user's strategy, corrected in place; its original paste in `strategy/inputs/` |
 | `../IDEA_PARKING_LOT.md` (repo root) | The deferred-items register: every deferred / parked / planned-but-unbuilt item, by bucket (Week 8 close-out, decisions, Part 4 closure, before Entries, trigger-based, Week 10, backlog) |
