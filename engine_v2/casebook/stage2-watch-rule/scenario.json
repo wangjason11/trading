@@ -1,0 +1,96 @@
+{
+  "id": "stage2-watch-rule",
+  "title": "Stage 2, design point 4: the same break again, with your watch rule applied (sub 1, 12-22)",
+  "tape": {
+    "kind": "save",
+    "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+    "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+  },
+  "start": "2025-12-22 10:00",
+  "end": "2025-12-22 16:30",
+  "view": {
+    "tf": "M15",
+    "step": "tf",
+    "speed": 16,
+    "pause_on_notes": true,
+    "zoom": 120
+  },
+  "cues": [
+    {
+      "id": "watch-1-opens",
+      "kind": "note",
+      "clock": "2025-12-22 12:00",
+      "pin": [
+        {
+          "zone": "M15 sub 1 c4 BOS"
+        },
+        {
+          "price": 0.57884,
+          "label": "your rule: top held at 0.57884"
+        }
+      ],
+      "title": "Watch 1 opens (no mark on the replay yet)",
+      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go on.\n\n**What you see is still today's engine.** The orange line is where the zone's top is under your rule; the engine change is not built yet.\n\nThis candle is a maru up that closes at 0.57885, above the top 0.57884. A maru can be the first candle of all four patterns, so under your rule a watch opens: continuous, one maru opposite, one maru continuous and double maru are all pending. The top stays at 0.57884.\n\nThe replay shows no mark and has already moved the top to 0.57886."
+    },
+    {
+      "id": "watch-1-fails",
+      "kind": "note",
+      "clock": "2025-12-22 12:15",
+      "pin": [
+        {
+          "price": 0.57897,
+          "label": "your rule: top jumps to 0.57897 now"
+        }
+      ],
+      "title": "Watch 1 fails after one more candle",
+      "text": "This candle is a strong maru DOWN. It ends all four patterns at once: three of them need a second candle in the up direction, and one maru opposite accepts a down candle only if it is weak (this one is a big maru).\n\nSo the watch lasted 2 candles. Under your rule the top jumps now, from 0.57884 to 0.57897 (the highest wick of the two candles). The replay reaches the same 0.57897 on this candle, so from here the two agree again."
+    },
+    {
+      "id": "watch-2-opens",
+      "kind": "note",
+      "clock": "2025-12-22 13:15",
+      "pin": [
+        {
+          "price": 0.57897,
+          "label": "your rule: top held at 0.57897"
+        }
+      ],
+      "title": "Watch 2 opens (no mark on the replay)",
+      "text": "A maru up closes at 0.57918, above the top 0.57897. All four patterns are pending again; the top stays at 0.57897.\n\nThe replay shows no mark and has already moved the top to 0.57926. This is the candle of your second note: yes, it gets a watch mark."
+    },
+    {
+      "id": "watch-2-fails",
+      "kind": "note",
+      "clock": "2025-12-22 13:30",
+      "pin": [
+        {
+          "price": 0.57926,
+          "label": "your rule: top jumps to 0.57926 now"
+        }
+      ],
+      "title": "Watch 2 fails after one more candle",
+      "text": "Again a strong maru down: all four patterns fail. The watch lasted 2 candles; the top jumps now to 0.57926, where the replay already is."
+    },
+    {
+      "id": "watch-3-opens",
+      "kind": "note",
+      "clock": "2025-12-22 14:30",
+      "pin": [
+        {
+          "price": 0.57926,
+          "label": "your rule: top held at 0.57926"
+        }
+      ],
+      "title": "Watch 3 opens (the first mark the replay shows)",
+      "text": "A NORMAL candle up closes at 0.57936, above 0.57926. A normal candle cannot start the three maru patterns, so only continuous is pending. The top stays at 0.57926.\n\nNext candle (14:45, a pinbar up): continuous still pending. The one after (15:00, a maru up): the three candles are complete with 2 of its 3 conditions, so it waits for a confirming candle: a normal or maru up candle closing at or above 0.57982 within 3 candles."
+    },
+    {
+      "id": "watch-3-succeeds",
+      "kind": "note",
+      "clock": "2025-12-22 15:45",
+      "pin": [],
+      "title": "Watch 3 succeeds: the reversal",
+      "text": "A normal candle up closes at 0.57990, above 0.57982: continuous is confirmed on the 6th and last candle of the watch. The sub reverses here, on the same candle as today.\n\n**On this case your rule changes:** two more watch marks (12:00 and 13:15), and the top moving one candle later twice (12:15 instead of 12:00, 13:30 instead of 13:15). The reversal itself is unchanged."
+    }
+  ]
+}

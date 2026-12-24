@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first two ANSWERED 2026-12-24, §10.3 / §10.4; the third ANSWERED, §10.5; the fourth ANSWERED, §10.6; next: the fifth, the window's first structure), then the plan.
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first two ANSWERED 2026-12-24, §10.3 / §10.4; the third ANSWERED, §10.5; the fourth ANSWERED, §10.6 + the user's real-time watch rule §10.6b, three points asked; next: the fifth, the window's first structure), then the plan.
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -1139,7 +1139,7 @@ the engine's reading at that moment, or the record's stamp.
 | 1 | A live sub at its parent's end (subs 2 and 5): what the engine says until the new parent's first_confluence search can run | `stage2-sub-at-parent-end` | ANSWERED 2026-12-24 (§10.3): the user's rule — live without a break; a duplicate probe is known at its trigger |
 | 2 | A first_confluence probe that RUNS (sub 0): its two weeks of life are written after the fact; what the cycle's confluence sub is before the probe is final | `stage2-first-confluence-probe` | ANSWERED 2026-12-24 (§10.4): nothing to trade before the probe is final; known ≠ actionable; a record creation idx |
 | 3 | A POI picked, then replaced (sub 3, twice): what a cycle's POI is while its CTS is still extending | `stage2-poi-pick-replaced` | ANSWERED 2026-12-24 (§10.5): the current pick is live; a replaced pick ends as re-picked, both on the record |
-| 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch (and a breakout pattern on the CTS side) | `stage2-pattern-forming` (+ `stage2-failed-break`) | ANSWERED 2026-12-24 (§10.6): undecided while the pattern forms — the edge held, a watch mark, the outcome stamped where it is decided |
+| 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch (and a breakout pattern on the CTS side) | `stage2-pattern-forming` (+ `stage2-failed-break`) | ANSWERED 2026-12-24 (§10.6): undecided while the pattern forms — the edge held, a watch mark, the outcome stamped where it is decided; + the user's real-time watch rule (§10.6b, case `stage2-watch-rule`), three points open |
 | 5 | The window's first structure (Scenario 1 reads the whole frame) | — | not asked yet |
 | 6 | Hovers (lens names, the POI's fib band) | — | view-only, with the build |
 
@@ -1376,3 +1376,173 @@ mark, the outcome stamped on the candle that decides it), with, in the chat (ver
   `REVERSAL_WATCH_START` (every close-break, real-time) rather than from the candidate; the same on the CTS side.
 - **Relabelled (view-only, done 2026-12-24):** the reversal mark reads `rev watch` (`export_tape.EVENT_TYPES`
   "Rev watch"; the MS-line label in `viewer_template.html`), on the H1 and on every sub.
+
+### 10.6b The user's real-time watch rule (2026-12-24, their notes on the case `stage2-failed-break`)
+
+Four entries (`20261224T192039Z-1` … `211402Z-4`), verbatim.
+
+At M15 2455 (12-22 12:00):
+
+> Question here on this candle. Why was this not a reversal candidate? Is it because it does not meet the qualification to be an anchor candle of a breakout pattern?
+
+At M15 2460 (13:15):
+
+> I see. It looks like for this candle there is not even a marker for reversal candidate. This candle should have a marker correct (one that would now say "watch")?
+
+At M15 2465 (14:30) — saved twice; this is the later save (`…211402Z-4`). The earlier one (`…211145Z-3`) is the same text
+except its end: "Afterwards, I would like to see this same case again with the corrected logic. It should cover the 2 other
+notes I made previously as well: … I would expect to see more watch markers now." (shown again as the case
+`stage2-watch-rule`):
+
+```text
+So here's the first reversal watch marker I see. I think I have a better idea now what you mean by bringing in values that are known in the future. Here we have reversal watch labeled because this was a reversal that succeeded, which then retroactively wrote in rev watch.
+
+The correct behavior in realtime should be that each candle that closes beyond the previous threshold can start a reversal watch, provided that they meet the conditions of being an anchor candle candidate. Those should be stored in the pattern's logic in structure_patterns.py. Each pattern will have must have conditions and then failable conditions that can wait for confirmation. A candidate is only disqualified from watch if it does not meet all the must have conditions as an anchor candle for any potential pattern.
+
+These are the must have conditions for each pattern:
+
+continuous
+        if not all(int(c.direction) == int(direction) for c in [c0, c1, c2]):
+            return None
+
+        # Keep: only require the first candle to respect break_threshold
+        if not self.check_break(c0, break_threshold, direction):
+            return None
+
+        # --- your "3 valid pattern shapes" (keep as the gate) ---
+        valid_pattern1 = (
+            c0.candle_type in ["normal", "maru"]
+            and c1.candle_type == "pinbar"
+            and c2.candle_type == "maru"
+        )
+
+        valid_pattern2 = (
+            c0.candle_type == "pinbar"
+            and c2.candle_type == "maru"
+        )
+
+        valid_pattern3 = (
+            c0.candle_type in ["normal", "maru"]
+            and c1.candle_type == "normal"
+            and c2.candle_type == "maru"
+        )
+
+        if not (valid_pattern1 or valid_pattern2 or valid_pattern3):
+            return None
+
+
+double_maru
+        if not (c0.candle_type == "maru" and (c1.candle_type == "maru" or c1.candle_type == "normal")):
+            return None
+
+        if not (c0.direction == direction and c1.direction == direction):
+            return None
+
+        if not self.check_break(c0, break_threshold, direction):
+            return None
+
+
+one_maru_continuous
+        if not c0.candle_type == "maru":
+            return None
+
+        if not (c0.direction == direction and c1.direction == direction):
+            return None
+
+        if not self.check_break(c0, break_threshold, direction):
+            return None
+
+
+one_maru_opposite
+        if not c0.candle_type == "maru":
+            return None
+
+        if not (c0.direction == direction and c1.direction != direction):
+            return None
+
+        if not self.check_break(c0, break_threshold, direction):
+            return None
+
+        if c1.candle_type == "maru" and (int(c1.is_big_maru_as1) == 1 or c1.candle_len >= c0.candle_len):
+            return None
+
+
+Notice how all these have the logic around:
+if not self.check_break(c0, break_threshold, direction):
+            return None
+
+Or that the anchor candle must break the threshold, if there is one. This is essentially equivalent “each candle that closes beyond the previous threshold can start a reversal watch”, and is thus built in as a must have condition to be considered a reversal candidate. These must have conditions may also reference candles after the anchor candle. It’s important to note that at the potential reversal watch / pattern anchor candle in realtime, we would not know anything about future candles. If the pattern does not have the minimum number of candles available yet, it is effectively still “pending”. Thus at the potential watch candidate candle (or c0), it will always be pending because valid breakout patterns require at least 2 candles. When pending, at that point in time, we can only evaluate the must have conditions for c0 of a potential pattern. We must assume all other must have conditions related to c1, c2, etc. are met (or rather did not fail). If the must have c0 conditions are all valid for at least one of the patterns, then the candidate is a valid reversal watch (reversal_candidate). If there are more than one potential pattern, all of them are carried over to the next candle for analysis. Any patterns where c0 must have conditions fail can be immediately discarded. If must have c0 conditions fail for all patterns, then reversal watch does not start (pattern check fail), and BOS would immediately update at the candidate candle’s end. The next candle becomes another potential watch candidate, but again has to meet the must have c0 conditions. Each time the candidate fails, we immediately update BOS, and keep doing this until we find a valid reversal watch start. 
+
+We then move onto the next candle during the “watch” after the initial watch candle, and now we can do the full check for all 2 candle patterns. At this point, we would either succeed, fail, or wait for confirm on the 2 candle patterns. For continuous pattern, we are still in pending, so we check the must have conditions for c0 & c1 while assuming c2 is true / does not fail. It is potentially possible that after 2 candles, we still have multiple potential patterns. E.g. something like this
+
+double maru: wait for confirm
+one maru continuous: success
+continuous: pending (still waiting for 3rd candle)
+
+Our established rules should always use the first successful pattern that happens in realtime (in the above example one maru continuous). At that point, the watch would be over, and updated information would be known (BOS never updated and ends since reversal successful). In the event that success happens at the same time for multiple patterns, I believe we should have some priority documented somewhere. Can you find that for me?
+
+The watch would end if all carried over patterns fail on the 2nd candle, or in other words none can be carried over to the next candle. E.g. let’s say only 2 patterns were carried over this time from rev watch candle:
+
+one maru continuous: fails (no wait for confirm)
+continuous: fails c1 must conditions
+
+At this point, the watch would end, and BOS would be jump immediately after the 2nd candle (but no updates in any of the previous candles from start of watch). If any patterns status at the 2nd candle’s end remains wait for confirm or pending (and no pattern is success), then the watch continues and those wait for confirm & pending patterns are carried over to the next candle. 
+
+The remainder of the watch for future candles would follow the same flow. Any carried over patterns would first have their status updated. If there are any successes, watch ends and reversal is confirmed (BOS ends with no additional updates). If only remaining statuses are wait for confirm and / or pending, then watch continues to the next candle with those patterns. When watch continues, we do not update the BOS and it is effectively locked. If everything fails, watch ends and BOS gets updated while BOS of previous candles from start of watch remain locked & unchanged (do not retroactively go update). This continues until we either reach a success or every pattern fails / no patterns left. The max length of the watch is capped at 6 candles (2 candle pattern + up to 4 for confirm; 3 candle pattern + up to 3 for confirm). So any time the watch makes it to the 6th candle, at the end of the candle all remaining patterns will have to either fail or succeed. 
+
+Now that was a lot of information. Please let me know if you have questions or want things clarified. It should cover the 2 other notes I made previously as well: the updated logic should determine whether the different candles are true reversal watch candles, and how long the watch lasts. I would expect to see more watch markers with this logic.
+```
+
+**Answers to the two short notes.** 2455 WAS a valid first candle (a maru up closing above the edge: all four patterns can
+start). It got no mark because its patterns fail on the NEXT candle: 2456 is a big maru down — `continuous`,
+`one_maru_continuous` and `double_maru` need a second candle in the reversal's direction, and `one_maru_opposite` rejects a
+strong opposite maru. Today the engine reads 2456 while it stamps the result on 2455. 2460: yes, it gets a watch mark
+under the rule (same story, 2461 is a big maru down).
+
+**The priority the user asked for.** `BreakoutPatterns.detect_best_for_anchor` (docstring, `patterns/structure_patterns.py`;
+ARCHITECTURE "Pattern priority rules are defined in BreakoutPatterns"; MARKET_STRUCTURE_SPEC "ONE pattern per anchor by
+priority"): 1 `continuous` (SUCCESS), 2 `one_maru_opposite`, 3 `one_maru_continuous`, 4 `double_maru`, then the
+confirmations — the earliest confirming candle first, ties in the same order. **It is more than a same-candle tie-break
+today:** `continuous` is read first although it completes one candle later than the two-candle patterns ("continuous has
+precedence even though it needs idx+2"; LANDMINES L3 records it as a look-ahead). The user's rule — the first SUCCESS in
+real time wins — makes it a pure same-candle tie-break (the only ties possible: `one_maru_continuous` and `double_maru` on
+the 2nd candle; `continuous` SUCCESS and a two-candle pattern's confirmation on the 3rd; confirmations later).
+
+**Measured (`plan_y_inputs/watch_realtime.py` → `watch_realtime.txt`; five windows, one in-memory run each; the rule's
+per-candle status of each pattern = the detector re-read with the candles up to that candle only):**
+
+| What | Five windows (06–07 / 08–09 / 10–11 2025, the reference 11-15 → 01-20, 02–03 2026) |
+|---|---|
+| Close-breaks of a BOS edge (every `REVERSAL_WATCH_START`) | 31 (3 / 14 / 0 / 9 / 5) |
+| … that open a watch under the rule | 31 — every candle type (normal, maru, pinbar) can start `continuous`, so the first-candle gates leave only "closes beyond, in the reversal's direction" |
+| … watch succeeds | 13 — the same pattern on the same candle as today's 13 reversals (0 differ) |
+| … watch fails | 18 (today: the edge moved on the close-break candle). Length: 15 fail on the 2nd candle, 1 on the 3rd, 2 on the 6th (a two-candle pattern waiting for a confirmation that never comes) |
+| A later candle INSIDE a failed watch that today is its own close-break | 4 watches, 5 candles (H1 821 → 822, H1 844 → 846, M15 3264 → 3265 and 3268, M15 3287 → 3288, all 08–09; none on the reference window); in 3 of the 4 the candle is the failing candle itself; M15 3288 is the anchor of today's reversal (applied 3291) |
+| Every pattern detection (breakouts, pullbacks, reversals): today's pick vs the first SUCCESS in real time | 3,894 detections with a pattern; 3,820 the same; **74** = today `continuous` (3rd candle) where `one_maru_continuous` already succeeded on the 2nd. Detections, not results: of the 12 checked on the reference window none sits on a CTS / BOS / reversal event (to measure as a variant) |
+| `continuous`: the variant the code picks has 2 of 3 conditions (→ needs a confirmation) while the candles' own variant has 3 of 3 | **109** anchors of 1,486 passing its gates (e.g. H1 333: pinbar-pinbar-maru read as variant 1, confirmed at 337 instead of SUCCESS at 335; H1 626: never confirmed, no pattern). The variants are tried in order 1, 2, 3 and the first with ≥ 2 conditions is taken, whatever the candles' shape |
+
+**On the case's three close-breaks (shown in `stage2-watch-rule`):** watch 1 = 2455..2456 (fail; the edge 0.57884 →
+0.57897 at 2456), watch 2 = 2460..2461 (fail; → 0.57926 at 2461), watch 3 = 2465..2470 (`continuous`, complete at 2467
+with 2 of 3, confirmed at 2470 = today's reversal). Against today: two more marks, the edge one candle later twice.
+
+**Claude's reading, stated to the user (2026-12-24):**
+- The must-have conditions = the gates each detector returns `None` on (the user's list); the failable ones = its scored
+  conditions (all → SUCCESS; one missing → waits for a confirming candle; else FAIL). A pending pattern FAILS at the
+  first candle where it can no longer succeed (a gate on a candle that exists fails, or its score can no longer reach
+  "one missing").
+- The cap of 6 candles = the anchor + `range_max_k` (5) = the code's confirmation windows (4 candles after a two-candle
+  pattern, 3 after `continuous`).
+- The whole anchor step of MS reads later candles the same way (`_step_anchor`: detect → back-fill → apply; breakouts,
+  pullbacks, range labels) — the plan lists which of those show something before its candle.
+
+**Open, asked in the chat (2026-12-24):**
+1. *A candle inside a failed watch.* Example (M15, 2025-09-18, edge 0.59054 after the first failure): 3287 (normal)
+   closes below 0.59081 → watch; 3288 (maru, closes 0.58982) fails it — and today 3288 is itself the first candle of the
+   reversal applied at 3291. Options: (A, recommended) when a watch fails, its candles are read in order as today's
+   engine reads them — the edge to the first candle's wick, then each later candle against the edge as it then stands,
+   opening its own watch if it closes beyond; everything stamped on the failing candle or later — the finished run
+   keeps today's reversals; (B) every close beyond the HELD edge opens its own watch at once, watches overlap;
+   (C) the edge jumps to the furthest wick of the watch and the next candidate is the next candle — 3288's reversal is
+   lost.
+2. *The first SUCCESS wins, for breakouts and pullbacks too?* It changes 74 of 3,894 detections (above).
+3. *The `continuous` variant order* (109 anchors): intended, or should the candles' own variant be scored? Its own cause.
