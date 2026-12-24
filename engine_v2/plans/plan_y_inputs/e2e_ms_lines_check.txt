@@ -9,8 +9,8 @@ PASS  no page errors  -> []
 
 == the boxes, the skips, the keys
 PASS  ended and collapsed zones each obey their own box only [live, ended, collapsed]  -> {"ended false collapsed false":[4,0,0],"ended false collapsed true":[4,0,12],"ended true collapsed false":[4,39,0],"ended true collapsed true":[4,39,12]}
-PASS  ended zones: a solid, lighter border and the lighter fill; live ones: the full border and fill  -> {"borders":{"ended solid":663,"live solid":52},"fills":{"ended":1339,"live":52},"inactive":0,"live":4,"ended":51}
-PASS  a live zone switched off (H1 s1 c2 POI at 01-13 15:15) keeps its dotted border  -> {"borders":{"ended solid":102,"live solid":16,"live broken":2},"fills":{"ended":206,"live":20},"inactive":1,"live":9,"ended":51}
+PASS  ended zones: a solid, lighter border and the lighter fill; live ones: the full border and fill  -> {"borders":{"ended solid":612,"live solid":48},"fills":{"ended":1236,"live":48},"inactive":0,"live":4,"ended":51}
+PASS  a live zone switched off (H1 s1 c2 POI at 01-13 15:15) keeps its dotted border  -> {"borders":{"ended solid":612,"live solid":96,"live broken":12},"fills":{"ended":1236,"live":120},"inactive":1,"live":9,"ended":51}
 PASS  ended sub lines: off by default, their box adds only subs  -> [19,60]
 PASS  moment marks: off by default, their box adds them  -> 46
 PASS  events off: no dot and no mark

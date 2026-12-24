@@ -79,13 +79,16 @@ def test_a_line_carries_its_role_never_its_timeframe_as_its_size(tape):
     assert {(s["layer"], s["role"]) for s in tape["ms"]} == {("H1", "parent"), ("M15", "sub")}
     v = tape["view_style"]                                         # the user's values (PLAN_Y §8.2)
     assert v == dict(parent=dict(line=5, dot=5, border=4), sub=dict(line=2, dot=2, border=1), light=0.3, up="0,105,92", down="183,28,28",
-                     fill=dict(kl=0.5, poi=0.75), fill_ended=dict(kl=0.15, poi=0.4), border_live=0.9, border_ended=0.35)
+                     fill=dict(kl=0.5, poi=1.0), fill_ended=dict(kl=0.15, poi=0.4), border_live=0.9, border_ended=0.35,
+                     poi_live=dict(buy="212, 200, 0", sell="250, 160, 0"))
     st = tape["style"]                                             # one border colour per SIDE, a POI's too
     assert st["poi.buy"]["line"] == st["kl.buy"]["line"] != st["kl.sell"]["line"] == st["poi.sell"]["line"]
     alpha = lambda c: float(c.rstrip(")").split(",")[-1])
-    for z in st.values():                                          # an ended zone: the same colours, lighter
+    assert (st["poi.buy"]["active"], st["poi.sell"]["active"]) == ("rgba(212, 200, 0, 1.0)", "rgba(250, 160, 0, 1.0)")
+    for name, z in st.items():                                     # an ended zone: lighter, a KL zone's in the same colour
         assert z["line_ended"].rsplit(",", 1)[0] == z["line"].rsplit(",", 1)[0] and alpha(z["line_ended"]) < alpha(z["line"])
-        assert z["ended"].rsplit(",", 1)[0] == z["active"].rsplit(",", 1)[0] and alpha(z["ended"]) < alpha(z["active"])
+        assert alpha(z["ended"]) < alpha(z["active"])
+        assert name.startswith("poi") or z["ended"].rsplit(",", 1)[0] == z["active"].rsplit(",", 1)[0]
 
 
 # ------------------------------------------------------------------ one structure's points, on small frames
