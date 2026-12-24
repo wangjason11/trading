@@ -84,7 +84,7 @@ an empty `activation_history` (confirmed and ended on the same candle) is not dr
     POI activation toggles.
 - 2026-12-19 — **the user's review of stage 1:** "This is a great prototype and exactly what I'm looking for." The
   walkthrough format (applied at once): the exact settings and the user's steps; a slow default speed (the speed
-  list gains 0.5 / s, default 1 / s — rebuilt); commentary live at its moment. And the vision: the replay as the
+  list gains 0.5 / s, default 1 / s — rebuilt; the user 2026-12-24: default 16 / s); commentary live at its moment. And the vision: the replay as the
   shared workspace — §6 (verbatim: `strategy/BUILD_REMINDERS.md` "Addendum 2026-12-19 (2)").
 - 2026-12-20 — **§6 AGREED** by the user, with Claude's two additions (a case records how it was chosen; the
   scenario's tape source is a field). Stage 1b's design points settled one at a time with the user → §7.1.
@@ -916,11 +916,13 @@ last the close of the current candle, left out while the newest vertex sits on t
   step's x-range, bars merged so that none is painted twice. Nothing before the known candle, nothing on an inactive one.
   **An ended zone** (the user's answer in the demo, 2026-12-24: "Keep it. However the dashed borders look messy. Instead
   let's apply lighter to both fill and the borders keeping the straight line borders. To further differentiate, the
-  non-ended zones should also have slightly darker fills (borders are fine)"): the charts' lighter fill (KL 0.15, POI
-  0.12) on its active candles, a SOLID border at 0.35. **A live zone:** fill KL 0.4 → 0.5, POI 0.9 → 1.0 (a parent's
-  × 0.75, as before; 0.6 was rendered too: red candles sank into the red zones), border 0.9 unchanged. A live but
+  non-ended zones should also have slightly darker fills (borders are fine)"): a lighter fill on its active
+  candles, a SOLID border at 0.35. **A live zone:** a stronger fill, border 0.9 unchanged. The values, after the user saw
+  them (2026-12-24: "let's also try slightly darker from 0.5 to 0.6. Also the ended zones shading should also be a bit
+  darker since some of the yellows and oranges are barely visible to see"): live KL 0.6, POI 1.0; ended KL 0.2, POI 0.4
+  (first 0.15 / 0.12; KL 0.25 was rendered too: overlapping ended zones looked live). A parent's fills × 0.75, as before. A live but
   inactive zone keeps its dotted outline.
-- **Borders** by role (the user 2026-12-24, 1c-7): every parent zone 5 px, every sub zone 1 px, all four sides alike
+- **Borders** by role (the user 2026-12-24, 1c-7): every parent zone 4 px (5 until the user played it), every sub zone 1 px, all four sides alike
   (today 2 / 1 with a heavier inner edge). Colour by side, a POI's = the KL zones' (sell red, buy green), set in
   `export_tape.py`'s `style`, never in `style_registry.py`. ONE outline around the whole zone, no line between its bound steps (16 of the
   59 zones have several, up to 17). The dots' lengths scale with the width; a cue's orange pin outline sits outside it.
@@ -937,7 +939,7 @@ last the close of the current candle, left out while the newest vertex sits on t
 
 ### 9.4a Navigation (the user 2026-12-24, 1c-7)
 
-- Speeds 64 and 128 / s added.
+- Speeds 64 and 128 / s added. Default 16 / s (the user 2026-12-24, after playing; was 1), the three demo cases too.
 - Two buttons, back 20 and forward 20 (Shift + ← / →): 20 candles of the chart's timeframe, whatever "Step by" says; on
   H1 from inside an hour, the first one forward closes that hour, the first one back is the previous hour's close. Clamped at the replay's ends; playback stops.
 - Forward stops on the first pausing cue inside the 20, exactly as a step does (`firstPauseIn`, §7.4), so no question is
@@ -960,7 +962,7 @@ last the close of the current candle, left out while the newest vertex sits on t
 
 ### 9.6 The demo case `viewer-demo-ms-lines`
 
-M15 view, step tf, 1 / s, 2025-12-29 08:30 → 2025-12-31 03:00 (170 steps); hand-picked: sub 3 shows a late structure
+M15 view, step tf, 1 / s (16 since the user's play-through), 2025-12-29 08:30 → 2025-12-31 03:00 (170 steps); hand-picked: sub 3 shows a late structure
 with a past cycle, CTS updates, both locks and a late zone in one stretch, the H1 parent's own line above it. Cues: the
 settings; sub 3 appears (its past cycle's lines drawn, its BOS zone an outline until now) as sub 2 ends + the "ended sub
 lines", "moment marks" and "collapsed zones" boxes to try; the CTS locks; the pullback candidate at its furthest; the
@@ -975,7 +977,7 @@ candles (built; recommended) / like a live zone, dashed / outline only.
   before its candle closes; the new layers. Mutants on each rule.
 - The end-to-end check, extended: the page's vertices and shades at the 15 predicted moments; an ended H1 structure
   still drawn, not faded, its never-locked piece light; an ended sub hidden until its box is ticked, then not faded;
-  stepping back undoes a lock and an end; no fill left of the known candle; the four boxes and their defaults; the zone borders 5 / 1 px, a POI's in its side's KL border colour; 20 forward then 20 back returns to the same candle (on
+  stepping back undoes a lock and an end; no fill left of the known candle; the four boxes and their defaults; the zone borders 4 / 1 px, a POI's in its side's KL border colour; 20 forward then 20 back returns to the same candle (on
   H1: from an hour's close), a skip stops at an unanswered question and at both ends; playback at 64 and 128 / s stops at a cue exactly; no two labels overlapping
   at the reversal; the hover on a dot; no page error. Screenshots inspected on both views.
 - **No look-ahead, by comparison:** at sampled clock steps the page's vertices, marks, fills and hovers from the full

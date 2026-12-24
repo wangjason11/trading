@@ -219,7 +219,7 @@ numbers may accompany a replay; it no longer replaces one.
 > Think about how you would proceed across multiple sessions and let me know if we should start a new one."
 
 *Applied as:* (a) at once, no build needed — every walkthrough states the exact chart settings and the steps the
-user takes; the viewer's default speed is slow (1 step / s, 0.5 available); a comment is placed at the moment it
+user takes; the viewer's default speed is 16 steps / s (the user 2026-12-24; was a slow 1 / s), every note pausing the replay; a comment is placed at the moment it
 refers to, not in a text beforehand. (b) The system the user describes — scenarios with cues and questions on the
 chart, the user's feedback saved with its moment into the project files, a case library across sessions / pairs /
 TFs, logic changes replayed as a visual before / after, finders that lock onto every window showing a pattern — is

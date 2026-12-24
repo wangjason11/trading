@@ -8,12 +8,12 @@
   },
   "start": "2025-12-29 08:30",
   "end": "2025-12-31 03:00",
-  "view": { "tf": "M15", "step": "tf", "speed": 1, "pause_on_notes": true, "zoom": 300 },
+  "view": { "tf": "M15", "step": "tf", "speed": 16, "pause_on_notes": true, "zoom": 300 },
   "cues": [
     {
       "id": "intro", "kind": "note", "clock": "2025-12-29 08:30",
       "title": "About this replay",
-      "text": "Settings (already set): Chart TF **M15**, Step by **the chart TF**, Speed **1 / s**, the default boxes (off: ended zones, collapsed zones, ended sub lines, moment marks), **Pause at each note** ticked.\n\nThe thick green line is H1 structure 0 (buying). The thin green line is M15 sub 2, about to end. A hollow dot is a corner that can still move; a light piece of line touches one.\n\nPress Space (or ▶) to play; each note stops the replay until you press Space again. ← / → step one candle, **Shift + ← / →** or the **◀20 / 20▶** buttons skip 20."
+      "text": "Settings (already set): Chart TF **M15**, Step by **the chart TF**, Speed **16 / s**, the default boxes (off: ended zones, collapsed zones, ended sub lines, moment marks), **Pause at each note** ticked.\n\nThe thick green line is H1 structure 0 (buying). The thin green line is M15 sub 2, about to end. A hollow dot is a corner that can still move; a light piece of line touches one.\n\nPress Space (or ▶) to play; each note stops the replay until you press Space again. ← / → step one candle, **Shift + ← / →** or the **◀20 / 20▶** buttons skip 20."
     },
     {
       "id": "sub-3-appears", "kind": "note",
