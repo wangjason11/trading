@@ -1017,4 +1017,7 @@ and on says in its hover when its latest active stretch began; a page's test hoo
 (`e2e_browser.mjs`, `MUTANT`). `plan_y_inputs/collapsed_definitions.py` read the stage-1b tape: its `.txt` stands as the
 record of the decision and no longer reproduces.
 
+**No landing review** (the user 2026-12-24, on Claude's recommendation: "we can skip"): the change only draws, and the checks
+above caught every rule broken on purpose.
+
 **Open:** the demo's one question (an ended zone's fill), the user's play-through.
