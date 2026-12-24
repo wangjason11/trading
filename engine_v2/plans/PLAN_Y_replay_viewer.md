@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one at a time (the first is that case's question), then the plan.
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first asked: the case `stage2-sub-at-parent-end`), then the plan.
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -1111,3 +1111,34 @@ run is itself a batch run: inside it the sweep still processes a dated-back trig
 per kind 1–4 with its numbers, and the first design point as its question: what the replay (and later the backtest)
 shows at a moment — the re-run's reading, the finished record with late stamps, or today's. Nothing is changed in the
 engine or the tape yet.
+
+### 10.2 The design points — one kind at a time (opened 2026-12-24)
+
+**The first question was too broad.** The case `stage2-replay-vs-rerun` closed with one bundled question (what the
+replay shows at a moment: the re-run's reading / the finished record with late stamps / today's). The user (2026-12-24,
+no option chosen):
+
+> "I'm not sure I understand the issue here. Can you explain more? Can you also provide more details on the different
+> options?
+>
+> For sub 5, what do you mean it ended and came back? Remember subs can persist across parents, and that's the whole
+> point, so correct behavior should be sub5 c0 POI was continuously active throughout the entire period. That is not
+> something we would know ahead of time as before the re-write, that zone was valid and active."
+
+**What it changes.** Two questions were mixed in one: (i) what the CORRECT reading at a moment is — the user's rule, per
+kind; (ii) whether the engine, given only the candles up to that moment, produces that reading. For sub 5 the finished
+record IS the user's rule (a sub persists across parents; PART4 §17.1), and the re-run is what is wrong: the engine's own
+log of the run cut at H1 915 has `sub_id=5 … end=3611 reason=parent_end` and `unresolved … parent=(1,2)
+type=first_confluence trigger_idx=3611 reason=pending`; the run cut at H1 935 has `end=None` and the new record dated back
+to 3611. So "exactly what a re-run gives" is not a safe target while the engine's as-of reading differs from the rule.
+Each kind of §10.1 is therefore brought on its own: the correct reading first (the user's), then which side is fixed —
+the engine's reading at that moment, or the record's stamp.
+
+| # | Design point | Case | Status |
+|---|---|---|---|
+| 1 | A live sub at its parent's end (subs 2 and 5): what the engine says until the new parent's first_confluence search can run | `stage2-sub-at-parent-end` | asked 2026-12-24 |
+| 2 | A parent cycle's FIRST first_confluence sub (sub 0): its two weeks of life are written after the fact | — | not asked yet |
+| 3 | A POI picked, then replaced (sub 3, twice) | — | not asked yet |
+| 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch | — | not asked yet |
+| 5 | The window's first structure (Scenario 1 reads the whole frame) | — | not asked yet |
+| 6 | Hovers (lens names, the POI's fib band) | — | view-only, with the build |

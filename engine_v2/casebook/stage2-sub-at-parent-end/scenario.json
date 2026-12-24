@@ -1,0 +1,60 @@
+{
+  "id": "stage2-sub-at-parent-end",
+  "title": "Stage 2, design point 1: what the engine says about a live sub while its parent reverses (sub 5, 01-09 to 01-12)",
+  "tape": {
+    "kind": "save",
+    "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+    "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+  },
+  "start": "2026-01-09 12:00",
+  "end": "2026-01-12 23:00",
+  "view": {
+    "tf": "M15",
+    "step": "tf",
+    "speed": 16,
+    "pause_on_notes": true,
+    "zoom": 300
+  },
+  "cues": [
+    {
+      "id": "the-reversal",
+      "kind": "note",
+      "clock": "2026-01-09 13:00",
+      "pin": {
+        "zone": "M15 sub 5 c0 POI"
+      },
+      "title": "The H1 parent reverses",
+      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\nThe H1 buy structure ends here and H1 structure 1 (selling) begins. Sub 5 (selling, live since 01-08 07:00) has two live zones: BOS 0.58055–0.58105 and POI 0.57885–0.5792 (the pin).\n\nYour rule: a sub can persist across parents. The replay shows exactly that: sub 5 stays live, unbroken.\n\n**How the engine gets there today.** Sub 5's link to the old parent ends on this candle. Its only link to the new parent is the new parent's first_confluence search, and that search cannot run until the new parent's CTS is confirmed. Until then the engine has nothing that keeps sub 5 alive."
+    },
+    {
+      "id": "in-between",
+      "kind": "note",
+      "clock": "2026-01-12 10:00",
+      "pin": {
+        "zone": "M15 sub 5 c0 POI"
+      },
+      "title": "A moment in between",
+      "text": "It is Monday 10:00. Price is 0.5755 and rising, 33 pips under sub 5's POI.\n\n**If the engine is run right now, on the candles up to here, it says:** sub 5 ENDED on 01-09 13:00 (reason: parent_end), its POI ended with it, and the new parent's first_confluence search is *pending*.\n\n**The replay shows:** sub 5 live, its POI active. That is your rule, and it is what the finished run says. But the engine only writes it that way later (next note)."
+    },
+    {
+      "id": "what-the-engine-says",
+      "kind": "question",
+      "clock": "2026-01-12 22:00",
+      "pin": {
+        "zone": "M15 sub 5 c0 POI"
+      },
+      "title": "The new parent's CTS is confirmed",
+      "text": "The new parent's CTS is confirmed on this H1 candle. The first_confluence search now runs and lands on sub 5's own first candle. So the engine re-attaches sub 5 and writes it as live since 01-09 13:00, with no break. The 132 candles in which it said *ended* leave no trace.\n\nHad the search landed on a different candle, sub 5 would have stayed ended on 01-09 13:00 and a different sub would have been written in from that same candle.\n\nSo the finished run matches your rule, but the engine could not have told you so at the time. Price did not reach the POI in those 132 candles (the high was 0.5775), so nothing was missed here; on another window it could be.\n\nSub 2 on 12-24 is the same case (a new cycle of the same parent, 124 candles).\n\n**What should the engine say about sub 5 during those 132 candles?**",
+      "options": [
+        "Sub 5 stays live through the parent's end. Whatever the later search finds takes effect from the candle it is found, never dated back",
+        "Sub 5 stays live through the parent's end. If the later search lands on a different candle, sub 5 is ended back at the parent's end (dated back)",
+        "As today: ended at the parent's end, brought back if the search lands on it. The replay then shows it ended in between",
+        "Something else (say what in the box)"
+      ],
+      "recommend": {
+        "option": "Sub 5 stays live through the parent's end. Whatever the later search finds takes effect from the candle it is found, never dated back",
+        "why": "it is your rule, and with nothing dated back the engine says the same thing on 01-12 10:00 as the record says afterwards"
+      }
+    }
+  ]
+}

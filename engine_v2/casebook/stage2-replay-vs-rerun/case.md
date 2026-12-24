@@ -19,6 +19,9 @@ dated back with the BOS zone's edge moving meanwhile, and the hovers (not shown)
 **The question it asks.** What the replay, and later the backtest, should show at a moment: the re-run's reading, the
 finished record with late stamps, or today's.
 
-**Decisions it fed.** None yet.
+**Decisions it fed.** Its question was too broad (the user, 2026-12-24: "I'm not sure I understand the issue here"); the user's rule
+for sub 5 - a sub persists across parents, so its POI is continuously active - re-framed the design points: one kind at a
+time, each asking what the correct reading at that moment is (PLAN_Y §10.2). The first: `stage2-sub-at-parent-end`.
 
 ## Filed
+- 20261224T100027Z-1 → PLAN_Y §10.2 (the question withdrawn; the user's rule for sub 5 recorded) (2026-12-24)
