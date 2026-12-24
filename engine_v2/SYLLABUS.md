@@ -398,8 +398,9 @@ You can debug **confluence vs non-confluence** trades visually.
 >
 > **Parts 2–5 as agreed by the user 2026-11-09** (Claude's proposal after reading the thesis; the user: "The breakdown
 > works"). Each Part ends in something backtestable; the simplest complete loop first, every later layer measured
-> against it. Model / effort: the default is Opus 5.5 at `xhigh`; each Part's plan names the sessions that escalate
-> (memory `feedback_token_budget.md` point 8) — the candidates are marked ⇧ below (Claude Fable 5.2 at `high`).
+> against it. Model / effort: always the latest models (the user 2026-12-23) — the default model (the latest Opus) at
+> `xhigh`; each Part's plan names the sessions that escalate — the candidates are marked ⇧ below (the escalation
+> model, the most capable available, at `high`); the current versions: memory `feedback_token_budget.md` point 8.
 > - **Part 2 — The entry baseline: set-and-forget BOS / POI bounce, end to end** (thesis §1, §2 type 2, §6, §8.2).
 >   - **2a Foundations** — stable zone IDs; a "zones as of candle t" view; the no-look-ahead (causality) test — a
 >     decision at t equals the one a run on the data cut at t takes; 5M candles + bid / ask candles.

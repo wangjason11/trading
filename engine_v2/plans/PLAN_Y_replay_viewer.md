@@ -38,7 +38,7 @@ added).
    clock, POI active / inactive) and ending at their recorded moments. The tape is built from a SAVE (the S_X1 CSVs +
    `plans/thesis_oq_inputs/m15_candles_S_X1.csv`), a prototype shortcut. **Acceptance:** the user's review of the look
    and the controls — chart rules need a rendered example before they are locked.
-2. **The full as-of tape + the no-look-ahead check** ⇧ (its design: escalation candidate — Claude Fable 5.2 at `high`):
+2. **The full as-of tape + the no-look-ahead check** ⇧ (its design: escalation candidate — the escalation model at `high`):
    the tape exported from the run itself (`run_replay` / the orchestrator's attrs + events), every element type's
    knowable-from stamp audited (the scope: §7.1 D6); the check re-runs the pipeline on data cut at sampled moments and compares with the
    tape's state there. Absorbs Part 2a's "zones as of candle t" + "the causality test"; the stable zone IDs land here.
@@ -155,7 +155,8 @@ every element; the work is correctness (no look-ahead), identity across runs and
    strength, Part 2d), the A/B replay (the first logic variant), full element coverage (§3 stage 3), the trade layer
    (§3 stage 4), other pairs / windows (an engine run per pair: config + the OANDA fetch).
 
-Escalation: stage 2's design — Claude Fable 5.2 at `high`; everything else the default Opus 5.5 / `xhigh`; this
+Escalation: stage 2's design — the escalation model at `high`; everything else the default model at `xhigh` (always
+the latest models, the user 2026-12-23 — the current versions: memory `feedback_token_budget.md` point 8); this
 plan's agreement, then a cold plan review (multi-agent allowed: plan review).
 
 ## 7. Stage 1b — guided scenarios + feedback
@@ -555,7 +556,7 @@ refusals; `resolve`'s rules.
 
 ## 8. Stage 1c — the user's feedback after playing stage 1b (2026-12-23): the list the next session builds from
 
-Status: CAPTURED 2026-12-23 (verbatim; planned + built in the next session — Opus 5.5 `xhigh`; then stage
+Status: CAPTURED 2026-12-23 (verbatim; planned + built in the next session — the default model, `xhigh`; then stage
 2 ⇧). Each item: the user's words, where they came from, Claude's reading, what is open.
 
 ### 8.1 The two demo questions — answered in the viewer 2026-12-23
