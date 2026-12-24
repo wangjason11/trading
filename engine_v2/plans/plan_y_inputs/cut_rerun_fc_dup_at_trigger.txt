@@ -1,0 +1,40 @@
+the played tape: save 20261028_195331_ebbf223, 4228 M15 / 1058 H1 candles, 157 elements, 11 lines
+
+=== base (no cut): this script's run through the tape builder IS the played tape (157 elements, 11 lines)
+
+=== every difference, with the cuts (H1 candles) it shows at — 92 cuts, 8 with a difference
+  differs           zone | H1 s0 c0 | CTS | bound steps so far
+      at cuts 651 (1 cuts)
+      first: 8 entries the same; tape only []  |  cut only [[2607, 0.58488, 0.58178, "CTS_THRESHOLD_UPDATED"]]
+  differs           zone | H1 s0 c0 | CTS | top, bottom now
+      at cuts 651 (1 cuts)
+      first: tape [0.58448, 0.58178]  |  cut [0.58488, 0.58178]
+  differs           zone | M15 sub[+1 from M15 2365] c0 | CTS | bound steps so far
+      at cuts 651 (1 cuts)
+      first: 3 entries the same; tape only []  |  cut only [[2607, 0.58488, 0.58402, "CTS_THRESHOLD_UPDATED"]]
+  differs           zone | M15 sub[+1 from M15 2365] c0 | CTS | top, bottom now
+      at cuts 651 (1 cuts)
+      first: tape [0.58465, 0.58402]  |  cut [0.58488, 0.58402]
+  differs           zone | M15 sub[-1 from M15 3304] c0 | BOS | hover lenses
+      at cuts 895–896 (2 cuts)
+      first: tape "confluence + counter"  |  cut "counter"
+  differs           zone | M15 sub[-1 from M15 3304] c0 | POI | hover lenses
+      at cuts 895–896 (2 cuts)
+      first: tape "confluence + counter"  |  cut "counter"
+  differs           zone | H1 s0 c1 | BOS | bound steps so far
+      at cuts 897–901 (5 cuts)
+      first: 1 entries the same; tape only []  |  cut only [[3591, 0.57494, 0.57305, "BOS_THRESHOLD_UPDATED"]]
+      last:  1 entries the same; tape only []  |  cut only [[3591, 0.57494, 0.57305, "BOS_THRESHOLD_UPDATED"], [3595, 0.57494, 0.57272, "BOS_THRESHOLD_UPDATED"], [3603, 0.57494, 0.57264, "BOS_THRESHOLD_UPDATED"], [3607, 0.57494, 0.57263, "BOS_THRESHOLD_UPDATED"]]
+  differs           zone | H1 s0 c1 | BOS | top, bottom now
+      at cuts 897–901 (5 cuts)
+      first: tape [0.57494, 0.5736]  |  cut [0.57494, 0.57305]
+      last:  tape [0.57494, 0.5736]  |  cut [0.57494, 0.57263]
+  only on the tape  event | H1 s0 | cNone REVERSAL_CANDIDATE at step 3591
+      at cuts 897–901 (5 cuts)
+      first: known from step 3591; price 0.5736
+
+=== per cut
+  H1 645–650, 652–690, 902–940: 0 differences  
+  H1 651: 4 differences  2 x differs zone bound steps so far; 2 x differs zone top, bottom now
+  H1 895–896: 2 differences  2 x differs zone hover lenses
+  H1 897–901: 3 differences  1 x differs zone bound steps so far; 1 x differs zone top, bottom now; 1 x only on the tape event

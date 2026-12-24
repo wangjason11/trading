@@ -53,6 +53,50 @@ def fetch(work: Path) -> None:
     pickle.dump(dict(h1=h1, seeds=seeds, m15=m15, pair=CONFIG.pair, lower=CONFIG.lower_timeframes), open(work / "data.pkl", "wb"))
 
 
+def apply_variant(variant: str) -> None:
+    """What-if variants, patched IN MEMORY for this process only (no engine file is changed). Chosen with the
+    environment variable CUT_VARIANT; give each variant its own WORK folder.
+
+    `fc_dup_at_trigger` (PLAN_Y sec. 10.3, the user 2026-12-24): a first_confluence trigger whose parent CTS is not
+    confirmed yet looks in the probe cache FIRST - the key is (direction, the parent BOS anchor mapped to M15), known
+    at the trigger. A hit = the probe would be skipped as a duplicate of an existing sub anyway, so the record is
+    written at the trigger; a miss stays pending as today."""
+    if not variant:
+        return
+    assert variant == "fc_dup_at_trigger", variant
+    import engine_v2.multitf.entity_df_mutation as edm
+    import engine_v2.multitf.lifecycle_sweep as ls
+    from engine_v2.multitf.data_bridge import map_candle_to_lower_tf
+    orig_resolver = edm._resolve_first_confluence_via_unified_probe
+
+    def resolver(trigger, parent_df, m15_df, *, pool=None, parent_path="H1.main", **kw):
+        if trigger.meta.get("parent_cts_anchor_idx") is not None:
+            return orig_resolver(trigger, parent_df, m15_df, pool=pool, parent_path=parent_path, **kw)
+        anchor = int(trigger.meta["parent_input_idx"])
+        t = pd.to_datetime(parent_df.loc[anchor, "time"], utc=True)
+        m15_input = map_candle_to_lower_tf(t, -trigger.lower_sd, m15_df)
+        hit = None if m15_input is None else pool.get_cached_probe(parent_path, trigger.lower_tf, int(trigger.lower_sd), int(m15_input))
+        if hit is None:
+            return ls.ProbeFailure("probe pending", None if m15_input is None else int(m15_input))
+        print(f"[variant fc_dup_at_trigger] sid={trigger.parent_sid} cycle={trigger.parent_cycle_id} key=({trigger.lower_sd},{m15_input}) "
+              f"-> starting_idx={hit.starting_idx} finalize={hit.finalize_idx} cond={hit.finalize_condition}")
+        return ls.ResolvedStart(starting_idx=int(hit.starting_idx), parent_bos_anchor_idx=anchor, bos0_inner=hit.bos0_inner,
+                                finalize_idx=int(hit.finalize_idx), finalize_condition=str(hit.finalize_condition),
+                                probe_input_idx=int(m15_input), cache_hit=True)
+    edm._resolve_first_confluence_via_unified_probe = resolver
+    orig_fire = ls._Sweep._phase0_fire
+
+    def fire(self, t, idx):
+        if t.pending and not self.tables.is_collapsed(*t.cycle):
+            peek = self.resolve_start(t, int(t.trigger_idx), cycle0_proximity_blocked=ls.cycle0_proximity_blocked_for(
+                t.trigger_type, t.cycle, self.parent_path))
+            if isinstance(peek, ls.ResolvedStart):
+                self.log(f"[sweep] fire (pending, duplicate found at the trigger) parent=({t.parent_sid},{t.parent_cycle_id}) trigger_idx={t.trigger_idx}")
+                return self._resolve_and_record(t, idx)
+        return orig_fire(self, t, idx)
+    ls._Sweep._phase0_fire = fire
+
+
 def one(work: Path, name: str) -> None:
     """One run: the pipeline on the data cut at H1 `name` (`base` = no cut) -> the tape's CSVs -> the tape."""
     import contextlib
@@ -77,6 +121,7 @@ def one(work: Path, name: str) -> None:
         out.attrs["pair"] = pair
         return out
     db.fetch_lower_tf_data = cached_m15        # the orchestrator imports it at call time
+    apply_variant(os.environ.get("CUT_VARIANT", ""))
     out = work / f"cut_{name}"
     out.mkdir(exist_ok=True)
     result = dict(name=name, n_h1=len(h1), n_m15=len(m15), error=None)

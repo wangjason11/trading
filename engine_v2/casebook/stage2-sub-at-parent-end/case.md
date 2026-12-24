@@ -17,6 +17,11 @@ it is re-attached, dated back, when the new parent's CTS is confirmed (PLAN_Y §
 
 **The question it asks.** What the engine should say about the sub in between.
 
-**Decisions it fed.** None yet.
+**Decisions it fed.** Design point 1 (PLAN_Y §10.3): the user's rule - the sub is live without a break (01-08 07:00 to
+01-13 17:00), and a first_confluence probe that is a duplicate of an existing sub is known at its trigger, so the record
+is written there. Checked in the code (the probe cache) and measured as an in-memory variant: every hourly re-run in the
+two stretches agrees with the replay, the finished run is unchanged. An engine change, for the stage 2 plan.
 
 ## Filed
+- 20261224T172834Z-1 → PLAN_Y §10.3 (the user's rule + their four questions, answered there) (2026-12-24)
+- 20261224T172836Z-2 → PLAN_Y §10.3 (the same answer, sent a second time) (2026-12-24)

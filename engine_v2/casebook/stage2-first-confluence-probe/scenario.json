@@ -1,0 +1,88 @@
+{
+  "id": "stage2-first-confluence-probe",
+  "title": "Stage 2, design point 2: a first_confluence sub before its probe is final (sub 0, 11-21 to 12-15)",
+  "tape": {
+    "kind": "save",
+    "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+    "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+  },
+  "start": "2025-11-21 17:00",
+  "end": "2025-12-15 05:00",
+  "view": {
+    "tf": "M15",
+    "step": "tf",
+    "speed": 16,
+    "pause_on_notes": true,
+    "zoom": 300
+  },
+  "cues": [
+    {
+      "id": "the-trigger",
+      "kind": "note",
+      "clock": "2025-11-21 18:00",
+      "pin": [
+        {
+          "price": 0.55942,
+          "label": "probe's candidate: BOS zone top"
+        },
+        {
+          "price": 0.55874,
+          "label": "probe's candidate: BOS zone bottom"
+        }
+      ],
+      "title": "The H1 cycle is confirmed: the first_confluence trigger",
+      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\nH1 structure 0's first cycle is confirmed on this candle. Your rule: from here this cycle has a confluence sub, and the probe that finds its shape starts. No existing sub is a duplicate here, so the probe has to run.\n\n**Replayed on the candles up to here, the probe's current answer** is a buy sub that starts on the 11-21 15:30 candle, with a first BOS zone at 0.55874–0.55942 (the two lines). The answer is the same at every later candle and becomes final on 12-01.\n\n**The engine today** starts no probe here. It waits until the H1 CTS is confirmed, on 12-15."
+    },
+    {
+      "id": "the-touch",
+      "kind": "note",
+      "clock": "2025-11-25 11:45",
+      "pin": [
+        {
+          "price": 0.55942,
+          "label": "probe's candidate: BOS zone top"
+        },
+        {
+          "price": 0.55874,
+          "label": "probe's candidate: BOS zone bottom"
+        }
+      ],
+      "title": "Price comes back into the candidate's zone",
+      "text": "This candle's low is 0.55914: 2.8 pips inside the candidate's BOS zone (top 0.55942).\n\nThere is no sub here, on the replay or in the engine: by today's rule a first_confluence sub starts only when its probe is final. From here price rises to 0.5752 by 12-01."
+    },
+    {
+      "id": "probe-final",
+      "kind": "note",
+      "clock": "2025-12-01 13:15",
+      "pin": {
+        "zone": "M15 sub 0 c1 POI"
+      },
+      "title": "The probe's answer is final",
+      "text": "The sub's second CTS is established on this candle, so the probe is final (your rule: two CTS, or the parent's CTS confirmed). The replay shows sub 0 from here, with its cycle 1 zones: BOS 0.57038–0.57065 and POI 0.57075–0.57107 (the pin). Its cycle 0 zone from the first note is already over.\n\n**The engine, run on the candles up to here:** still nothing."
+    },
+    {
+      "id": "sub-0-ends",
+      "kind": "note",
+      "clock": "2025-12-15 03:15",
+      "title": "Sub 0 reverses and ends",
+      "text": "Sub 0 reverses on this candle; its life on the replay is 12-01 13:15 to here (920 M15 candles)."
+    },
+    {
+      "id": "before-final",
+      "kind": "question",
+      "clock": "2025-12-15 04:00",
+      "title": "The H1 CTS is confirmed: the engine writes sub 0",
+      "text": "The H1 CTS is confirmed on this candle. Only now does the engine run the probe and write sub 0's record, live from 12-01 13:15 to 12-15 03:15: all of it after the fact.\n\nI replayed the probe candle by candle. Its answer on 12-01 13:15 is the one written today, so the engine can be changed to know it at that candle, as your rule says. That goes into the plan.\n\n**The open point is the stretch before 12-01.** From the trigger (11-21 18:00) until the probe is final (12-01 13:15), 557 M15 candles, the candidate did not change, and price came back into its zone once (11-25).\n\n**In that stretch, what is this cycle's confluence sub?**",
+      "options": [
+        "Nothing to trade yet. The record exists from the trigger (probe running); the sub and its zones start when the probe is final, as the replay shows today",
+        "Show the probe's current candidate and its zones from the trigger, marked provisional; not tradeable until the probe is final",
+        "The candidate is live and tradeable from the trigger; if the probe later changes its answer, that sub ends and the new one starts",
+        "Something else (say what in the box)"
+      ],
+      "recommend": {
+        "option": "Nothing to trade yet. The record exists from the trigger (probe running); the sub and its zones start when the probe is final, as the replay shows today",
+        "why": "it is the rule as you described it and the simplest; the 11-25 touch is what it costs, and the other two can be tested later as a variant"
+      }
+    }
+  ]
+}

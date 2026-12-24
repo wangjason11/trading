@@ -1,0 +1,22 @@
+first_confluence probes that ran in the full run (cache misses): 1
+
+probe 0: direction +1, input M15 385, end bound M15 1794 (the parent CTS anchor, closes 12-11 14:45)
+  the full run's answer: ('finalized', 'second_cts_reached', 454, 1020)
+  -- end bound: none; (status, condition, starting_idx[, finalize_idx])
+  data up to M15 387 (closes 11-20 23:00): ('pending', 'no_cts_pending', 385, None)
+  data up to M15 417 (closes 11-21 06:30): ('pending', 'one_cts_pending', 385, None)
+  data up to M15 433 (closes 11-21 10:30): ('finalized', 'no_retrace', 385, 433)
+  data up to M15 685 (closes 11-26 01:30): ('finalized', 'second_cts_reached', 385, 685)
+  -- end bound: the last candle (k); (status, condition, starting_idx[, finalize_idx])
+  data up to M15 387 (closes 11-20 23:00): ('finalized', 'end_idx_reached', 385)
+  data up to M15 417 (closes 11-21 06:30): ('finalized', 'no_retrace', 385)
+  data up to M15 432 (closes 11-21 10:15): ('finalized', 'end_idx_reached', 432)
+  data up to M15 433 (closes 11-21 10:30): ('finalized', 'end_idx_reached', 433)
+  data up to M15 435 (closes 11-21 11:00): ('finalized', 'no_retrace', 433)
+  data up to M15 440 (closes 11-21 12:15): ('finalized', 'end_idx_reached', 440)
+  data up to M15 441 (closes 11-21 12:30): ('finalized', 'end_idx_reached', 441)
+  data up to M15 443 (closes 11-21 13:00): ('finalized', 'no_retrace', 441)
+  data up to M15 454 (closes 11-21 15:45): ('finalized', 'end_idx_reached', 454)
+  data up to M15 458 (closes 11-21 16:45): ('finalized', 'no_retrace', 454)
+  data up to M15 1020 (closes 12-01 13:15): ('finalized', 'second_cts_reached', 454)
+

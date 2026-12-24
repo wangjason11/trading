@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first asked: the case `stage2-sub-at-parent-end`), then the plan.
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first ANSWERED 2026-12-24, §10.3; the second asked: the case `stage2-first-confluence-probe`), then the plan.
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -1136,9 +1136,86 @@ the engine's reading at that moment, or the record's stamp.
 
 | # | Design point | Case | Status |
 |---|---|---|---|
-| 1 | A live sub at its parent's end (subs 2 and 5): what the engine says until the new parent's first_confluence search can run | `stage2-sub-at-parent-end` | asked 2026-12-24 |
-| 2 | A parent cycle's FIRST first_confluence sub (sub 0): its two weeks of life are written after the fact | — | not asked yet |
+| 1 | A live sub at its parent's end (subs 2 and 5): what the engine says until the new parent's first_confluence search can run | `stage2-sub-at-parent-end` | ANSWERED 2026-12-24 (§10.3): the user's rule — live without a break; a duplicate probe is known at its trigger |
+| 2 | A first_confluence probe that RUNS (sub 0): its two weeks of life are written after the fact; what the cycle's confluence sub is before the probe is final | `stage2-first-confluence-probe` | asked 2026-12-24 |
 | 3 | A POI picked, then replaced (sub 3, twice) | — | not asked yet |
 | 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch | — | not asked yet |
 | 5 | The window's first structure (Scenario 1 reads the whole frame) | — | not asked yet |
 | 6 | Hovers (lens names, the POI's fib band) | — | view-only, with the build |
+
+### 10.3 Design point 1 answered — a duplicate probe is known at its trigger; the first_confluence checks (2026-12-24)
+
+**The user's answer** (the case `stage2-sub-at-parent-end`, "Something else"; sent twice, entries `20261224T172834Z-1` /
+`…172836Z-2`, the same text):
+
+> Ok on this particular issue, there are some things I would need to clarify. First specifically for sub 5 lifecycle,
+> what is the start & end. If everything was implemented correctly, then its lifecycle start should be 2026-01-08 07:00
+> and lifecycle end should be 2026-01-13 16:30. If that is the case, then from a lifecycle perspective, it would be
+> known in that entire period that this zone was active. If I recall correctly, the logic that governs this notes that
+> when the unique sub has multiple triggerrecords where one record’s end is on the same idx as another record’s start,
+> then the lifecycle extends.
+>
+> However, I think your point here is still valid in that there will be a period where although the new structure has
+> started, the final structure would not be “known” until a later time. I think this is an issue specific to first
+> confluence triggers because the probe it uses to finalize structure runs and updates in realtime such that the
+> finalize idx will often be far out in the future from the trigger idx (other triggers do not have this issue because
+> trigger idx will generally fall on finalize idx, so we “know” as soon as they are triggered). The first confluence
+> probe starts as soon as parent CTS established, but would have to wait for either 2 CTS or CTS confirmed to finalize.
+> The final structure shape cannot be known at parent CTS established. However, at the moment parent CTS is established,
+> it guarantees that a new parent cycle was confirmed. As a result we also know that a confluence sub must exist at this
+> point which is why we started running the probe, but we just don’t know its final structure yet until probe is
+> finalized. So although the final structure is not known, assignment to parent can be known at that point because we’ve
+> started the probe. Therefore, it shouldn’t break the rule of knowing before the moment.
+>
+> We can take this a step further even. Please check my logic & understanding. But I think it may be the case that the
+> probe that runs for the first confluence here is actually a duplicate of a prior existing structure (in this case the
+> existing sub 5). If I recall correctly, we should have logic around if we have the same starting idx, direction, and
+> TF for a retrigger, it would be a duplicate of an existing structure and we can bypass/skip. Do we also have this
+> logic for the probe. If so, then it’s even more reason that it indicates the structure persists and should be known
+> this whole time. So any time you have a probe run that’s skipped because of a duplicate already existing structure, it
+> effectively immediately indicates that everything should already be “known”, and any assignment / mapping or
+> downstream logic can happen immediately. If the previous existing structure is still active, then it will keep
+> persisting via its own MS run.
+>
+> Now from a logging perspective, I’m also curious how we would account for this. What are we currently logging in
+> triggerRecords? I think we do have a record dt currently for triggerRecords. Remind me again what that’s logging? Is
+> it also a realtime or a historical dt log? If it’s realtime, and indicates realtime a record is created, then we can
+> leverage this. Record creation would be tied to when we know a triggerRecord WILL exist, and that should be at trigger
+> (with parent floor). Assignment can then happen then even if the finalized structure (and potentially other data
+> columns) is not known yet. For probes that are skipped due to being duplicate, then most of the information / data
+> should be known immediately at probe trigger since we are copying over from an existing record.
+
+**Each point, checked against the code and the save (S_X1):**
+
+| The user's point | What the engine has |
+|---|---|
+| Sub 5's lifecycle is 01-08 07:00 → 01-13 16:30, known throughout | Start M15 3491 (the candle that closes 01-08 07:00) — yes. End M15 3819 = the candle that opens 01-13 16:45 and closes 17:00 (`same_dir_replacement` by sub 7), not 16:30. Three records: counter `[3491, 3611] parent_end`, confluence `[3589, 3611] parent_end`, the new parent's first_confluence `[3611, 3819]` |
+| A record that starts on the idx another one ends extends the sub's lifecycle | Yes — PART4 §17.5; the reason the FINISHED run has sub 5 unbroken |
+| The first_confluence probe runs in real time from the trigger and finalizes on 2 CTS or the parent's CTS confirmed; other triggers finalize at the trigger | The STAMPS say so (`trigger_idx`, `probe_finalize_idx`; for the other types the sweep asserts finalize == trigger). The CODE does not run it that way: `detect_first_confluence_triggers` marks the trigger `pending` until the parent cycle's CTS_CONFIRMED exists, `_Sweep._phase0_fire` logs a pending trigger as unresolved without calling the resolver, and the probe then runs once, bounded at the parent CTS anchor, and is stamped at its (earlier) finalize candle |
+| A probe that is a duplicate of an existing structure is skipped, so everything is known at once | Yes, the probe cache (`_probe_with_cache`, §17.8): key = (parent path, TF, direction, the probe's INPUT candle); for a first_confluence the input is the parent BOS anchor price-mapped to M15 — known at the trigger. The full run's log: `[probe_cache] APPROX hit first_confluence sid=1 cycle=2 key=(-1,3304) … -> starting_idx=3304 finalize=3491 cond=no_retrace` (sub 5) and `… sid=0 cycle=1 key=(1,2365) …` (sub 2): both probes were skipped. What kept the engine from saying so at the trigger: the pending check comes BEFORE the cache lookup |
+| What a TriggerRecord logs; is there a record datetime | No datetime and no "created at". Candle indices: `trigger_idx`, `probe_finalize_idx` + `probe_finalize_condition`, `parent_floor_idx`, `start_idx` = the latest of those three, `trigger_end_idx` / `end_idx` / `end_reason` / `ended_by_sub_id`, `seq` (creation order within the sweep), + the historical `probe_input_idx`, `starting_idx`, `parent_bos_anchor_idx`. Each is DEFINED as a real-time moment; none records the candle at which the engine was first able to write the record |
+
+**Measured — the duplicate looked up at the trigger** (`cut_rerun.py`, `CUT_VARIANT=fc_dup_at_trigger`: an in-memory
+patch, no engine file changed — a pending first_confluence looks in the probe cache first; a hit writes the record at
+the trigger, a miss stays pending). 92 runs (the full run + H1 645–690 + 895–940): the full run is still the played
+tape; H1 652–690 and 902–940 have **0 differences** (before: 31 + 33 hours with sub 2 / sub 5 ended). What is left in
+those ranges is the other kinds (651, 895–896, 897–901).
+
+**Measured — the one probe that RUNS on this window** (sub 0; `fc_probe_live.py` → `fc_probe_live.txt`): the probe
+replayed on the M15 candles up to k, for every k. Full run: start 454, `second_cts_reached`, finalize 1020 (bound 1794).
+- End bound = k ("nothing after now exists"): start 454 at every k ≥ 458 — before the trigger (463) — and
+  `second_cts_reached` from k = 1020. So the record's answer WAS knowable at its stamp, and the candidate never changed.
+- No end bound (`probe_end_idx=None`, the code's own live-mode path): start **385**, finalized at 433 — a DIFFERENT
+  sub, because that path skips Phase 1's retrace reset. The live-mode path is not equivalent to the batch one (for
+  Week 10's live mode).
+- In principle: Phase 1 reads the retrace window up to the parent CTS anchor (1794), i.e. past the 2-CTS finalize
+  (1020); a deeper qualifying retrace in 1021..1794 would move the start after the stamp says it is final. 0 here.
+- On 11-25 11:30 (M15 630) the low 0.55914 is 2.8 pips inside the candidate's cycle-0 BOS zone (0.55874–0.55942); the
+  sub is on the record only from 1020.
+
+**For the stage 2 plan** (engine changes, each its own `/compare`): (1) a pending first_confluence whose probe is a
+cache hit is recorded at its trigger (expected: no change to a finished run); (2) a first_confluence probe that runs is
+evaluated as the candles arrive, final at the 2nd CTS or the parent's CTS confirmation — and final means final (Phase 1's
+window ends there too); (3) a logged candle "the record was first knowable" per TriggerRecord, which the no-look-ahead
+check asserts against. Open with the user: what the cycle's confluence sub is between the trigger and the probe's
+final answer (the case `stage2-first-confluence-probe`).
