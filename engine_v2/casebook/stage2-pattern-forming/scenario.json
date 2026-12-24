@@ -1,0 +1,68 @@
+{
+  "id": "stage2-pattern-forming",
+  "title": "Stage 2, design point 4: a candle closes beyond a zone and its pattern is still forming (the H1 reversal, 01-09)",
+  "tape": {
+    "kind": "save",
+    "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+    "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+  },
+  "start": "2026-01-09 05:00",
+  "end": "2026-01-09 15:00",
+  "view": {
+    "tf": "M15",
+    "step": "tf",
+    "speed": 16,
+    "pause_on_notes": true,
+    "zoom": 300
+  },
+  "cues": [
+    {
+      "id": "close-below",
+      "kind": "note",
+      "clock": "2026-01-09 08:00",
+      "pin": [
+        {
+          "zone": "H1 s0 c1 BOS"
+        },
+        {
+          "price": 0.57305,
+          "label": "re-run: the zone's bottom now"
+        }
+      ],
+      "title": "An H1 candle closes below the BOS zone",
+      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\nThe 07:00 H1 candle closes at 0.57334, below the H1 BOS zone's bottom (0.5736).\n\n**The engine's rule:** a close beyond the BOS zone opens a reversal watch. If a reversal pattern that starts on this candle completes within 5 candles, the structure reverses. If not, it was a false break and the zone's bottom moves to this candle's low (0.57305).\n\nOn this candle neither outcome is known.\n\n**The replay** already shows the Rev cand mark on this candle and holds the bottom at 0.5736: it knows the pattern will complete.\n\n**A re-run on the candles up to here** treats the pattern as failed: no mark, and the bottom moves to 0.57305 (the line)."
+    },
+    {
+      "id": "still-undecided",
+      "kind": "note",
+      "clock": "2026-01-09 12:00",
+      "pin": [
+        {
+          "zone": "H1 s0 c1 BOS"
+        },
+        {
+          "price": 0.57263,
+          "label": "re-run: the zone's bottom now"
+        }
+      ],
+      "title": "Four more H1 candles, still undecided",
+      "text": "Each hourly re-run moved the zone's bottom to the newest low: 0.57272, then 0.57264, now 0.57263 (the line). The replay still holds 0.5736."
+    },
+    {
+      "id": "while-forming",
+      "kind": "question",
+      "clock": "2026-01-09 13:00",
+      "title": "The pattern completes: the H1 structure reverses",
+      "text": "The reversal pattern that started on the 07:00 candle completes on this one, and the H1 structure reverses. Replay and re-run agree again.\n\nThe same gap opens at every new cycle. On 12-24 the 01:00 H1 candle closed above the CTS zone and its breakout pattern completed one candle later; a re-run at that close widens the CTS zone, the record never does.\n\nOn this window a pattern takes 1 to 5 candles to complete: the 4 new H1 cycles 1 candle each, this reversal 5. On the subs there are 8 reversal watches: 5 completed after 1 to 5 candles, 3 failed.\n\n**From the candle that closes beyond a zone until its pattern completes or fails, what does the engine say?**",
+      "options": [
+        "Undecided: the zone's edge stays where it was, with a 'watch' mark from the candle that closed beyond it. The outcome (a reversal or new cycle, or the edge moving) is stamped on the candle that decides it, never dated back",
+        "Treat it as a failed break at once: the edge moves on each candle, as the re-runs do. If the pattern completes later, the structure reverses then, and the moves stay on the record",
+        "Something else (say what in the box)"
+      ],
+      "recommend": {
+        "option": "Undecided: the zone's edge stays where it was, with a 'watch' mark from the candle that closed beyond it. The outcome (a reversal or new cycle, or the edge moving) is stamped on the candle that decides it, never dated back",
+        "why": "it is the engine's own rule (a watch freezes the edge), and the other option moves a zone on evidence the rules call undecided"
+      }
+    }
+  ]
+}

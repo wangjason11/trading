@@ -17,6 +17,8 @@ its first activation at 3027 (PLAN_Y §10.5).
 
 **The question it asks.** What a cycle's POI is while its CTS is still extending.
 
-**Decisions it fed.** None yet.
+**Decisions it fed.** Design point 3 (PLAN_Y §10.5): the current pick IS the POI - live and tradeable from the candle it is
+picked; when the pick changes it ends there (reason: re-picked) and the new one starts; both stay on the record.
 
 ## Filed
+- 20261224T183801Z-1 → PLAN_Y §10.5 (the first option) (2026-12-24)

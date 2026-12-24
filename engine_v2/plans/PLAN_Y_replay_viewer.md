@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first two ANSWERED 2026-12-24, §10.3 / §10.4; the third asked: the case `stage2-poi-pick-replaced`, §10.5), then the plan.
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first two ANSWERED 2026-12-24, §10.3 / §10.4; the third ANSWERED, §10.5; the fourth asked: the case `stage2-pattern-forming`, §10.6), then the plan.
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -1138,8 +1138,8 @@ the engine's reading at that moment, or the record's stamp.
 |---|---|---|---|
 | 1 | A live sub at its parent's end (subs 2 and 5): what the engine says until the new parent's first_confluence search can run | `stage2-sub-at-parent-end` | ANSWERED 2026-12-24 (§10.3): the user's rule — live without a break; a duplicate probe is known at its trigger |
 | 2 | A first_confluence probe that RUNS (sub 0): its two weeks of life are written after the fact; what the cycle's confluence sub is before the probe is final | `stage2-first-confluence-probe` | ANSWERED 2026-12-24 (§10.4): nothing to trade before the probe is final; known ≠ actionable; a record creation idx |
-| 3 | A POI picked, then replaced (sub 3, twice): what a cycle's POI is while its CTS is still extending | `stage2-poi-pick-replaced` | asked 2026-12-24 (§10.5) |
-| 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch | — | not asked yet |
+| 3 | A POI picked, then replaced (sub 3, twice): what a cycle's POI is while its CTS is still extending | `stage2-poi-pick-replaced` | ANSWERED 2026-12-24 (§10.5): the current pick is live; a replaced pick ends as re-picked, both on the record |
+| 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch (and a breakout pattern on the CTS side) | `stage2-pattern-forming` | asked 2026-12-24 (§10.6) |
 | 5 | The window's first structure (Scenario 1 reads the whole frame) | — | not asked yet |
 | 6 | Hovers (lens names, the POI's fib band) | — | view-only, with the build |
 
@@ -1313,3 +1313,40 @@ on an H1 zone / 5 on an M15 zone, the OQ-3 values) before the lock: H1 s1 c2 (3.
 pick, live and tradeable, ended with reason "re-picked" when the selection changes (recommended: it is what the engine
 itself reads at each candle); or known but not tradeable until the pick is final. Today's record (only the last pick,
 from the candle it was first picked) cannot be known live.
+
+**Answered by the user (2026-12-24, entry `20261224T183801Z-1`, the first option):** "The current pick is the POI: live
+and tradeable from the candle it is picked. When the pick changes it ends there (reason: re-picked) and the new one
+starts. Both stay on the record". For the plan: the POI derivation keeps every as-of pick of a cycle as its own zone —
+the superseded one ended at the candle the selection changes, with a new end reason (name to settle in the plan; an
+event-contract addition, not a rename) — and the last pick's first activation stays where it is. An engine change
+(`/compare`): on the reference window it ADDS two POIs (sub 3 c1 and c2, IC 2808) and changes no other.
+
+### 10.6 Design point 4 asked — a candle closes beyond a zone and its pattern is still forming (2026-12-24)
+
+**The mechanism** (`market_structure.py`): on a CLOSE beyond the BOS threshold at candle i the watch starts
+(`REVERSAL_WATCH_START` at i — real-time) and `_schedule_reversal_from_anchor` asks `detect_best_for_anchor(i, …)` for a
+reversal pattern anchored at i, which reads the candles AFTER i (apply within `range_max_k` = 5). Found →
+`REVERSAL_CANDIDATE` is emitted with `idx = i` and `meta["apply_idx"]`, the threshold stays frozen until the apply.
+Not found → at once `BOS_THRESHOLD_UPDATED(reason="rv_anchor_failed")` at i (the edge := the candle's wick) and the
+watch is cleared, so i+1… are processed against the moved edge. Both outcomes are stamped at i and both are decidable
+only when the pattern completes or can no longer complete. The CTS side is the same: a breakout pattern anchored at i
+that applies later (CTS_ESTABLISHED moment = the apply, real-time) vs a threshold expansion stamped at i. On a frame
+cut inside the stretch the pattern is not found, so a re-run takes the "failed" branch — the §10.1 kind 4 differences.
+MS never rewinds (`221b420`): the look-ahead is what replaced the rewind.
+
+**The example:** H1 897 (01-09 07:00, close 0.57334 < the H1 s0 c1 BOS bottom 0.5736); `REVERSAL_WATCH_START` 897,
+expires 902; `REVERSAL_CANDIDATE` idx 897, `apply_idx` 902, pattern `continuous`; the reversal at 902 (13:00). Re-runs
+cut at 897…901: no candidate, the bottom 0.57305 → 0.57272 → 0.57264 → 0.57263. CTS side: H1 651 (12-24 01:00, close
+0.58488 above the CTS threshold 0.58448), `one_maru_opposite` anchored 651, CTS_ESTABLISHED at 652; the cut at 651 has
+a `CTS_THRESHOLD_UPDATED` the record lacks (also 747, 1038).
+
+**How often** (the S_X1 save's events): H1 — 1 watch (the candidate completes 5 candles later); 5 CTS_ESTABLISHED with
+a pattern, 4 applying 1 candle after the pattern's first, 1 five (the reversal's own). Subs (the confluence lens; the
+counter lens has no watch) — 8 watches: 5 candidates (1, 4, 4, 5, 5 candles), 3 `rv_anchor_failed`; 18 wick-only edge
+moves (`probe_no_break`, decided on their own candle). The hourly cuts sample one M15 candle in four, so the sub-level
+stretches are mostly unsampled in §10.1.
+
+**Asked** (the case `stage2-pattern-forming`): from the candle that closes beyond a zone until its pattern completes
+or fails — undecided, the edge frozen, a watch mark from the close-break candle, the outcome stamped on the candle that
+decides it (recommended: the engine's own rule — "while active, bos_threshold MUST NOT update"); or a failed break at
+once, the edge moving each candle as the re-runs do.
