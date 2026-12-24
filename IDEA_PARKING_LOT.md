@@ -686,6 +686,15 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
 - **The M5 layer** (was D.2; MOVED 2026-10-28) — built when Part 2 needs M5: its own heavy block (plan + cold
   review), before any Entries work that reads M5 (decided 2026-09-30). The footprint and the deeper-path encoding: the
   struck D.2 entry. OPEN.
+- **A POI revived by a later imbalance** (found by the user in the viewer 2026-12-24, H1 s1 c2: "an important
+  investigation we need to do to ensure our lifecycles are correctly implemented") — a POI is active while ANY unfilled
+  imbalance in its direction formed after its IC exists, wherever that gap is. That POI switched off at 952 (its last
+  open gaps filled) and back on at 954 on a gap 20.6 pips below it, four days after its IC. The code follows the spec
+  (POI_ZONES_SPEC §4, condition 3); the question is the RULE: does any later imbalance count, only the one that made the
+  POI, or one within some distance / age? 4 of S_X1's 20 POIs flip (sub 1 c2 four times). Matters for entries (an
+  inactive POI is not tradable). Next: a worked example per flip, then the options to the user; + stage 2 checks
+  whether the IC was knowable at the first activation. An ENGINE change if the rule moves (`/compare`). Detail: PLAN_Y
+  §8.3, `engine_v2/plans/plan_y_inputs/poi_known_from.txt`. OPEN (the user's rule decision; before the entry logic).
 - **The replay viewer → the guided replay + the case library** (Part 2a; the user 2026-12-19: "show, don't tell", then
   the vision — `strategy/BUILD_REMINDERS.md` addenda) — `engine_v2/plans/PLAN_Y_replay_viewer.md`: stage 1 BUILT +
   reviewed 2026-12-19; §6 AGREED 2026-12-20 (+ two additions: a case records how it was chosen; the scenario's tape
@@ -720,6 +729,15 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   item-10 sweep 2026-10-28); still parked, latent: `inst.meta` mutated on imbalance instances shared across
   projections, the chart hover picks a POI by nearest inner price, single-candle stretches dropped. TRIGGER (a chart
   review / a consumer hits one) / parked by the user. Detail: `engine_v2/plans/PLAN_F_imbalance_c3_knowability.md` §7.
+- **The next BOS after a re-confirmed CTS** (found 2026-12-23 while deriving the viewer's MS lines; parked by the user:
+  "ok to park engine question") — when a CTS confirms by sd-zone proximity and a pullback pattern applies later
+  (`CTS_RECONFIRMED`), `MarketStructure._select_bos_on_breakout` searches the next BOS from the pullback's apply candle,
+  so a deeper extreme between the proximity confirmation and that candle is skipped: the BOS could lock shallower than
+  the pullback's true extreme. S_X1: 0 of 16 locks affected (sub 8 c0 came closest: 2026-01-16 15:30 0.57420 skipped
+  for 26 candles, until 0.57413). TRIGGER: a window / case where a lock differs. Any change = an ENGINE change
+  (`/compare`). Detail: `engine_v2/plans/PLAN_Y_replay_viewer.md` §8.2 (a),
+  `engine_v2/plans/plan_y_inputs/bos_candidate_derivation.txt`; the rule: MARKET_STRUCTURE_SPEC "BOS_n+1 derivation
+  rule". OPEN.
 - ~~**Double RANGE_STARTED from the offline finalize**~~ — CLOSED 2026-10-28 (the user, item 10: "Close the double
   RANGE_STARTED" — superseded since PLAN_J J1, PLAN_X X2). "Recently closed"; its remaining look-ahead joined §F.
 - **`REVERSAL_CANDIDATE` straddling a sub's cap** — `knowable_at_idx` keys it on `ev.idx`, not its `apply_idx`, so a

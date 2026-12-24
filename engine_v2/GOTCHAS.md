@@ -2209,7 +2209,8 @@ that filters zones by `start_time <= t` sees zones the engine had not derived ye
 **Why:** `KLZone.start_time` = the base candle's time (`kl_zones_v1.py`, `start_time=_time(base_idx)`); `POIZone.start_time`
 = the IC candle's time (`poi_zones.py`). Both are pattern-definition (historical) fields that happen to be named like
 lifecycle fields. The moment a zone is KNOWN is `meta["confirmed_idx"]` (KL: the event's moment, floored by a sub's
-lifecycle start; POI: the activation moment — `None` = never confirmed); it ends at `meta["end_idx"]`. On a sub, both
+lifecycle start; a POI: its FIRST activation in `meta["activation_history"]`, NOT `confirmed_idx`, which is its LAST one
+— none = never known); it ends at `meta["end_idx"]`. On a sub, both
 are M15 entity-absolute indices and the lens CSVs carry no M15 times — put them on the clock with the M15 frame
 (`plans/thesis_oq_inputs/fetch_m15_frame.py` → `m15_candles_S_X1.csv`, checked against every base / IC index in the save).
 
@@ -2218,5 +2219,10 @@ are M15 entity-absolute indices and the lens CSVs carry no M15 times — put the
 but it was confirmed at M15 3027 = 12-31 10:45 — and sub 2 cycle 1's CTS zone looked known at 652 (12-24 02:00) but was
 confirmed at 12-24 03:00. Two of the three options' outcomes changed (`oq1_order_moment_example.py`, CORRECTED note).
 
-**Rule:** any as-of read of a zone uses `confirmed_idx` .. `end_idx`, never `start_time` .. `end_time` (the same rule as
+**Slipped again on a POI (2026-12-24, found by the user in the replay viewer):** this entry's own rule said
+`confirmed_idx` for both kinds, and the viewer's tape followed it: 4 of 20 S_X1 POIs appeared 52 H1 / 119–290 M15 candles
+late (H1 s1 c2: active from 902, shown from 954). `plans/plan_y_inputs/poi_known_from.txt`; PLAN_Y §8.3.
+
+**Rule:** any as-of read uses `confirmed_idx` .. `end_idx` for a KL zone and the first activation .. `end_idx` for a POI
+(its active state inside from `activation_history`), never `start_time` .. `end_time` (the same rule as
 "Lifecycle fields are real-time; pattern-definition fields are historical — never mix").

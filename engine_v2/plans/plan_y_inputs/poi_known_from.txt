@@ -1,0 +1,42 @@
+H1 s1 c2 POI: first active 902 (2026-01-09 12:00), shown by the viewer from 954 (2026-01-13 16:00) = 52 H1 candles late; ends None (None)
+        902 2026-01-09 12:00  ACTIVE   initial
+        952 2026-01-13 14:00  inactive imbalance_filled
+        954 2026-01-13 16:00  ACTIVE   conditions_re-met
+M15 sub 0 c4 POI: first active 1793 (2025-12-11 14:15), shown by the viewer from 1932 (2025-12-15 01:00) = 139 M15 candles late; ends 1940 (reversal)
+       1793 2025-12-11 14:15  ACTIVE   initial
+       1860 2025-12-12 07:00  inactive imbalance_filled
+       1885 2025-12-12 13:15  ACTIVE   conditions_re-met
+       1888 2025-12-12 14:00  inactive imbalance_filled
+       1901 2025-12-12 17:15  ACTIVE   conditions_re-met
+       1921 2025-12-14 22:15  inactive imbalance_filled
+       1932 2025-12-15 01:00  ACTIVE   conditions_re-met
+M15 sub 1 c2 POI: first active 1940 (2025-12-15 03:00), shown by the viewer from 2230 (2025-12-18 03:30) = 290 M15 candles late; ends 2231 (next_cycle)
+       1940 2025-12-15 03:00  ACTIVE   initial
+       2193 2025-12-17 18:15  inactive imbalance_filled
+       2195 2025-12-17 18:45  ACTIVE   conditions_re-met
+       2205 2025-12-17 21:15  inactive imbalance_filled
+       2208 2025-12-17 22:00  ACTIVE   conditions_re-met
+       2211 2025-12-17 22:45  inactive imbalance_filled
+       2217 2025-12-18 00:15  ACTIVE   conditions_re-met
+       2221 2025-12-18 01:15  inactive imbalance_filled
+       2230 2025-12-18 03:30  ACTIVE   conditions_re-met
+M15 sub 4 c0 POI: first active 3283 (2026-01-06 02:45), shown by the viewer from 3402 (2026-01-07 08:30) = 119 M15 candles late; ends 3589 (reversal)
+       3283 2026-01-06 02:45  ACTIVE   initial
+       3340 2026-01-06 17:00  inactive imbalance_filled
+       3341 2026-01-06 17:15  ACTIVE   conditions_re-met
+       3351 2026-01-06 19:45  inactive imbalance_filled
+       3352 2026-01-06 20:00  ACTIVE   conditions_re-met
+       3363 2026-01-06 22:45  inactive imbalance_filled
+       3375 2026-01-07 01:45  ACTIVE   conditions_re-met
+       3378 2026-01-07 02:30  inactive imbalance_filled
+       3402 2026-01-07 08:30  ACTIVE   conditions_re-met
+
+4 of 20 POIs (never-confirmed ones included) have more than one activation -> shown late by the viewer
+
+The imbalances behind the flips (after the IC, the POI's direction; formed = c2 + 1; prices; pips from the POI):
+  H1 s1 c2 POI 0.57786-0.57850 (sell), IC 859 (2026-01-07 17:00)
+      952 inactive: the last open one filled  c2 944 (2026-01-13 06:00)  0.57742-0.57759  2.7 pips past the POI
+      952 inactive: the last open one filled  c2 948 (2026-01-13 10:00)  0.57653-0.57676  11.0 pips past the POI
+      954 ACTIVE: a new one formed           c2 953 (2026-01-13 15:00)  0.57496-0.57580  20.6 pips past the POI
+  (M15: no NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5_M15_confluence_imbalance_instances.csv in the save)
+  (M15: no NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5_M15_counter_imbalance_instances.csv in the save)

@@ -1,0 +1,9 @@
+Dots per layer and event: n, how many are off their anchor's candle, the median and largest gap (candles)
+                        n  off  median  largest
+layer event                                    
+H1    BOS_CONFIRMED     5    5    20.0       76
+      CTS_CONFIRMED     5    5    31.0       49
+      CTS_ESTABLISHED   5    0     0.0        0
+M15   BOS_CONFIRMED    22   22    30.0      411
+      CTS_CONFIRMED    21   21    12.0      120
+      CTS_ESTABLISHED  22    2     0.0        1

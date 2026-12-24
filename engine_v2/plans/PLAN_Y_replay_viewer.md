@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7), awaiting the user's acceptance (they play both demo cases and answer in the viewer).
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) — its open points being settled, then planned and built.
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -700,30 +700,264 @@ Facts + points to settle at 1c's plan (data: `plans/plan_y_inputs/ms_line_events
   or LOGGED by the engine (an event mirroring CTS_UPDATED — an engine change: the rule below applies). Claude's
   recommendation: the derivation first, accepted only if it equals the locked BOS anchor on every cycle of S_X1 (H1 +
   subs); any mismatch → the engine event.
+  **MEASURED 2026-12-23** (`plans/plan_y_inputs/bos_candidate_derivation.py` + `.txt`): the derivation equals the locked
+  anchor on 16 of 16 cycles (H1 3, subs 13), and the candidate one candle before each lock is already the anchor that
+  locks. Two windows for "the extreme so far" pass alike: (i) the ENGINE's rule (`_select_bos_on_breakout`) — from the
+  candle the cycle's pullback pattern applied, else from the sd-proximity confirmation; at most one pullback pattern
+  applies per cycle (none is looked for in the PULLBACK states; 31 of 31 confirmed or re-confirmed cycles carry one)
+  and it is always logged (a CTS_CONFIRMED by pullback, or the CTS_RECONFIRMED), so (i) needs no new event; (ii) since
+  the CTS confirmation, the user's wording. They differ only when a pullback pattern applies AFTER a proximity
+  confirmation: (i) restarts at that candle and can step back to a shallower one. On S_X1: 27 of 4,082 candles (sub 8
+  c0 26 — 2026-01-16 15:30 0.57420 → 15:45 0.57444; sub 1 c1 1), all BEFORE the sub is known, so 0 in a replay.
+  **DECIDED 2026-12-23 (the user: "option 2. ok to park engine question"): (ii)** — the unlocked BOS candidate = the
+  furthest pullback extreme since the CTS confirmation moment (its candle included), a tie keeping the first; it never
+  steps back; at the lock the line takes the engine's locked anchor. Options not taken: (i) the engine's rule (Claude's
+  recommendation: always what the engine would lock now, but it can step back); an engine event per new extreme (an
+  engine change that adds nothing). The ENGINE question this raised — in that shape the engine can lock a BOS shallower
+  than the pullback's true extreme, 0 of 16 on S_X1 — is PARKED: register §E "The next BOS after a re-confirmed CTS".
 - (b) **The dots vs the vertices:** the lines pass through ANCHORS; a BOS / CTS conf dot sits at its MOMENT. Options:
   each dot moved to its anchor once known (on the line, as the Plotly charts draw them; drawn back like a zone), the
   moment kept in the hover / side panel; or the dots kept at the moment, beside the line. Claude's recommendation:
-  the dots at the anchors. 1c-6 then sizes the vertices.
+  the dots at the anchors. 1c-6 then sizes the vertices. **DECIDED 2026-12-23** (shown on a rendered draft,
+  `plans/plan_y_inputs/ms_lines_draft.py`; the gaps: `dot_anchor_gaps.txt` — all 53 BOS / CTS conf dots are off their
+  anchor's candle, H1 BOS median 20 candles, a sub's BOS up to 411) — the user: "Let's go with option 3 for now." =
+  BOTH: one dot per line vertex at its ANCHOR (BOS, CTS, the unlocked pullback candidate; hollow while unlocked, filled
+  once locked; the cycle's one CTS dot moves with each update and stays at the confirmation) + a small mark at each
+  confirmation's MOMENT; the reversal candidate's dot stays at its own candle (no vertex). "For now" = open to change
+  after it is played. Not taken: the anchors only (Claude's recommendation: less clutter); the moments only.
 - (c) A CTS anchor ON the moment candle (all 5 H1 cycles of S_X1): "CTS anchor → the close of the moment" runs from the
-  candle's extreme to its close on one candle.
+  candle's extreme to its close on one candle. Settled by the user's own words above ("In the event that the anchor idx is
+  before the moment … then another line from the CTS anchor to the close of the moment"): no closing line while the
+  newest anchor sits on the view's CURRENT candle — the line already ends on it; it is drawn from the next candle on. The
+  same for a pullback candidate on the current candle (the mirror).
 - (d) A structure known late (H1 s1: built at the 2026-01-09 13:00 reversal, its events back-dated to 2025-12-29): its
   lines appear when it becomes known, drawn back to its anchors, each locked / unlocked as of that moment; its
-  collapsed cycles (s1 c0, c1 — their zones behind 1c-2's box): their lines too?
-- (e) At a reversal: what happens to the ended structure's unlocked tail.
+  collapsed cycles (s1 c0, c1 — their zones behind 1c-2's box): their lines too? **DECIDED 2026-12-23** (shown on the
+  rendered draft at the 2026-01-09 13:00 reversal) — the user: "Let's draw them all, on both charts": every cycle's
+  line, from the structure's first BOS, on the H1 and the M15 view, whatever the "collapsed zones" box says (S_X1: 6
+  such cycles — H1 s1 c0 / c1, sub 0 c0, sub 1 c0 / c1, sub 3 c0); their ZONES stay behind the box. Not taken: hidden
+  with their zones; the Plotly rule (H1's hidden on the M15 chart only — CHARTING_SPEC "H1 overlay structure lines").
+- (e) At a reversal: what happens to the ended structure's unlocked tail. **DECIDED 2026-12-23** (rendered at the
+  2026-01-09 13:00 reversal) — the user: "Let's go with option 4 for now" = an ended H1 structure's lines stay, faded;
+  an ended sub's lines go. **REFINED 2026-12-24** on the plan (§9) — the user, verbatim:
+
+  > "It should include the last piece that never locked. On that note, I would also like the parent structure (not just
+  > 1H, but in the future when we have other TFs, it should always reference parent) to not be faded, even ones that
+  > ended. When it comes to parent structure lines, even ended structures provide key historical high level view of
+  > market structure (big picture). Therefore, it is not necessary to hide them OR shade them differently than active
+  > parent structures. This way, the piece that never locked would also naturally have the not locked fading that would
+  > differentiate from overlapping locked structures.
+  >
+  > Additionally, I would still like to have the option of being able to see ended sub structure lines, but by default
+  > they can be hidden. There is also no need to fade these.
+  >
+  > The diamond markers are much smaller than the dots, they can be the same size as the anchor dot they correspond to.
+  > The sub dots should be smaller (parent dots size looks good). The parent lines can also be thicker."
+
+  = an ended PARENT structure draws exactly like a live one — never hidden, never faded, its never-locked piece in the
+  light shade every unlocked piece has; the rule is keyed on the ROLE (parent), never on "H1". An ended SUB's lines sit
+  behind a box, off by default; shown, they are not faded either. Not taken: the unlocked piece left out (Claude's
+  recommendation); ended structures faded.
+
+  **After the redrawn draft (2026-12-24)** — the user, verbatim: "Ok let’s actually hide the moment diamonds by default
+  since it gets a bit crowded. I like setting both parent lines and dots to 4 and sub lines and dots to 2. Finally,
+  let’s also try a darker green and a darker red." = (b)'s moment marks go behind a box of their own, off by default;
+  the values as typed in the draft's boxes (line width / dot radius); darker colours for the LINES, dots and marks, the
+  candles keep theirs. Three shades rendered; the user picked "darker": green #00695c, red #b71c1c (1c-7).
 - (f) An H1 anchor on the M15 view → the price-extreme M15 candle (`map_candle_to_lower_tf`, the structural-anchor
-  mapper; never the last-of-hour one).
-- (g) A layer box for the lines.
+  mapper; never the last-of-hour one). Settled 2026-12-23: stated to the user with (e), no objection.
+- (g) A layer box for the lines. Settled 2026-12-23 (stated with (e), no objection): "MS lines", on by default.
 
 **1c-4 — colour + thickness:** the structure's direction, in the candle colours; the parent (H1) thicker than the subs;
-the values tuned on a rendered example (a chart rule needs one before it is locked).
+the values tuned on a rendered example (a chart rule needs one before it is locked). Final values: 1c-7. 2026-12-24 (the user, on the first
+draft's 3 px): "The parent lines can also be thicker." → parent 4 px, sub 2 px, the user's values on the redrawn draft;
+the colours no longer the candles' own but darker ones ((e) above).
 
 **1c-5 — locked vs unlocked:** lighter for a line touching an unlocked anchor (a CTS updated, the pullback candidate),
 full once its anchors lock; a line starting at a confirmed (locked) BOS always full. The rationale (the user):
 "whenever anchors are not locked, we do not have true market structure, and the current line structures are somewhat
 “projected”".
 
-**1c-6 — the dots match the lines:** dot sizes and line thickness consistent per layer, after (b) and 1c-4.
+**1c-6 — the dots match the lines:** dot sizes and line thickness consistent per layer, after (b) and 1c-4. 2026-12-24
+(the user, verbatim in (e) above): dot radius parent 4 px, sub 2 px — the same number as the line's width; a moment
+mark the size of the dot it belongs to, hidden by default.
+
+**1c-7 — faster navigation, zone borders, the final line values (2026-12-24)** — the user, verbatim:
+
+> "Darker looks good. The light fade parameter should also now default to 0.3. The dots and lines look good now with
+> these settings. A few additional changes:
+>
+> For speed, add 64s and 128s options. For navigation, also add buttons that allow skipping forward and backwards by 20
+> candles. This would help getting to different parts of the viewer faster. The single steps can then be used to micro
+> adjust the position.
+>
+> Finally, I think we also need to differentiate parent and sub zones via formatting. For all parent zones, let’s make
+> sure they have a border with 4 thickness. For all sub zones, let’s make sure they have borders with 2 thickness."
+
+Rendered and tried on the draft (round 4). Claude's readings, told to the user: 20 candles = of the CHART's timeframe,
+whatever "Step by" says; a skip forward stops at a note / question that pauses the replay, as a single step does; the
+border the same on all four sides, so today's heavier inner edge goes (colour + hover still tell inner from outer). The
+page keeps up: 128 / s asked, ≈ 143 / s played, both views (headless Chrome, the draft page).
+
+**The values, updated by the user (2026-12-24, after round 4)** — verbatim: "Ok some updated settings. Let’s have parent
+zone dots, lines, and zone borders all be set to 5 thickness. For sub borders let’s do 1 thickness instead. Sub dots &
+lines can remain at 2. Finally, for POI zone borders, use the same red as sell zone borders for sell POI zones (orange
+filled) and use the same green as buy zone borders for buy POI zones (yellow filled)" = these replace every earlier
+number above: **parent line 5, dot 5, zone border 5; sub line 2, dot 2, zone border 1**; a border's colour = the zone's
+SIDE, KL and POI alike — the fill alone tells a POI (orange / yellow) from a KL zone. Rendered on the draft (round 5).
+The viewer only: `style_registry.py` and the Plotly charts keep their POI borders. Seen there: at 5 px the border covers
+much of a thin parent zone when zoomed far out (H1 s0 c1's POI, 3.6 pips).
 
 **The viewer vs the engine — a standing rule (the user 2026-12-23):** verbatim in `strategy/BUILD_REMINDERS.md`
 "Addendum 2026-12-23"; §6.2. Every 1c item is view-only (no engine change, no `/compare`) — except (a)'s engine-event
 fallback, which would be an engine change.
+
+### 8.3 A POI shown 52 H1 candles late — found by the user playing the draft (2026-12-24)
+
+> "I noticed an issue with the H1 s1 c2 POI. It appears at 2026-01-13 16:45 moment. Looking at the charts, the confirmed
+> idx is 954 based on the hover. However, the POI zone became active as early as 902. I want to double check why the
+> confirmed idx is much after. This is more of a logic issue rather than viewer change, so we don’t necessarily have to
+> address it immediately in this session. However, it is an important investigation we need to do to ensure our
+> lifecycles are correctly implemented. This also highlights again the importance of the viewer we are building as this
+> was something I was able to catch while playing with it."
+
+And the go, the same message: "I think the formatting looks good. I have no further edits. … You can choose how we should
+proceed, and whether starting stage 1c makes sense and whether we should continue in this current session, but I’m
+giving my sign-off on the replay viewer (at least this current iteration)."
+
+Measured (`plans/plan_y_inputs/poi_known_from.py` + `.txt`):
+- **The engine's record:** active 902 (2026-01-09 12:00) → inactive 952 (01-13 14:00) → active 954 (01-13 16:00). A
+  POI's `confirmed_idx` is by definition its LATEST activation (POI_ZONES_SPEC "Meta"; GOTCHAS "POI `confirmed_idx` Is
+  a Lossy Scalar"), so 954 is the documented value, not the first moment.
+- **The viewer's error (stage 1, Claude's):** `export_tape.poi_zones` reads `confirmed_idx` as "known from". 4 of S_X1's
+  20 POIs have more than one activation and appear late: H1 s1 c2 52 H1 candles, sub 0 c4 139, sub 1 c2 290, sub 4 c0
+  119 M15 candles. **Fixed in stage 1c** (§9.4): known from the FIRST activation.
+- **Why it switched off and on:** a POI is active while at least one unfilled imbalance in its direction, formed after
+  its IC candle, exists (condition 3). At 952 the last two open ones filled (gaps 2.7 and 11.0 pips below the POI); at
+  954 a NEW one formed (0.57496–0.57580, 20.6 pips below it, four days after the IC). The code does what the spec says.
+- **OPEN, the user's call (register §D.3 "A POI revived by a later imbalance"):** whether ANY later imbalance, however
+  far from the POI, should bring it back.
+- **Not checked yet (stage 2):** whether the pick itself (IC 859) was knowable at 902 — the IC is identified on the
+  cycle's fib after its last CTS update (905 here), while its activation is stamped from 902.
+
+## 9. Stage 1c — the plan (written 2026-12-23, after the user settled §8.2's open points one at a time; the user's changes of 2026-12-24 in)
+
+Status: the user's go 2026-12-24 (§8.3); the cold review first. View-only: no engine file changes, no `/compare` (§6.2). Decisions: §8.1
+(zones), §8.2 (a)–(g) (lines). A rendered draft was shown for every line decision
+(`plans/plan_y_inputs/ms_lines_draft.py`); the build replaces it.
+
+### 9.1 What gets built
+
+| File | Change |
+|---|---|
+| `replay_viewer/export_tape.py` | `ms_lines(...)`: one record per structure, `tape["ms"]` (§9.2); the 12 collapsed KL zones enter the tape with `collapsed: true` (today skipped), every other zone `collapsed: false`; a POI of a collapsed cycle is collapsed too (the charts' rule `_zone_render.collapsed_cycles`, keyed by owner; 0 on S_X1); a POI never confirmed stays out; `style`: `ms` = the line values (§9.3), the unused inactive fill dropped |
+| `replay_viewer/viewer_template.html` | the line layer, the dots and moment marks, the zone fill rule and borders, the skip buttons, the speeds, the boxes "MS lines", "ended sub lines", "moment marks" and "collapsed zones" (§9.3, §9.4) |
+| `replay_viewer/scenario.py` | `view.layers` gains `ms_lines` (default true), `ended_sub_lines`, `moment_marks` and `collapsed` (all three default false); a page's entry records all four; `SPEEDS` gains 64 and 128 |
+| `casebook/viewer-demo-ms-lines/` | the demo case (§9.6); the two older cases: only the NOTE texts the build makes false (a question's text or options are never touched — its answer counts only for its wording, §7.5) |
+| `tests/test_replay_viewer_casebook.py`, `plans/plan_y_inputs/e2e_feedback_check.mjs` | §9.7 |
+
+### 9.2 The tape's line record — as-of by construction
+
+`{role, layer, owner, sd, known_k, end_k, cycles: [{c, bos, cts: […], conf, cand: […]}]}`. Every point = `[k, t_h1, t_m15,
+price]`: the clock step it is known from, the anchor candle's open time on each view, its price.
+- `role` = `parent` | `sub`: every drawing rule and value below is keyed on it, never on the timeframe. Set in ONE place
+  (today: the main structures = parent, the M15 subs = sub). With a third timeframe, a middle structure is a parent of
+  one and a sub of another: ask the user then.
+- `known_k` = the structure's existing floor (`build_tape`'s `exists`); `end_k` = H1: the `STATE_CHANGED` to reversal; a
+  sub: its `end_idx`. A structure is one H1 sid / one unique sub (a sub on both lenses once; the copies must be equal —
+  asserted: 3 subs on S_X1, equal).
+- Indices only through `structure/event_fields.py`: `bos` at `event_moment`, anchor `bos_anchor_idx`; `cts` = the
+  CTS_ESTABLISHED + every CTS_UPDATED at `event_moment`, anchor `cts_anchor_idx`; `conf` = the CTS_CONFIRMED, anchor
+  `cts_anchor_idx`.
+- `cand` = the unlocked next BOS (§8.2 (a), the user's option 2): each new STRICT extreme against the direction (a tie
+  keeps the first), from the CTS_CONFIRMED candle itself to the candle before the next cycle's BOS_CONFIRMED, else to
+  the structure's end. At the lock the line takes that BOS's own anchor.
+- An H1 point on the M15 view: `data_bridge.map_candle_to_lower_tf` with the side of the price (+1 for a high, −1 for a
+  low; its tie rule: the last — it decides one drawn corner on S_X1, s1 c0's CTS: 12-29 12:45, not 12:30), never the
+  last-of-hour mapper. A sub point on the H1 view: the H1 candle holding it.
+
+### 9.3 The lines, dots and marks (the page)
+
+The vertices at clock k — nothing before `known_k`; else, over the cycles whose BOS is confirmed by k: BOS, then the CTS
+(its latest anchor; the confirmed one once confirmed), then — CTS confirmed, next BOS not yet — the pullback candidate;
+last the close of the current candle, left out while the newest vertex sits on the view's current candle.
+- **Every cycle** is drawn, past cycles of a late structure included, on both views (the user's option 1).
+- **Full** = a segment that starts at a BOS, or joins two locked anchors; **light** = every other one.
+- **Ended** (§8.2 (e), the user 2026-12-24): frozen at the vertices of its end moment, the never-locked piece included
+  (light, as every unlocked piece); no line to a "current close", it has none. Drawn exactly like a live one — same
+  width, shades, dots, marks. A PARENT is always shown; a SUB only while "ended sub lines" is ticked.
+- **Dots:** one per vertex (BOS, CTS, pb), filled when locked, hollow when not; label `H1 BOS c1` / `s3 pb c1`.
+- **Moment marks:** a diamond beside the candle that confirmed a BOS (= the cycle's CTS established) or a CTS, on the
+  side away from the dot, the SAME AREA as its dot (half-diagonal = 1.25 × the dot's radius); hidden by default (the
+  user 2026-12-24: "a bit crowded"), the moment always in the dot's hover. The reversal candidate keeps its own dot.
+- **Labels never print over each other** (the drafts showed it wherever two corners share a candle, e.g. s0's pb and
+  s1's CTS at the reversal low, and where a corner meets a zone's label): labels that would overlap stack.
+- **Hover** on a dot or a mark: the event, its anchor candle, the moment it was confirmed, `via` / `method`.
+- **Values** (one dict in `export_tape.py`, per role; the user's, 2026-12-24): line width and dot radius parent 5 px,
+  sub 2 px; light 0.3; colours by direction, darker than the candles: up #00695c, down #b71c1c.
+- Boxes: "MS lines" (on) = the lines; "events" (on) = the dots and reversal candidates; "moment marks" (off) = the
+  diamonds, with "events" on; "ended sub lines" (off) = an ended sub's lines WITH its dots and marks; "H1 layer" /
+  "M15 sub layer" apply to all of them.
+
+### 9.4 The zones
+
+- The outline keeps today's box (base candle → now / its end; dashed once ended). The FILL covers a candle iff the zone
+  was active at one of that candle's M15 closes: per active stretch `[a, b)`, from a's bar to the bar of `b − 1` (now,
+  while live), intersected with each bound step's x-range. Nothing before the known candle, nothing on an inactive one.
+- **Borders** by role (the user 2026-12-24, 1c-7): every parent zone 5 px, every sub zone 1 px, all four sides alike
+  (today 2 / 1 with a heavier inner edge). Colour by side, a POI's = the KL zones' (sell red, buy green), set in
+  `export_tape.py`'s `style`, never in `style_registry.py`. ONE outline around the whole zone, no line between its bound steps (16 of the
+  59 zones have several, up to 17). The dash lengths scale with the width; a cue's orange pin outline sits outside it.
+- "collapsed zones" (off), independent of "ended zones": an outline, never filled, dashed, from its base candle to the
+  moment its structure became known (the moment it is recorded as confirmed AND ended).
+- "What changed" lists a collapsed zone once, only while its box is ticked; "Zones live now" never.
+
+- **A POI is known from its FIRST activation** (§8.3), not from `confirmed_idx`: `known_k` = the clock step of the first
+  `active: true` entry of `activation_history` (floored as today); its later flips stay active / inactive stretches, now
+  all inside the known window. `confirmed_idx` stays in the hover under its true name, "last activated".
+
+### 9.4a Navigation (the user 2026-12-24, 1c-7)
+
+- Speeds 64 and 128 / s added.
+- Two buttons, back 20 and forward 20 (Shift + ← / →): 20 candles of the chart's timeframe, whatever "Step by" says; on
+  H1 from inside an hour, the first of the 20 closes that hour. Clamped at the replay's ends; playback stops.
+- Forward stops on the first pausing cue inside the 20, exactly as a step does (`firstPauseIn`, §7.4), so no question is
+  jumped over; the next press goes on. "What changed" lists everything that changed over the skipped candles.
+
+### 9.5 Predictions (before code)
+
+- The 59 zones and 86 events on the tape: equal field by field to today's, apart from `id`, `collapsed` and the hover's
+  renamed field — except the four POIs of §8.3, whose `known_k` and active stretches change: H1 s1 c2 → k 3611 (clock
+  2026-01-09 13:00), sub 0 c4 → 1793, sub 1 c2 → 1940, sub 4 c0 → 3283; zones 59 → 71 (+12); "not drawn" 14 → 2 (the two POIs never confirmed); the candles equal.
+- `tape["ms"]`: 11 structures, 27 cycles; for all 16 locks, the last candidate before the lock = the locked BOS anchor
+  (`bos_candidate_derivation.txt`).
+- The vertices and each segment's shade at 15 moments of subs 2 / 3 and H1 s0 / s1:
+  `plans/plan_y_inputs/ms_lines_predictions.txt`, written before the build (two of them just after an end: sub 2, s0). E.g. sub 3 at 2025-12-29 09:30 (its first moment): BOS c0, CTS c0, BOS c1 locked, CTS c1 unlocked at the
+  09:00 candle, one before the moment candle; at 13:15 the CTS locks; at 2025-12-31 02:15 the 12-30 06:45 candidate
+  locks as BOS c2.
+- The two older demo cases: every cue at the same clock step; both saved answers still count.
+
+### 9.6 The demo case `viewer-demo-ms-lines`
+
+M15 view, step tf, 1 / s, 2025-12-29 08:30 → 2025-12-31 03:00 (170 steps); hand-picked: sub 3 shows a late structure
+with a past cycle, CTS updates, both locks and a late zone in one stretch, the H1 parent's own line above it. Cues: the
+settings; sub 3 appears (its past cycle's lines drawn, its BOS zone an outline until now) as sub 2 ends + the "ended sub
+lines", "moment marks" and "collapsed zones" boxes to try; the CTS locks; the pullback candidate at its furthest; the
+BOS locks; one question on the line values and colours, with its options and a recommendation.
+
+### 9.7 Verification
+
+- pytest: the §9.5 predictions; the record's rules on synthetic events (up and down; a tie; a re-confirmed CTS never
+  steps the candidate back; an unconfirmed last cycle; a structure's end); a POI of a collapsed cycle; no point known
+  before its candle closes; the new layers. Mutants on each rule.
+- The end-to-end check, extended: the page's vertices and shades at the 15 predicted moments; an ended H1 structure
+  still drawn, not faded, its never-locked piece light; an ended sub hidden until its box is ticked, then not faded;
+  stepping back undoes a lock and an end; no fill left of the known candle; the four boxes and their defaults; the zone borders 5 / 1 px, a POI's in its side's KL border colour; 20 forward then 20 back returns to the same candle on
+  both views, a skip stops at an unanswered question and at both ends; playback at 64 and 128 / s stops at a cue exactly; no two labels overlapping
+  at the reversal; the hover on a dot; no page error. Screenshots inspected on both views.
+- The server restarted; the user plays the case.
+
+### 9.8 Out of scope
+
+The hierarchical ended-zones filter (1c-P1, parked); the lines' as-of values audited
+against cut-off re-runs (stage 2 — until then provisional like every tape element); the parked engine question.

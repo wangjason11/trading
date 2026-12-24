@@ -1,0 +1,82 @@
+11 structures, 27 cycles
+
+A live structure adds one more vertex: the close of the current candle (light), unless its newest vertex is on the
+view's current candle. An ended one adds none. '->' = the shade of the segment to the next vertex.
+
+M15 sub 2 at k 2828 (clock 2025-12-29 09:15)
+    BOS c0  12-19 13:15  0.57360  locked    -> full
+    CTS c0  12-23 13:15  0.58434  locked    -> full
+    BOS c1  12-23 14:15  0.58198  locked    -> full
+    CTS c1  12-24 02:15  0.58534  locked    -> light
+    pb  c1  12-29 09:00  0.58030  unlocked
+M15 sub 2 at k 2829 (clock 2025-12-29 09:30) - ended
+    BOS c0  12-19 13:15  0.57360  locked    -> full
+    CTS c0  12-23 13:15  0.58434  locked    -> full
+    BOS c1  12-23 14:15  0.58198  locked    -> full
+    CTS c1  12-24 02:15  0.58534  locked    -> light
+    pb  c1  12-29 09:00  0.58030  unlocked
+M15 sub 3 at k 2828 (clock 2025-12-29 09:15): not known yet
+M15 sub 3 at k 2829 (clock 2025-12-29 09:30)
+    BOS c0  12-24 09:45  0.58478  locked    -> full
+    CTS c0  12-26 10:00  0.58180  locked    -> full
+    BOS c1  12-26 15:30  0.58424  locked    -> full
+    CTS c1  12-29 09:00  0.58030  unlocked
+M15 sub 3 at k 2843 (clock 2025-12-29 13:00)
+    BOS c0  12-24 09:45  0.58478  locked    -> full
+    CTS c0  12-26 10:00  0.58180  locked    -> full
+    BOS c1  12-26 15:30  0.58424  locked    -> full
+    CTS c1  12-29 12:30  0.57902  unlocked
+M15 sub 3 at k 2844 (clock 2025-12-29 13:15)
+    BOS c0  12-24 09:45  0.58478  locked    -> full
+    CTS c0  12-26 10:00  0.58180  locked    -> full
+    BOS c1  12-26 15:30  0.58424  locked    -> full
+    CTS c1  12-29 12:30  0.57902  locked    -> light
+    pb  c1  12-29 13:00  0.57982  unlocked
+M15 sub 3 at k 2932 (clock 2025-12-30 11:15)
+    BOS c0  12-24 09:45  0.58478  locked    -> full
+    CTS c0  12-26 10:00  0.58180  locked    -> full
+    BOS c1  12-26 15:30  0.58424  locked    -> full
+    CTS c1  12-29 12:30  0.57902  locked    -> light
+    pb  c1  12-30 06:45  0.58196  unlocked
+M15 sub 3 at k 2991 (clock 2025-12-31 02:00)
+    BOS c0  12-24 09:45  0.58478  locked    -> full
+    CTS c0  12-26 10:00  0.58180  locked    -> full
+    BOS c1  12-26 15:30  0.58424  locked    -> full
+    CTS c1  12-29 12:30  0.57902  locked    -> light
+    pb  c1  12-30 06:45  0.58196  unlocked
+M15 sub 3 at k 2992 (clock 2025-12-31 02:15)
+    BOS c0  12-24 09:45  0.58478  locked    -> full
+    CTS c0  12-26 10:00  0.58180  locked    -> full
+    BOS c1  12-26 15:30  0.58424  locked    -> full
+    CTS c1  12-29 12:30  0.57902  locked    -> full
+    BOS c2  12-30 06:45  0.58196  locked    -> full
+    CTS c2  12-31 02:00  0.57770  unlocked
+H1 s0 at k 2607 (clock 2025-12-24 02:00)
+    BOS c0  11-20 22:15  0.55808  locked    -> full
+    CTS c0  12-11 14:30  0.58314  locked    -> light
+    pb  c0  12-19 13:15  0.57360  unlocked
+H1 s0 at k 2611 (clock 2025-12-24 03:00)
+    BOS c0  11-20 22:15  0.55808  locked    -> full
+    CTS c0  12-11 14:30  0.58314  locked    -> full
+    BOS c1  12-19 13:15  0.57360  locked    -> full
+    CTS c1  12-24 02:15  0.58534  unlocked
+H1 s0 at k 3610 (clock 2026-01-09 12:45)
+    BOS c0  11-20 22:15  0.55808  locked    -> full
+    CTS c0  12-11 14:30  0.58314  locked    -> full
+    BOS c1  12-19 13:15  0.57360  locked    -> full
+    CTS c1  12-24 02:15  0.58534  locked    -> light
+    pb  c1  01-09 11:15  0.57263  unlocked
+H1 s0 at k 3611 (clock 2026-01-09 13:00) - ended
+    BOS c0  11-20 22:15  0.55808  locked    -> full
+    CTS c0  12-11 14:30  0.58314  locked    -> full
+    BOS c1  12-19 13:15  0.57360  locked    -> full
+    CTS c1  12-24 02:15  0.58534  locked    -> light
+    pb  c1  01-09 12:45  0.57228  unlocked
+H1 s1 at k 3610 (clock 2026-01-09 12:45): not known yet
+H1 s1 at k 3611 (clock 2026-01-09 13:00)
+    BOS c0  12-26 15:30  0.58424  locked    -> full
+    CTS c0  12-29 12:45  0.57902  locked    -> full
+    BOS c1  12-30 06:45  0.58196  locked    -> full
+    CTS c1  12-31 15:45  0.57400  locked    -> full
+    BOS c2  01-06 08:00  0.58105  locked    -> full
+    CTS c2  01-09 12:45  0.57228  unlocked
