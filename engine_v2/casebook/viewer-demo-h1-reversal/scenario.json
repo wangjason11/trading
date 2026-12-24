@@ -16,7 +16,7 @@
     {
       "id": "intro", "kind": "note", "clock": "2026-01-09 08:00",
       "title": "About this replay",
-      "text": "Settings (already set): Chart TF **H1**, Step by **M15 (forming H1)**, Speed **1 / s**, the default boxes **plus \"ended zones\"** (an ended zone stays on screen, dashed), **Pause at each note** ticked.\n\nEach step closes one M15 candle, so the current H1 candle builds up over 4 steps, as on TradingView. H1 zones and events change only when an H1 candle closes.\n\nPress Space (or ▶) to play; each note stops the replay until you press Space again."
+      "text": "Settings (already set): Chart TF **H1**, Step by **M15 (forming H1)**, Speed **1 / s**, the default boxes **plus \"ended zones\"** (an ended zone stays on screen, in a lighter shade), **Pause at each note** ticked.\n\nEach step closes one M15 candle, so the current H1 candle builds up over 4 steps, as on TradingView. H1 zones and events change only when an H1 candle closes.\n\nPress Space (or ▶) to play; each note stops the replay until you press Space again."
     },
     {
       "id": "reversal-forming", "kind": "note", "clock": "2026-01-09 12:15",
@@ -29,7 +29,7 @@
       "on": { "zone": "H1 s0 c1 BOS", "change": "ended" },
       "pin": [ { "zone": "H1 s0 c1 BOS" }, { "zone": "H1 s0 c1 POI" } ],
       "title": "At the H1 close",
-      "text": "The 12:00 H1 candle closed and the engine marks the reversal. Structure 0's zones end (reason: reversal) and are drawn dashed from here: its BOS zone, its POI and its CTS zone."
+      "text": "The 12:00 H1 candle closed and the engine marks the reversal. Structure 0's zones end (reason: reversal) and are drawn lighter from here: its BOS zone, its POI and its CTS zone."
     },
     {
       "id": "s1-appears", "kind": "note",

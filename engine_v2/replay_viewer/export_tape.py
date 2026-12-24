@@ -45,10 +45,13 @@ EVENT_TYPES = {"CTS_ESTABLISHED": "CTS est", "CTS_CONFIRMED": "CTS conf", "BOS_C
                "REVERSAL_CANDIDATE": "Rev cand"}
 # The viewer's own drawing values (the user, 2026-12-24 — PLAN_Y §8.2 1c-7), by ROLE, never by timeframe: `parent` = a
 # structure with a lower timeframe under it. Line width, dot radius and zone border in px; `light` = the opacity of a
-# segment touching an anchor that is not locked; `up` / `down` = the line colours (darker than the candles').
+# segment touching an anchor that is not locked; `up` / `down` = the line colours (darker than the candles'). `fill` = a
+# live zone's fill opacity (the charts' are 0.4 / 0.9), `border_live` / `border_ended` = the border's (an ended zone: the
+# charts' lighter fill + a lighter border, solid — the user's answer in `viewer-demo-ms-lines`, 2026-12-24).
 ROLES = {"H1": "parent", "M15": "sub"}
 VIEW_STYLE = dict(parent=dict(line=5, dot=5, border=5), sub=dict(line=2, dot=2, border=1), light=0.3,
-                  up="0,105,92", down="183,28,28")
+                  up="0,105,92", down="183,28,28",
+                  fill=dict(kl=0.5, poi=1.0), border_live=0.9, border_ended=0.35)
 
 
 def _epoch(ts) -> int:
@@ -314,15 +317,16 @@ def build_tape(save: Path, m15_csv: Path, start_k: int | None):
     for i, e in enumerate(elements):
         e["id"] = i
 
-    def rgba(key, opacity_key):
-        s = STYLE[key]
-        return f"rgba({s['rgb']}, {s[opacity_key]})"
-
-    # the fills = the charts'; the border = the KL zones' line colour of the zone's SIDE, a POI's too (the user 2026-12-24)
-    style = {f"{kind}.{side}": dict(active=rgba(f"zone.{kind}.{side}", "fill_opacity_active"),
-                                    ended=rgba(f"zone.{kind}.{side}", "fill_opacity_inactive"),
-                                    line=f"rgba({STYLE[f'zone.kl.{side}'].get('confirm_line_rgb', STYLE[f'zone.kl.{side}']['rgb'])}, 0.9)")
-             for kind in ("kl", "poi") for side in ("buy", "sell")}
+    # the fills = the charts' colours; the border = the KL zones' line colour of the zone's SIDE, a POI's too (the user 2026-12-24)
+    style = {}
+    for kind in ("kl", "poi"):
+        for side in ("buy", "sell"):
+            s, kl = STYLE[f"zone.{kind}.{side}"], STYLE[f"zone.kl.{side}"]
+            line = kl.get("confirm_line_rgb", kl["rgb"])
+            style[f"{kind}.{side}"] = dict(active=f"rgba({s['rgb']}, {VIEW_STYLE['fill'][kind]})",
+                                           ended=f"rgba({s['rgb']}, {s['fill_opacity_inactive']})",
+                                           line=f"rgba({line}, {VIEW_STYLE['border_live']})",
+                                           line_ended=f"rgba({line}, {VIEW_STYLE['border_ended']})")
 
     first_known = min(e["known_k"] for e in elements)
     tape = dict(

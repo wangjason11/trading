@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10) — the look signed off by the user on the draft; NEXT: the user plays `viewer-demo-ms-lines`, then stage 2 ⇧.
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; NEXT: stage 2 ⇧.
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -910,17 +910,21 @@ last the close of the current candle, left out while the newest vertex sits on t
 
 ### 9.4 The zones
 
-- The outline keeps today's box (base candle → now / its end; dashed once ended). The FILL covers a candle iff the zone
+- The outline keeps today's box (base candle → now / its end), a solid line. The FILL covers a candle iff the zone
   was active at one of that candle's M15 closes: per active stretch `[a, b)`, from a's bar to the bar of `b − 1` (now,
   while live; through the end candle for the stretch the zone ended in, like the charts), intersected with each bound
   step's x-range, bars merged so that none is painted twice. Nothing before the known candle, nothing on an inactive one.
-  An ended zone keeps today's lighter fill, now on its active candles only (never rendered before the build: the demo
-  asks). A live but inactive zone keeps its dotted outline.
+  **An ended zone** (the user's answer in the demo, 2026-12-24: "Keep it. However the dashed borders look messy. Instead
+  let's apply lighter to both fill and the borders keeping the straight line borders. To further differentiate, the
+  non-ended zones should also have slightly darker fills (borders are fine)"): the charts' lighter fill (KL 0.15, POI
+  0.12) on its active candles, a SOLID border at 0.35. **A live zone:** fill KL 0.4 → 0.5, POI 0.9 → 1.0 (a parent's
+  × 0.75, as before; 0.6 was rendered too: red candles sank into the red zones), border 0.9 unchanged. A live but
+  inactive zone keeps its dotted outline.
 - **Borders** by role (the user 2026-12-24, 1c-7): every parent zone 5 px, every sub zone 1 px, all four sides alike
   (today 2 / 1 with a heavier inner edge). Colour by side, a POI's = the KL zones' (sell red, buy green), set in
   `export_tape.py`'s `style`, never in `style_registry.py`. ONE outline around the whole zone, no line between its bound steps (16 of the
-  59 zones have several, up to 17). The dash lengths scale with the width; a cue's orange pin outline sits outside it.
-- "collapsed zones" (off), independent of "ended zones" (neither box shows the other's zones): an outline, never filled, dashed, from its base candle to the
+  59 zones have several, up to 17). The dots' lengths scale with the width; a cue's orange pin outline sits outside it.
+- "collapsed zones" (off), independent of "ended zones" (neither box shows the other's zones): an ended zone's light outline, never filled, from its base candle to the
   moment its structure became known (the moment it is recorded as confirmed AND ended).
 - "What changed" lists a collapsed zone once, only while its box is ticked; "Zones live now" never.
 
@@ -1005,7 +1009,7 @@ dead after ticking a box; the demo question re-asking a settled point; the missi
 | Check | Result |
 |---|---|
 | pytest, the full suite | 2,266 passed (2,253 + 10 tape tests + 3 view cases) |
-| `e2e_ms_lines_check` (22 checks) | all pass: 2,002 lines (6,136 corners; 3,898 full + 1,000 light segments) = `ms_lines_expected.py`, a second computation from the CSVs as of each step; 7,384 zone snapshots = the server's; nothing shown changes when the tape is cut off at the step (1,353 lines, 3,057 zones, both views); filled bars exact, none painted twice; the boxes, skips, keys, hovers; 32 / 64 / 128 per s measured as 32 / 66 / 142 |
+| `e2e_ms_lines_check` (22 checks; 24 with the ended zones' look) | all pass: 2,002 lines (6,136 corners; 3,898 full + 1,000 light segments) = `ms_lines_expected.py`, a second computation from the CSVs as of each step; 7,384 zone snapshots = the server's; nothing shown changes when the tape is cut off at the step (1,353 lines, 3,057 zones, both views); filled bars exact, none painted twice; the boxes, skips, keys, hovers; 32 / 64 / 128 per s measured as 32 / 66 / 142 |
 | `e2e_feedback_check` (57 checks) | all pass, the third demo's six cues included |
 | `mutants_1c.py` (32: 16 tape, 16 page) | all killed; two more left out as unable to change anything (the reasons are in the file) |
 
@@ -1020,4 +1024,5 @@ record of the decision and no longer reproduces.
 **No landing review** (the user 2026-12-24, on Claude's recommendation: "we can skip"): the change only draws, and the checks
 above caught every rule broken on purpose.
 
-**Open:** the demo's one question (an ended zone's fill), the user's play-through.
+**Played by the user 2026-12-24** and its question answered (entry `20261224T073236Z-1`): the ended zones' look changed and
+built the same day (§9.4). Next: stage 2 ⇧.

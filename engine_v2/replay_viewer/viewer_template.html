@@ -249,14 +249,15 @@ function drawZones(ctx) {
     }
     ctx.globalAlpha = 1;
     if (seg.length) {              // one border around the whole zone (no line between its bound steps)
-      const dash = Math.max(w, 2);
+      const dot = Math.max(w, 2);
       ctx.beginPath(); ctx.moveTo(seg[0][0], seg[0][2]);
       for (const [a, b, t] of seg) { ctx.lineTo(a, t); ctx.lineTo(b, t); }
       for (const [a, b, , u] of [...seg].reverse()) { ctx.lineTo(b, u); ctx.lineTo(a, u); }
       ctx.closePath();
-      if (pinnedZones.has(z.id)) { ctx.setLineDash([]); ctx.strokeStyle = "#ff6d00"; ctx.lineWidth = w + 6; ctx.stroke(); }   // a cue's pin: 3 px of orange on both sides of the border
-      ctx.strokeStyle = sty.line; ctx.lineWidth = w;
-      ctx.setLineDash(st.ended ? [3 * dash, 2 * dash] : st.active ? [] : [dash, 1.5 * dash]);
+      if (pinnedZones.has(z.id)) { ctx.setLineDash([]); ctx.strokeStyle = "#ff6d00"; ctx.lineWidth = w + 6; ctx.stroke();   // a cue's pin: 3 px of orange on both sides of the border
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = w; ctx.stroke(); }                             // (none shining through an ended zone's light one)
+      ctx.strokeStyle = st.ended ? sty.line_ended : sty.line; ctx.lineWidth = w;                 // ended: solid, lighter; live but inactive: dotted
+      ctx.setLineDash(st.ended || st.active ? [] : [dot, 1.5 * dot]);
       ctx.stroke(); ctx.setLineDash([]);
     }
     const first = rects.length > firstRect ? rects[firstRect] : null;

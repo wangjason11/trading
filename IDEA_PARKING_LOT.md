@@ -706,8 +706,8 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   cases in `engine_v2/casebook/`; the landing review's fixes; suite 2,253) — ACCEPTED 2026-12-23 (the user played
   both cases and answered both questions in the viewer; filed). **Stage 1c BUILT 2026-12-24** — the user's feedback after
   playing (PLAN_Y §8, §9; results §9.10): the MS lines with locked / unlocked corners, zones shaded only where active,
-  collapsed zones behind their own box, 20-candle skips, 64 / 128 per s, a POI known from its first activation. NEXT:
-  the user plays `viewer-demo-ms-lines` (one question: an ended zone's fill), then stage 2 ⇧. PARKED (the user: "in the
+  collapsed zones behind their own box, 20-candle skips, 64 / 128 per s, a POI known from its first activation. Played by
+  the user the same day (an ended zone: lighter fill + lighter solid border). NEXT: stage 2 ⇧. PARKED (the user: "in the
   future when the data gets larger"): a hierarchical ended-zones filter — by parent structure, within the current one
   by recency, POI / KL (PLAN_Y §8.1 1c-P1). OPEN.
 

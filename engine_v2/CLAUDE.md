@@ -77,7 +77,7 @@ CLOSED 2026-10-28**. **Week 9 Part 2 OPENED 2026-11-09** (`SYLLABUS.md` Week 9 2
 questions OQ-1…4 provisional since 2026-12-19); **Part 2a = the replay viewer** (`plans/PLAN_Y_replay_viewer.md`, the
 user's "show, don't tell"): stage 1 built 2026-12-19, stage 1b (guided scenarios + feedback, the casebook) built
 2026-12-20 and ACCEPTED 2026-12-23; stage 1c (the user's feedback, PLAN_Y §8 / §9: the MS lines, zone
-shading only while active, collapsed zones) BUILT 2026-12-24 — NEXT the user plays `viewer-demo-ms-lines`, then stage 2 (the full tape + the no-look-ahead check), then OQ-19 and OQ-1…6 asked in the viewer. Still
+shading only while active, collapsed zones) BUILT + played by the user 2026-12-24 — NEXT stage 2 (the full tape + the no-look-ahead check), then OQ-19 and OQ-1…6 asked in the viewer. Still
 ahead in Part 2: the entry decisions (+ the entry confirmation candle patterns, zone size at entry / stop, the
 candle-direction confirmation, zone strength, M5 — register §D.3); Part 3 other decisions.
 

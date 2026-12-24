@@ -75,6 +75,20 @@ const controls = () => run("the boxes, the skips, the keys", async ({ BOOK, BASE
   const v = Object.values(combos);
   check(v[0][1] === 0 && v[0][2] === 0 && v[1][1] === 0 && v[1][2] > 0 && v[2][1] > 0 && v[2][2] === 0 && eq(v[3], [v[0][0], v[2][1], v[1][2]]),
     "ended and collapsed zones each obey their own box only [live, ended, collapsed]", combos);
+  // ---- how a zone is drawn (the user 2026-12-24): live = full border, solid (dotted while inactive); ended = lighter fill, lighter SOLID border
+  const drawn = async kk => { await ev(`render(${kk}, false); new Promise(r => setTimeout(r, 120))`);
+    return ev(`(async () => { const P = CanvasRenderingContext2D.prototype, s0 = P.stroke, f0 = P.fillRect, B = {}, F = {}, name = {};
+      const norm = c => { const x = document.createElement("canvas").getContext("2d"); x.fillStyle = c; return x.fillStyle; };
+      for (const s of Object.values(T.style)) { name[norm(s.line)] = "live"; name[norm(s.line_ended)] = "ended"; name[norm(s.active)] = "live"; name[norm(s.ended)] = "ended"; }
+      P.stroke = function (...a) { const n = name[this.strokeStyle]; if (n) { const d = n + (this.getLineDash().length ? " broken" : " solid"); B[d] = (B[d] || 0) + 1; } return s0.apply(this, a); };
+      P.fillRect = function (...a) { const n = name[this.fillStyle]; if (n) F[n] = (F[n] || 0) + 1; return f0.apply(this, a); };
+      redraw(); await new Promise(r => setTimeout(r, 200)); P.stroke = s0; P.fillRect = f0;
+      const st = ZONES.filter(z => shown(z) && zoneState(z, k) && onChart(z, zoneState(z, k))).map(z => zoneState(z, k));
+      return { borders: B, fills: F, inactive: st.filter(s => !s.ended && !s.active).length, live: st.filter(s => !s.ended).length, ended: st.filter(s => s.ended).length }; })()`); };
+  const w1 = await drawn(3623), w2 = await drawn(3812);
+  check(w1.inactive === 0 && w1.live > 0 && w1.ended > 0 && w1.borders["ended solid"] % w1.ended === 0 && w1.borders["live solid"] % w1.live === 0 && !w1.borders["ended broken"] && !w1.borders["live broken"] && w1.fills.live > 0 && w1.fills.ended > 0,
+    "ended zones: a solid, lighter border and the lighter fill; live ones: the full border and fill", w1);
+  check(w2.inactive === 1 && w2.borders["live broken"] > 0 && !w2.borders["ended broken"], "a live zone switched off (H1 s1 c2 POI at 01-13 15:15) keeps its dotted border", w2);
   await set({ tEnded: false, tCollapsed: false });
   // ---- the lines' boxes, read from what the hover would find
   const dotsNow = () => ev(`dots.map(d => d.html()).map(h => ({ sub: /<b>s\\d/.test(h), mark: h.includes("confirmed here"), rev: h.includes("rev") || h.includes("Rev") }))`);
