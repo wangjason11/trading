@@ -31,18 +31,29 @@ PASS  viewer-zone-filters-parent-sub #cue=parent-only: clock k 3611, its card, 1
 PASS  viewer-zone-filters-parent-sub #cue=finish: clock k 3612, its card, 0 pinned zone(s)  -> {"k":3612,"cards":["⑤ 13:15 question · Finish it like this? ×"],"pinned":0,"leaders":0,"priceLines":0}
 PASS  no page errors  -> []
 
+== the cues of stage2-replay-vs-rerun
+PASS  stage2-replay-vs-rerun #cue=intro: clock k 459, its card, 0 pinned zone(s)  -> {"k":459,"cards":["① 17:00 note · What was measured, and how to use this case ×"],"pinned":0,"leaders":0,"priceLines":0}
+PASS  stage2-replay-vs-rerun #cue=first-structure-changes: clock k 463, its card, 1 pinned zone(s)  -> {"k":463,"cards":["② 18:00 note · The first H1 structure appears ×"],"pinned":1,"leaders":1,"priceLines":2}
+PASS  stage2-replay-vs-rerun #cue=sub-0-dated-back: clock k 1020, its card, 1 pinned zone(s)  -> {"k":1020,"cards":["③ 13:15 note · A sub appears ×"],"pinned":1,"leaders":1,"priceLines":0}
+PASS  stage2-replay-vs-rerun #cue=sub-2-ended-then-back: clock k 2611, its card, 1 pinned zone(s)  -> {"k":2611,"cards":["④ 03:00 note · The H1 structure starts a new cycle ×"],"pinned":1,"leaders":1,"priceLines":0}
+PASS  stage2-replay-vs-rerun #cue=poi-swapped: clock k 2992, its card, 1 pinned zone(s)  -> {"k":2992,"cards":["⑤ 02:15 note · A sub starts a new cycle ×"],"pinned":1,"leaders":1,"priceLines":2}
+PASS  stage2-replay-vs-rerun #cue=reversal-mark-dated-back: clock k 3591, its card, 1 pinned zone(s)  -> {"k":3591,"cards":["⑥ 08:00 note · An H1 candle closes below the BOS zone ×"],"pinned":1,"leaders":1,"priceLines":1}
+PASS  stage2-replay-vs-rerun #cue=sub-5-ended-then-back: clock k 3611, its card, 1 pinned zone(s)  -> {"k":3611,"cards":["⑦ 13:00 note · The H1 structure reverses ×"],"pinned":1,"leaders":1,"priceLines":0}
+PASS  stage2-replay-vs-rerun #cue=what-the-replay-shows: clock k 3743, its card, 0 pinned zone(s)  -> {"k":3743,"cards":["⑧ 22:00 question · What should the replay show at each moment? ×"],"pinned":0,"leaders":0,"priceLines":0}
+PASS  no page errors  -> []
+
 == answers, notes, refusals
 PASS  case (a) play stops at each note, the question, the end  -> [2992,3007,3027,3031]
 PASS  with Pause at each note OFF, the unanswered question still stops the replay  -> 3027
 PASS  typing a space in the answer box does not start the replay
-PASS  a point of the zone box not covered by a card  -> {"x":978.1746729824416,"y":303.17003367003315}
+PASS  a point of the zone box not covered by a card  -> {"x":978.1749987430596,"y":303.17003367003315}
 PASS  one line in the copy's feedback.jsonl  -> 1
 PASS  the entry: answer to drawn-back at 2025-12-31 11:00 (k 3027)  -> ["answer","drawn-back","2025-12-31 11:00",3027]
 PASS  choice + the 4 options copied  -> ["From its base candle, the part before the known moment shaded lighter"]
 PASS  the typed text, spaces included  -> "Shaded lighter please - e2e check"
 PASS  the attached zone with its as-of snapshot  -> {"zone":"M15 sub 3 c2 POI","base":"2025-12-30 10:30","as_of":{"known":"2025-12-31 11:00","active":true,"ended":false,"inner":0.58096,"outer":0.58118}}
 PASS  the question's two pinned zones snapshotted (from_cue)  -> ["M15 sub 3 c2 BOS","M15 sub 3 c2 POI"]
-PASS  server-set id + the tape source  -> ["20261224T085114Z-1",{"kind":"save","save":"artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223","m15":"engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"}]
+PASS  server-set id + the tape source  -> ["20261224T093325Z-1",{"kind":"save","save":"artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223","m15":"engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"}]
 PASS  the REAL casebook unchanged
 PASS  on reload the question card shows the saved answer
 PASS  the answered question no longer stops the replay (stops at the end)  -> 3031
@@ -71,4 +82,4 @@ PASS  at the end: the end card AND the note  -> ["16:00 End of the scenario ×",
 PASS  the note's candle marker is drawn, as ✎ (not a number)  -> [{"t":1767967200,"tf":"H1","n":0}]
 PASS  no page errors  -> []
 
-ALL 63 PASSED — screenshots in artifacts/replay/shots/
+ALL 72 PASSED — screenshots in artifacts/replay/shots/

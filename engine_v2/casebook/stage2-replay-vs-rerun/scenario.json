@@ -1,0 +1,133 @@
+{
+  "id": "stage2-replay-vs-rerun",
+  "title": "Stage 2: five places where the replay differs from a re-run of the engine on the candles up to that moment",
+  "tape": {
+    "kind": "save",
+    "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+    "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+  },
+  "start": "2025-11-21 17:00",
+  "end": "2026-01-12 23:00",
+  "view": {
+    "tf": "M15",
+    "step": "tf",
+    "speed": 16,
+    "pause_on_notes": true,
+    "zoom": 300
+  },
+  "cues": [
+    {
+      "id": "intro",
+      "kind": "note",
+      "clock": "2025-11-21 17:00",
+      "title": "What was measured, and how to use this case",
+      "text": "**What I measured.** I re-ran the engine 998 times, each time on the candles up to one H1 close only, and compared the result with what this replay shows at that same moment. 495 of the 998 moments are identical. The other 503 fall into five kinds; each note below shows one, with its numbers.\n\nSettings (already set): Chart TF **M15**, Step by **the chart TF**, Speed **16 / s**.\n\nThe notes are spread over seven weeks. **Click each line of the Script list on the right** to jump to it, instead of playing through."
+    },
+    {
+      "id": "first-structure-changes",
+      "kind": "note",
+      "clock": "2025-11-21 18:00",
+      "pin": [
+        {
+          "zone": "H1 s0 c0 BOS"
+        },
+        {
+          "price": 0.55982,
+          "label": "re-run: its CTS zone, top"
+        },
+        {
+          "price": 0.55808,
+          "label": "re-run: its CTS zone, bottom"
+        }
+      ],
+      "title": "The first H1 structure appears",
+      "text": "The replay shows H1 structure 0 from this candle, as a BUY structure (BOS zone 0.55808–0.5591).\n\nEvery re-run up to **11-26 02:00** has a different structure 0: SELLING, started on 11-19, with a BOS zone at 0.56586–0.56595, a CTS zone at 0.55808–0.55982 (the dashed lines) and a sub of its own. From the 03:00 close on, the re-runs have the buy structure, dated back to here.\n\nWhy: the engine picks where a run's first structure starts from the highest high and lowest low of the whole window. Until then the window's high (0.56892, 11-17) came before its low (0.55808, 11-20), which gives a sell structure; the 11-26 02:00 candle makes a new high (0.5692) after the low, which gives a buy structure. Here it happens only at the start of the window (112 of the 998 moments)."
+    },
+    {
+      "id": "sub-0-dated-back",
+      "kind": "note",
+      "on": {
+        "zone": "M15 sub 0 c1 BOS",
+        "change": "known"
+      },
+      "pin": {
+        "zone": "M15 sub 0 c1 BOS"
+      },
+      "title": "A sub appears",
+      "text": "The replay shows sub 0 (buying) as live from this candle until 12-15 03:15: 14 zones over five cycles.\n\nNone of the 230 re-runs from here up to 12-15 03:00 has sub 0. It is the first_confluence sub of H1 structure 0's first cycle, and the engine can only look for that sub once the cycle's CTS is confirmed, which happens on the 12-15 03:00 H1 candle. It then dates the sub back to here.\n\nSo sub 0's whole life, two weeks, was over 45 minutes before the engine could have built it."
+    },
+    {
+      "id": "sub-2-ended-then-back",
+      "kind": "note",
+      "clock": "2025-12-24 03:00",
+      "pin": {
+        "zone": "M15 sub 2 c1 BOS"
+      },
+      "title": "The H1 structure starts a new cycle",
+      "text": "The H1 structure starts its cycle 1 on this candle. In every re-run from here until **12-26 10:00**, sub 2 ENDS here (its parent cycle ended), and its two live zones end with it: BOS 0.58156–0.58248 and POI 0.58289–0.58312.\n\nThe replay shows sub 2 carrying on without a break, and adds a CTS confirmation at 03:15 with a CTS zone (0.58488–0.58534) that no re-run has in that time: 124 M15 candles (the market was closed over Christmas).\n\nSame cause as sub 0: the engine re-attaches sub 2 to the new H1 cycle only when that cycle's CTS is confirmed (the 12-26 09:00 candle), dated back to here."
+    },
+    {
+      "id": "poi-swapped",
+      "kind": "note",
+      "clock": "2025-12-31 02:15",
+      "pin": [
+        {
+          "zone": "M15 sub 3 c2 BOS"
+        },
+        {
+          "price": 0.58318,
+          "label": "re-run: POI top"
+        },
+        {
+          "price": 0.58279,
+          "label": "re-run: POI bottom"
+        }
+      ],
+      "title": "A sub starts a new cycle",
+      "text": "Sub 3 starts cycle 2 here. Every re-run from 03:00 until **10:00** has a live POI at **0.58279–0.58318**, known from this candle (the two dashed lines; its candle is 12-29 04:00).\n\nBy 11:00 the cycle's CTS has moved far enough that the engine picks a different candle instead, 0.58096–0.58118, and the finished run keeps only that one.\n\nThe replay shows no POI for this cycle for those 8¾ hours, then the second one from 11:00.\n\nThe same candle was also this sub's first POI for cycle 1, for three hours on 12-29 (09:30 to 12:30). These are the only two swaps the hourly re-runs show."
+    },
+    {
+      "id": "reversal-mark-dated-back",
+      "kind": "note",
+      "clock": "2026-01-09 08:00",
+      "pin": [
+        {
+          "zone": "H1 s0 c1 BOS"
+        },
+        {
+          "price": 0.57305,
+          "label": "re-run: BOS zone bottom now"
+        }
+      ],
+      "title": "An H1 candle closes below the BOS zone",
+      "text": "The replay puts a **Rev cand** mark on this H1 candle (07:00). The engine only knows that a reversal pattern started here when the pattern completes, at 13:00, five hours later. It then dates the mark back.\n\nUntil then every re-run shows the opposite reading: no mark, and the H1 BOS zone's bottom following each new low: 0.57305 now (the dashed line), 0.57272 at 09:00, 0.57264 at 11:00, 0.57263 at 12:00. The replay holds it at 0.5736.\n\nAt 13:00 the reversal is confirmed and the two agree again.\n\nThe same thing shows on three sub marks (each inside one hour). And at three candles where a breakout pattern was still forming, the re-run has widened a CTS zone that the replay leaves alone."
+    },
+    {
+      "id": "sub-5-ended-then-back",
+      "kind": "note",
+      "clock": "2026-01-09 13:00",
+      "pin": {
+        "zone": "M15 sub 5 c0 BOS"
+      },
+      "title": "The H1 structure reverses",
+      "text": "H1 structure 1 (selling) appears. In every re-run from here until **01-12 22:00**, sub 5 ENDS here with its two live zones: BOS 0.58055–0.58105 and POI 0.57885–0.5792. The replay shows it carrying on.\n\nSame cause as subs 0 and 2: sub 5 becomes the new structure's first_confluence sub only when that structure's CTS is confirmed (the 01-12 21:00 candle), dated back to here. In between: 132 M15 candles."
+    },
+    {
+      "id": "what-the-replay-shows",
+      "kind": "question",
+      "clock": "2026-01-12 22:00",
+      "title": "What should the replay show at each moment?",
+      "text": "Sub 5 comes back in the re-runs here, and replay and re-run agree again.\n\nThe replay plays the finished run's record. The notes showed two kinds of gap:\n\n**Dated back:** the buy structure 0, sub 0, the Rev cand mark, subs 2 and 5 carrying on.\n\n**Shown for a while, then taken back:** the sell structure 0, the first POI, the BOS zone's moving bottom, subs 2 and 5 ended.\n\n(The fifth kind is small and not shown: a sub zone's hover names both lens charts before the sub is on the second one, and once a POI's hover shows a later fib band.)\n\nWhat should the replay, and later the backtest, show at a moment?",
+      "options": [
+        "Exactly what a re-run on the candles up to that moment gives, including what is later taken back",
+        "The finished record, each item hidden until it could be known; what was later taken back is never shown",
+        "Leave it as it is, with these gaps written down",
+        "Something else (say what in the box)"
+      ],
+      "recommend": {
+        "option": "Exactly what a re-run on the candles up to that moment gives, including what is later taken back",
+        "why": "a decision can only use what the engine had then: an order would have gone on the first POI, and sub 5's zones were ended for those 132 candles; the second option hides both facts"
+      }
+    }
+  ]
+}

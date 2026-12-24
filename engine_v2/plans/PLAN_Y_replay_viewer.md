@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; NEXT: stage 2 ⇧ (§10).
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one at a time (the first is that case's question), then the plan.
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -1076,3 +1076,38 @@ from the tape there):
 **Then built** (§3 stage 2): the tape exported from the run itself (`tape.kind` = `"run"`), the stable zone IDs, the check
 on sampled cuts. **A look-ahead that is found** is shown to the user in the viewer with its numbers before anything is
 fixed; a fix in the engine = `/compare` against S_X1.
+
+### 10.1 Step 1 — measured (2026-12-24): the replay against re-runs on cut data
+
+**The instrument:** `plan_y_inputs/cut_rerun.py` (+ `cut_rerun.txt`, its full output). A CUT at H1 candle T = the world at
+that hour's close: H1 candles 0..T, M15 candles up to the hour's last one (clock step k), the same history before the frame.
+`run_pipeline` runs on it in memory (the M15 fetch served from a cache; nothing written to `artifacts/`), its output goes
+through `export_tape.build_tape`, and the result is compared with the PLAYED tape (S_X1) as of step k: every zone (bounds,
+active stretches, end, hover), event mark and market-structure line the page can show at k. Subs are matched by
+(direction, first candle), never by `sub_id`. Self-check: the uncut run through the same writer IS the played tape (157
+elements, 11 lines). One cut = one process; 998 cuts (every H1 candle 60..1057) ≈ 10 minutes at 16 at a time, cached.
+
+**Result:** 495 of the 998 moments are identical; 503 differ, in five kinds:
+
+| Kind | What the replay shows vs the re-run | Where (H1 cuts) | The code that does it |
+|---|---|---|---|
+| 1. The window's first structure | The replay: H1 structure 0 = BUY from H1 115 (step 463). The re-runs up to H1 171: a SELL structure 0 from 11-19 (BOS zone 0.56586–0.56595, a confirmed CTS, a sub of its own); from H1 172 the buy one, dated back | 60–171 (112) | `structure_engine` Scenario 1: `identify_start_scenario_1(df, input_idx=df.index.max())` — the furthest-back of the frame's highest high / lowest low; the frame's high was before its low until H1 172 made a new high |
+| 2. A first_confluence sub dated back | sub 0: live on the replay from step 1020 to 1940, in no re-run before H1 485 (its whole life is over 3 M15 candles before the engine can build it). sub 2 / sub 5: the re-runs END them at the parent cycle's end (2611 / 3611, `parent_end`) and bring them back at H1 683 / 935; the replay shows them unbroken (+ sub 2's CTS_CONFIRMED and CTS zone at 2612) | 255–484 (230), 652–682 (31), 902–934 (33) | `first_confluence_trigger.detect_first_confluence_triggers`: the trigger is at the parent BOS_CONFIRMED moment and `pending` until that cycle's CTS_CONFIRMED (H1 485 / 683 / 935); the record then starts at the dated-back moment |
+| 3. A POI picked, later replaced | sub 3 c1: the re-runs have a POI 0.58279–0.58318 (IC 12-29 04:00) from step 2829, replaced at 2841 by 0.58182–0.58233. sub 3 c2: the same candle again from 2992, replaced at 3027 by 0.58096–0.58118. The finished run keeps only the last pick, so the replay shows no POI in between | 707–709 (3), 748–755 (8) | the pick is re-made while the cycle's CTS (its fib) still moves; the exports hold the final pick |
+| 4. A pattern still forming | H1 897–901: the replay has the Rev cand mark at 897 (its pattern completes at 902) and holds the H1 BOS zone's bottom at 0.5736; the re-runs have no mark and move the bottom 0.57305 → 0.57272 → 0.57264 → 0.57263. The same on three sub marks (cuts 616, 706, 1049). Three cuts where a breakout pattern was forming: the re-run widened a CTS zone the replay leaves alone (651, 747, 1038) | 897–901 (5) + 6 single cuts | `market_structure._schedule_reversal_from_anchor` stamps REVERSAL_CANDIDATE at the pattern's FIRST candle (`detect_best_for_anchor` reads its later candles); at a data edge the pattern is not found, so the anchor counts as failed and the threshold moves |
+| 5. Hovers | a sub zone's hover names both lens charts before the sub has a record on the second; once a POI's fib band (`ic_band`: tape 80-100, re-run 61.8-80, cuts 1044–1045) | 81 + 2 | `export_tape` hover fields = the finished run's values |
+
+**§10's suspects:** (1) the pick: no POI is on the replay before a re-run has it — H1 s1 c2 (IC 859) is the pick in every
+cut from 902; found instead: kind 3, the earlier pick that is lost. (2) `ip_rank`: no difference at any cut; `ic_band`:
+kind 5. (3) bounds and first known steps: only inside kinds 1 and 4. (4) the structures' known steps: kinds 1 and 2.
+(5) MS back-fills: kind 4.
+
+**What this instrument cannot see:** (a) anything shorter than an hour (an M15-level cut is not built); (b) a decision
+taken with later candles where the cut run assumes the same outcome — a close-break whose reversal pattern never confirms
+is stamped at the close-break candle in both, though live it is certain only when the watch window closes; (c) each cut
+run is itself a batch run: inside it the sweep still processes a dated-back trigger at its dated-back moment.
+
+**Shown to the user before anything is fixed** (the rule above): the case `casebook/stage2-replay-vs-rerun` — one note
+per kind 1–4 with its numbers, and the first design point as its question: what the replay (and later the backtest)
+shows at a moment — the re-run's reading, the finished record with late stamps, or today's. Nothing is changed in the
+engine or the tape yet.
