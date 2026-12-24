@@ -919,11 +919,11 @@ last the close of the current candle, left out while the newest vertex sits on t
   non-ended zones should also have slightly darker fills (borders are fine)"): a lighter fill on its active
   candles, a SOLID border at 0.35. **A live zone:** a stronger fill, border 0.9 unchanged. The values, after the user saw
   them (2026-12-24: "let's also try slightly darker from 0.5 to 0.6. Also the ended zones shading should also be a bit
-  darker since some of the yellows and oranges are barely visible to see"): tried live KL 0.6, POI 1.0, ended
-  KL 0.2, POI 0.4; then, the user the same day: KL back to 0.5 / 0.15,
-  a live POI 0.75, and last "let's leave as 1.0 and try to use a darker yellow & orange". **As built: live KL 0.5, POI 1.0 in
-  a darker yellow (212, 200, 0) / orange (250, 160, 0); ended KL 0.15, POI 0.4 in the charts' colours** (a deeper pair, 195,
-  180, 0 / 240, 140, 0, was rendered too: the yellow turned brown). A parent's fills × 0.75, as before. A live but
+  darker since some of the yellows and oranges are barely visible to see"): **live KL 0.5, POI 1.0; ended KL 0.15, POI 0.3, in
+  the charts' colours, the same live and ended** (the user, the same day, their last word: "let's keep the original yellow
+  and orange, same yellow / orange for live & ended.. For ended yellow / orange, let's change strength to 0.3. Keep live
+  yellow / orange strength at 1.0"). Tried on the way and dropped: KL 0.6 / 0.2, POI 0.75 live, 0.4 ended, a darker
+  yellow / orange. A parent's fills × 0.75, as before. A live but
   inactive zone keeps its dotted outline.
 - **Borders** by role (the user 2026-12-24, 1c-7): every parent zone 4 px (5 until the user played it), every sub zone 1 px, all four sides alike
   (today 2 / 1 with a heavier inner edge). Colour by side, a POI's = the KL zones' (sell red, buy green), set in
