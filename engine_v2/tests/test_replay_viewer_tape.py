@@ -1,0 +1,182 @@
+"""PLAN_Y stage 1c — the replay tape: the market-structure lines, the zones' known steps, collapsed zones, and the page's
+boxes / speeds against the scenario defaults (PLAN_Y §9.2–§9.7).
+
+The drawing itself is checked in headless Chrome by `plans/plan_y_inputs/e2e_ms_lines_check.mjs`; these pin the Python side.
+"""
+from __future__ import annotations
+
+import importlib.util
+import re
+from pathlib import Path
+from types import SimpleNamespace
+
+import pandas as pd
+import pytest
+
+from engine_v2.replay_viewer import scenario as sc
+from engine_v2.replay_viewer import serve
+from engine_v2.replay_viewer.export_tape import Clock, build_tape, mark_collapsed_pois, ms_line
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture(scope="module")
+def tape():
+    d = serve.DEFAULT_REPLAY_TAPE
+    return build_tape(Path(d["save"]), Path(d["m15"]), None)
+
+
+def _zones(tape):
+    return [e for e in tape["elements"] if e["type"] == "zone"]
+
+
+# ------------------------------------------------------------------ the lines on the reference save, against a second computation
+def _path(s, kk, view, tape):
+    """The page's `msPath` + `segFull` in Python: the corners as of clock step kk."""
+    if s["known_k"] > kk:
+        return None
+    ended = s["end_k"] is not None and s["end_k"] <= kk
+    K, v = s["end_k"] if ended else kk, []
+    at = lambda a, kind, c, lock: v.append([kind, c, a[1] if view == "H1" else a[2], a[3], lock])
+    for i, c in enumerate(s["cycles"]):
+        if c["bos"][0] > K:
+            break
+        at(c["bos"], "BOS", c["c"], True)
+        lock = c["conf"] is not None and c["conf"][0] <= K
+        at(c["conf"] if lock else [a for a in c["cts"] if a[0] <= K][-1], "CTS", c["c"], lock)
+        nxt = s["cycles"][i + 1] if i + 1 < len(s["cycles"]) else None
+        if lock and not (nxt and nxt["bos"][0] <= K):
+            at([a for a in c["cand"] if a[0] <= K][-1], "pb", c["c"], False)
+    now = tape["h1"][tape["hour_of"][kk]][0] if view == "H1" else tape["m15"][kk][0]
+    if not ended and v[-1][2] != now:
+        v.append(["now", None, now, tape["m15"][kk][4], False])
+    return dict(ended=ended, v=v, full=[a[0] == "BOS" or (a[4] and b[4]) for a, b in zip(v, v[1:])])
+
+
+def test_the_lines_equal_a_brute_force_computation_as_of_each_step(tape, monkeypatch):
+    monkeypatch.chdir(ROOT)
+    spec = importlib.util.spec_from_file_location("ms_lines_expected", "engine_v2/plans/plan_y_inputs/ms_lines_expected.py")
+    exp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(exp)
+    lines = {s["owner"]: s for s in tape["ms"]}
+    assert set(lines) == {s[0] for s in exp.structures} and len(lines) == 11
+    n = 0
+    for owner, layer, evs, known, end in exp.structures:
+        s = lines[owner]
+        steps = {a[0] + d for c in s["cycles"] for a in [c["bos"], *c["cts"], *([c["conf"]] if c["conf"] else [])] for d in (-1, 0)}
+        steps |= {known - 1, known, len(tape["m15"]) - 1} | ({end - 1, end} if end is not None else set())
+        for k in sorted(x for x in steps if 0 <= x < len(tape["m15"])):
+            for view in ("M15", "H1"):
+                want, got = exp.line(owner, layer, evs, known, end, k, view), _path(s, k, view, tape)
+                assert (want is None) == (got is None), (owner, k, view)
+                if want:
+                    assert {f: want[f] for f in got} == got, (owner, k, view)
+                    n += 1
+    assert n > 500
+
+
+def test_a_line_carries_its_role_never_its_timeframe_as_its_size(tape):
+    assert {(s["layer"], s["role"]) for s in tape["ms"]} == {("H1", "parent"), ("M15", "sub")}
+    v = tape["view_style"]                                         # the user's values (PLAN_Y §8.2)
+    assert v == dict(parent=dict(line=5, dot=5, border=5), sub=dict(line=2, dot=2, border=1), light=0.3, up="0,105,92", down="183,28,28")
+    st = tape["style"]                                             # one border colour per SIDE, a POI's too
+    assert st["poi.buy"]["line"] == st["kl.buy"]["line"] != st["kl.sell"]["line"] == st["poi.sell"]["line"]
+
+
+# ------------------------------------------------------------------ one structure's points, on small frames
+def _clock(m15_h, m15_l, start="2026-01-05 00:00"):
+    t = pd.date_range(start, periods=len(m15_h), freq="15min", tz="UTC")
+    m = pd.DataFrame(dict(time=t, o=1.0, h=m15_h, l=m15_l, c=1.0))
+    g = m.groupby(m["time"].dt.floor("h"))
+    h1 = g.agg(o=("o", "first"), h=("h", "max"), l=("l", "min"), c=("c", "last")).reset_index()
+    return Clock(h1, m)
+
+
+def _ev(type_, idx, price, cycle=0, **meta):
+    return SimpleNamespace(type=type_, idx=idx, price=price, meta=dict(dict(struct_direction=1, cycle_id=cycle, confirmed_at=idx), **meta))
+
+
+def _sub(evs, lows, highs=None, end_k=None):
+    return ms_line(evs, "M15", "M15 sub 9", _clock(highs or [2.0] * len(lows), lows), 0, end_k)["cycles"]
+
+
+OPEN = [_ev("BOS_CONFIRMED", 2, 0.5, bos_anchor_idx=0, source="x"), _ev("CTS_ESTABLISHED", 2, 2.0, cts_anchor_idx=2, via="p")]
+CONF = _ev("CTS_CONFIRMED", 5, 2.0, cts_anchor_idx=3, via="p", confirmation_method="pullback")
+
+
+def _cand(cycles):
+    return [(a[0], a[3]) for a in cycles[0]["cand"]]
+
+
+def test_the_next_bos_candidate_is_the_furthest_pullback_since_the_confirmation():
+    #        0    1    2    3    4    5    6    7    8    9    10   11
+    lows = [0.5, 1.0, 1.0, 1.0, 0.6, 0.9, 0.95, 0.8, 0.8, 0.85, 0.7, 0.9]
+    # from the confirming candle itself (5), not the deeper low before it (4); a tie (8) keeps the first; never steps back
+    assert _cand(_sub(OPEN + [CONF], lows)) == [(5, 0.9), (7, 0.8), (10, 0.7)]
+    # up to the next BOS's moment, that candle not included
+    nxt = [_ev("BOS_CONFIRMED", 10, 0.8, 1, bos_anchor_idx=7, source="x"), _ev("CTS_ESTABLISHED", 10, 2.1, 1, cts_anchor_idx=10, via="p")]
+    assert _cand(_sub(OPEN + [CONF] + nxt, lows)) == [(5, 0.9), (7, 0.8)]
+    # up to the structure's end
+    assert _cand(_sub(OPEN + [CONF], lows, end_k=9)) == [(5, 0.9), (7, 0.8)]
+
+
+def test_a_cts_never_confirmed_has_no_candidate():
+    c = _sub(OPEN + [_ev("CTS_UPDATED", 4, 2.2, cts_anchor_idx=4, via="replay_raw")], [1.0] * 8)[0]
+    assert c["conf"] is None and c["cand"] == [] and [(a[0], a[3], a[4]) for a in c["cts"]] == [(2, 2.0, "established: p"), (4, 2.2, "updated")]
+
+
+def test_a_down_structure_mirrors():
+    down = [_ev(e.type, e.idx, e.price, **dict(e.meta, struct_direction=-1)) for e in
+            [SimpleNamespace(type=x.type, idx=x.idx, price=x.price, meta={k: v for k, v in x.meta.items() if k != "cycle_id"}) for x in OPEN + [CONF]]]
+    highs = [1.0, 1.0, 1.0, 1.0, 1.9, 1.2, 1.3, 1.3, 1.1, 1.5]
+    assert _cand(_sub(down, [0.5] * 10, highs)) == [(5, 1.2), (6, 1.3), (9, 1.5)]
+
+
+def test_an_h1_anchor_sits_on_the_hours_extreme_candle_the_last_on_a_tie_and_is_known_at_the_hours_close():
+    highs = [1.0, 1.4, 1.4, 1.1] + [2.0, 1.9, 2.0, 1.8] + [1.5] * 4
+    lows = [0.6, 0.5, 0.7, 0.5] + [0.9] * 4 + [0.8, 0.7, 0.75, 0.9]
+    evs = [_ev("BOS_CONFIRMED", 1, 0.5, bos_anchor_idx=0, source="x"), _ev("CTS_ESTABLISHED", 1, 2.0, cts_anchor_idx=1, via="p"),
+           _ev("CTS_CONFIRMED", 2, 2.0, cts_anchor_idx=1, via="p", confirmation_method="pullback")]
+    clock = _clock(highs, lows)
+    c = ms_line(evs, "H1", "H1 s0", clock, 0, None)["cycles"][0]
+    at = lambda a: (a[0], (a[1] - clock.h1_time(0)) // 3600, (a[2] - clock.m15_time(0)) // 900)      # known step, H1 bar, M15 bar
+    assert at(c["bos"]) == (7, 0, 3)            # the low 0.5 twice (1, 3) -> the last
+    assert at(c["conf"]) == (11, 1, 6)          # the high 2.0 twice (4, 6) -> the last; known when hour 2 closes
+    assert at(c["cand"][0]) == (11, 2, 9)       # hour 2's low
+
+
+# ------------------------------------------------------------------ the zones: known from the first activation, collapsed ones kept
+def test_a_zone_is_known_from_the_first_step_it_is_active(tape):
+    for z in _zones(tape):
+        assert z["steps"][0][0] == z["known_k"], z["label"]
+        if not z["collapsed"]:
+            assert z["active"][0][0] == z["known_k"], z["label"]
+        assert "confirmed_idx" not in z["hover"], z["label"]        # a POI's is its LAST activation: a look-ahead
+    known = {z["label"]: z["known_k"] for z in _zones(tape) if z["kind"] == "POI"}
+    # the four POIs that switched off and on again: known at their FIRST activation (PLAN_Y §8.3)
+    assert {o: known[f"{o} POI"] for o in ("H1 s1 c2", "M15 sub 0 c4", "M15 sub 1 c2", "M15 sub 4 c0")} == {
+        "H1 s1 c2": 3611, "M15 sub 0 c4": 1793, "M15 sub 1 c2": 1940, "M15 sub 4 c0": 3283}
+
+
+def test_collapsed_zones_are_on_the_tape_flagged(tape):
+    gone = [z for z in _zones(tape) if z["collapsed"]]
+    assert len(gone) == 12 and all(z["active"] == [] and z["known_k"] == z["end_k"] for z in gone)
+    assert all(z["active"] for z in _zones(tape) if not z["collapsed"])
+    assert [s.split(" (")[0] for s in tape["meta"]["skipped"]] == ["M15 sub 0 c0 POI", "M15 sub 1 c1 POI"]      # never active at all
+
+
+def test_a_poi_is_collapsed_with_its_cycles_bos_zone_only():
+    z = lambda owner, kind, collapsed=False: dict(owner=owner, kind=kind, collapsed=collapsed)
+    zones = [z("a c0", "BOS", True), z("a c0", "POI"), z("a c1", "BOS"), z("a c1", "CTS", True), z("a c1", "POI"), z("b c0", "POI")]
+    mark_collapsed_pois(zones)
+    assert [x["collapsed"] for x in zones] == [True, True, False, True, False, False]
+
+
+# ------------------------------------------------------------------ the page against the scenario's defaults
+def test_the_pages_boxes_and_speeds_are_the_scenarios():
+    html = (ROOT / "engine_v2/replay_viewer/viewer_template.html").read_text(encoding="utf-8")
+    box = dict(re.findall(r"(\w+): \"(t\w+)\"", re.search(r"const LAYER_BOX = \{(.*?)\};", html, re.S).group(1)))
+    checked = {i: bool(c) for i, c in re.findall(r'<input type="checkbox" id="(\w+)"( checked)?>', html)}
+    assert {layer: checked[i] for layer, i in box.items()} == sc.VIEW_DEFAULTS["layers"]
+    speeds = re.search(r'<select id="speed".*?</select>', html, re.S).group(0)
+    assert tuple(float(x) for x in re.findall(r"<option[^>]*>([\d.]+)</option>", speeds)) == sc.SPEEDS

@@ -1,4 +1,4 @@
-"""PLAN_Y stage 1 — the replay viewer PROTOTYPE: build the as-of tape from a SAVE and write a self-contained replay
+"""PLAN_Y — the replay viewer: build the as-of tape from a SAVE and write a self-contained replay
 HTML (the vendored Lightweight Charts library + the viewer page + the tape, inlined so it opens from disk).
 
 The tape (PLAN_Y §2, §4): the clock = the M15 frame (step k = "M15 candle k has CLOSED"); every element carries the
@@ -6,12 +6,16 @@ clock step it became known (`known_k`) and its later state changes (bound steps,
 Recorded moments taken as given here (stage 2 verifies them against cut-off re-runs):
   * KL zone: known at `meta["confirmed_idx"]`; bounds per `bounds_steps` (an expansion is known at its `expanded_idx`,
     never before the confirmation); ends at `end_idx`; an empty `activation_history` (confirmed and ended on one
-    candle) -> not drawn;
-  * POI: known at `confirmed_idx` (None -> never confirmed -> not drawn); `activation_history` = active / inactive;
+    candle) -> `collapsed` (behind the page's "collapsed zones" box), and so is a POI of its cycle;
+  * POI: known at its FIRST activation in `activation_history` (none -> never known -> not on the tape), which also
+    gives its active / inactive stretches. Never `meta["confirmed_idx"]`: that is the LAST activation (PLAN_Y §8.3);
   * event (CTS_ESTABLISHED / CTS_CONFIRMED / BOS_CONFIRMED / REVERSAL_CANDIDATE): happened at its `ev.idx` (= the
     moment), KNOWN no earlier than its structure exists — an H1 structure from its first KL zone's confirmation (a
     post-reversal structure's earlier history is built at the reversal), a sub from its lifecycle start (`start_idx`;
-    its history from `starting_idx` is built when the sub starts). Such an event is drawn at its own candle once known.
+    its history from `starting_idx` is built when the sub starts);
+  * the market-structure lines (`tape["ms"]`, PLAN_Y §9.2): per structure and cycle the BOS, every CTS anchor
+    (established, then each update), the confirmed CTS and every candidate for the next BOS, each with the step it is
+    known from — the page draws them as of the clock.
 An H1 index i is known at the close of its hour's last M15 candle; a sub's indices are M15 frame indices.
 
 Usage (repo root):
@@ -25,17 +29,26 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 
 from engine_v2.charting.style_registry import STYLE
+from engine_v2.multitf.data_bridge import map_candle_to_lower_tf
+from engine_v2.structure import event_fields as ef
 
 HERE = Path(__file__).resolve().parent
 RAW = "NZD_USD_H1_2025-11-15_2026-01-20"
 PRE = RAW + "_sd-1_eps0p0001_rk2-5"
 EVENT_TYPES = {"CTS_ESTABLISHED": "CTS est", "CTS_CONFIRMED": "CTS conf", "BOS_CONFIRMED": "BOS",
                "REVERSAL_CANDIDATE": "Rev cand"}
+# The viewer's own drawing values (the user, 2026-12-24 — PLAN_Y §8.2 1c-7), by ROLE, never by timeframe: `parent` = a
+# structure with a lower timeframe under it. Line width, dot radius and zone border in px; `light` = the opacity of a
+# segment touching an anchor that is not locked; `up` / `down` = the line colours (darker than the candles').
+ROLES = {"H1": "parent", "M15": "sub"}
+VIEW_STYLE = dict(parent=dict(line=5, dot=5, border=5), sub=dict(line=2, dot=2, border=1), light=0.3,
+                  up="0,105,92", down="183,28,28")
 
 
 def _epoch(ts) -> int:
@@ -86,13 +99,13 @@ def _stretches(hist, to_k, known_k, end_k):
     return [s for s in out if s[1] is None or s[1] > s[0]]
 
 
-def _zone(layer, owner, kind, side, known_k, end_k, end_reason, left_time, steps, active, hover):
+def _zone(layer, owner, kind, side, known_k, end_k, end_reason, left_time, steps, active, hover, collapsed=False):
     return dict(type="zone", layer=layer, owner=owner, kind=kind, side=side, known_k=known_k, end_k=end_k,
                 end_reason=end_reason, left_time=left_time, steps=steps, active=active, hover=hover,
-                label=f"{owner} {kind}")
+                collapsed=collapsed, label=f"{owner} {kind}")
 
 
-def kl_zones(df: pd.DataFrame, layer: str, clock: Clock, seen: dict, skipped: list):
+def kl_zones(df: pd.DataFrame, layer: str, clock: Clock, seen: dict):
     to_k = clock.h1_to_k if layer == "H1" else clock.m15_k
     to_t = clock.h1_time if layer == "H1" else clock.m15_time
     out = []
@@ -104,12 +117,10 @@ def kl_zones(df: pd.DataFrame, layer: str, clock: Clock, seen: dict, skipped: li
         if key in seen:
             seen[key]["hover"]["lenses"] += f" + {m.get('structure_path_id', '').split('.')[-1]}"
             continue
-        if not m.get("activation_history"):
-            skipped.append(f"{owner} {r.source_kind} (confirmed and ended on one candle: never active)")
-            seen[key] = dict(hover=dict(lenses=""))  # the other lens's copy is the same zone
-            continue
         known = to_k(m["confirmed_idx"])
         end = to_k(m.get("end_idx"))
+        collapsed = not m["activation_history"]
+        assert not collapsed or known == end, f"{owner} {r.source_kind}: never active but not confirmed and ended at once"
         steps = []
         for s in m["bounds_steps"]:
             src_idx = s.get("expanded_idx", s.get("base_idx"))
@@ -118,7 +129,7 @@ def kl_zones(df: pd.DataFrame, layer: str, clock: Clock, seen: dict, skipped: li
         hover = dict(lenses=m.get("structure_path_id", "H1.main").split(".")[-1], base_pattern=m.get("base_pattern"),
                      started_by=m.get("started_by"), struct_dir="buy" if m.get("struct_direction") == 1 else "sell")
         z = _zone(layer, owner, r.source_kind, r.side, known, end, m.get("end_reason"), to_t(m["bounds_steps"][0]["base_idx"]),
-                  steps, _stretches(m["activation_history"], to_k, known, end), hover)
+                  steps, _stretches(m["activation_history"], to_k, known, end), hover, collapsed)
         seen[key] = z
         out.append(z)
     return out
@@ -136,17 +147,18 @@ def poi_zones(df: pd.DataFrame, layer: str, clock: Clock, seen: dict, skipped: l
         if key in seen:
             seen[key]["hover"]["lenses"] += f" + {m.get('structure_path_id', '').split('.')[-1]}"
             continue
-        if m.get("confirmed_idx") is None:
+        first_active = min((a["idx"] for a in m["activation_history"] if a["active"]), default=None)
+        if first_active is None:
             skipped.append(f"{owner} POI (IC {int(r.ic_idx)}: never confirmed)")
             seen[key] = dict(hover=dict(lenses=""))  # the other lens's copy is the same zone
             continue
-        known = to_k(m["confirmed_idx"])
+        known = to_k(first_active)
         end = to_k(m.get("end_idx"))
         hover = dict(lenses=m.get("structure_path_id", "H1.main").split(".")[-1], ip_rank=m.get("ip_rank"),
                      ic_band=m.get("ic_zone_band"), struct_dir="buy" if m.get("struct_direction") == 1 else "sell")
         z = _zone(layer, owner, "POI", r.side, known, end, m.get("end_reason"), to_t(r.ic_idx),
                   [[known, to_t(r.ic_idx), float(r.top), float(r.bottom), "INIT"]],
-                  _stretches(m.get("activation_history", []), to_k, known, end), hover)
+                  _stretches(m["activation_history"], to_k, known, end), hover)
         seen[key] = z
         out.append(z)
     return out
@@ -175,6 +187,93 @@ def events(df: pd.DataFrame, layer: str, clock: Clock, seen: set, exists: dict):
     return out
 
 
+def mark_collapsed_pois(zones: list):
+    """A POI of a collapsed cycle is collapsed too — the charts' rule (`_zone_render.collapsed_cycles`: the cycle whose
+    BOS KL zone is collapsed), keyed by the owner (structure + cycle)."""
+    gone = {z["owner"] for z in zones if z["kind"] == "BOS" and z["collapsed"]}
+    for z in zones:
+        if z["kind"] == "POI" and z["owner"] in gone:
+            z["collapsed"] = True
+
+
+def _structure_events(csv: Path) -> list:
+    return [SimpleNamespace(idx=int(r.idx), type=r.type, price=float(r.price), meta=_meta(r.meta))
+            for r in pd.read_csv(csv).itertuples()]
+
+
+def ms_line(evs: list, layer: str, owner: str, clock: Clock, known_k: int, end_k: int | None) -> dict:
+    """One structure's market-structure line (PLAN_Y §9.2): every point `[k, t_h1, t_m15, price, how]` = the clock step it
+    is known from, its anchor candle's open time on the H1 / the M15 view, its price, how it came (the hover). An event's
+    step is its MOMENT, its place its ANCHOR (`event_fields`). Per cycle:
+      bos   the confirmed BOS (= the cycle's CTS_ESTABLISHED moment)
+      cts   the CTS_ESTABLISHED, then every CTS_UPDATED
+      conf  the CTS_CONFIRMED (None = never confirmed)
+      cand  the candidates for the next BOS: each new furthest pullback extreme from the confirmation's candle on (a tie
+            keeps the first), up to the next BOS_CONFIRMED (exclusive) or the structure's end (the user: PLAN_Y §8.2 (a))
+    """
+    frame = clock.h1 if layer == "H1" else clock.m15
+    to_k = clock.h1_to_k if layer == "H1" else clock.m15_k
+    sd = evs[0].meta["struct_direction"]
+
+    def point(k, i, high, price, how=None):
+        if layer == "M15":
+            return [k, clock.h1_time(np.searchsorted(clock.h1_ns, clock.m15_ns[i], side="right") - 1), clock.m15_time(i),
+                    float(price), how]
+        last = clock.h1_to_k(i)      # the hour's M15 candles: the canonical price-extreme mapper picks one of them
+        j = map_candle_to_lower_tf(clock.h1["time"].iloc[i], 1 if high else -1, clock.m15.iloc[max(last - 3, 0):last + 1])
+        return [k, clock.h1_time(i), clock.m15_time(j), float(price), how]
+
+    cycles = {}
+    corners = ("BOS_CONFIRMED", "CTS_ESTABLISHED", "CTS_UPDATED", "CTS_CONFIRMED")
+    for e in sorted((e for e in evs if e.type in corners), key=ef.event_moment):
+        c = cycles.setdefault(e.meta["cycle_id"], dict(c=e.meta["cycle_id"], bos=None, cts=[], conf=None, cand=[]))
+        moment, via = ef.event_moment(e), e.meta.get("via")
+        if e.type == "BOS_CONFIRMED":
+            c["bos"], c["bos_moment"] = point(to_k(moment), ef.bos_anchor_idx(e), sd == -1, e.price, e.meta.get("source")), moment
+        elif e.type == "CTS_CONFIRMED":
+            how = "sd_zone_proximity" if via == "sd_zone_proximity" else f"{e.meta.get('confirmation_method')}: {via}"
+            c["conf"], c["conf_moment"] = point(to_k(moment), ef.cts_anchor_idx(e), sd == 1, e.price, how), moment
+        else:
+            how = f"established: {via}" if e.type == "CTS_ESTABLISHED" else "updated" if via == "replay_raw" else f"updated: {via}"
+            c["cts"].append(point(to_k(moment), ef.cts_anchor_idx(e), sd == 1, e.price, how))
+    out = [cycles[c] for c in sorted(cycles)]
+    prices = frame["l" if sd == 1 else "h"].to_numpy()
+    for c, nxt in zip(out, out[1:] + [None]):
+        assert c["bos"] and c["cts"] and c["bos"][0] == c["cts"][0][0], f"{owner} c{c['c']}: no BOS + CTS at one moment"
+        moment = c.pop("conf_moment", None)
+        if moment is None:
+            continue
+        best = None
+        for i in range(moment, nxt["bos_moment"] if nxt else len(frame)):
+            if end_k is not None and to_k(i) > end_k:
+                break
+            if best is None or (prices[i] < best if sd == 1 else prices[i] > best):
+                best = prices[i]
+                c["cand"].append(point(to_k(i), i, sd == -1, best))
+    for c in out:
+        del c["bos_moment"]
+    return dict(role=ROLES[layer], layer=layer, owner=owner, sd=sd, known_k=known_k, end_k=end_k, cycles=out)
+
+
+def ms_lines(save: Path, clock: Clock, exists: dict) -> list:
+    """Every structure's line: one per H1 sid, one per unique sub (a sub on both lenses: its copies must be equal)."""
+    out = []
+    h1 = _structure_events(save / f"{PRE}_structure_events.csv")
+    for sid in sorted(s for layer, s in exists if layer == "H1"):
+        evs = [e for e in h1 if e.meta.get("structure_id") == sid]
+        rev = [e.idx for e in evs if e.type == "STATE_CHANGED" and e.meta["to"] == "reversal"]
+        out.append(ms_line(evs, "H1", f"H1 s{sid}", clock, exists[("H1", sid)], clock.h1_to_k(rev[0]) if rev else None))
+    subs = {}
+    for lens in ("confluence", "counter"):
+        evs = _structure_events(save / f"{PRE}_M15_{lens}_structure_events.csv")
+        for r in pd.read_csv(save / f"{PRE}_M15_{lens}_subs.csv").itertuples():
+            sub = int(r.sub_id)
+            line = ms_line([e for e in evs if e.meta["sub_id"] == sub], "M15", f"M15 sub {sub}", clock,
+                           exists[("M15", sub)], clock.m15_k(r.end_idx))
+            assert subs.setdefault(sub, line) == line, f"sub {sub}: its two lens copies give different lines"
+    return out + [subs[s] for s in sorted(subs)]
+
+
 def build_tape(save: Path, m15_csv: Path, start_k: int | None):
     h1 = pd.read_csv(save / f"{RAW}_raw.csv")
     h1["time"] = pd.to_datetime(h1["time"], utc=True)
@@ -194,11 +293,12 @@ def build_tape(save: Path, m15_csv: Path, start_k: int | None):
 
     seen_z, skipped, seen_e = {}, [], set()
     elements = []
-    elements += kl_zones(pd.read_csv(save / f"{PRE}_kl_zones.csv"), "H1", clock, seen_z, skipped)
+    elements += kl_zones(pd.read_csv(save / f"{PRE}_kl_zones.csv"), "H1", clock, seen_z)
     elements += poi_zones(pd.read_csv(save / f"{PRE}_poi_zones.csv"), "H1", clock, seen_z, skipped)
     for lens in ("confluence", "counter"):
-        elements += kl_zones(pd.read_csv(save / f"{PRE}_M15_{lens}_kl_zones.csv"), "M15", clock, seen_z, skipped)
+        elements += kl_zones(pd.read_csv(save / f"{PRE}_M15_{lens}_kl_zones.csv"), "M15", clock, seen_z)
         elements += poi_zones(pd.read_csv(save / f"{PRE}_M15_{lens}_poi_zones.csv"), "M15", clock, seen_z, skipped)
+    mark_collapsed_pois(elements)
     # when each structure exists: an H1 structure from its first KL zone's confirmation; a sub from its lifecycle start
     exists = {}
     for r in pd.read_csv(save / f"{PRE}_kl_zones.csv").itertuples():
@@ -218,9 +318,10 @@ def build_tape(save: Path, m15_csv: Path, start_k: int | None):
         s = STYLE[key]
         return f"rgba({s['rgb']}, {s[opacity_key]})"
 
+    # the fills = the charts'; the border = the KL zones' line colour of the zone's SIDE, a POI's too (the user 2026-12-24)
     style = {f"{kind}.{side}": dict(active=rgba(f"zone.{kind}.{side}", "fill_opacity_active"),
-                                    inactive=rgba(f"zone.{kind}.{side}", "fill_opacity_inactive"),
-                                    line=f"rgba({STYLE[f'zone.{kind}.{side}'].get('confirm_line_rgb', STYLE[f'zone.{kind}.{side}']['rgb'])}, 0.9)")
+                                    ended=rgba(f"zone.{kind}.{side}", "fill_opacity_inactive"),
+                                    line=f"rgba({STYLE[f'zone.kl.{side}'].get('confirm_line_rgb', STYLE[f'zone.kl.{side}']['rgb'])}, 0.9)")
              for kind in ("kl", "poi") for side in ("buy", "sell")}
 
     first_known = min(e["known_k"] for e in elements)
@@ -231,7 +332,7 @@ def build_tape(save: Path, m15_csv: Path, start_k: int | None):
         m15=[[_epoch(t), o, h, l, c] for t, o, h, l, c in m15[["time", "o", "h", "l", "c"]].itertuples(index=False)],
         h1=[[_epoch(t), o, h, l, c] for t, o, h, l, c in h1[["time", "o", "h", "l", "c"]].itertuples(index=False)],
         hour_of=hour_of.tolist(), closes_hour=closes_hour.astype(int).tolist(),
-        elements=elements, style=style,
+        elements=elements, ms=ms_lines(save, clock, exists), roles=ROLES, style=style, view_style=VIEW_STYLE,
     )
     return tape
 
@@ -272,7 +373,8 @@ def main():
     z = [e for e in tape["elements"] if e["type"] == "zone"]
     ev = [e for e in tape["elements"] if e["type"] == "event"]
     print(f"[tape] {tape['meta']['n_m15']} M15 / {tape['meta']['n_h1']} H1 candles; {len(z)} zones "
-          f"(H1 {sum(e['layer'] == 'H1' for e in z)}, M15 {sum(e['layer'] == 'M15' for e in z)}), {len(ev)} events; "
+          f"(H1 {sum(e['layer'] == 'H1' for e in z)}, M15 {sum(e['layer'] == 'M15' for e in z)}; collapsed {sum(e['collapsed'] for e in z)}), {len(ev)} events, "
+          f"{len(tape['ms'])} market-structure lines; "
           f"H1 vs the M15 aggregation: {tape['meta']['h1_vs_m15_agg_mismatch']} candles differ; "
           f"not drawn: {len(tape['meta']['skipped'])}")
     for s in tape["meta"]["skipped"]:

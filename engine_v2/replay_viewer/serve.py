@@ -1,4 +1,4 @@
-"""PLAN_Y stage 1b — the local server (PLAN_Y §7.6; the user's decision D5). Python standard library only.
+"""PLAN_Y — the local server (PLAN_Y §7.6; the user's decision D5). Python standard library only.
 
   python -m engine_v2.replay_viewer.serve [--port 8765] [--open] [--save DIR --m15 CSV] [--casebook DIR]
 
@@ -60,7 +60,8 @@ stops the replay until you press Space again. A question always stops it.</li>
 <li>Answer a question on its card: pick an option (Claude's recommendation is shown with its reason), add your words if
 you like, attach a zone / candle / price from the chart with the <b>+</b> buttons, then <b>Submit</b>. The chip in the bar
 says <i>saved ✓</i>; the answer is now a line in the case's <code>feedback.jsonl</code>.</li>
-<li>Any time: <b>Add note (N)</b> saves a note at the current moment; ← / → step one candle; the <b>Script</b> list on
+<li>Any time: <b>Add note (N)</b> saves a note at the current moment; ← / → step one candle, Shift + ← / → (or
+<b>◀20</b> / <b>20▶</b>) skip 20; the <b>Script</b> list on
 the right jumps to any cue; ⏮ goes back to the start.</li>
 <li>When you are done, close the tab; Ctrl+C in the server's terminal stops the server.</li></ol></body></html>"""
 
@@ -68,7 +69,7 @@ the right jumps to any cue; ⏮ goes back to the start.</li>
 def make_handler(casebook: Path, replay_tape: dict):
 
     class Handler(BaseHTTPRequestHandler):
-        server_version = "ReplayViewer/1b"
+        server_version = "ReplayViewer/1c"
         timeout = 30                                  # a request that stalls (a body shorter than its length) ends
 
         def log_message(self, fmt, *args):            # one short line per request

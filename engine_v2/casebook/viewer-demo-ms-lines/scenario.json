@@ -1,0 +1,60 @@
+{
+  "id": "viewer-demo-ms-lines",
+  "title": "M15: sub 3's market-structure line as it happens - corners move, lock, and the zones fill",
+  "tape": {
+    "kind": "save",
+    "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+    "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+  },
+  "start": "2025-12-29 08:30",
+  "end": "2025-12-31 03:00",
+  "view": { "tf": "M15", "step": "tf", "speed": 1, "pause_on_notes": true, "zoom": 300 },
+  "cues": [
+    {
+      "id": "intro", "kind": "note", "clock": "2025-12-29 08:30",
+      "title": "About this replay",
+      "text": "Settings (already set): Chart TF **M15**, Step by **the chart TF**, Speed **1 / s**, the default boxes (off: ended zones, collapsed zones, ended sub lines, moment marks), **Pause at each note** ticked.\n\nThe thick green line is H1 structure 0 (buying). The thin green line is M15 sub 2, about to end. A hollow dot is a corner that can still move; a light piece of line touches one.\n\nPress Space (or ▶) to play; each note stops the replay until you press Space again. ← / → step one candle, **Shift + ← / →** or the **◀20 / 20▶** buttons skip 20."
+    },
+    {
+      "id": "sub-3-appears", "kind": "note",
+      "on": { "zone": "M15 sub 3 c1 BOS", "change": "known" },
+      "pin": [ { "zone": "M15 sub 3 c1 BOS" }, { "candle": "2025-12-26 15:30" } ],
+      "title": "Sub 3 appears, sub 2 ends",
+      "text": "The 09:15 candle closed and sub 3 (selling) is known from here. Its whole line arrives at once, drawn back to its first BOS (12-24 09:45): its past cycle 0, then BOS c1, all locked; only CTS c1 is hollow.\n\nIts BOS zone is an **outline** back to its base candle (the orange arrow) and is **filled only from this candle on**, the first one it was active.\n\nSub 2's line is gone. Try the boxes: **ended sub lines** brings it back, **moment marks** shows the candle that confirmed each corner, **collapsed zones** shows cycle 0's two zones, which were never active."
+    },
+    {
+      "id": "cts-locks", "kind": "note", "clock": "2025-12-29 13:15",
+      "pin": { "candle": "2025-12-29 12:30" },
+      "title": "CTS c1 locks",
+      "text": "While you played, each lower low moved the hollow CTS dot. This candle confirms it: the dot at the 12:30 low (0.57902) fills in and stays.\n\nA new hollow dot, **s3 pb c1**, starts: the furthest pullback so far, the candidate for the next BOS. The line to it, and from it to the current close, is light."
+    },
+    {
+      "id": "pullback-moves", "kind": "note", "clock": "2025-12-30 07:00",
+      "pin": { "candle": "2025-12-30 06:45" },
+      "title": "The pullback candidate moves",
+      "text": "Each higher high moved the hollow pullback dot; this candle just moved it to 0.58196. Nothing here says it is the last one: it stays hollow, and its line light, until the next BOS is confirmed.\n\nHover a dot to read its candle, and when it was confirmed or that it is not yet."
+    },
+    {
+      "id": "bos-locks", "kind": "note",
+      "on": { "zone": "M15 sub 3 c2 BOS", "change": "known" },
+      "pin": [ { "zone": "M15 sub 3 c2 BOS" }, { "candle": "2025-12-30 06:45" } ],
+      "title": "BOS c2 locks",
+      "text": "The break is confirmed. The 12-30 06:45 dot is now **BOS c2**, filled, and the line CTS c1 → BOS c2 turns full. The next piece, BOS c2 → CTS c2, is full at once because it starts at a locked BOS, while its CTS dot is still hollow.\n\nThe new BOS zone is outlined back to its base candle and filled from this candle on."
+    },
+    {
+      "id": "ended-zone-fill", "kind": "question", "clock": "2025-12-31 02:30",
+      "pin": { "zone": "M15 sub 3 c1 BOS" },
+      "title": "How an ended zone is filled",
+      "text": "Cycle 1's three zones ended one candle ago (reason: next_cycle). Tick **ended zones** in the bar to see them: a dashed border, and a **lighter fill, only on the candles they were active**. The draft you signed off did not show this fill yet. How should an ended zone be filled?",
+      "options": [
+        "Keep it: a lighter fill on the candles it was active, dashed border",
+        "The same fill as a live zone on those candles, dashed border",
+        "No fill: the dashed border only"
+      ],
+      "recommend": {
+        "option": "Keep it: a lighter fill on the candles it was active, dashed border",
+        "why": "an ended zone is told from a live one at a glance, and you still see when it was active."
+      }
+    }
+  ]
+}

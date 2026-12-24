@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) — its open points being settled, then planned and built.
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10) — the look signed off by the user on the draft; NEXT: the user plays `viewer-demo-ms-lines`, then stage 2 ⇧.
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -56,8 +56,8 @@ LICENSE). Output: `artifacts/replay/<name>.html` (gitignored like every artifact
 
 Recorded moments the prototype takes as given (stage 2 verifies them): a KL zone is known at `meta["confirmed_idx"]`,
 its bounds change at each `bounds_steps[*].expanded_idx` (never before the confirmation), it ends at `end_idx`; a POI
-is known at `confirmed_idx` (`None` = never confirmed → not drawn), its `activation_history` gives the active /
-inactive stretches; an event is known at its `ev.idx` (= the moment, Plan E). An H1 index `i` maps to the clock at
+is known at its FIRST activation in `activation_history` (none → not drawn), which also gives its active / inactive
+stretches (stage 1 read `confirmed_idx`, its LAST activation: wrong, §8.3); an event is known at its `ev.idx` (= the moment, Plan E). An H1 index `i` maps to the clock at
 the close of its hour's last M15 candle (`_map_parent_idx_to_m15_hour_end`'s rule); a sub's indices are M15 frame
 indices (checked: 80 / 80 base / IC index-time pairs, `plans/thesis_oq_inputs/fetch_m15_frame.py`). A KL zone with
 an empty `activation_history` (confirmed and ended on the same candle) is not drawn.
@@ -279,8 +279,9 @@ imports), so a case's page is rebuilt on every open — no tape cache.
 { "id": "<case-id>", "title": "<one line>",
   "tape": { "kind": "save", "save": "<repo-relative save dir>", "m15": "<repo-relative M15 frame csv>" },
   "start": "YYYY-MM-DD HH:MM", "end": "YYYY-MM-DD HH:MM",
-  "view": { "tf": "M15" | "H1", "step": "tf" | "m15", "speed": 0.5|1|2|4|8|16|32, "pause_on_notes": true, "zoom": 160,
-            "layers": { "H1": true, "M15": true, "CTS": true, "ended": false, "events": true } },
+  "view": { "tf": "M15" | "H1", "step": "tf" | "m15", "speed": 0.5|1|2|4|8|16|32|64|128, "pause_on_notes": true, "zoom": 160,
+            "layers": { "H1": true, "M15": true, "CTS": true, "ended": false, "events": true, "ms_lines": true,
+                        "ended_sub_lines": false, "moment_marks": false, "collapsed": false } },
   "cues": [ { "id": "<slug>", "kind": "note" | "question",
               "clock": "YYYY-MM-DD HH:MM"  |  "on": { "zone": "<label>", "base": "<optional>",
                                                       "change": "known" | "bounds" | "active" | "inactive" | "ended",
@@ -556,8 +557,7 @@ refusals; `resolve`'s rules.
 
 ## 8. Stage 1c — the user's feedback after playing stage 1b (2026-12-23): the list the next session builds from
 
-Status: CAPTURED 2026-12-23 (verbatim; planned + built in the next session — the default model, `xhigh`; then stage
-2 ⇧). Each item: the user's words, where they came from, Claude's reading, what is open.
+Status: CAPTURED 2026-12-23 (verbatim), settled 2026-12-23 / 24, BUILT 2026-12-24 (§9). Each item: the user's words, where they came from, Claude's reading, what is open.
 
 ### 8.1 The two demo questions — answered in the viewer 2026-12-23
 
@@ -842,7 +842,7 @@ Measured (`plans/plan_y_inputs/poi_known_from.py` + `.txt`):
 
 ## 9. Stage 1c — the plan (written 2026-12-23, after the user settled §8.2's open points one at a time; the user's changes of 2026-12-24 in)
 
-Status: the user's go 2026-12-24 (§8.3); the cold review first. View-only: no engine file changes, no `/compare` (§6.2). Decisions: §8.1
+Status: the user's go 2026-12-24 (§8.3); cold-reviewed (§9.9 — its corrections are in the text below) and BUILT the same day (§9.10). View-only: no engine file changes, no `/compare` (§6.2). Decisions: §8.1
 (zones), §8.2 (a)–(g) (lines). A rendered draft was shown for every line decision
 (`plans/plan_y_inputs/ms_lines_draft.py`); the build replaces it.
 
@@ -850,16 +850,17 @@ Status: the user's go 2026-12-24 (§8.3); the cold review first. View-only: no e
 
 | File | Change |
 |---|---|
-| `replay_viewer/export_tape.py` | `ms_lines(...)`: one record per structure, `tape["ms"]` (§9.2); the 12 collapsed KL zones enter the tape with `collapsed: true` (today skipped), every other zone `collapsed: false`; a POI of a collapsed cycle is collapsed too (the charts' rule `_zone_render.collapsed_cycles`, keyed by owner; 0 on S_X1); a POI never confirmed stays out; `style`: `ms` = the line values (§9.3), the unused inactive fill dropped |
+| `replay_viewer/export_tape.py` | `ms_lines(...)`: one record per structure, `tape["ms"]` (§9.2); the 12 collapsed KL zones enter the tape with `collapsed: true` (today skipped), every other zone `collapsed: false`; a POI of a collapsed cycle is collapsed too (the charts' rule `_zone_render.collapsed_cycles`, keyed by owner; 0 on S_X1); a POI never confirmed stays out; `view_style` = the line, dot and border values per role (§9.3), `roles` = the timeframe → role map; the never-used inactive fill renamed `ended` (what it is used for) |
 | `replay_viewer/viewer_template.html` | the line layer, the dots and moment marks, the zone fill rule and borders, the skip buttons, the speeds, the boxes "MS lines", "ended sub lines", "moment marks" and "collapsed zones" (§9.3, §9.4) |
 | `replay_viewer/scenario.py` | `view.layers` gains `ms_lines` (default true), `ended_sub_lines`, `moment_marks` and `collapsed` (all three default false); a page's entry records all four; `SPEEDS` gains 64 and 128 |
 | `casebook/viewer-demo-ms-lines/` | the demo case (§9.6); the two older cases: only the NOTE texts the build makes false (a question's text or options are never touched — its answer counts only for its wording, §7.5) |
-| `tests/test_replay_viewer_casebook.py`, `plans/plan_y_inputs/e2e_feedback_check.mjs` | §9.7 |
+| `tests/test_replay_viewer_tape.py` (new), `tests/test_replay_viewer_casebook.py`; `plans/plan_y_inputs/`: `e2e_feedback_check.mjs`, `e2e_ms_lines_check.mjs`, `e2e_browser.mjs` (what the two share), `ms_lines_expected.py`, `mutants_1c.py` | §9.7, §9.10 |
 
 ### 9.2 The tape's line record — as-of by construction
 
 `{role, layer, owner, sd, known_k, end_k, cycles: [{c, bos, cts: […], conf, cand: […]}]}`. Every point = `[k, t_h1, t_m15,
-price]`: the clock step it is known from, the anchor candle's open time on each view, its price.
+price, how]`: the clock step it is known from, the anchor candle's open time on each view, its price, and how it came
+(the event, its `via` / pattern — for the hover; a pullback candidate has none).
 - `role` = `parent` | `sub`: every drawing rule and value below is keyed on it, never on the timeframe. Set in ONE place
   (today: the main structures = parent, the M15 subs = sub). With a third timeframe, a middle structure is a parent of
   one and a sub of another: ask the user then.
@@ -886,13 +887,21 @@ last the close of the current candle, left out while the newest vertex sits on t
 - **Ended** (§8.2 (e), the user 2026-12-24): frozen at the vertices of its end moment, the never-locked piece included
   (light, as every unlocked piece); no line to a "current close", it has none. Drawn exactly like a live one — same
   width, shades, dots, marks. A PARENT is always shown; a SUB only while "ended sub lines" is ticked.
-- **Dots:** one per vertex (BOS, CTS, pb), filled when locked, hollow when not; label `H1 BOS c1` / `s3 pb c1`.
+- **Dots:** one per vertex (BOS, CTS, pb), filled when locked, hollow when not; label `H1 s1 BOS c1` / `s3 pb c1` (the H1 structure's
+  number too: ended structures stay, so `H1 BOS c1` would appear twice).
 - **Moment marks:** a diamond beside the candle that confirmed a BOS (= the cycle's CTS established) or a CTS, on the
   side away from the dot, the SAME AREA as its dot (half-diagonal = 1.25 × the dot's radius); hidden by default (the
   user 2026-12-24: "a bit crowded"), the moment always in the dot's hover. The reversal candidate keeps its own dot.
+- **Ended with its CTS never confirmed:** the last segment is BOS → CTS, full by the user's rule for a line that starts at
+  a BOS; the hollow dot says it never locked (0 cases on S_X1).
+- **Draw order:** all lines, parents first, then all dots, parents first (a sub on a shared corner stays visible), then
+  the marks, the cues' candle pins (moved above a dot on their candle), then the labels.
+- **Today's event dots go** (CTS est / CTS conf / BOS at their moments); their rows in "What changed" stay. The reversal
+  candidate: a dark grey dot of its role's size at its own candle; it hides with its ended sub's lines.
 - **Labels never print over each other** (the drafts showed it wherever two corners share a candle, e.g. s0's pb and
   s1's CTS at the reversal low, and where a corner meets a zone's label): labels that would overlap stack.
-- **Hover** on a dot or a mark: the event, its anchor candle, the moment it was confirmed, `via` / `method`.
+- **Hover** on a dot or a mark (every one within reach is listed): the event, its anchor candle, and only what is known at
+  the clock — the confirmation's moment and how once locked, "not confirmed yet" before.
 - **Values** (one dict in `export_tape.py`, per role; the user's, 2026-12-24): line width and dot radius parent 5 px,
   sub 2 px; light 0.3; colours by direction, darker than the candles: up #00695c, down #b71c1c.
 - Boxes: "MS lines" (on) = the lines; "events" (on) = the dots and reversal candidates; "moment marks" (off) = the
@@ -903,31 +912,37 @@ last the close of the current candle, left out while the newest vertex sits on t
 
 - The outline keeps today's box (base candle → now / its end; dashed once ended). The FILL covers a candle iff the zone
   was active at one of that candle's M15 closes: per active stretch `[a, b)`, from a's bar to the bar of `b − 1` (now,
-  while live), intersected with each bound step's x-range. Nothing before the known candle, nothing on an inactive one.
+  while live; through the end candle for the stretch the zone ended in, like the charts), intersected with each bound
+  step's x-range, bars merged so that none is painted twice. Nothing before the known candle, nothing on an inactive one.
+  An ended zone keeps today's lighter fill, now on its active candles only (never rendered before the build: the demo
+  asks). A live but inactive zone keeps its dotted outline.
 - **Borders** by role (the user 2026-12-24, 1c-7): every parent zone 5 px, every sub zone 1 px, all four sides alike
   (today 2 / 1 with a heavier inner edge). Colour by side, a POI's = the KL zones' (sell red, buy green), set in
   `export_tape.py`'s `style`, never in `style_registry.py`. ONE outline around the whole zone, no line between its bound steps (16 of the
   59 zones have several, up to 17). The dash lengths scale with the width; a cue's orange pin outline sits outside it.
-- "collapsed zones" (off), independent of "ended zones": an outline, never filled, dashed, from its base candle to the
+- "collapsed zones" (off), independent of "ended zones" (neither box shows the other's zones): an outline, never filled, dashed, from its base candle to the
   moment its structure became known (the moment it is recorded as confirmed AND ended).
 - "What changed" lists a collapsed zone once, only while its box is ticked; "Zones live now" never.
 
 - **A POI is known from its FIRST activation** (§8.3), not from `confirmed_idx`: `known_k` = the clock step of the first
   `active: true` entry of `activation_history` (floored as today); its later flips stay active / inactive stretches, now
-  all inside the known window. `confirmed_idx` stays in the hover under its true name, "last activated".
+  all inside the known window. `confirmed_idx` enters neither the tape nor the hover (it is the run's last activation, a
+  look-ahead); the hover says when the latest stretch as of the clock began. 13 of the 18 confirmed POIs now appear before
+  their cycle's last CTS update (9 before the fix): whether the PICK was knowable then is stage 2's check (the About text
+  says so).
 
 ### 9.4a Navigation (the user 2026-12-24, 1c-7)
 
 - Speeds 64 and 128 / s added.
 - Two buttons, back 20 and forward 20 (Shift + ← / →): 20 candles of the chart's timeframe, whatever "Step by" says; on
-  H1 from inside an hour, the first of the 20 closes that hour. Clamped at the replay's ends; playback stops.
+  H1 from inside an hour, the first one forward closes that hour, the first one back is the previous hour's close. Clamped at the replay's ends; playback stops.
 - Forward stops on the first pausing cue inside the 20, exactly as a step does (`firstPauseIn`, §7.4), so no question is
   jumped over; the next press goes on. "What changed" lists everything that changed over the skipped candles.
 
 ### 9.5 Predictions (before code)
 
-- The 59 zones and 86 events on the tape: equal field by field to today's, apart from `id`, `collapsed` and the hover's
-  renamed field — except the four POIs of §8.3, whose `known_k` and active stretches change: H1 s1 c2 → k 3611 (clock
+- The 59 zones and 86 events on the tape: equal field by field to today's, apart from `id` and the new
+  `collapsed` — except the four POIs of §8.3, whose `known_k`, first step's clock and active stretches change: H1 s1 c2 → k 3611 (clock
   2026-01-09 13:00), sub 0 c4 → 1793, sub 1 c2 → 1940, sub 4 c0 → 3283; zones 59 → 71 (+12); "not drawn" 14 → 2 (the two POIs never confirmed); the candles equal.
 - `tape["ms"]`: 11 structures, 27 cycles; for all 16 locks, the last candidate before the lock = the locked BOS anchor
   (`bos_candidate_derivation.txt`).
@@ -935,7 +950,9 @@ last the close of the current candle, left out while the newest vertex sits on t
   `plans/plan_y_inputs/ms_lines_predictions.txt`, written before the build (two of them just after an end: sub 2, s0). E.g. sub 3 at 2025-12-29 09:30 (its first moment): BOS c0, CTS c0, BOS c1 locked, CTS c1 unlocked at the
   09:00 candle, one before the moment candle; at 13:15 the CTS locks; at 2025-12-31 02:15 the 12-30 06:45 candidate
   locks as BOS c2.
-- The two older demo cases: every cue at the same clock step; both saved answers still count.
+- The two older demo cases: every cue at the same clock step; both saved answers still count. Visible in the H1 one: s1
+  c2's POI appears at 13:00 with the BOS zone (its note names only the BOS zone → updated). Both intro notes say "every
+  layer on" → updated.
 
 ### 9.6 The demo case `viewer-demo-ms-lines`
 
@@ -943,7 +960,9 @@ M15 view, step tf, 1 / s, 2025-12-29 08:30 → 2025-12-31 03:00 (170 steps); han
 with a past cycle, CTS updates, both locks and a late zone in one stretch, the H1 parent's own line above it. Cues: the
 settings; sub 3 appears (its past cycle's lines drawn, its BOS zone an outline until now) as sub 2 ends + the "ended sub
 lines", "moment marks" and "collapsed zones" boxes to try; the CTS locks; the pullback candidate at its furthest; the
-BOS locks; one question on the line values and colours, with its options and a recommendation.
+BOS locks (its zone's outline before the known candle, its fill after); one question. The line formatting is signed off
+(§8.3), so the question is the one thing the draft never showed: how an ENDED zone is filled — lighter on its active
+candles (built; recommended) / like a live zone, dashed / outline only.
 
 ### 9.7 Verification
 
@@ -952,12 +971,50 @@ BOS locks; one question on the line values and colours, with its options and a r
   before its candle closes; the new layers. Mutants on each rule.
 - The end-to-end check, extended: the page's vertices and shades at the 15 predicted moments; an ended H1 structure
   still drawn, not faded, its never-locked piece light; an ended sub hidden until its box is ticked, then not faded;
-  stepping back undoes a lock and an end; no fill left of the known candle; the four boxes and their defaults; the zone borders 5 / 1 px, a POI's in its side's KL border colour; 20 forward then 20 back returns to the same candle on
-  both views, a skip stops at an unanswered question and at both ends; playback at 64 and 128 / s stops at a cue exactly; no two labels overlapping
+  stepping back undoes a lock and an end; no fill left of the known candle; the four boxes and their defaults; the zone borders 5 / 1 px, a POI's in its side's KL border colour; 20 forward then 20 back returns to the same candle (on
+  H1: from an hour's close), a skip stops at an unanswered question and at both ends; playback at 64 and 128 / s stops at a cue exactly; no two labels overlapping
   at the reversal; the hover on a dot; no page error. Screenshots inspected on both views.
+- **No look-ahead, by comparison:** at sampled clock steps the page's vertices, marks, fills and hovers from the full
+  tape = those from the same tape with everything after the step cut off.
+- The predicted vertices recomputed in the test from the events CSV by separate code; both views, the closing vertex too.
+- `SPEEDS` = the page's options; the boxes' HTML defaults = `VIEW_DEFAULTS`; every layer box recorded in an entry; the
+  keys still work after ticking a box (today Space re-ticks it); the page's zone snapshot = the server's.
+- The end-to-end check starts from a copy WITHOUT the saved answers (it failed at HEAD: both questions are answered).
 - The server restarted; the user plays the case.
 
 ### 9.8 Out of scope
 
 The hierarchical ended-zones filter (1c-P1, parked); the lines' as-of values audited
-against cut-off re-runs (stage 2 — until then provisional like every tape element); the parked engine question.
+against cut-off re-runs (stage 2 — until then provisional like every tape element), and the POI picks (§9.4); the parked engine question.
+
+### 9.9 Cold plan review (2026-12-24; 2 read-only lenses, 465k tokens — 210k + 255k; estimate 0.5M)
+
+Confirmed by both: the line rules and every value in §9 = the user's latest words; the vertices at 15 of 15 moments
+recomputed from the events CSVs; all 765 line points sit on their anchor candle's extreme, none ahead of its clock step.
+Corrected in the text above: the POI hover leaked the run's last activation; the fix's effect on `steps` and on the H1
+demo's note; labels without the structure number; the old dots' fate; the end-to-end check failing at HEAD; skip back
+from inside an hour; collapsed zones leaking through "ended zones"; double-painted H1 bars; pins buried under dots; Space
+dead after ticking a box; the demo question re-asking a settled point; the missing checks (§9.7).
+
+### 9.10 As built (2026-12-24)
+
+**Every §9.5 prediction held, none was adjusted:** 59 → 71 zones (12 collapsed), "not drawn" 14 → 2, only the four POIs of
+§8.3 changed and to the predicted steps, the 86 events and the candles equal; 11 structures, 27 cycles, 765 line points
+(the draft's, all equal); the two older demos at the same clock steps, both saved answers still counted.
+
+| Check | Result |
+|---|---|
+| pytest, the full suite | 2,266 passed (2,253 + 10 tape tests + 3 view cases) |
+| `e2e_ms_lines_check` (22 checks) | all pass: 2,002 lines (6,136 corners; 3,898 full + 1,000 light segments) = `ms_lines_expected.py`, a second computation from the CSVs as of each step; 7,384 zone snapshots = the server's; nothing shown changes when the tape is cut off at the step (1,353 lines, 3,057 zones, both views); filled bars exact, none painted twice; the boxes, skips, keys, hovers; 32 / 64 / 128 per s measured as 32 / 66 / 142 |
+| `e2e_feedback_check` (57 checks) | all pass, the third demo's six cues included |
+| `mutants_1c.py` (32: 16 tape, 16 page) | all killed; two more left out as unable to change anything (the reasons are in the file) |
+
+"No look-ahead" here means the DRAWING shows nothing the tape stamps later than the clock. Whether the tape's own stamps
+are right is stage 2's check (§9.8).
+
+**Built beyond the text above:** every checkbox and list gives the keyboard back after a change; a zone that switched off
+and on says in its hover when its latest active stretch began; a page's test hook breaks one function on purpose
+(`e2e_browser.mjs`, `MUTANT`). `plan_y_inputs/collapsed_definitions.py` read the stage-1b tape: its `.txt` stands as the
+record of the decision and no longer reproduces.
+
+**Open:** the demo's one question (an ended zone's fill), the user's play-through.

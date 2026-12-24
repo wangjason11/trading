@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <title>Replay viewer — PLAN_Y</title>
 <!-- PLAN_Y: the live-style replay viewer — stage 1 (the as-of replay) + stage 1b (guided scenarios: cues pinned on the
-     chart, questions that pause, the user's answers and notes saved through the local server). Charting: TradingView
+     chart, questions that pause, the user's answers and notes saved through the local server) + stage 1c (the market-
+     structure lines, the zone borders and fills, collapsed zones, faster navigation: §9). Charting: TradingView
      Lightweight Charts(TM) 5.4.0 (Apache-2.0, https://www.tradingview.com/ — vendored in engine_v2/replay_viewer/vendor/
      with its LICENSE); the chart's attribution logo links to tradingview.com. The tape and the context (scenario,
      feedback, mode) are inlined below by export_tape.page_html. -->
@@ -78,18 +79,24 @@
   <span class="grp">Step by <select id="unit"><option value="tf">the chart TF</option><option value="m15">M15 (forming H1)</option></select></span>
   <span class="grp">
     <button id="b0" title="Back to the start">&#x23EE;</button>
+    <button id="bback20" title="Back 20 candles of the chart (Shift + Left arrow)">&#x25C0;20</button>
     <button id="bback" title="Step back (Left arrow)">&#x25C0;</button>
     <button id="bplay" title="Play / pause (Space)">&#x25B6;</button>
     <button id="bfwd" title="Step forward (Right arrow)">&#x25B6;|</button>
+    <button id="bfwd20" title="Forward 20 candles of the chart (Shift + Right arrow)">20&#x25B6;</button>
   </span>
-  <span class="grp">Speed <select id="speed"><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option></select>/s</span>
+  <span class="grp">Speed <select id="speed"><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option></select>/s</span>
   <span class="grp">Jump <input id="jump" size="24" placeholder="2025-12-31 02:00 · m15:2992 · h1:748"><button id="bjump">Go</button></span>
   <span class="grp">
     <label><input type="checkbox" id="tH1" checked>H1 layer</label>
     <label><input type="checkbox" id="tM15" checked>M15 sub layer</label>
     <label><input type="checkbox" id="tCTS" checked>CTS zones</label>
     <label><input type="checkbox" id="tEnded">ended zones</label>
-    <label><input type="checkbox" id="tEv" checked>events</label>
+    <label title="Zones confirmed and ended on one candle: never active"><input type="checkbox" id="tCollapsed">collapsed zones</label>
+    <label title="The market-structure lines: BOS → CTS → pullback → now"><input type="checkbox" id="tMs" checked>MS lines</label>
+    <label title="The lines and dots of the sub-structures that have ended"><input type="checkbox" id="tEndSub">ended sub lines</label>
+    <label title="The dots on the lines' corners + the reversal candidates"><input type="checkbox" id="tEv" checked>events</label>
+    <label title="A diamond at the candle that confirmed each BOS / CTS (with events on)"><input type="checkbox" id="tMarks">moment marks</label>
     <label><input type="checkbox" id="tFollow" checked>follow</label>
   </span>
   <span class="grp">
@@ -120,6 +127,10 @@ const $ = id => document.getElementById(id);
 const M = T.m15, H = T.h1, N = M.length, HOUR = T.hour_of, CLOSES = T.closes_hour;
 const ZONES = T.elements.filter(e => e.type === "zone");
 const EVENTS = T.elements.filter(e => e.type === "event");
+const VS = T.view_style, MS = T.ms, MS_OF = {}; for (const s of MS) MS_OF[s.owner] = s;
+const roleOf = layer => T.roles[layer];           // parent | sub: every drawing size is keyed on it, never on "H1"
+const LAYER_BOX = { H1: "tH1", M15: "tM15", CTS: "tCTS", ended: "tEnded", events: "tEv", ms_lines: "tMs",
+                    ended_sub_lines: "tEndSub", moment_marks: "tMarks", collapsed: "tCollapsed" };   // a view's layers (scenario.py)
 const BY_ID = {}; for (const e of T.elements) BY_ID[e.id] = e;
 const hourFirst = {};
 for (let i = 0; i < N; i++) if (!(HOUR[i] in hourFirst)) hourFirst[HOUR[i]] = i;
@@ -154,7 +165,6 @@ const series = chart.addSeries(L.CandlestickSeries, {
   upColor: "#26a69a", downColor: "#ef5350", borderVisible: false, wickUpColor: "#26a69a", wickDownColor: "#ef5350",
   priceFormat: { type: "price", precision: 5, minMove: 0.00001 },
 });
-const markers = L.createSeriesMarkers(series, []);
 
 // ---------------- bars as of the clock ----------------
 const bar = b => ({ time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] });
@@ -184,8 +194,10 @@ function shown(e) {
   if (e.layer === "H1" && !$("tH1").checked) return false;
   if (e.layer === "M15" && !$("tM15").checked) return false;
   if (e.type === "zone" && e.kind === "CTS" && !$("tCTS").checked) return false;
+  if (e.type === "zone" && e.collapsed && !$("tCollapsed").checked) return false;
   return true;
 }
+const onChart = (z, st) => z.collapsed || !st.ended || $("tEnded").checked;   // a collapsed zone obeys its own box only
 function zoneState(z, kk) {
   if (z.known_k > kk) return null;
   const ended = z.end_k !== null && z.end_k <= kk;
@@ -195,18 +207,32 @@ function zoneState(z, kk) {
 }
 function innerOuter(z, top, bottom) { return z.side === "buy" ? [top, bottom] : [bottom, top]; }
 
+// the view bars [from, to] a zone's box is filled on as of clock kk: the bars holding a close at which it was active (the
+// stretch it ended in runs through its end candle, as on the charts); merged, so no bar is painted twice
+function fillBars(z, kk) {
+  const out = [];
+  for (const [a, b] of z.active) {
+    if (a > kk) continue;
+    const last = b === null || b > kk ? kk : b === z.end_k ? b : b - 1;
+    const from = idxOf(M[a][0]), to = idxOf(M[last][0]), p = out[out.length - 1];
+    if (p && from <= p[1]) p[1] = Math.max(p[1], to); else out.push([from, to]);
+  }
+  return out;
+}
+
 // ---------------- the zone boxes (a series primitive) ----------------
-let pinnedZones = new Set();
+let pinnedZones = new Set(), zoneLabels = [];
 function drawZones(ctx) {
-  rects = [];
+  rects = []; zoneLabels = [];
   const lastIdx = cur.length - 1;
-  const order = ZONES.filter(z => shown(z)).sort((a, b) => (a.kind === "POI") - (b.kind === "POI") || (a.layer === "M15") - (b.layer === "M15"));
+  const order = ZONES.filter(z => shown(z)).sort((a, b) => b.collapsed - a.collapsed || (a.kind === "POI") - (b.kind === "POI") || (a.layer === "M15") - (b.layer === "M15"));
   for (const z of order) {
     const st = zoneState(z, k);
-    if (!st || (st.ended && !$("tEnded").checked)) continue;
-    const sty = T.style[(z.kind === "POI" ? "poi" : "kl") + "." + z.side];
+    if (!st || !onChart(z, st)) continue;
+    const sty = T.style[(z.kind === "POI" ? "poi" : "kl") + "." + z.side], w = VS[roleOf(z.layer)].border;
     const xRight = st.ended ? xRightEdge(idxOf(M[z.end_k][0])) : xRightEdge(lastIdx);
-    const firstRect = rects.length;
+    const fills = fillBars(z, k).map(([a, b]) => [xLeft(a), xRightEdge(b)]);
+    const firstRect = rects.length, seg = [];
     for (let i = 0; i < st.steps.length; i++) {
       const s = st.steps[i];
       const tFrom = i === 0 ? z.left_time : s[1];
@@ -214,75 +240,171 @@ function drawZones(ctx) {
       const x1 = i + 1 < st.steps.length ? xLeft(idxOf(st.steps[i + 1][1])) : xRight;
       const y0 = series.priceToCoordinate(s[2]), y1 = series.priceToCoordinate(s[3]);
       if (x0 === null || x1 === null || y0 === null || y1 === null || x1 <= x0) continue;
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = st.active ? sty.active : sty.inactive;
-      if (z.layer === "H1") ctx.globalAlpha = 0.75;
-      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = sty.line;
-      ctx.lineWidth = z.layer === "H1" ? 2 : 1;
-      ctx.setLineDash(st.ended ? [5, 4] : (st.active ? [] : [2, 3]));
-      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
-      // the inner edge, heavier
-      const [inner] = innerOuter(z, s[2], s[3]);
-      const yi = series.priceToCoordinate(inner);
-      ctx.setLineDash([]); ctx.lineWidth = z.layer === "H1" ? 3 : 2;
-      ctx.beginPath(); ctx.moveTo(x0, yi); ctx.lineTo(x1, yi); ctx.stroke();
-      if (pinnedZones.has(z.id)) {          // a cue's pin: an orange outline (stage 1b)
-        ctx.strokeStyle = "#ff6d00"; ctx.lineWidth = 3; ctx.setLineDash([]);
-        ctx.strokeRect(x0 - 1.5, Math.min(y0, y1) - 1.5, x1 - x0 + 3, Math.abs(y1 - y0) + 3);
-      }
-      rects.push({ z, st, s, x0, x1, ya: Math.min(y0, y1), yb: Math.max(y0, y1) });
+      const ya = Math.min(y0, y1), yb = Math.max(y0, y1);
+      ctx.globalAlpha = roleOf(z.layer) === "parent" ? 0.75 : 1;
+      ctx.fillStyle = st.ended ? sty.ended : sty.active;
+      for (const [a, b] of fills) { const xa = Math.max(a, x0), xb = Math.min(b, x1); if (xb > xa) ctx.fillRect(xa, ya, xb - xa, yb - ya); }
+      seg.push([x0, x1, ya, yb]);
+      rects.push({ z, st, s, x0, x1, ya, yb });
+    }
+    ctx.globalAlpha = 1;
+    if (seg.length) {              // one border around the whole zone (no line between its bound steps)
+      const dash = Math.max(w, 2);
+      ctx.beginPath(); ctx.moveTo(seg[0][0], seg[0][2]);
+      for (const [a, b, t] of seg) { ctx.lineTo(a, t); ctx.lineTo(b, t); }
+      for (const [a, b, , u] of [...seg].reverse()) { ctx.lineTo(b, u); ctx.lineTo(a, u); }
+      ctx.closePath();
+      if (pinnedZones.has(z.id)) { ctx.setLineDash([]); ctx.strokeStyle = "#ff6d00"; ctx.lineWidth = w + 6; ctx.stroke(); }   // a cue's pin: 3 px of orange on both sides of the border
+      ctx.strokeStyle = sty.line; ctx.lineWidth = w;
+      ctx.setLineDash(st.ended ? [3 * dash, 2 * dash] : st.active ? [] : [dash, 1.5 * dash]);
+      ctx.stroke(); ctx.setLineDash([]);
     }
     const first = rects.length > firstRect ? rects[firstRect] : null;
-    // the label at the zone's left edge; a LIVE zone whose left edge is off-screen keeps it pinned to the left
-    // border, an ended one does not (and a zone entirely off-screen gets none)
+    // the label at the zone's left edge (drawn with the lines' labels); a LIVE zone whose left edge is off-screen keeps
+    // it pinned to the left border, an ended one does not (and a zone entirely off-screen gets none)
     if (first && rects[rects.length - 1].x1 > 0) {
       const x0 = xLeft(idxOf(z.left_time));
-      if (x0 !== null && (x0 >= 0 || !st.ended)) {
-        ctx.font = z.layer === "H1" ? "bold 11px system-ui, sans-serif" : "10px system-ui, sans-serif";
-        ctx.fillStyle = "#333"; ctx.setLineDash([]);
-        ctx.fillText(z.label, Math.max(x0 + 3, 3), first.ya - 3);
-      }
+      if (x0 !== null && (x0 >= 0 || !st.ended))
+        zoneLabels.push({ role: roleOf(z.layer), text: z.label + (z.collapsed ? " (collapsed)" : ""), x: Math.max(x0 + 3, 3), y: first.ya - w / 2 - 2 });
     }
   }
   scheduleCards();
 }
 class ZonePrimitive {
-  constructor() { this._views = [{ zOrder: () => "bottom",
-    renderer: () => ({ draw: target => target.useMediaCoordinateSpace(({ context }) => drawZones(context)) }) }]; }
+  constructor(order, draw) { this._views = [{ zOrder: () => order,
+    renderer: () => ({ draw: target => target.useMediaCoordinateSpace(({ context }) => draw(context)) }) }]; }
   attached(p) { this._req = p.requestUpdate; }
   detached() {}
   updateAllViews() {}
   paneViews() { return this._views; }
   update() { if (this._req) this._req(); }
 }
-const zp = new ZonePrimitive();
+const zp = new ZonePrimitive("bottom", drawZones);
 series.attachPrimitive(zp);
 
-// ---------------- event markers (+ the cues' candle pins) ----------------
-function markerTime(e) {          // drawn at the candle it happened on (an H1 event: on M15, its hour's last candle)
-  if (tf === "M15") return e.layer === "M15" ? e.time : M[e.moment_k][0];
-  return H[HOUR[e.moment_k]][0];
-}
+// ---------------- the market-structure lines, their dots and marks (PLAN_Y §9.3) ----------------
 function viewTimeOf(t, ptf) {     // the view bar holding a candle of TF ptf opening at t
   if (tf === "M15") return ptf === "M15" ? t : M[hourFirst[bsearch(H, t)]][0];
   return ptf === "H1" ? t : H[HOUR[bsearch(M, t)]][0];
 }
-let pinMarkers = [];
-function updateMarkers() {
-  const ms = !$("tEv").checked ? [] : EVENTS.filter(e => e.known_k <= k && shown(e)).map(e => ({
-    time: markerTime(e), position: "atPriceMiddle", price: e.price, shape: "circle",
-    color: e.layer === "H1" ? "#000" : (e.ev === "BOS_CONFIRMED" ? "#1f4fbf" : "#6a6a6a"),
-    size: e.layer === "H1" ? 1.4 : 0.9,
-    text: (e.layer === "M15" ? e.owner.replace("M15 sub ", "s") + " " : "H1 ") + e.text,
-  }));
-  const last = curT.length ? curT[curT.length - 1] : -Infinity;
-  for (const pm of pinMarkers) { const t = viewTimeOf(pm.t, pm.tf);
-    if (t <= last) ms.push({ time: t, position: "aboveBar", shape: "arrowDown", color: "#ff6d00", size: 1.3, text: pm.n ? circled(pm.n) : "✎" }); }
-  ms.sort((a, b) => a.time - b.time);
-  markers.setMarkers(ms);
+// A structure's line as of clock kk, on view vtf: { ended, v: [vertex], marks: [mark] }, null before it is known. A vertex:
+// { kind: BOS | CTS | pb | now, c, t (its bar's open time), p, lock, a (its tape point: [k, t_h1, t_m15, price, how]),
+// conf (a CTS's confirming point once locked) }. Only what is known at kk is read. An ended structure is frozen at its end.
+function msPath(s, kk, vtf) {
+  if (s.known_k > kk) return null;
+  const ended = s.end_k !== null && s.end_k <= kk, K = ended ? s.end_k : kk, v = [], marks = [];
+  const at = (a, kind, c, lock, conf) => ({ kind, c, t: vtf === "H1" ? a[1] : a[2], p: a[3], lock, a, conf: conf || null });
+  s.cycles.forEach((c, i) => {
+    if (c.bos[0] > K) return;
+    v.push(at(c.bos, "BOS", c.c, true)); marks.push({ k: c.bos[0], kind: "BOS", c: c.c, a: c.bos });
+    const u = c.cts.filter(a => a[0] <= K).pop(), lock = c.conf !== null && c.conf[0] <= K;
+    v.push(at(lock ? c.conf : u, "CTS", c.c, lock, lock ? c.conf : null));
+    if (lock) marks.push({ k: c.conf[0], kind: "CTS", c: c.c, a: c.conf });
+    const n = s.cycles[i + 1];
+    if (lock && !(n && n.bos[0] <= K)) v.push(at(c.cand.filter(a => a[0] <= K).pop(), "pb", c.c, false));
+  });
+  if (!v.length) return null;
+  const nowT = vtf === "H1" ? H[HOUR[kk]][0] : M[kk][0];      // the end of a live line: the close of the current candle —
+  if (!ended && v[v.length - 1].t !== nowT) v.push({ kind: "now", c: null, t: nowT, p: M[kk][4], lock: false, a: null, conf: null });   // unless its newest corner is on it
+  return { ended, v, marks };
 }
+function segFull(a, b) { return a.kind === "BOS" || (a.lock && b.lock); }   // else light: it touches an anchor that is not locked
+const msName = s => s.role === "parent" ? s.owner : s.owner.replace("M15 sub ", "s");
+const own = (s, a) => fmt(s.layer === "H1" ? a[1] : a[2]);           // an anchor candle, in the structure's own timeframe
+function dotHtml(s, q) {           // the hover of a corner: only what is known at the clock
+  const from = a => fmt(closeTime(a[0])) + (a[0] < s.known_k ? ` (the structure is known from ${fmt(closeTime(s.known_k))})` : "");
+  const head = `<b>${msName(s)} ${q.kind === "pb" ? "pullback" : q.kind} c${q.c}</b> @ ${px(q.p)} · its candle ${own(s, q.a)}`;
+  const text = q.kind === "BOS" ? `locked · confirmed ${from(q.a)} · ${q.a[4]}`
+    : q.kind === "pb" ? `the next BOS so far, not confirmed yet · set ${from(q.a)}`
+    : q.lock ? `locked · confirmed ${from(q.conf)} · ${q.conf[4]}` : `the latest CTS, not confirmed yet · ${q.a[4]} · ${from(q.a)}`;
+  return `<div class="z">${head}<br><span class="muted">${text}</span></div>`;
+}
+const markHtml = (s, m) => `<div class="z"><b>${msName(s)} ${m.kind} c${m.c} confirmed here</b> — ${fmt(closeTime(m.k))}<br>
+  <span class="muted">its candle ${own(s, m.a)} @ ${px(m.a[3])} · ${m.a[4]}</span></div>`;
+const eventHtml = e => `<div class="z"><b>${e.label}</b> @ ${px(e.price)} <span class="muted">${fmt(closeTime(e.moment_k))} · ${Object.entries(e.hover).filter(([, v]) => v).map(([a, v]) => `${a}=${v}`).join(" · ")}</span></div>`;
+function eventTime(e) {            // the view bar of the candle an event happened on
+  if (tf === "M15") return e.layer === "M15" ? e.time : M[e.moment_k][0];
+  return H[HOUR[e.moment_k]][0];
+}
+function msShown(s) {              // the layer box; an ended SUB's line only behind its own box — an ended parent stays
+  if (!$(LAYER_BOX[s.layer]).checked) return false;
+  return s.role === "parent" || s.end_k === null || s.end_k > k || $("tEndSub").checked;
+}
+let pinMarkers = [], pinAt = {}, dots = [];     // dots: what the hover finds { x, y, r, html }
+function drawLines(ctx) {
+  dots = []; pinAt = {};
+  const taken = [];                // the boxes no label may print over
+  const lines = MS.filter(msShown).map(s => ({ s, r: msPath(s, k, tf) })).filter(q => q.r)
+    .sort((a, b) => (a.s.role === "sub") - (b.s.role === "sub"));     // parents first: a sub on a shared corner stays visible
+  for (const q of lines) { q.rgb = VS[q.s.sd === 1 ? "up" : "down"]; q.st = VS[q.s.role];
+    q.xy = q.r.v.map(p => ({ q: p, x: xOfIdx(idxOf(p.t)), y: series.priceToCoordinate(p.p) })); }
+  const ok = p => p.x !== null && p.y !== null;
+  ctx.setLineDash([]); ctx.lineCap = "round";
+  if ($("tMs").checked) for (const { xy, rgb, st } of lines) for (let i = 0; i + 1 < xy.length; i++) {
+    const a = xy[i], b = xy[i + 1]; if (!ok(a) || !ok(b)) continue;
+    ctx.strokeStyle = `rgba(${rgb},${segFull(a.q, b.q) ? 1 : VS.light})`; ctx.lineWidth = st.line;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  const labels = [], font = role => role === "parent" ? "bold 11px system-ui, sans-serif" : "10px system-ui, sans-serif";
+  const dot = (x, y, r, color, full) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = full ? color : "#fff"; ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke(); };
+  if ($("tEv").checked) {
+    for (const { s, xy, rgb, st } of lines) for (const p of xy) {
+      if (p.q.kind === "now" || !ok(p)) continue;
+      dot(p.x, p.y, st.dot, `rgb(${rgb})`, p.q.lock);
+      const above = (p.q.kind === "CTS") === (s.sd === 1);
+      labels.push({ role: s.role, text: `${msName(s)} ${p.q.kind} c${p.q.c}`, x: p.x, y: above ? p.y - st.dot - 4 : p.y + st.dot + 11, dir: above ? -1 : 1, mid: true });
+      dots.push({ x: p.x, y: p.y, r: st.dot, html: () => dotHtml(s, p.q) });
+    }
+    if ($("tMarks").checked) for (const { s, r, rgb, st } of lines) for (const m of r.marks) {
+      const i = idxOf(M[m.k][0]), x = xOfIdx(i); if (x === null) continue;
+      const above = (m.kind === "CTS") !== (s.sd === 1), y0 = series.priceToCoordinate(above ? cur[i].high : cur[i].low);
+      if (y0 === null) continue;
+      const d = st.dot * 1.25, y = above ? y0 - d - 5 : y0 + d + 5;          // 1.25 x the radius = the same area as the dot
+      ctx.beginPath(); ctx.moveTo(x, y - d); ctx.lineTo(x + d, y); ctx.lineTo(x, y + d); ctx.lineTo(x - d, y); ctx.closePath();
+      ctx.fillStyle = `rgb(${rgb})`; ctx.fill();
+      labels.push({ role: "sub", text: `${msName(s)} ${m.kind} c${m.c} conf`, x, y: above ? y - d - 3 : y + d + 10, dir: above ? -1 : 1, mid: true, soft: true });
+      dots.push({ x, y, r: d, html: () => markHtml(s, m) });
+    }
+    for (const e of EVENTS) {      // the reversal candidates: no corner of a line, their own dark grey dot
+      if (e.ev !== "REVERSAL_CANDIDATE" || e.known_k > k || !shown(e) || !msShown(MS_OF[e.owner])) continue;
+      const x = xOfIdx(idxOf(eventTime(e))), y = series.priceToCoordinate(e.price), r = VS[roleOf(e.layer)].dot; if (x === null || y === null) continue;
+      dot(x, y, r, "#555", true);
+      const above = e.dir === -1;
+      labels.push({ role: roleOf(e.layer), text: `${msName(MS_OF[e.owner])} rev cand`, x, y: above ? y - r - 4 : y + r + 11, dir: above ? -1 : 1, mid: true });
+      dots.push({ x, y, r, html: () => eventHtml(e) });
+    }
+  }
+  const last = curT.length ? curT[curT.length - 1] : -Infinity;
+  for (const pm of pinMarkers) {   // a cue's candle pin: an orange arrow above its candle, and above a dot sitting there
+    const t = viewTimeOf(pm.t, pm.tf), i = idxOf(t); if (t > last || i < 0) continue;
+    const x = xOfIdx(i), yh = series.priceToCoordinate(cur[i].high); if (x === null || yh === null) continue;
+    let y = yh - 4; for (const d of dots) if (Math.abs(d.x - x) < d.r + 5 && d.y - d.r < y + 2 && d.y + d.r > y - 30) y = Math.min(y, d.y - d.r - 3);
+    ctx.fillStyle = "#ff6d00"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 5, y - 7); ctx.lineTo(x - 2, y - 7); ctx.lineTo(x - 2, y - 13);
+    ctx.lineTo(x + 2, y - 13); ctx.lineTo(x + 2, y - 7); ctx.lineTo(x + 5, y - 7); ctx.closePath(); ctx.fill();
+    ctx.font = "bold 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(pm.n ? circled(pm.n) : "✎", x, y - 16); ctx.textAlign = "start";
+    taken.push([x - 8, y - 29, x + 8, y]); pinAt[t] = y - 14;
+  }
+  for (const z of zoneLabels) labels.push(Object.assign({ dir: -1, mid: false }, z));
+  labels.sort((a, b) => (a.role === "sub") - (b.role === "sub"));      // the parents' labels keep their places first
+  labelBoxes = [];
+  const free = (b) => !taken.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  for (const l of labels) {        // a label that would print over another moves away from its dot, a line at a time
+    ctx.font = font(l.role);
+    const w = ctx.measureText(l.text).width, x0 = l.mid ? l.x - w / 2 : l.x, h = 12;
+    if (x0 > ctx.canvas.clientWidth || x0 + w < 0) continue;
+    let y = l.y, box = null;
+    for (let i = 0; i < 12; i++) { const b = [x0 - 1, y - 9, x0 + w + 1, y + 2.5]; if (free(b)) { box = b; break; } y += l.dir * h; }
+    if (!box) { y = l.y; box = [x0 - 1, y - 9, x0 + w + 1, y + 2.5]; }
+    taken.push(box); labelBoxes.push({ text: l.text, box });
+    ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.strokeText(l.text, x0, y);
+    ctx.fillStyle = l.soft ? "#666" : "#222"; ctx.fillText(l.text, x0, y);
+  }
+}
+let labelBoxes = [];               // the labels as printed (the end-to-end check reads them)
+const lp = new ZonePrimitive("top", drawLines);
+series.attachPrimitive(lp);
+const redraw = () => { zp.update(); lp.update(); };
 
 // ---------------- side panels ----------------
 function changesIn(lo, hi) {     // what became known / changed in clock steps (lo, hi]
@@ -290,6 +412,7 @@ function changesIn(lo, hi) {     // what became known / changed in clock steps (
   const inR = x => x !== null && x > lo && x <= hi;
   for (const z of ZONES) {
     if (!shown(z)) continue;
+    if (z.collapsed) { if (inR(z.known_k)) out.push([z.known_k, `<b>${z.label}</b> ${z.side} — collapsed: built and ended here, never active`]); continue; }
     if (inR(z.known_k)) out.push([z.known_k, `<b>+ ${z.label}</b> ${z.side} — known (${zoneState(z, z.known_k).active ? "active" : "inactive"})`]);
     z.steps.forEach((s, i) => { if (i > 0 && inR(s[0]) && s[0] !== z.known_k) out.push([s[0], `${z.label}: bounds → ${px(s[2])}–${px(s[3])} (${s[4]})`]); });
     for (const a of z.active) {
@@ -531,8 +654,7 @@ function anchorsNow(dr, box) {     // the attachments as of the clock now, or nu
 }
 function entryBase() {
   return { case: CTX.case, clock: fmt(closeTime(k)), k, tape: CTX.tape_src,
-    view: { tf, step: $("unit").value, layers: { H1: $("tH1").checked, M15: $("tM15").checked, CTS: $("tCTS").checked,
-            ended: $("tEnded").checked, events: $("tEv").checked } } };
+    view: { tf, step: $("unit").value, layers: Object.fromEntries(Object.entries(LAYER_BOX).map(([key, id]) => [key, $(id).checked])) } };
 }
 function submit(box, part, done) {
   const err = box.querySelector(".err"); err.textContent = "saving…";
@@ -588,7 +710,7 @@ function anchorPoint(p) {         // {x, y, off} of a pin on screen; null when i
     if (i < 0 || curT[i] !== t) return null;
     const x = xOfIdx(i), y = series.priceToCoordinate(cur[i].high);
     if (x === null || y === null) return null;
-    return { x: Math.min(Math.max(x, 0), W), y: y - 14, off: x < 0 ? -1 : x > W ? 1 : 0 };
+    return { x: Math.min(Math.max(x, 0), W), y: t in pinAt ? pinAt[t] : y - 14, off: x < 0 ? -1 : x > W ? 1 : 0 };
   }
   const y = series.priceToCoordinate(p.p);
   return y === null ? null : { x: W - 6, y, off: 0 };
@@ -680,18 +802,18 @@ function render(newK, stepping) {
   if (stepping && k > prevK && (bars.length === prevLen || bars.length === prevLen + 1)) series.update(bars[bars.length - 1]);
   else series.setData(bars);
   cur = bars; curT = bars.map(b => b.time);
-  updateCues(); updateMarkers(); zp.update();
+  updateCues(); redraw();
   updatePanels(stepping && k > prevK ? prevK : k - 1);
   if ($("tFollow").checked) chart.timeScale().scrollToRealTime();
 }
-function nextK(dir) {
-  let kk = k + dir;
-  if ($("unit").value === "tf" && tf === "H1") while (kk > 0 && kk < N - 1 && !CLOSES[kk]) kk += dir;
+function chartStep(kk, dir, byCandle) {   // one step from kk; byCandle on H1 = to the next / previous hour's close
+  kk += dir;
+  if (byCandle && tf === "H1") while (kk > 0 && kk < N - 1 && !CLOSES[kk]) kk += dir;
   return Math.max(0, Math.min(N - 1, kk));
 }
-function stepFwd() {
-  if (k >= N - 1) { stop(); return; }
-  const k1 = nextK(1), p = firstPauseIn(k, k1);
+const nextK = dir => chartStep(k, dir, $("unit").value === "tf");
+function forwardTo(k1) {
+  const p = firstPauseIn(k, k1);
   if (p !== null) {               // land exactly on the pausing moment and stop (PLAN_Y §7.4)
     stop();
     if (SC && p === SC.end_k) endPassed = true;
@@ -699,6 +821,15 @@ function stepFwd() {
     return;
   }
   render(k1, true);
+}
+function stepFwd() {
+  if (k >= N - 1) { stop(); return; }
+  forwardTo(nextK(1));
+}
+function skip(dir) {               // 20 candles of the CHART, whatever "Step by" says; forward stops at a pausing cue, like a step
+  stop();
+  let kk = k; for (let i = 0; i < 20; i++) kk = chartStep(kk, dir, true);
+  if (dir > 0) { if (kk > k) forwardTo(kk); } else render(kk, false);
 }
 function stepBack() { render(nextK(-1), false); }
 function stop() { if (timer) clearInterval(timer); timer = null; $("bplay").innerHTML = "&#x25B6;"; }
@@ -716,6 +847,8 @@ function alertBox(msg) { $("changes").innerHTML = `<div class="row" style="color
 const START_K = SC ? SC.start_k : T.meta.start_k;
 
 $("bplay").onclick = () => (timer ? stop() : play());
+$("bback20").onclick = () => skip(-1);
+$("bfwd20").onclick = () => skip(1);
 $("bfwd").onclick = () => { stop(); stepFwd(); };
 $("bback").onclick = () => { stop(); stepBack(); };
 $("b0").onclick = () => { stop(); render(START_K, false); };
@@ -724,53 +857,58 @@ $("bjump").onclick = () => { stop(); jump($("jump").value); };
 $("jump").onkeydown = ev => { if (ev.key === "Enter") { stop(); jump($("jump").value); } };
 $("tf").onchange = () => { tf = $("tf").value; render(k, false); const n = cur.length;
   chart.timeScale().setVisibleLogicalRange({ from: n - 120, to: n + 10 }); };
-for (const id of ["tH1", "tM15", "tCTS", "tEnded", "tEv"]) $(id).onchange = () => { updateCues(); updateMarkers(); zp.update(); updatePanels(k - 1); };
-$("tFb").onchange = () => { curKeys = ""; updateCues(); updateMarkers(); zp.update(); };
+for (const id of Object.values(LAYER_BOX)) $(id).onchange = () => { updateCues(); redraw(); updatePanels(k - 1); };
+$("tFb").onchange = () => { curKeys = ""; updateCues(); redraw(); };
+$("bar").addEventListener("change", ev => {        // give the keys back to the replay (Space would re-tick a focused box)
+  if (ev.target.type === "checkbox" || ev.target.tagName === "SELECT") ev.target.blur(); });
 $("bNote").onclick = openComposer;
 document.addEventListener("keydown", ev => {
   if (["INPUT", "SELECT", "TEXTAREA"].includes(ev.target.tagName) || ev.target.isContentEditable) return;   // typing
   if (ev.key === " ") { ev.preventDefault(); timer ? stop() : play(); }
-  else if (ev.key === "ArrowRight") { stop(); stepFwd(); }
-  else if (ev.key === "ArrowLeft") { stop(); stepBack(); }
+  else if (ev.key === "ArrowRight") { stop(); ev.shiftKey ? skip(1) : stepFwd(); }
+  else if (ev.key === "ArrowLeft") { stop(); ev.shiftKey ? skip(-1) : stepBack(); }
   else if (ev.key === "n" || ev.key === "N") { ev.preventDefault(); openComposer(); }
   else if (ev.key === "Escape" && armed) { armed = null; $("chart").style.cursor = ""; setChip("", ""); }
 });
 
 // ---------------- hover ----------------
+function activeFrom(z) {           // a zone that switched off and on: when its latest active stretch as of the clock began
+  const a = z.active.filter(s => s[0] <= k).pop();
+  return a && a[0] > z.known_k ? ` · last active from ${fmt(closeTime(a[0]))}` : "";
+}
 chart.subscribeCrosshairMove(p => {
   const box = $("hover");
   if (!p.point) { box.style.display = "none"; return; }
   const hits = rects.filter(r => p.point.x >= r.x0 && p.point.x <= r.x1 && p.point.y >= r.ya && p.point.y <= r.yb);
-  const seen = new Set(), parts = [];
+  const seen = new Set();
+  const parts = dots.filter(d => Math.hypot(p.point.x - d.x, p.point.y - d.y) <= d.r + 5).map(d => d.html());
   for (const r of hits) {
     if (seen.has(r.z.id)) continue; seen.add(r.z.id);
     const z = r.z, [inner, outer] = innerOuter(z, r.s[2], r.s[3]);
     const extra = Object.entries(z.hover).filter(([, v]) => v !== null && v !== undefined).map(([a, v]) => `${a}=${v}`).join(" · ");
-    parts.push(`<div class="z"><b>${z.label}</b> (${z.side}) — ${r.st.ended ? "ended: " + z.end_reason : r.st.active ? "active" : "inactive"}<br>
+    parts.push(`<div class="z"><b>${z.label}</b> (${z.side}) — ${z.collapsed ? "collapsed: built and ended at one moment, never active" : r.st.ended ? "ended: " + z.end_reason : r.st.active ? "active" : "inactive"}<br>
       inner ${px(inner)} · outer ${px(outer)} · ${(Math.abs(r.s[2] - r.s[3]) * 1e4).toFixed(1)} pips<br>
-      <span class="muted">known since ${fmt(closeTime(z.known_k))} UTC${z.end_k !== null && r.st.ended ? " · ended " + fmt(closeTime(z.end_k)) : ""} · ${extra}</span></div>`);
-  }
-  if (p.time !== undefined && $("tEv").checked) {
-    for (const e of EVENTS) if (e.known_k <= k && shown(e) && markerTime(e) === p.time)
-      parts.push(`<div class="z">• <b>${e.label}</b> @ ${px(e.price)} <span class="muted">${Object.entries(e.hover).filter(([, v]) => v).map(([a, v]) => `${a}=${v}`).join(" · ")}</span></div>`);
+      <span class="muted">known since ${fmt(closeTime(z.known_k))} UTC${z.end_k !== null && r.st.ended ? " · ended " + fmt(closeTime(z.end_k)) : ""}${activeFrom(z)} · ${extra}</span></div>`);
   }
   if (!parts.length) { box.style.display = "none"; return; }
   box.innerHTML = parts.join(""); box.style.display = "block";
 });
 
-$("about").innerHTML = `PLAN_Y stage 1b. Source: ${T.meta.source}; built ${T.meta.built_at}.${SC ? ` Case: ${esc(CTX.case)}.` : ""}<br>
+$("about").innerHTML = `PLAN_Y stage 1c. Source: ${T.meta.source}; built ${T.meta.built_at}.${SC ? ` Case: ${esc(CTX.case)}.` : ""}<br>
   Clock = M15 (a step = an M15 candle closing). ${T.meta.n_m15} M15 / ${T.meta.n_h1} H1 candles; H1 vs the M15
   aggregation: ${T.meta.h1_vs_m15_agg_mismatch} candles differ.<br>
   Moments are the engine's recorded stamps (confirmation, bound expansions, activation, end, the event moment) — stage 2
-  checks them against cut-off re-runs; every case is provisional until then.<br>Not drawn (${T.meta.skipped.length}): ${T.meta.skipped.join("; ") || "none"}.<br>
-  Keys: Space play/pause · ← → step · N add a note · Esc cancels an attach. Charts by TradingView Lightweight Charts&trade; (logo, bottom left).`;
+  checks them against cut-off re-runs; every case is provisional until then. Open until that check: whether each POI's
+  candle could already have been picked when the POI appears (the engine picks it on the cycle's final CTS).<br>
+  MS lines: full = starts at a BOS, or joins two locked corners; light = touches a corner that is not locked (hollow dot).<br>Not drawn (${T.meta.skipped.length}): ${T.meta.skipped.join("; ") || "none"}.<br>
+  Keys: Space play/pause · ← → step · Shift + ← → 20 candles · N add a note · Esc cancels an attach. Charts by TradingView Lightweight Charts&trade; (logo, bottom left).`;
 
 // ---------------- the mode + the scenario's view ----------------
 if (SC) {
   $("scnTitle").textContent = SC.title; $("scriptBox").style.display = "block";
   const v = SC.view;
   tf = v.tf; $("tf").value = v.tf; $("unit").value = v.step; $("speed").value = String(v.speed); $("tPause").checked = v.pause_on_notes;
-  for (const [id, key] of [["tH1", "H1"], ["tM15", "M15"], ["tCTS", "CTS"], ["tEnded", "ended"], ["tEv", "events"]]) $(id).checked = v.layers[key];
+  for (const [key, id] of Object.entries(LAYER_BOX)) $(id).checked = v.layers[key];
   k = SC.start_k;
 }
 if (!CAN_WRITE) {
@@ -782,12 +920,12 @@ if (!CAN_WRITE) {
 if (!SC) $("lPause").style.display = "none";
 
 // a link opens the viewer at a moment — on load AND on an open page (hashchange): #t=2025-12-31 02:00 | #k=2992 |
-// #h1=748 | #cue=<id>, + &tf=H1 &unit=m15 &ended=1 &zoom=N
+// #h1=748 | #cue=<id>, + &tf=H1 &unit=m15 &zoom=N, + a box by its layer name, e.g. &ended=1 &collapsed=1 &ms_lines=0
 function applyHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.get("tf")) { tf = q.get("tf").toUpperCase() === "H1" ? "H1" : "M15"; $("tf").value = tf; }
   if (q.get("unit")) $("unit").value = q.get("unit") === "m15" ? "m15" : "tf";
-  if (q.get("ended") === "1") $("tEnded").checked = true;
+  for (const [key, id] of Object.entries(LAYER_BOX)) if (q.get(key)) $(id).checked = q.get(key) === "1";
   render(q.get("k") ? Number(q.get("k")) : k, false);
   if (q.get("t")) jump(q.get("t")); else if (q.get("h1")) jump("h1:" + q.get("h1"));
   const zoom = Number(q.get("zoom") || (SC ? SC.view.zoom : 120));

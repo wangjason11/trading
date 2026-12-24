@@ -5,6 +5,9 @@ The charts (`charting/_zone_render.is_collapsed_cycle_zone`): a KL zone confirme
 zone is drawn as an outline. The user (PLAN_Y §8.1): "a zone where the entirety of the zone is not shaded (or in other
 words zone was never active)" -> a zone that ENDED without ever being active (classified at its end: no look-ahead).
 
+Since stage 1c (2026-12-24) collapsed zones are ON the tape, flagged: this script read the stage-1b tape, its .txt is the
+record of that decision and no longer reproduces.
+
 Run (repo root):  PYTHONPATH=. python engine_v2/plans/plan_y_inputs/collapsed_definitions.py > engine_v2/plans/plan_y_inputs/collapsed_definitions.txt
 """
 from __future__ import annotations

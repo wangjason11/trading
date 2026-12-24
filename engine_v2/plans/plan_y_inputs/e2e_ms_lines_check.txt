@@ -1,0 +1,27 @@
+== the lines, the fills, no look-ahead
+PASS  every line = the second computation (2002 lines, 6136 corners, 3898 full + 1000 light segments)  -> []
+PASS  every zone snapshot = the server's (7384)  -> []
+PASS  nothing shown changes when the tape is cut off at the step (1353 lines, 3057 zones)  -> []
+PASS  filled = exactly the bars the zone was active on, each once (414070 bars)  -> [[],[]]
+PASS  H1 s1 c2 POI: filled from 01-09 13:00, not between 01-13 15:00 and 17:00 while inactive  -> [["2026-01-09 12:45","2026-01-13 14:30"],["2026-01-13 16:45","2026-01-13 17:45"]]
+PASS  a one-candle stretch is filled  -> ["2025-12-18 03:30","2025-12-18 03:45"]
+PASS  no page errors  -> []
+
+== the boxes, the skips, the keys
+PASS  ended and collapsed zones each obey their own box only [live, ended, collapsed]  -> {"ended false collapsed false":[4,0,0],"ended false collapsed true":[4,0,12],"ended true collapsed false":[4,39,0],"ended true collapsed true":[4,39,12]}
+PASS  ended sub lines: off by default, their box adds only subs  -> [14,55]
+PASS  moment marks: off by default, their box adds them  -> 42
+PASS  events off: no dot and no mark
+PASS  an ended parent's line stays, an ended sub's does not  -> [["H1 s0",true],["H1 s1",false],["M15 sub 5",false]]
+PASS  no label over another at four moments (41 labels)  -> 0
+PASS  M15: Shift + → 20 candles, Shift + ← back, → one  -> 2993
+PASS  H1: 20 hours forward, back to the same close  -> [2991,3071,2991]
+PASS  H1 from inside an hour: the first step back is the previous hour's close  -> 2915
+PASS  both data ends hold  -> [0,4227]
+PASS  Space after ticking a box plays, and leaves the box alone  -> [[true,false],true]
+PASS  a CTS dot's hover: not confirmed yet, then locked with its moment  -> [["H1 s0 pullback c1 @ 0.57902 · its candle 2025-12-29 12:00","the next BOS so far, not confirmed yet · set 2025-12-29 13:00"],["H1 s0 pullback c1 @ 0.57902 · its candle 2025-12-29 12:00","the next BOS so far, not confirmed yet · set 2025-12-29 13:00"]]
+PASS  a scenario sets the new boxes and speed; an entry records every box  -> ["128",{"H1":true,"M15":true,"CTS":true,"ended":false,"events":true,"ms_lines":false,"ended_sub_lines":true,"moment_marks":true,"collapsed":true}]
+PASS  candles per second at 32 / 64 / 128 (with the other parts running beside it)  -> {"32":32,"64":66,"128":142}
+PASS  no page errors  -> []
+
+ALL 22 PASSED — screenshots in artifacts/replay/shots/

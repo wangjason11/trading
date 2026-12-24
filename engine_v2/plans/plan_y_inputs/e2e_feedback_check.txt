@@ -1,25 +1,40 @@
-server http://127.0.0.1:50061 on the temp copy C:\Users\wangj\AppData\Local\Temp\plany_e2e_zP9vO4\casebook
+== the cues of viewer-demo-m15-zones-known-late
 PASS  viewer-demo-m15-zones-known-late #cue=intro: clock k 2975, its card, 0 pinned zone(s)  -> {"k":2975,"cards":["① 22:00 note · About this replay ×"],"pinned":0,"leaders":0,"priceLines":0}
 PASS  viewer-demo-m15-zones-known-late #cue=bos-known: clock k 2992, its card, 1 pinned zone(s)  -> {"k":2992,"cards":["② 02:15 note · Watch sub 3 ×"],"pinned":1,"leaders":1,"priceLines":0}
 PASS  viewer-demo-m15-zones-known-late #cue=h1-poi-touch: clock k 3007, its card, 1 pinned zone(s)  -> {"k":3007,"cards":["③ 06:00 note · The H1 zones ×"],"pinned":1,"leaders":1,"priceLines":0}
 PASS  viewer-demo-m15-zones-known-late #cue=poi-known: clock k 3027, its card, 2 pinned zone(s)  -> {"k":3027,"cards":["④ 11:00 note · Sub 3 again ×","⑤ 11:00 question · How the viewer draws zones ×"],"pinned":2,"leaders":2,"priceLines":0}
 PASS  viewer-demo-m15-zones-known-late #cue=drawn-back: clock k 3027, its card, 2 pinned zone(s)  -> {"k":3027,"cards":["④ 11:00 note · Sub 3 again ×","⑤ 11:00 question · How the viewer draws zones ×"],"pinned":2,"leaders":2,"priceLines":0}
+PASS  no page errors  -> []
+
+== the cues of viewer-demo-h1-reversal
 PASS  viewer-demo-h1-reversal #cue=intro: clock k 3591, its card, 0 pinned zone(s)  -> {"k":3591,"cards":["① 08:00 note · About this replay ×"],"pinned":0,"leaders":0,"priceLines":0}
 PASS  viewer-demo-h1-reversal #cue=reversal-forming: clock k 3608, its card, 0 pinned zone(s)  -> {"k":3608,"cards":["② 12:15 note · The forming H1 candle ×"],"pinned":0,"leaders":1,"priceLines":0}
 PASS  viewer-demo-h1-reversal #cue=s0-ends: clock k 3611, its card, 3 pinned zone(s)  -> {"k":3611,"cards":["③ 13:00 note · At the H1 close ×","④ 13:00 note · At the H1 close, continued ×","⑤ 13:00 question · What the H1 view shows by default ×"],"pinned":3,"leaders":3,"priceLines":0}
 PASS  viewer-demo-h1-reversal #cue=s1-appears: clock k 3611, its card, 3 pinned zone(s)  -> {"k":3611,"cards":["③ 13:00 note · At the H1 close ×","④ 13:00 note · At the H1 close, continued ×","⑤ 13:00 question · What the H1 view shows by default ×"],"pinned":3,"leaders":3,"priceLines":0}
 PASS  viewer-demo-h1-reversal #cue=ended-default: clock k 3611, its card, 3 pinned zone(s)  -> {"k":3611,"cards":["③ 13:00 note · At the H1 close ×","④ 13:00 note · At the H1 close, continued ×","⑤ 13:00 question · What the H1 view shows by default ×"],"pinned":3,"leaders":3,"priceLines":0}
+PASS  no page errors  -> []
+
+== the cues of viewer-demo-ms-lines
+PASS  viewer-demo-ms-lines #cue=intro: clock k 2825, its card, 0 pinned zone(s)  -> {"k":2825,"cards":["① 08:30 note · About this replay ×"],"pinned":0,"leaders":0,"priceLines":0}
+PASS  viewer-demo-ms-lines #cue=sub-3-appears: clock k 2829, its card, 1 pinned zone(s)  -> {"k":2829,"cards":["② 09:30 note · Sub 3 appears, sub 2 ends ×"],"pinned":1,"leaders":1,"priceLines":0}
+PASS  viewer-demo-ms-lines #cue=cts-locks: clock k 2844, its card, 0 pinned zone(s)  -> {"k":2844,"cards":["③ 13:15 note · CTS c1 locks ×"],"pinned":0,"leaders":1,"priceLines":0}
+PASS  viewer-demo-ms-lines #cue=pullback-moves: clock k 2915, its card, 0 pinned zone(s)  -> {"k":2915,"cards":["④ 07:00 note · The pullback candidate moves ×"],"pinned":0,"leaders":1,"priceLines":0}
+PASS  viewer-demo-ms-lines #cue=bos-locks: clock k 2992, its card, 1 pinned zone(s)  -> {"k":2992,"cards":["⑤ 02:15 note · BOS c2 locks ×"],"pinned":1,"leaders":1,"priceLines":0}
+PASS  viewer-demo-ms-lines #cue=ended-zone-fill: clock k 2993, its card, 1 pinned zone(s)  -> {"k":2993,"cards":["⑥ 02:30 question · How an ended zone is filled ×"],"pinned":1,"leaders":0,"priceLines":0}
+PASS  no page errors  -> []
+
+== answers, notes, refusals
 PASS  case (a) play stops at each note, the question, the end  -> [2992,3007,3027,3031]
 PASS  with Pause at each note OFF, the unanswered question still stops the replay  -> 3027
 PASS  typing a space in the answer box does not start the replay
-PASS  a point of the zone box not covered by a card  -> {"x":978.1042538062419,"y":300.5602693602689}
+PASS  a point of the zone box not covered by a card  -> {"x":978.1745033304956,"y":299.3895622895617}
 PASS  one line in the copy's feedback.jsonl  -> 1
 PASS  the entry: answer to drawn-back at 2025-12-31 11:00 (k 3027)  -> ["answer","drawn-back","2025-12-31 11:00",3027]
 PASS  choice + the 4 options copied  -> ["From its base candle, the part before the known moment shaded lighter"]
 PASS  the typed text, spaces included  -> "Shaded lighter please - e2e check"
 PASS  the attached zone with its as-of snapshot  -> {"zone":"M15 sub 3 c2 POI","base":"2025-12-30 10:30","as_of":{"known":"2025-12-31 11:00","active":true,"ended":false,"inner":0.58096,"outer":0.58118}}
 PASS  the question's two pinned zones snapshotted (from_cue)  -> ["M15 sub 3 c2 BOS","M15 sub 3 c2 POI"]
-PASS  server-set id + the tape source  -> ["20261223T230720Z-1",{"kind":"save","save":"artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223","m15":"engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"}]
+PASS  server-set id + the tape source  -> ["20261224T072155Z-1",{"kind":"save","save":"artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223","m15":"engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"}]
 PASS  the REAL casebook unchanged
 PASS  on reload the question card shows the saved answer
 PASS  the answered question no longer stops the replay (stops at the end)  -> 3031
@@ -45,7 +60,7 @@ PASS  a reworded question shows the earlier answer and asks again  -> "⑤\n11:0
 PASS  ... and stops the replay again  -> 3027
 PASS  a note at 15:15, after the last cue  -> [3611,3622]
 PASS  at the end: the end card AND the note  -> ["16:00 End of the scenario ×","15:45 Your note ×"]
-PASS  the note's candle marker is ✎ (not a number)  -> ["s0 CTS est","s0 BOS","H1 CTS est","H1 BOS","s0 CTS conf","s0 CTS est","s0 BOS","s0 CTS conf","s0 CTS est","s0 BOS","s0 CTS conf","s0 CTS est","s0 BOS","s0 CTS conf","s0 CTS est","s0 BOS","s0 CTS conf","s1 CTS est","s1 BOS","s1 CTS conf","s1 CTS est","s1 BOS","s1 CTS conf","s0 Rev cand","H1 CTS conf","s1 CTS est","s1 BOS","s1 CTS conf","s1 CTS est","s1 BOS","s1 CTS conf","s1 CTS est","s1 BOS","s1 CTS conf","s2 CTS est","s2 BOS","s1 Rev cand","s2 CTS conf","H1 CTS est","H1 BOS","s2 CTS est","s2 BOS","s2 CTS conf","s3 CTS est","s3 BOS","H1 CTS conf","s3 CTS conf","H1 CTS est","H1 BOS","s2 Rev cand","s3 CTS est","s3 BOS","s3 CTS conf","H1 CTS conf","H1 CTS est","H1 BOS","s3 CTS est","s3 BOS","s3 CTS conf","s4 CTS est","s4 BOS","H1 CTS conf","s5 CTS est","s5 BOS","s4 CTS conf","H1 Rev cand","s4 Rev cand","H1 CTS est","H1 BOS","✎"]
+PASS  the note's candle marker is drawn, as ✎ (not a number)  -> [{"t":1767967200,"tf":"H1","n":0}]
 PASS  no page errors  -> []
 
-ALL PASSED — screenshots in artifacts/replay/shots/
+ALL 57 PASSED — screenshots in artifacts/replay/shots/

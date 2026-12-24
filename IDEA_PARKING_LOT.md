@@ -704,10 +704,10 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   case under `engine_v2/casebook/`, cues fired by clock or by an element's change and shown as cards at their pins,
   `feedback.jsonl` with as-of snapshots, the stdlib local server); **stage 1b BUILT 2026-12-20** (PLAN_Y §7: two demo
   cases in `engine_v2/casebook/`; the landing review's fixes; suite 2,253) — ACCEPTED 2026-12-23 (the user played
-  both cases and answered both questions in the viewer; filed). NEXT: **stage 1c** — the user's feedback after
-  playing (PLAN_Y §8: 1c-1 a late zone outlined before its known moment, shaded only where active; 1c-2 collapsed
-  zones viewable behind their own box; 1c-3 the MS lines — locked / unlocked anchors, the end at the current close;
-  1c-4 colour + thickness; 1c-5 lighter while unlocked; 1c-6 the dots match the lines), then stage 2 ⇧. PARKED (the user: "in the
+  both cases and answered both questions in the viewer; filed). **Stage 1c BUILT 2026-12-24** — the user's feedback after
+  playing (PLAN_Y §8, §9; results §9.10): the MS lines with locked / unlocked corners, zones shaded only where active,
+  collapsed zones behind their own box, 20-candle skips, 64 / 128 per s, a POI known from its first activation. NEXT:
+  the user plays `viewer-demo-ms-lines` (one question: an ended zone's fill), then stage 2 ⇧. PARKED (the user: "in the
   future when the data gets larger"): a hierarchical ended-zones filter — by parent structure, within the current one
   by recency, POI / KL (PLAN_Y §8.1 1c-P1). OPEN.
 

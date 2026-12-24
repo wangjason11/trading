@@ -20,13 +20,13 @@ from engine_v2.replay_viewer import scenario as sc
 from engine_v2.replay_viewer import serve
 from engine_v2.replay_viewer.export_tape import _inline_json, page_html
 
-A, B = "viewer-demo-m15-zones-known-late", "viewer-demo-h1-reversal"
+A, B, C = "viewer-demo-m15-zones-known-late", "viewer-demo-h1-reversal", "viewer-demo-ms-lines"
 T0 = int(datetime(2026, 1, 5, 0, 0, tzinfo=timezone.utc).timestamp())       # a Monday 00:00 UTC
 
 
 @pytest.fixture(scope="module")
 def demo():
-    return {cid: cb.resolved_case(cb.CASEBOOK, cid) for cid in (A, B)}
+    return {cid: cb.resolved_case(cb.CASEBOOK, cid) for cid in (A, B, C)}
 
 
 # ------------------------------------------------------------------ the demo scenarios (PLAN_Y §7.9's moments)
@@ -38,6 +38,10 @@ def test_demo_scenarios_resolve_to_the_predicted_moments(demo):
     assert got[B] == [("intro", 3591, "2026-01-09 08:00"), ("reversal-forming", 3608, "2026-01-09 12:15"),
                       ("s0-ends", 3611, "2026-01-09 13:00"), ("s1-appears", 3611, "2026-01-09 13:00"),
                       ("ended-default", 3611, "2026-01-09 13:00")]
+    assert got[C] == [("intro", 2825, "2025-12-29 08:30"), ("sub-3-appears", 2829, "2025-12-29 09:30"),
+                      ("cts-locks", 2844, "2025-12-29 13:15"), ("pullback-moves", 2915, "2025-12-30 07:00"),
+                      ("bos-locks", 2992, "2025-12-31 02:15"), ("ended-zone-fill", 2993, "2025-12-31 02:30")]
+    assert (demo[C][1]["start_k"], demo[C][1]["end_k"]) == (2825, 2995)
     assert (demo[A][1]["start_k"], demo[A][1]["end_k"]) == (2975, 3031)
     assert (demo[B][1]["start_k"], demo[B][1]["end_k"]) == (3591, 3623)
 
@@ -119,6 +123,8 @@ def test_scenario_validation(cue, msg):
 @pytest.mark.parametrize("view, msg", [
     (dict(speed=True), "speed one of"), (dict(zoom=True), "zoom an integer"), (dict(zoom=0), "zoom an integer"),
     (dict(layers=dict(H1="yes")), "every layer true / false"), (dict(speed=4, zoom=80), None),
+    (dict(speed=128, zoom=80, layers=dict(collapsed=True, moment_marks=True)), None), (dict(speed=48), "speed one of"),
+    (dict(layers=dict(lines=True)), "unknown layer"),
 ])
 def test_view_validation(view, msg):
     s = _scn(view=view, clock="2026-01-05 01:00")

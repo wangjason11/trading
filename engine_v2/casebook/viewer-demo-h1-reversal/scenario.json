@@ -16,7 +16,7 @@
     {
       "id": "intro", "kind": "note", "clock": "2026-01-09 08:00",
       "title": "About this replay",
-      "text": "Settings (already set): Chart TF **H1**, Step by **M15 (forming H1)**, Speed **1 / s**, every layer on **including \"ended zones\"** (an ended zone stays on screen, dashed), **Pause at each note** ticked.\n\nEach step closes one M15 candle, so the current H1 candle builds up over 4 steps, as on TradingView. H1 zones and events change only when an H1 candle closes.\n\nPress Space (or ▶) to play; each note stops the replay until you press Space again."
+      "text": "Settings (already set): Chart TF **H1**, Step by **M15 (forming H1)**, Speed **1 / s**, the default boxes **plus \"ended zones\"** (an ended zone stays on screen, dashed), **Pause at each note** ticked.\n\nEach step closes one M15 candle, so the current H1 candle builds up over 4 steps, as on TradingView. H1 zones and events change only when an H1 candle closes.\n\nPress Space (or ▶) to play; each note stops the replay until you press Space again."
     },
     {
       "id": "reversal-forming", "kind": "note", "clock": "2026-01-09 12:15",
@@ -36,7 +36,7 @@
       "on": { "zone": "H1 s1 c2 BOS", "change": "known" },
       "pin": [ { "zone": "H1 s1 c2 BOS" }, { "candle": "2026-01-06 08:00", "tf": "H1" } ],
       "title": "At the H1 close, continued",
-      "text": "At the same close the sell structure 1 appears with its history built **now**: its BOS zone (0.57996–0.58105) is drawn back to its base candle, 2026-01-06 08:00 (the orange marker), and its earlier events are back-dated as far as 2025-12-29 — the side panel says \"built now, back-dated to …\". None of it was knowable before 13:00."
+      "text": "At the same close the sell structure 1 appears with its history built **now**: its BOS zone (0.57996–0.58105) is drawn back to its base candle, 2026-01-06 08:00 (the orange marker), its POI (0.57786–0.57850) to its IC candle, 2026-01-07 17:00, its line to its first BOS, and its earlier events are back-dated as far as 2025-12-29 — the side panel says \"built now, back-dated to …\". None of it was knowable before 13:00."
     },
     {
       "id": "ended-default", "kind": "question", "clock": "2026-01-09 13:00",
