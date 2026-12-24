@@ -79,7 +79,7 @@ def test_a_line_carries_its_role_never_its_timeframe_as_its_size(tape):
     assert {(s["layer"], s["role"]) for s in tape["ms"]} == {("H1", "parent"), ("M15", "sub")}
     v = tape["view_style"]                                         # the user's values (PLAN_Y §8.2)
     assert v == dict(parent=dict(line=5, dot=5, border=4), sub=dict(line=2, dot=2, border=1), light=0.3, up="0,105,92", down="183,28,28",
-                     fill=dict(kl=0.6, poi=1.0), fill_ended=dict(kl=0.2, poi=0.4), border_live=0.9, border_ended=0.35)
+                     fill=dict(kl=0.5, poi=0.75), fill_ended=dict(kl=0.15, poi=0.4), border_live=0.9, border_ended=0.35)
     st = tape["style"]                                             # one border colour per SIDE, a POI's too
     assert st["poi.buy"]["line"] == st["kl.buy"]["line"] != st["kl.sell"]["line"] == st["poi.sell"]["line"]
     alpha = lambda c: float(c.rstrip(")").split(",")[-1])

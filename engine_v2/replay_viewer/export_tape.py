@@ -51,7 +51,7 @@ EVENT_TYPES = {"CTS_ESTABLISHED": "CTS est", "CTS_CONFIRMED": "CTS conf", "BOS_C
 ROLES = {"H1": "parent", "M15": "sub"}
 VIEW_STYLE = dict(parent=dict(line=5, dot=5, border=4), sub=dict(line=2, dot=2, border=1), light=0.3,
                   up="0,105,92", down="183,28,28",
-                  fill=dict(kl=0.6, poi=1.0), fill_ended=dict(kl=0.2, poi=0.4), border_live=0.9, border_ended=0.35)
+                  fill=dict(kl=0.5, poi=0.75), fill_ended=dict(kl=0.15, poi=0.4), border_live=0.9, border_ended=0.35)
 
 
 def _epoch(ts) -> int:

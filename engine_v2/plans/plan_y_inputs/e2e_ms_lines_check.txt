@@ -23,7 +23,7 @@ PASS  both data ends hold  -> [0,4227]
 PASS  Space after ticking a box plays, and leaves the box alone  -> [[true,false],true]
 PASS  a CTS dot's hover: not confirmed yet, then locked with its moment  -> [["H1 s0 pullback c1 @ 0.57902 · its candle 2025-12-29 12:00","the next BOS so far, not confirmed yet · set 2025-12-29 13:00"],["H1 s0 pullback c1 @ 0.57902 · its candle 2025-12-29 12:00","the next BOS so far, not confirmed yet · set 2025-12-29 13:00"]]
 PASS  a scenario sets the new boxes and speed; an entry records every box  -> ["128",{"H1":true,"M15":true,"CTS":true,"ended":false,"events":true,"ms_lines":false,"ended_sub_lines":true,"moment_marks":true,"collapsed":true}]
-PASS  candles per second at 32 / 64 / 128 (with the other parts running beside it)  -> {"32":32,"64":67,"128":142}
+PASS  candles per second at 32 / 64 / 128 (with the other parts running beside it)  -> {"32":32,"64":66,"128":142}
 PASS  no page errors  -> []
 
 ALL 24 PASSED — screenshots in artifacts/replay/shots/
