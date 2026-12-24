@@ -96,6 +96,9 @@ an empty `activation_history` (confirmed and ended on the same candle) is not dr
 - 2026-12-23 — the landing review (1 lens, 197k tokens): 1 MUST (an entry could record a zone / candle not knowable
   at its clock), 4 SHOULD, 5 NIT fixed (§7.12); suite 2,253; mutants 12 / 12; the end-to-end check 48 / 48. One
   finding (the Script list shows upcoming cues' times + titles) put to the user.
+- 2026-12-24 — **stage 1c BUILT and played by the user** (§9; results §9.10): the market-structure lines, fills only while
+  active, collapsed zones, 20-candle skips, a POI known from its first activation; after playing, the user's final look in
+  four short rounds (§9.4). Engine code unchanged. Next: stage 2 (§10).
 
 ## 6. AGREED 2026-12-20 — the guided replay and the case library
 
@@ -1016,7 +1019,7 @@ dead after ticking a box; the demo question re-asking a settled point; the missi
 | pytest, the full suite | 2,266 passed (2,253 + 10 tape tests + 3 view cases) |
 | `e2e_ms_lines_check` (22 checks; 24 with the ended zones' look) | all pass: 2,002 lines (6,136 corners; 3,898 full + 1,000 light segments) = `ms_lines_expected.py`, a second computation from the CSVs as of each step; 7,384 zone snapshots = the server's; nothing shown changes when the tape is cut off at the step (1,353 lines, 3,057 zones, both views); filled bars exact, none painted twice; the boxes, skips, keys, hovers; 32 / 64 / 128 per s measured as 32 / 66 / 142 |
 | `e2e_feedback_check` (57 checks) | all pass, the third demo's six cues included |
-| `mutants_1c.py` (32: 16 tape, 16 page) | all killed; two more left out as unable to change anything (the reasons are in the file) |
+| `mutants_1c.py` (33: 17 tape, 16 page) | all killed; two more left out as unable to change anything (the reasons are in the file) |
 
 "No look-ahead" here means the DRAWING shows nothing the tape stamps later than the clock. Whether the tape's own stamps
 are right is stage 2's check (§9.8).
@@ -1031,3 +1034,23 @@ above caught every rule broken on purpose.
 
 **Played by the user 2026-12-24** and its question answered (entry `20261224T073236Z-1`): the ended zones' look changed and
 built the same day (§9.4). Next: stage 2 ⇧.
+
+## 10. Stage 2 — where it starts (written 2026-12-24 for the next session; the plan itself is not written yet)
+
+**The question:** are the tape's stamps right? Stage 1c showed only that the page draws nothing stamped later than its
+clock. Scope: §7.1 D6 (what changes when we can / cannot act, and anything with a lifecycle; Claude's notes exempt).
+
+**Known suspects to measure first** (a cheap script: re-run the pipeline on data cut at a few moments, list what differs
+from the tape there):
+1. **The POI's pick.** The IC is identified on the cycle's final fib, its activation can be stamped earlier: 13 of the 18
+   confirmed POIs appear before their cycle's last CTS update (§9.4). H1 s1 c2: IC 859, active from 902, last CTS update
+   905 (§8.3). Was that candle, and its band, the pick at 902?
+2. **A POI's hover rank** (`ip_rank`) is the finished run's value, shown from the POI's first moment.
+3. **The zones' bounds** at each step, and a zone's first known step (`confirmed_idx` and the structure floors).
+4. **The H1 structure's known step** (its first KL zone's confirmation) and the subs' `start_idx`.
+5. **MS back-fills:** a range back-fill looks ahead and its effects are undone (LANDMINES); a bounded MS run uses
+   truncation semantics, not prefix equivalence.
+
+**Then built** (§3 stage 2): the tape exported from the run itself (`tape.kind` = `"run"`), the stable zone IDs, the check
+on sampled cuts. **A look-ahead that is found** is shown to the user in the viewer with its numbers before anything is
+fixed; a fix in the engine = `/compare` against S_X1.

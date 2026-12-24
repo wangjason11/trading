@@ -1,7 +1,7 @@
 """PLAN_Y §8.2 — a DRAFT page of the MS lines (2026-12-23), so the open points are decided on a rendered example: the
 stage-1b viewer page + the lines of every S_X1 structure, a switch for the event dots (at the line's anchors / at the
 moments, as stage 1b draws them) and the line widths / the unlocked opacity as inputs. Throwaway: replay_viewer/ is not
-touched; stage 1c's build replaces it. The unlocked BOS candidate = the furthest pullback since the CTS confirmation.
+touched; stage 1c's build REPLACED it (2026-12-24): it patches the stage-1b page and no longer runs - kept as the record. The unlocked BOS candidate = the furthest pullback since the CTS confirmation.
 Round 2 (the user 2026-12-24): an ended PARENT structure draws exactly like a live one, its never-locked piece in the
 light shade; an ended SUB's lines behind a box (off), not faded either; a moment mark the size of its dot; smaller sub
 dots; thicker parent lines. The dot sizes are inputs of their own, no longer width + 1.5.

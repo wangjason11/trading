@@ -102,6 +102,7 @@ python -m engine_v2.run_replay > run.log 2>&1
 
 # Run tests — from the REPO ROOT (from engine_v2/ the OANDA smoke test cannot find oanda.cfg)
 pytest
+python engine_v2/tests/run_suite_parallel.py   # the same full suite in parallel, ~30 s
 
 # Output location
 artifacts/debug/*.csv    # Raw and final dataframes

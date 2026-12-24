@@ -31,7 +31,8 @@ TAPE = [
     ("h1_anchor_side_swapped", X, '1 if high else -1, clock.m15', '-1 if high else 1, clock.m15'),
     ("known_at_the_anchor", X, 'point(to_k(moment), ef.cts_anchor_idx(e), sd == 1, e.price, how), moment', 'point(to_k(ef.cts_anchor_idx(e)), ef.cts_anchor_idx(e), sd == 1, e.price, how), moment'),
     ("h1_end_dropped", X, 'clock.h1_to_k(rev[0]) if rev else None))', 'None))'),
-    ("poi_border_its_own_colour", X, "STYLE[f'zone.kl.{side}'].get('confirm_line_rgb', STYLE[f'zone.kl.{side}']['rgb'])", "STYLE[f'zone.{kind}.{side}'].get('confirm_line_rgb', STYLE[f'zone.{kind}.{side}']['rgb'])"),
+    ("poi_border_its_own_colour", X, 'line = kl.get("confirm_line_rgb", kl["rgb"])', 'line = s.get("confirm_line_rgb", s["rgb"])'),
+    ("ended_as_strong_as_live", X, "VIEW_STYLE['fill_ended'][kind]", "VIEW_STYLE['fill'][kind]"),
     ("a_box_on_by_default", "engine_v2/replay_viewer/viewer_template.html", 'id="tMarks">', 'id="tMarks" checked>'),
     ("a_speed_missing", "engine_v2/replay_viewer/scenario.py", "32, 64, 128)", "32, 64)"),
 ]
