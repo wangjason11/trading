@@ -1,0 +1,66 @@
+{
+  "id": "stage2-poi-pick-replaced",
+  "title": "Stage 2, design point 3: a POI while its cycle's CTS is still extending (sub 3 cycle 2, 12-31)",
+  "tape": {
+    "kind": "save",
+    "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+    "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+  },
+  "start": "2025-12-31 01:00",
+  "end": "2026-01-02 02:45",
+  "view": {
+    "tf": "M15",
+    "step": "tf",
+    "speed": 16,
+    "pause_on_notes": true,
+    "zoom": 300
+  },
+  "cues": [
+    {
+      "id": "first-pick",
+      "kind": "note",
+      "clock": "2025-12-31 02:15",
+      "pin": [
+        {
+          "price": 0.58318,
+          "label": "first pick: POI top"
+        },
+        {
+          "price": 0.58279,
+          "label": "first pick: POI bottom"
+        }
+      ],
+      "title": "Sub 3 starts cycle 2: the engine picks a POI",
+      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\nSub 3 (selling) starts cycle 2 on this candle. **Run on the candles up to here, the engine has a live POI** at 0.58279–0.58318 (the two lines; its candle is 12-29 04:00).\n\n**The replay shows no POI for this cycle yet.**"
+    },
+    {
+      "id": "pick-changes",
+      "kind": "note",
+      "clock": "2025-12-31 11:00",
+      "pin": {
+        "zone": "M15 sub 3 c2 POI"
+      },
+      "title": "The pick changes",
+      "text": "Sub 3's CTS has kept extending lower (0.5777 at the first note, 0.57602 now). The fib moved with it, and the engine's selection now gives a different candle (12-30 10:30): 0.58096–0.58118, the pin.\n\nIn the 8¾ hours between, price's high was 0.57841, 44 pips under the first pick, so nothing was touched.\n\nThe finished record keeps only this second POI, from this candle. But nothing on this candle says the pick will not change again."
+    },
+    {
+      "id": "while-extending",
+      "kind": "question",
+      "clock": "2026-01-02 01:45",
+      "pin": {
+        "zone": "M15 sub 3 c2 POI"
+      },
+      "title": "The cycle's CTS is confirmed: the pick is final",
+      "text": "The cycle's CTS is confirmed on this candle and its fib locks. Only from here can the pick no longer change: 59 candles after the second POI went live, 94 after the first.\n\nThe same happened in sub 3's cycle 1, for three hours on 12-29. These are the only two changes of pick in the window's 998 hourly re-runs.\n\nWhat the replay shows today (only the last pick, from the candle it was first picked) cannot be known live.\n\nOn this window 16 of 18 POIs go live before their pick is final. For 3 of them price came inside the entry window (8 pips on an H1 zone, 5 on an M15 zone) before that: the H1 structure 1 POI (3.6 pips), sub 4's (3.0) and sub 7's (1.5).\n\n**While a cycle's CTS is still extending, what is its POI?**",
+      "options": [
+        "The current pick is the POI: live and tradeable from the candle it is picked. When the pick changes it ends there (reason: re-picked) and the new one starts. Both stay on the record",
+        "Known but not tradeable until the pick is final (the cycle's CTS confirmed); shown as provisional before that",
+        "Something else (say what in the box)"
+      ],
+      "recommend": {
+        "option": "The current pick is the POI: live and tradeable from the candle it is picked. When the pick changes it ends there (reason: re-picked) and the new one starts. Both stay on the record",
+        "why": "it is what the engine itself reads at each candle, and waiting for the final pick would have missed the three approaches above"
+      }
+    }
+  ]
+}

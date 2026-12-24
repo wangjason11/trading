@@ -10,11 +10,11 @@ import path from "node:path";
 import { PYENV, REAL, report, run, sleep } from "./e2e_browser.mjs";
 
 const A = "viewer-demo-m15-zones-known-late", B = "viewer-demo-h1-reversal", C = "viewer-demo-ms-lines", F = "viewer-zone-filters-parent-sub",
-  G = "stage2-replay-vs-rerun", H = "stage2-sub-at-parent-end", I = "stage2-first-confluence-probe";
+  G = "stage2-replay-vs-rerun", H = "stage2-sub-at-parent-end", I = "stage2-first-confluence-probe", J = "stage2-poi-pick-replaced";
 function listJsonl(dir) { const out = {}; for (const d of fs.readdirSync(dir)) { const p = path.join(dir, d, "feedback.jsonl"); if (fs.existsSync(p)) out[d] = fs.readFileSync(p, "utf8"); } return out; }
 const realBefore = listJsonl(REAL);
 
-// ---- 1. every cue of the seven cases renders (screenshot + state)
+// ---- 1. every cue of the eight cases renders (screenshot + state)
 // expected: [cue id, its clock step k, its title, zones it pins, candle pins] (PLAN_Y §7.9's moments)
 const CUES = { [A]: [["intro", 2975, "About this replay", 0], ["bos-known", 2992, "Watch sub 3", 1], ["h1-poi-touch", 3007, "The H1 zones", 1],
                      ["poi-known", 3027, "Sub 3 again", 2], ["drawn-back", 3027, "How the viewer draws zones", 2]],
@@ -33,7 +33,9 @@ const CUES = { [A]: [["intro", 2975, "About this replay", 0], ["bos-known", 2992
                      ["what-the-engine-says", 3743, "The new parent's CTS is confirmed", 1]],
                [I]: [["the-trigger", 463, "The H1 cycle is confirmed: the first_confluence trigger", 0], ["the-touch", 630, "Price comes back into the candidate's zone", 0],
                      ["probe-final", 1020, "The probe's answer is final", 1], ["sub-0-ends", 1940, "Sub 0 reverses and ends", 0],
-                     ["before-final", 1943, "The H1 CTS is confirmed: the engine writes sub 0", 0]] };
+                     ["before-final", 1943, "The H1 CTS is confirmed: the engine writes sub 0", 0]],
+               [J]: [["first-pick", 2992, "Sub 3 starts cycle 2: the engine picks a POI", 0], ["pick-changes", 3027, "The pick changes", 1],
+                     ["while-extending", 3086, "The cycle's CTS is confirmed: the pick is final", 1]] };
 // ---- the parts share nothing (each its own server, copy and browser): side by side
 const cues = cid => run("the cues of " + cid, async ({ BASE, check, open, shot, state }) => {
   for (const [c, kk, title, zones] of CUES[cid]) {
@@ -184,4 +186,4 @@ check(s11.cards.some(c => c.includes("End of the scenario")) && s11.cards.some(c
 check(JSON.stringify(await ev(`pinMarkers.filter(p => viewTimeOf(p.t, p.tf) in pinAt).map(p => p.n)`)) === "[null]" || (await ev(`pinMarkers.length === 1 && !pinMarkers[0].n && Object.keys(pinAt).length === 1`)), "the note's candle marker is drawn, as ✎ (not a number)", await ev(`pinMarkers`));
 await shot(`${B}__note-at-end`);
 });
-report(await Promise.all([cues(A), cues(B), cues(C), cues(F), cues(G), cues(H), cues(I), flow]));
+report(await Promise.all([cues(A), cues(B), cues(C), cues(F), cues(G), cues(H), cues(I), cues(J), flow]));

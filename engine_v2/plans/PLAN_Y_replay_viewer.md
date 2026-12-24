@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first two ANSWERED 2026-12-24, §10.3 / §10.4; next: design point 3, a POI picked then replaced), then the plan.
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first two ANSWERED 2026-12-24, §10.3 / §10.4; the third asked: the case `stage2-poi-pick-replaced`, §10.5), then the plan.
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -1138,7 +1138,7 @@ the engine's reading at that moment, or the record's stamp.
 |---|---|---|---|
 | 1 | A live sub at its parent's end (subs 2 and 5): what the engine says until the new parent's first_confluence search can run | `stage2-sub-at-parent-end` | ANSWERED 2026-12-24 (§10.3): the user's rule — live without a break; a duplicate probe is known at its trigger |
 | 2 | A first_confluence probe that RUNS (sub 0): its two weeks of life are written after the fact; what the cycle's confluence sub is before the probe is final | `stage2-first-confluence-probe` | ANSWERED 2026-12-24 (§10.4): nothing to trade before the probe is final; known ≠ actionable; a record creation idx |
-| 3 | A POI picked, then replaced (sub 3, twice) | — | not asked yet |
+| 3 | A POI picked, then replaced (sub 3, twice): what a cycle's POI is while its CTS is still extending | `stage2-poi-pick-replaced` | asked 2026-12-24 (§10.5) |
 | 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch | — | not asked yet |
 | 5 | The window's first structure (Scenario 1 reads the whole frame) | — | not asked yet |
 | 6 | Hovers (lens names, the POI's fib band) | — | view-only, with the build |
@@ -1284,3 +1284,32 @@ arrive — a duplicate (probe-cache hit) resolves at the trigger; one that runs 
 (3) a record between `created_idx` and `start_idx` takes part in nothing (no incumbent test, no reference ladder, no
 zone); (4) the no-look-ahead check asserts, per record, that everything it holds at `start_idx` is computable from the
 candles up to `start_idx`. Each engine change its own `/compare`.
+
+**Confirmed by the user (2026-12-24: "agreed on all three"):** final means final (nothing after the finalize candle
+moves the starting candle); `created_idx` is ADDED and `seq` kept as the within-candle order; the name `created_idx`,
+and a record between `created_idx` and `start_idx` takes part in nothing.
+
+### 10.5 Design point 3 asked — a POI while its cycle's CTS is still extending (2026-12-24)
+
+**The mechanism** (POI_ZONES_SPEC §2 "Anchor 2 (CTS) UPDATES as CTS moves", §4 "Lifecycle"): a cycle's fib runs from its
+BOS anchor to its CTS anchor, and the CTS anchor moves while the CTS extends, until the cycle's CTS is confirmed and the
+fib LOCKS. The IC selection reads that fib. The export derives each cycle's POI ONCE, on the final fib, and then
+computes that pick's `activation_history` candle by candle ("not a re-run of the IC selection"). So the record has
+the final pick from its first activation; a pick the engine had earlier, on the as-of fib, is not on the record.
+
+**The example (sub 3, the only two changes of pick in the 998 hourly re-runs, §10.1 kind 3):**
+
+| Cycle | New cycle (M15) | The as-of pick | The pick changes | The final pick | Fib locked | Price vs the first pick |
+|---|---|---|---|---|---|---|
+| 1 | 2829 (12-29 09:30) | IC 2808, 0.58279–0.58318 | 2841 (12-29 12:30) | IC 2821, 0.58182–0.58233 (Step 1B preferred it; `prior_imbalance_outranked_ic_idx` = 2808) | 2844 | high 0.58112, 16.7 pips under |
+| 2 | 2992 (12-31 02:15) | IC 2808 again | 3027 (12-31 11:00) | IC 2930, 0.58096–0.58118 | 3086 (01-02 01:45) | high 0.57841, 43.8 pips under |
+
+**Measured** (`plan_y_inputs/poi_before_lock.py` → `.txt`, the S_X1 save): 16 of the window's 18 POIs have their first
+activation BEFORE their fib locks (3 to 252 candles before); for 3 of them price came inside the entry window (8 pips
+on an H1 zone / 5 on an M15 zone, the OQ-3 values) before the lock: H1 s1 c2 (3.6 pips), sub 4 c0 (3.0), sub 7 c0
+(1.5). A POI that is only actionable once its pick is final would have missed those. (This window only.)
+
+**Asked** (the case `stage2-poi-pick-replaced`): while a cycle's CTS is still extending, what is its POI — the current
+pick, live and tradeable, ended with reason "re-picked" when the selection changes (recommended: it is what the engine
+itself reads at each candle); or known but not tradeable until the pick is final. Today's record (only the last pick,
+from the candle it was first picked) cannot be known live.

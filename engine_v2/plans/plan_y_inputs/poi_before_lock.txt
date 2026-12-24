@@ -1,0 +1,23 @@
+save 20261028_195331_ebbf223: 18 POIs with an activation (a sub's POI counted once)
+
+            poi side  bottom     top  first_active  fib_locked  candles_before_lock  nearest_pips  inside_entry_window
+       H1 s0 c1  buy 0.57676 0.57712           652       683.0                 31.0          47.8                False
+       H1 s1 c2 sell 0.57786 0.57850           902       935.0                 33.0           3.6                 True
+M15 sub 0 s0 c1  buy 0.57075 0.57107          1020      1025.0                  5.0          26.8                False
+M15 sub 0 s0 c2  buy 0.57301 0.57326          1224      1257.0                 33.0          29.6                False
+M15 sub 0 s0 c3  buy 0.57710 0.57738          1721      1751.0                 30.0          21.8                False
+M15 sub 0 s0 c4  buy 0.58029 0.58074          1793      1795.0                  2.0           8.8                False
+M15 sub 1 s0 c2 sell 0.58044 0.58088          1940      1948.0                  8.0          19.9                False
+M15 sub 1 s0 c4 sell 0.57722 0.57756          2343      2367.0                 24.0          19.2                False
+M15 sub 2 s0 c1  buy 0.58289 0.58312          2608      2612.0                  4.0          11.7                False
+M15 sub 3 s0 c1 sell 0.58182 0.58233          2841      2844.0                  3.0          20.0                False
+M15 sub 3 s0 c2 sell 0.58096 0.58118          3027      3086.0                 59.0          36.0                False
+M15 sub 4 s0 c0  buy 0.57628 0.57658          3283      3336.0                 53.0           3.0                 True
+M15 sub 5 s0 c0 sell 0.57885 0.57920          3491      3741.0                250.0          13.7                False
+M15 sub 7 s0 c0 sell 0.57653 0.57705          3819      4071.0                252.0           1.5                 True
+M15 sub 8 s0 c0  buy 0.57454 0.57484          4143      4098.0                -45.0           NaN                False
+M15 sub 8 s0 c1  buy 0.57422 0.57462          4157      4159.0                  2.0          27.9                False
+M15 sub 8 s0 c2  buy 0.57422 0.57462          4179         NaN                  NaN          33.0                False
+M15 sub 6 s0 c0  buy 0.57276 0.57306          3743      3786.0                 43.0          33.5                False
+
+active BEFORE the fib locked: 16 of 18; price inside the entry window (8 pips H1 zone / 5 pips M15 zone) before the lock: 3
