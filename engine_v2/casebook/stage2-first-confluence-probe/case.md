@@ -17,6 +17,10 @@ whole life. On 11-25 11:30 price dips 2.8 pips into the candidate's cycle-0 BOS 
 
 **The question it asks.** What this cycle's confluence sub is between the trigger and the probe's final answer.
 
-**Decisions it fed.** None yet.
+**Decisions it fed.** Design point 2 (PLAN_Y §10.4): nothing to trade before the probe is final - the record exists from
+its creation (the later of the trigger and the parent cycle's start), the sub and its zones from the probe's final
+answer. The user's rule with it: known is not the same as actionable; probes run from their trigger, the parent's CTS
+confirmation is only a cap; a record creation idx is logged.
 
 ## Filed
+- 20261224T175530Z-1 → PLAN_Y §10.4 (the first option + the user's notes in the chat) (2026-12-24)

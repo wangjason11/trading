@@ -1,0 +1,36 @@
+window 2025-06-01 -> 2025-07-20: 840 H1 candles, 6 trigger records
+  (1) start_idx == max(created_idx, probe_finalize_idx): 6 of 6
+  (2) created_idx non-decreasing in seq order: 0 step(s) go backwards
+  (3) created_idx shared by 2+ records: 0 candle(s), 0 records
+  (4)   after: first_confluence (second_cts_reached): 1; floor above the trigger: 0; probe final AFTER creation: 1; probe final AT creation: 4; probe final BEFORE creation (a duplicate / cached probe): 1
+  unresolved triggers (no record): none
+window 2025-08-01 -> 2025-09-20: 861 H1 candles, 8 trigger records
+  (1) start_idx == max(created_idx, probe_finalize_idx): 8 of 8
+  (2) created_idx non-decreasing in seq order: 0 step(s) go backwards
+  (3) created_idx shared by 2+ records: 0 candle(s), 0 records
+  (4)   after: first_confluence (no_retrace): 1; floor above the trigger: 0; probe final AFTER creation: 1; probe final AT creation: 4; probe final BEFORE creation (a duplicate / cached probe): 3
+  unresolved triggers (no record): none
+window 2025-10-01 -> 2025-11-15: 789 H1 candles, 2 trigger records
+  (1) start_idx == max(created_idx, probe_finalize_idx): 2 of 2
+  (2) created_idx non-decreasing in seq order: 0 step(s) go backwards
+  (3) created_idx shared by 2+ records: 0 candle(s), 0 records
+  (4)   after: first_confluence (no_retrace): 1; floor above the trigger: 0; probe final AFTER creation: 1; probe final BEFORE creation (a duplicate / cached probe): 1
+  unresolved triggers (no record): none
+window 2025-11-15 -> 2026-01-20: 1058 H1 candles, 14 trigger records
+  (1) start_idx == max(created_idx, probe_finalize_idx): 14 of 14
+  (2) created_idx non-decreasing in seq order: 0 step(s) go backwards
+  (3) created_idx shared by 2+ records: 0 candle(s), 0 records
+  (4)   after: first_confluence (second_cts_reached): 1; floor above the trigger: 0; probe final AFTER creation: 1; probe final AT creation: 8; probe final BEFORE creation (a duplicate / cached probe): 5
+  unresolved triggers (no record): first_confluence collapsed_parent_cycle: 2; first_counter collapsed_parent_cycle: 1; subsequent_confluence collapsed_parent_cycle: 1
+window 2025-12-01 -> 2026-01-20: 1058 H1 candles, 14 trigger records
+  (1) start_idx == max(created_idx, probe_finalize_idx): 14 of 14
+  (2) created_idx non-decreasing in seq order: 0 step(s) go backwards
+  (3) created_idx shared by 2+ records: 0 candle(s), 0 records
+  (4)   after: first_confluence (second_cts_reached): 1; floor above the trigger: 0; probe final AFTER creation: 1; probe final AT creation: 8; probe final BEFORE creation (a duplicate / cached probe): 5
+  unresolved triggers (no record): first_confluence collapsed_parent_cycle: 2; first_counter collapsed_parent_cycle: 1; subsequent_confluence collapsed_parent_cycle: 1
+window 2026-02-01 -> 2026-03-20: 819 H1 candles, 5 trigger records
+  (1) start_idx == max(created_idx, probe_finalize_idx): 5 of 5
+  (2) created_idx non-decreasing in seq order: 0 step(s) go backwards
+  (3) created_idx shared by 2+ records: 0 candle(s), 0 records
+  (4)   after: first_confluence (no_retrace): 1; floor above the trigger: 0; probe final AFTER creation: 1; probe final AT creation: 3; probe final BEFORE creation (a duplicate / cached probe): 1
+  unresolved triggers (no record): none

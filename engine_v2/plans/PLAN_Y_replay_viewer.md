@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first ANSWERED 2026-12-24, §10.3; the second asked: the case `stage2-first-confluence-probe`), then the plan.
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first two ANSWERED 2026-12-24, §10.3 / §10.4; next: design point 3, a POI picked then replaced), then the plan.
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -1137,7 +1137,7 @@ the engine's reading at that moment, or the record's stamp.
 | # | Design point | Case | Status |
 |---|---|---|---|
 | 1 | A live sub at its parent's end (subs 2 and 5): what the engine says until the new parent's first_confluence search can run | `stage2-sub-at-parent-end` | ANSWERED 2026-12-24 (§10.3): the user's rule — live without a break; a duplicate probe is known at its trigger |
-| 2 | A first_confluence probe that RUNS (sub 0): its two weeks of life are written after the fact; what the cycle's confluence sub is before the probe is final | `stage2-first-confluence-probe` | asked 2026-12-24 |
+| 2 | A first_confluence probe that RUNS (sub 0): its two weeks of life are written after the fact; what the cycle's confluence sub is before the probe is final | `stage2-first-confluence-probe` | ANSWERED 2026-12-24 (§10.4): nothing to trade before the probe is final; known ≠ actionable; a record creation idx |
 | 3 | A POI picked, then replaced (sub 3, twice) | — | not asked yet |
 | 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch | — | not asked yet |
 | 5 | The window's first structure (Scenario 1 reads the whole frame) | — | not asked yet |
@@ -1219,3 +1219,68 @@ evaluated as the candles arrive, final at the 2nd CTS or the parent's CTS confir
 window ends there too); (3) a logged candle "the record was first knowable" per TriggerRecord, which the no-look-ahead
 check asserts against. Open with the user: what the cycle's confluence sub is between the trigger and the probe's
 final answer (the case `stage2-first-confluence-probe`).
+
+### 10.4 Design point 2 answered — known is not the same as actionable; the record's creation idx (2026-12-24)
+
+**The user's answer** (the case `stage2-first-confluence-probe`, entry `20261224T175530Z-1`): the first option —
+"Nothing to trade yet. The record exists from the trigger (probe running); the sub and its zones start when the probe
+is final, as the replay shows today". With it, in the chat (verbatim):
+
+> I was not aware that probe does not run until CTS confirmed along with the duplicate check. I’m not sure why we
+> implemented it that way and it should not be the case. Given that we are now in a live environment, the probe logic
+> should also be running in realtime. Therefore, probes should run as soon as they are triggered. When trigger dt =
+> finalize dt, then all data would be historical and it should be instant. But when trigger <> finalize, the probe would
+> need to run at trigger (assuming trigger dt is realtime and not historical). CTS confirmed is simply a cap on the
+> length the probe can run, but the probe can end before reaching that cap.
+>
+> For trigger record logs, are these all the data? Are we logging anything else? Can you provide me with the actual
+> column names?
+>
+> But based on what you provided, I think what I’m looking for would be something like record creation idx (realtime),
+> and it would be the latest (max) between trigger candle and parent cycle’s start. This would be similar to record
+> start (lifecycle) but removes finalize idx. I think this in theory should also be the same as creation order. Please
+> help double check, but if we order this creation idx it should match the creation order. If that is the case, then we
+> can replace creation order with this new field instead. This should indicate the realtime the probe starts running,
+> and at that moment assignment can be known while other things may not be finalized. In the event that the probe is a
+> duplicate and skipped, then at creation idx, we should also already know assignment along with any other existing data
+> from the existing sub.
+>
+> So here we separate the idea of lifecycle start from when something is known. It preserves the definition that
+> lifecycle start & end indicate real time when decisions / actions can be made. But certain things can be known before
+> lifecycle start, but we cannot act on it. This is consistent with my answer of “nothing to trade yet”. Does that make
+> sense?
+
+**The rule (the user's):** a record's lifecycle `start_idx` / `end_idx` stay the real-time moments at which decisions
+and actions can be made. Something can be KNOWN before the lifecycle start without being actionable: a record is
+created — its assignment to the parent cycle known — at `max(trigger candle, parent cycle's start)`; its structure is
+known when its probe is final; it is actionable from the later of the two (= today's `start_idx`). A probe runs from
+its trigger, candle by candle; the parent's CTS confirmation is only a cap on how long it may run. A probe that is a
+duplicate of an existing sub is known in full at the record's creation.
+
+**Checked** (`plan_y_inputs/record_created_idx_check.py` → `.txt`; 5 distinct windows — PLAN_X's five, of which
+2025-12-01 → 2026-01-20 extends to the reference window's frame — 35 trigger records):
+- `start_idx == max(created_idx, probe_finalize_idx)` with `created_idx = max(trigger_idx, parent_floor_idx)`: 35 of 35.
+- Sorted by `seq` (the logged creation order), `created_idx` never goes backwards: 0 steps on every window. The user's
+  expectation holds.
+- Two records sharing one `created_idx`: 0. The floor above the trigger on a record: 0 (the triggers of a dated-back
+  parent cycle that precede its floor are all `collapsed_parent_cycle`, no record).
+- The probe final BEFORE creation (a duplicate / cached probe): 11; AT creation: 19; AFTER: 5 — all `first_confluence`
+  (2 `second_cts_reached`, 3 `no_retrace`).
+- `seq` cannot simply be replaced: it is the sweep's deterministic tie-break — `(start_idx, seq)` sorts in
+  `lifecycle_sweep`, `cross_fib_limit`, `entity_df_mutation`, the M15 chart, the heap's order keys — and two records
+  CAN be created on one candle (both lenses, or a sub's reversal and a parent trigger). Recommendation: add
+  `created_idx`, keep `seq` as the within-candle order.
+
+**The TriggerRecord's logged columns** (`*_M15_<lens>_triggers.csv`, 24): `lens`, `parent_sid`, `parent_cycle_id`,
+`trigger_sub_sid`, `sub_id`, `trigger_type`, `trigger_idx`, `probe_finalize_idx`, `probe_finalize_condition`,
+`parent_bos_anchor_idx`, `probe_input_idx`, `starting_idx`, `direction`, `sub_tf`, `relative_dir`, `parent_floor_idx`,
+`start_idx`, `trigger_end_idx`, `end_idx`, `end_reason`, `ended_by_sub_id`, `seq`, `extra_trigger_idxs`,
+`is_zero_length`. In memory only: `pool_idx`, `ended_by_pool_idx`, `source_trigger`. No datetime column.
+
+**For the stage 2 plan** (replaces §10.3's list): (1) a first_confluence probe runs from its trigger, as the candles
+arrive — a duplicate (probe-cache hit) resolves at the trigger; one that runs is final at the 2nd CTS or at the cap
+(the parent's CTS confirmation), and final means final: Phase 1's retrace window ends there too; the `pending` gate in
+`detect_first_confluence_triggers` / `_phase0_fire` goes; (2) `created_idx` on every TriggerRecord (logged, exported);
+(3) a record between `created_idx` and `start_idx` takes part in nothing (no incumbent test, no reference ladder, no
+zone); (4) the no-look-ahead check asserts, per record, that everything it holds at `start_idx` is computable from the
+candles up to `start_idx`. Each engine change its own `/compare`.
