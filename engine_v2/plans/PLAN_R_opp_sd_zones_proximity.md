@@ -945,3 +945,34 @@ after them = the previous variant: 27 CSV md5 + 3 figure hashes):
 - **The phase-B side order:** `sd` first (§9.2).
 - **The stepped "current proximity reference" line as a chart feature:** "Decide later" — parked (register §G); the
   sample script stays `build/prox_ref_sample.py`.
+
+### 9.9 OPEN — a same-direction sub's zone inside the parent POI as the reference (the user, 2026-12-24)
+
+> "Subsequent counter trigger happens at 1035 on 1H idx due to proximity. … For this one, what is the reference zone? I'm
+> wondering if we could have the triggers earlier and build the new sub earlier if say we changed ref zone to M15 sub7 c0
+> POI. However, this may have other consequences elsewhere where the alternating proximity trigger gaps are already really
+> small. I believe we previously specifically implement logic / safeguards so I want to double check"
+
+**Today (S_X1, parent H1 s1 c2, selling).** The trigger at 1035 (2026-01-19 01:00) is the third of the cycle: 935 sd on the
+parent POI, 954 opp_sd on sub 6 c0's POI, 1035 sd on the parent POI again (inner 0.57786; the candle's high 0.57730 is 5.6
+pips short; 1034's was 11.9). The opp_sd reference stayed sub 6 c0's POI (0.57306), gap 48.
+
+**Why sub 7 c0's POI (0.57653–0.57705) is not the reference** — two rules, each enough:
+1. "Qualifying" (§1; the user's round 4): a same-direction sub zone counts only BEYOND the parent POI; this one lies
+   inside it, nearer to price. So does sub 7 c0's BOS zone (0.57758).
+2. The gate (§9.1; the user's round 15): 0.57653 − 0.57306 = 35 pips, not above 40. Against the parent CTS (0.57282): 37.
+
+**Measured** (`qa_opp_sd_zones_inputs/build/inner_sub_zone_whatif.py` + `.txt`; the pipeline in memory, one rule patched; the
+base run = S_X1's triggers and subs; only cycle (1,2) changes in any variant):
+
+| Variant | Triggers after 954 | Subs |
+|---|---|---|
+| today | 1035 | 9 |
+| rule 1 dropped, gate 40 | 1035 (now on sub 7 c0's BOS zone, gap 45) | 9, the same |
+| rule 1 kept, gate 34 | 1035 | 9, the same |
+| rule 1 dropped, gate 34 | 1018, on sub 7 c0's POI | 9; sub 8 live from M15 4075 instead of 4143, the same first candle |
+| rule 1 dropped, gate 25 | 1018, 1025, 1033, 1034, 1048, 1049 | 13: the ping-pong §9 removed |
+
+1018 is the earliest possible: a sub POI counts only from its cycle's CTS_CONFIRMED (M15 2026-01-16 08:00, in H1 1017). The
+gap is 34.7 pips, so a gate of 34 is a value fitted to this one example. Next, when picked up (register §D.3): the same
+variants on PLAN_X's 5 windows, then the options to the user.

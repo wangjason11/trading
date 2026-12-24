@@ -1,0 +1,82 @@
+=== base
+REF (0, 1) 683: sd parent POI 0.57712 | opp parent CTS 0.58404 | gap 69
+REF (0, 1) 708: sd parent POI 0.57712 | opp sub3 c1 BOS 0.58366 | gap 65
+REF (0, 1) 712: sd parent POI 0.57712 | opp sub3 c1 POI 0.58182 | gap 47
+TRIG (0, 1) 748 2025-12-31 02:00 sd on parent POI 0.57712
+REF (0, 1) 749: sd parent POI 0.57712 | opp sub3 c2 BOS 0.58170 | gap 46
+REF (0, 1) 755: sd parent BOS 0.57494 | opp sub3 c2 BOS 0.58170 | gap 68
+REF (0, 1) 772: sd parent BOS 0.57494 | opp sub3 c2 POI 0.58096 | gap 60
+TRIG (0, 1) 820 2026-01-06 02:00 opp_sd on sub3 c2 POI 0.58096
+TRIG (0, 1) 872 2026-01-08 06:00 sd on parent BOS 0.57494
+REF (0, 1) 873: sd parent BOS 0.57494 | opp sub5 c0 BOS 0.58055 | gap 56
+REF (1, 2) 935: sd parent POI 0.57786 | opp parent CTS 0.57282 | gap 50
+TRIG (1, 2) 935 2026-01-12 21:00 sd on parent POI 0.57786
+REF (1, 2) 947: sd parent POI 0.57786 | opp sub6 c0 POI 0.57306 | gap 48
+TRIG (1, 2) 954 2026-01-13 16:00 opp_sd on sub6 c0 POI 0.57306
+TRIG (1, 2) 1035 2026-01-19 01:00 sd on parent POI 0.57786
+REF (1, 2) 1048: sd sub5 c0 POI 0.57885 | opp sub6 c0 POI 0.57306 | gap 58
+REF (1, 2) 1051: sd parent BOS 0.57996 | opp sub6 c0 POI 0.57306 | gap 69
+SUB dir +1 first candle 454 live from 1020 to 1940 (reversal)
+SUB dir -1 first candle 1797 live from 1940 to 2470 (reversal)
+SUB dir +1 first candle 2365 live from 2470 to 2829 (reversal)
+SUB dir -1 first candle 2639 live from 2829 to 3491 (same_dir_replacement)
+SUB dir +1 first candle 3230 live from 3283 to 3589 (reversal)
+SUB dir -1 first candle 3304 live from 3491 to 3819 (same_dir_replacement)
+SUB dir +1 first candle 3621 live from 3743 to 4143 (same_dir_replacement)
+SUB dir -1 first candle 3760 live from 3819 to 4200 (reversal)
+SUB dir +1 first candle 4027 live from 4143 to None (None)
+
+=== inner
+  - TRIG (1, 2) 1035 2026-01-19 01:00 sd on parent POI 0.57786
+  - REF (1, 2) 1048: sd sub5 c0 POI 0.57885 | opp sub6 c0 POI 0.57306 | gap 58
+  - REF (1, 2) 1051: sd parent BOS 0.57996 | opp sub6 c0 POI 0.57306 | gap 69
+  + REF (1, 2) 955: sd sub7 c0 BOS 0.57758 | opp sub6 c0 POI 0.57306 | gap 45
+  + TRIG (1, 2) 1035 2026-01-19 01:00 sd on sub7 c0 BOS 0.57758
+  + REF (1, 2) 1050: sd parent BOS 0.57996 | opp sub6 c0 POI 0.57306 | gap 69
+
+=== gate34
+  - REF (1, 2) 1048: sd sub5 c0 POI 0.57885 | opp sub6 c0 POI 0.57306 | gap 58
+  - REF (1, 2) 1051: sd parent BOS 0.57996 | opp sub6 c0 POI 0.57306 | gap 69
+  + REF (1, 2) 1036: sd parent POI 0.57786 | opp sub8 c0 BOS 0.57384 | gap 40
+  + REF (1, 2) 1048: sd sub5 c0 POI 0.57885 | opp sub8 c0 BOS 0.57384 | gap 50
+  + REF (1, 2) 1051: sd parent BOS 0.57996 | opp sub8 c0 BOS 0.57384 | gap 61
+
+=== inner_gate34
+  - TRIG (1, 2) 1035 2026-01-19 01:00 sd on parent POI 0.57786
+  - REF (1, 2) 1048: sd sub5 c0 POI 0.57885 | opp sub6 c0 POI 0.57306 | gap 58
+  - REF (1, 2) 1051: sd parent BOS 0.57996 | opp sub6 c0 POI 0.57306 | gap 69
+  - SUB dir +1 first candle 3621 live from 3743 to 4143 (same_dir_replacement)
+  - SUB dir +1 first candle 4027 live from 4143 to None (None)
+  + REF (1, 2) 955: sd sub7 c0 BOS 0.57758 | opp sub6 c0 POI 0.57306 | gap 45
+  + REF (1, 2) 1018: sd sub7 c0 POI 0.57653 | opp sub6 c0 POI 0.57306 | gap 35
+  + TRIG (1, 2) 1018 2026-01-16 08:00 sd on sub7 c0 POI 0.57653
+  + REF (1, 2) 1039: sd sub7 c0 BOS 0.57758 | opp sub8 c0 BOS 0.57384 | gap 37
+  + REF (1, 2) 1050: sd parent BOS 0.57996 | opp sub8 c0 BOS 0.57384 | gap 61
+  + SUB dir +1 first candle 3621 live from 3743 to 4075 (same_dir_replacement)
+  + SUB dir +1 first candle 4027 live from 4075 to None (None)
+
+=== inner_gate25
+  - REF (1, 2) 1048: sd sub5 c0 POI 0.57885 | opp sub6 c0 POI 0.57306 | gap 58
+  - REF (1, 2) 1051: sd parent BOS 0.57996 | opp sub6 c0 POI 0.57306 | gap 69
+  - SUB dir +1 first candle 3621 live from 3743 to 4143 (same_dir_replacement)
+  - SUB dir -1 first candle 3760 live from 3819 to 4200 (reversal)
+  - SUB dir +1 first candle 4027 live from 4143 to None (None)
+  + REF (1, 2) 955: sd sub7 c0 BOS 0.57758 | opp sub6 c0 POI 0.57306 | gap 45
+  + REF (1, 2) 1018: sd sub7 c0 POI 0.57653 | opp sub6 c0 POI 0.57306 | gap 35
+  + TRIG (1, 2) 1018 2026-01-16 08:00 sd on sub7 c0 POI 0.57653
+  + REF (1, 2) 1019: sd sub7 c0 POI 0.57653 | opp sub8 c0 BOS 0.57384 | gap 27
+  + TRIG (1, 2) 1025 2026-01-16 15:00 opp_sd on sub8 c0 BOS 0.57384
+  + TRIG (1, 2) 1033 2026-01-18 23:00 sd on sub7 c0 POI 0.57653
+  + REF (1, 2) 1034: sd parent POI 0.57786 | opp sub10 c0 BOS 0.57455 | gap 33
+  + TRIG (1, 2) 1034 2026-01-19 00:00 opp_sd on sub10 c0 BOS 0.57455
+  + REF (1, 2) 1048: sd parent BOS 0.57996 | opp sub11 c1 BOS 0.57728 | gap 27
+  + TRIG (1, 2) 1048 2026-01-19 14:00 opp_sd on sub11 c1 BOS 0.57728
+  + TRIG (1, 2) 1049 2026-01-19 15:00 sd on parent BOS 0.57996
+  + SUB dir +1 first candle 3621 live from 3743 to 4075 (same_dir_replacement)
+  + SUB dir -1 first candle 3760 live from 3819 to 4103 (same_dir_replacement)
+  + SUB dir +1 first candle 4027 live from 4075 to 4135 (same_dir_replacement)
+  + SUB dir -1 first candle 4101 live from 4103 to 4138 (reversal)
+  + SUB dir +1 first candle 4129 live from 4135 to 4143 (same_dir_replacement)
+  + SUB dir +1 first candle 4140 live from 4143 to 4199 (same_dir_replacement)
+  + SUB dir +1 first candle 4195 live from 4199 to None (None)
+

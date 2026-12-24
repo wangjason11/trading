@@ -695,6 +695,16 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   inactive POI is not tradable). Next: a worked example per flip, then the options to the user; + stage 2 checks
   whether the IC was knowable at the first activation. An ENGINE change if the rule moves (`/compare`). Detail: PLAN_Y
   §8.3, `engine_v2/plans/plan_y_inputs/poi_known_from.txt`. OPEN (the user's rule decision; before the entry logic).
+- **A same-direction sub's zone INSIDE the parent POI as the sd proximity reference** (the user 2026-12-24, on the counter
+  trigger at H1 1035 that starts sub 8: "I'm wondering if we could have the triggers earlier and build the new sub earlier
+  if say we changed ref zone to M15 sub7 c0 POI") — today the reference there is the parent's POI (0.57786). Two of the
+  user's own rules keep sub 7 c0's POI (0.57653) out: only sub zones BEYOND the parent POI count (round 4), and the gap
+  must stay above 40 pips (round 15; it would be 35). Measured on S_X1: dropping the first rule alone changes no trigger
+  candle; with the gate at 34 too, the trigger moves to 1018 and sub 8 starts 17 H1 candles earlier, nothing else moves;
+  with the gate at 25 the ping-pong is back (6 triggers after 954 instead of 1, 13 subs instead of 9). 34 fits one
+  example. An ENGINE change (`/compare`). Next: the same variants on the 5 windows of PLAN_X, then the options to the
+  user. Detail: `engine_v2/plans/PLAN_R_opp_sd_zones_proximity.md` §9.9. OPEN (the user's rule decision; before the entry
+  logic, with the POI question above).
 - **The replay viewer → the guided replay + the case library** (Part 2a; the user 2026-12-19: "show, don't tell", then
   the vision — `strategy/BUILD_REMINDERS.md` addenda) — `engine_v2/plans/PLAN_Y_replay_viewer.md`: stage 1 BUILT +
   reviewed 2026-12-19; §6 AGREED 2026-12-20 (+ two additions: a case records how it was chosen; the scenario's tape
