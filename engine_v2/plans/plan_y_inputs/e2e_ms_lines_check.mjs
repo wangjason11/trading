@@ -66,15 +66,28 @@ json.dump([[e["id"], k, ix.zone_as_of(e, k)] for e in tape["elements"] if e["typ
 });
 
 const controls = () => run("the boxes, the skips, the keys", async ({ BOOK, BASE, check, ev, open, shot, move, key }) => {
-  const zones = () => ev(`[...new Set(rects.map(r => r.z.id))].map(id => BY_ID[id]).map(z => (z.collapsed ? "C" : z.end_k !== null && z.end_k <= k ? "E" : "L"))`);
-  const n = (list, c) => list.filter(x => x === c).length;
   const set = o => ev(`for (const [id, v] of Object.entries(${JSON.stringify(o)})) if ($(id).checked !== v) $(id).click(); new Promise(r => setTimeout(r, 120))`);
-  await open(`${BASE}/replay#k=3623&zoom=2600`);
-  const combos = {};
-  for (const e of [false, true]) for (const c of [false, true]) { await set({ tEnded: e, tCollapsed: c }); const z = await zones(); combos[`ended ${e} collapsed ${c}`] = [n(z, "L"), n(z, "E"), n(z, "C")]; }
-  const v = Object.values(combos);
-  check(v[0][1] === 0 && v[0][2] === 0 && v[1][1] === 0 && v[1][2] > 0 && v[2][1] > 0 && v[2][2] === 0 && eq(v[3], [v[0][0], v[2][1], v[1][2]]),
-    "ended and collapsed zones each obey their own box only [live, ended, collapsed]", combos);
+  // ---- the zone filters, parent | sub (§9.4b): all 64 settings of the six boxes, one click apart, at a moment holding every kind of
+  // zone; what is drawn = the tape filtered here a second way (a CTS zone that ended or collapsed needs both its boxes)
+  await open(`${BASE}/replay#k=3900&zoom=4000`);
+  const ZB = ["tCtsP", "tCtsS", "tEndedP", "tEndedS", "tCollP", "tCollS"];
+  const f = await ev(`(async () => { const ZB = ${JSON.stringify(ZB)}, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const at0 = ZB.map(i => $(i).checked), bad = [], kinds = {}; let n = 0;
+    const st = z => z.collapsed ? "Coll" : z.end_k !== null && z.end_k <= k ? "Ended" : "live";
+    for (let i = 0; i < 64; i++) { const g = i ^ (i >> 1); ZB.forEach((id, j) => { if ($(id).checked !== !!(g >> j & 1)) $(id).click(); }); await frame();
+      const want = ZONES.filter(z => { const x = z.layer === "H1" ? "P" : "S", s = st(z);
+        return z.known_k <= k && (z.kind !== "CTS" || $("tCts" + x).checked) && (s === "live" || $("t" + s + x).checked); }).map(z => z.id).sort((a, b) => a - b);
+      const got = [...new Set(rects.map(r => r.z.id))].sort((a, b) => a - b); n++;
+      if (JSON.stringify(got) !== JSON.stringify(want)) bad.push([ZB.filter(b => $(b).checked), want.length, got.length]);
+      if (g === 63) for (const id of got) { const z = BY_ID[id], c = roleOf(z.layer) + " " + st(z) + (z.kind === "CTS" ? " CTS" : ""); kinds[c] = (kinds[c] || 0) + 1; } }
+    return { at0, bad, kinds, n }; })()`);
+  check(eq(f.at0, [true, false, false, false, false, false]), "of the zone boxes only CTS zones: parent is on by default", f.at0);
+  check(f.n === 64 && f.bad.length === 0 && Object.keys(f.kinds).length === 12, "each of the 64 settings of the six zone boxes draws exactly its zones, with all 12 kinds there", f.bad.length ? f.bad.slice(0, 3) : f.kinds);
+  await set({ tCtsP: true, tCtsS: false }); await ev(`render(2843, false); $("bfwd").click(); 0`);
+  const list = () => ev(`["changes", "live"].map(i => $(i).innerHTML.includes("M15 sub 3 c1 CTS</b> buy"))`), l0 = await list();
+  await set({ tCtsS: true }); await ev(`$("bback").click(); $("bfwd").click(); 0`); const l1 = await list();
+  check(eq([l0, l1], [[false, false], [true, true]]), "a sub CTS zone is in the lists on the right only with its box", [l0, l1]);
+  await open(`${BASE}/replay#k=3623&zoom=2600`); await set(Object.fromEntries(ZB.map(i => [i, true])));
   // ---- how a zone is drawn (the user 2026-12-24): live = full border, solid (dotted while inactive); ended = lighter fill, lighter SOLID border
   const drawn = async kk => { await ev(`render(${kk}, false); new Promise(r => setTimeout(r, 120))`);
     return ev(`(async () => { const P = CanvasRenderingContext2D.prototype, s0 = P.stroke, f0 = P.fillRect, B = {}, F = {}, name = {};
@@ -89,7 +102,7 @@ const controls = () => run("the boxes, the skips, the keys", async ({ BOOK, BASE
   check(w1.inactive === 0 && w1.live > 0 && w1.ended > 0 && w1.borders["ended solid"] % w1.ended === 0 && w1.borders["live solid"] % w1.live === 0 && !w1.borders["ended broken"] && !w1.borders["live broken"] && w1.fills.live > 0 && w1.fills.ended > 0,
     "ended zones: a solid, lighter border and the lighter fill; live ones: the full border and fill", w1);
   check(w2.inactive === 1 && w2.borders["live broken"] > 0 && !w2.borders["ended broken"], "a live zone switched off (H1 s1 c2 POI at 01-13 15:15) keeps its dotted border", w2);
-  await set({ tEnded: false, tCollapsed: false });
+  await set(Object.fromEntries(ZB.map(i => [i, i === "tCtsP"])));
   // ---- the lines' boxes, read from what the hover would find
   const dotsNow = () => ev(`dots.map(d => d.html()).map(h => ({ sub: /<b>s\\d/.test(h), mark: h.includes("confirmed here"), rev: h.includes("rev") || h.includes("Rev") }))`);
   const d0 = await dotsNow(); await set({ tEndSub: true }); const d1 = await dotsNow(); await set({ tMarks: true }); const d2 = await dotsNow();
@@ -131,11 +144,11 @@ const controls = () => run("the boxes, the skips, the keys", async ({ BOOK, BASE
   await shot(`${C}__hover`);
   // ---- a scenario sets the four new boxes; an entry records every layer
   const scn = JSON.parse(fs.readFileSync(path.join(BOOK, C, "scenario.json"), "utf8"));
-  scn.id = "e2e-boxes"; scn.view.speed = 128; scn.view.layers = { ms_lines: false, ended_sub_lines: true, moment_marks: true, collapsed: true };
+  scn.id = "e2e-boxes"; scn.view.speed = 128; scn.view.layers = { ms_lines: false, ended_sub_lines: true, moment_marks: true, collapsed_sub: true };
   fs.mkdirSync(path.join(BOOK, "e2e-boxes")); fs.writeFileSync(path.join(BOOK, "e2e-boxes", "scenario.json"), JSON.stringify(scn));
   await open(`${BASE}/case/e2e-boxes`);
   const rec = await ev(`[$("speed").value, entryBase().view.layers]`);
-  check(eq(rec, ["128", { H1: true, M15: true, CTS: true, ended: false, events: true, ms_lines: false, ended_sub_lines: true, moment_marks: true, collapsed: true }]), "a scenario sets the new boxes and speed; an entry records every box", rec);
+  check(eq(rec, ["128", { H1: true, M15: true, CTS_parent: true, CTS_sub: false, ended_parent: false, ended_sub: false, collapsed_parent: false, collapsed_sub: true, events: true, ms_lines: false, ended_sub_lines: true, moment_marks: true }]), "a scenario sets the new boxes and speed; an entry records every box", rec);
   // ---- the asked speed is the real one
   await open(`${BASE}/replay#k=2000`);
   const rates = {};

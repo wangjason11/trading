@@ -1,0 +1,80 @@
+{
+  "id": "viewer-zone-filters-parent-sub",
+  "title": "M15: CTS, ended and collapsed zones filtered separately for the H1 parent and the M15 subs",
+  "tape": {
+    "kind": "save",
+    "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+    "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+  },
+  "start": "2025-12-29 09:00",
+  "end": "2026-01-09 14:00",
+  "view": {
+    "tf": "M15",
+    "step": "tf",
+    "speed": 16,
+    "pause_on_notes": true,
+    "zoom": 300
+  },
+  "cues": [
+    {
+      "id": "intro",
+      "kind": "note",
+      "clock": "2025-12-29 09:00",
+      "title": "What is new and what is set",
+      "text": "Settings (already set): Chart TF **M15**, Step by **the chart TF**, Speed **16 / s**, **Pause at each note** ticked.\n\nNew in the bar: **CTS zones**, **ended zones** and **collapsed zones** each have two boxes, **parent** (the H1 structure) and **sub** (the M15 sub-structures). By default only **CTS zones: parent** is ticked.\n\nPress Space (or ▶) to play; each note stops the replay until you press Space again."
+    },
+    {
+      "id": "sub-cts-hidden",
+      "kind": "note",
+      "on": {
+        "zone": "M15 sub 3 c1 CTS",
+        "change": "known"
+      },
+      "pin": {
+        "zone": "H1 s0 c1 CTS"
+      },
+      "title": "A sub CTS zone, hidden by default",
+      "text": "Sub 3's CTS zone (buy, 0.57902–0.57935) is live from this candle and is **not drawn**: **CTS zones: sub** is off. The H1 CTS zone (the pin) is drawn.\n\n1. Tick **CTS zones: sub**: the thin zone at the 12:30 low appears.\n2. Untick **CTS zones: parent**: only the H1 one goes.\n3. Put them back (parent on, sub off) and press Space."
+    },
+    {
+      "id": "cts-and-collapsed",
+      "kind": "question",
+      "clock": "2025-12-29 13:30",
+      "title": "A CTS zone that has ended or collapsed",
+      "text": "Four hours ago sub 3 appeared with its past cycle 0 already over: a **BOS** zone (0.58456–0.58478) and a **CTS** zone (0.58156–0.58204), both collapsed.\n\n1. Tick **collapsed zones: sub**: only the BOS zone appears.\n2. Tick **CTS zones: sub** as well: now the CTS one appears too.\n\nEnded CTS zones work the same way. Which rule do you want for a CTS zone that has ended or collapsed?",
+      "options": [
+        "Both boxes: it shows only when its CTS box and its ended / collapsed box are both ticked (as shown here)",
+        "The ended / collapsed box alone shows it; the CTS boxes are for live CTS zones only"
+      ],
+      "recommend": {
+        "option": "Both boxes: it shows only when its CTS box and its ended / collapsed box are both ticked (as shown here)",
+        "why": "an unticked box then always hides its zones; with the other rule, ticking ended zones: sub here would bring back 9 sub CTS zones you had hidden (25 zones instead of 16)"
+      }
+    },
+    {
+      "id": "parent-only",
+      "kind": "note",
+      "clock": "2026-01-09 13:00",
+      "pin": {
+        "zone": "H1 s1 c2 BOS"
+      },
+      "title": "Only the parent's, or only the subs'",
+      "text": "The H1 structure reverses. Structure 0's zones have ended, and structure 1 (selling) appears with two past cycles, both collapsed.\n\n1. Tick **ended zones: parent**: structure 0's five zones come back, no sub's.\n2. Untick it and tick **ended zones: sub**: only the subs' ended zones.\n3. Untick it and tick **collapsed zones: parent**: structure 1's four collapsed zones (two BOS, two CTS).\n\nTo see further back, scroll or zoom out."
+    },
+    {
+      "id": "finish",
+      "kind": "question",
+      "clock": "2026-01-09 13:15",
+      "title": "Finish it like this?",
+      "text": "Two more things that come with it:\n\nThe lists on the right (**What changed**, **Zones live now**) follow the CTS and collapsed boxes, as they did before, so a hidden sub CTS zone is not listed there either.\n\nThe two older demo cases had the single CTS box on. They now use the new defaults; the H1 reversal one also keeps **ended zones: parent** on.\n\nShould I finish it like this?",
+      "options": [
+        "Yes, finish it as shown",
+        "Change something first (say what in the box)"
+      ],
+      "recommend": {
+        "option": "Yes, finish it as shown",
+        "why": "it does what you asked: six boxes, sub CTS zones hidden by default, ended and collapsed zones off"
+      }
+    }
+  ]
+}

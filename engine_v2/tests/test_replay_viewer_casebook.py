@@ -123,8 +123,10 @@ def test_scenario_validation(cue, msg):
 @pytest.mark.parametrize("view, msg", [
     (dict(speed=True), "speed one of"), (dict(zoom=True), "zoom an integer"), (dict(zoom=0), "zoom an integer"),
     (dict(layers=dict(H1="yes")), "every layer true / false"), (dict(speed=4, zoom=80), None),
-    (dict(speed=128, zoom=80, layers=dict(collapsed=True, moment_marks=True)), None), (dict(speed=48), "speed one of"),
+    (dict(speed=128, zoom=80, layers=dict(collapsed_sub=True, moment_marks=True)), None), (dict(speed=48), "speed one of"),
     (dict(layers=dict(lines=True)), "unknown layer"),
+    (dict(layers=dict(CTS=True)), "unknown layer"), (dict(layers=dict(ended=True)), "unknown layer"),        # split parent / sub
+    (dict(layers=dict(collapsed=True)), "unknown layer"),
 ])
 def test_view_validation(view, msg):
     s = _scn(view=view, clock="2026-01-05 01:00")

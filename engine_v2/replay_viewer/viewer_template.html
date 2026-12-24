@@ -16,6 +16,7 @@
          flex-wrap: wrap; background: #fafafa; }
   #bar .grp { display: flex; gap: 4px; align-items: center; }
   #bar button { min-width: 30px; padding: 2px 6px; cursor: pointer; }
+  #bar .pair { border: 1px solid #ddd; border-radius: 3px; padding: 1px 5px; background: #fff; }   /* one filter, split parent | sub */
   #clock { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: #eef3ff; padding: 2px 6px;
            border-radius: 3px; }
   #scnTitle { font-weight: 600; color: #1a3d7c; }
@@ -90,9 +91,12 @@
   <span class="grp">
     <label><input type="checkbox" id="tH1" checked>H1 layer</label>
     <label><input type="checkbox" id="tM15" checked>M15 sub layer</label>
-    <label><input type="checkbox" id="tCTS" checked>CTS zones</label>
-    <label><input type="checkbox" id="tEnded">ended zones</label>
-    <label title="Zones confirmed and ended on one candle: never active"><input type="checkbox" id="tCollapsed">collapsed zones</label>
+    <span class="pair" title="CTS zones. One that has ended or collapsed needs that box ticked too">CTS zones
+      <label><input type="checkbox" id="tCtsP" checked>parent</label><label><input type="checkbox" id="tCtsS">sub</label></span>
+    <span class="pair" title="Zones that have ended">ended zones
+      <label><input type="checkbox" id="tEndedP">parent</label><label><input type="checkbox" id="tEndedS">sub</label></span>
+    <span class="pair" title="Zones confirmed and ended on one candle: never active">collapsed zones
+      <label><input type="checkbox" id="tCollP">parent</label><label><input type="checkbox" id="tCollS">sub</label></span>
     <label title="The market-structure lines: BOS → CTS → pullback → now"><input type="checkbox" id="tMs" checked>MS lines</label>
     <label title="The lines and dots of the sub-structures that have ended"><input type="checkbox" id="tEndSub">ended sub lines</label>
     <label title="The dots on the lines' corners + the reversal candidates"><input type="checkbox" id="tEv" checked>events</label>
@@ -129,8 +133,10 @@ const ZONES = T.elements.filter(e => e.type === "zone");
 const EVENTS = T.elements.filter(e => e.type === "event");
 const VS = T.view_style, MS = T.ms, MS_OF = {}; for (const s of MS) MS_OF[s.owner] = s;
 const roleOf = layer => T.roles[layer];           // parent | sub: every drawing size is keyed on it, never on "H1"
-const LAYER_BOX = { H1: "tH1", M15: "tM15", CTS: "tCTS", ended: "tEnded", events: "tEv", ms_lines: "tMs",
-                    ended_sub_lines: "tEndSub", moment_marks: "tMarks", collapsed: "tCollapsed" };   // a view's layers (scenario.py)
+const LAYER_BOX = { H1: "tH1", M15: "tM15", CTS_parent: "tCtsP", CTS_sub: "tCtsS", ended_parent: "tEndedP", ended_sub: "tEndedS",
+                    collapsed_parent: "tCollP", collapsed_sub: "tCollS", events: "tEv", ms_lines: "tMs",
+                    ended_sub_lines: "tEndSub", moment_marks: "tMarks" };   // a view's layers (scenario.py)
+function zoneBox(name, z) { return $(LAYER_BOX[`${name}_${roleOf(z.layer)}`]).checked; }   // a zone filter, split parent | sub
 const BY_ID = {}; for (const e of T.elements) BY_ID[e.id] = e;
 const hourFirst = {};
 for (let i = 0; i < N; i++) if (!(HOUR[i] in hourFirst)) hourFirst[HOUR[i]] = i;
@@ -193,11 +199,11 @@ const xRightEdge = i => { const x = xOfIdx(i); return x === null ? null : x + ba
 function shown(e) {
   if (e.layer === "H1" && !$("tH1").checked) return false;
   if (e.layer === "M15" && !$("tM15").checked) return false;
-  if (e.type === "zone" && e.kind === "CTS" && !$("tCTS").checked) return false;
-  if (e.type === "zone" && e.collapsed && !$("tCollapsed").checked) return false;
+  if (e.type === "zone" && e.kind === "CTS" && !zoneBox("CTS", e)) return false;
+  if (e.type === "zone" && e.collapsed && !zoneBox("collapsed", e)) return false;
   return true;
 }
-const onChart = (z, st) => z.collapsed || !st.ended || $("tEnded").checked;   // a collapsed zone obeys its own box only
+function onChart(z, st) { return z.collapsed || !st.ended || zoneBox("ended", z); }   // a collapsed zone obeys its own box only
 function zoneState(z, kk) {
   if (z.known_k > kk) return null;
   const ended = z.end_k !== null && z.end_k <= kk;
@@ -921,7 +927,7 @@ if (!CAN_WRITE) {
 if (!SC) $("lPause").style.display = "none";
 
 // a link opens the viewer at a moment — on load AND on an open page (hashchange): #t=2025-12-31 02:00 | #k=2992 |
-// #h1=748 | #cue=<id>, + &tf=H1 &unit=m15 &zoom=N, + a box by its layer name, e.g. &ended=1 &collapsed=1 &ms_lines=0
+// #h1=748 | #cue=<id>, + &tf=H1 &unit=m15 &zoom=N, + a box by its layer name, e.g. &ended_sub=1 &CTS_sub=1 &ms_lines=0
 function applyHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.get("tf")) { tf = q.get("tf").toUpperCase() === "H1" ? "H1" : "M15"; $("tf").value = tf; }

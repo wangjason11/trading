@@ -9,18 +9,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { PYENV, REAL, report, run, sleep } from "./e2e_browser.mjs";
 
-const A = "viewer-demo-m15-zones-known-late", B = "viewer-demo-h1-reversal", C = "viewer-demo-ms-lines";
+const A = "viewer-demo-m15-zones-known-late", B = "viewer-demo-h1-reversal", C = "viewer-demo-ms-lines", F = "viewer-zone-filters-parent-sub";
 function listJsonl(dir) { const out = {}; for (const d of fs.readdirSync(dir)) { const p = path.join(dir, d, "feedback.jsonl"); if (fs.existsSync(p)) out[d] = fs.readFileSync(p, "utf8"); } return out; }
 const realBefore = listJsonl(REAL);
 
-// ---- 1. every cue of the three cases renders (screenshot + state)
+// ---- 1. every cue of the four cases renders (screenshot + state)
 // expected: [cue id, its clock step k, its title, zones it pins, candle pins] (PLAN_Y §7.9's moments)
 const CUES = { [A]: [["intro", 2975, "About this replay", 0], ["bos-known", 2992, "Watch sub 3", 1], ["h1-poi-touch", 3007, "The H1 zones", 1],
                      ["poi-known", 3027, "Sub 3 again", 2], ["drawn-back", 3027, "How the viewer draws zones", 2]],
                [B]: [["intro", 3591, "About this replay", 0], ["reversal-forming", 3608, "The forming H1 candle", 0], ["s0-ends", 3611, "At the H1 close", 3],
                      ["s1-appears", 3611, "At the H1 close, continued", 3], ["ended-default", 3611, "What the H1 view shows by default", 3]],
                [C]: [["intro", 2825, "About this replay", 0], ["sub-3-appears", 2829, "Sub 3 appears, sub 2 ends", 1], ["cts-locks", 2844, "CTS c1 locks", 0],
-                     ["pullback-moves", 2915, "The pullback candidate moves", 0], ["bos-locks", 2992, "BOS c2 locks", 1], ["ended-zone-fill", 2993, "How an ended zone is filled", 1]] };
+                     ["pullback-moves", 2915, "The pullback candidate moves", 0], ["bos-locks", 2992, "BOS c2 locks", 1], ["ended-zone-fill", 2993, "How an ended zone is filled", 1]],
+               [F]: [["intro", 2827, "What is new and what is set", 0], ["sub-cts-hidden", 2844, "A sub CTS zone, hidden by default", 1],
+                     ["cts-and-collapsed", 2845, "A CTS zone that has ended or collapsed", 0], ["parent-only", 3611, "Only the parent's, or only the subs'", 1],
+                     ["finish", 3612, "Finish it like this?", 0]] };
 // ---- the parts share nothing (each its own server, copy and browser): side by side
 const cues = cid => run("the cues of " + cid, async ({ BASE, check, open, shot, state }) => {
   for (const [c, kk, title, zones] of CUES[cid]) {
@@ -171,4 +174,4 @@ check(s11.cards.some(c => c.includes("End of the scenario")) && s11.cards.some(c
 check(JSON.stringify(await ev(`pinMarkers.filter(p => viewTimeOf(p.t, p.tf) in pinAt).map(p => p.n)`)) === "[null]" || (await ev(`pinMarkers.length === 1 && !pinMarkers[0].n && Object.keys(pinAt).length === 1`)), "the note's candle marker is drawn, as ✎ (not a number)", await ev(`pinMarkers`));
 await shot(`${B}__note-at-end`);
 });
-report(await Promise.all([cues(A), cues(B), cues(C), flow]));
+report(await Promise.all([cues(A), cues(B), cues(C), cues(F), flow]));

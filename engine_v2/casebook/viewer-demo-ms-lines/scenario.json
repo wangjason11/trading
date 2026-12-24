@@ -13,14 +13,14 @@
     {
       "id": "intro", "kind": "note", "clock": "2025-12-29 08:30",
       "title": "About this replay",
-      "text": "Settings (already set): Chart TF **M15**, Step by **the chart TF**, Speed **16 / s**, the default boxes (off: ended zones, collapsed zones, ended sub lines, moment marks), **Pause at each note** ticked.\n\nThe thick green line is H1 structure 0 (buying). The thin green line is M15 sub 2, about to end. A hollow dot is a corner that can still move; a light piece of line touches one.\n\nPress Space (or ▶) to play; each note stops the replay until you press Space again. ← / → step one candle, **Shift + ← / →** or the **◀20 / 20▶** buttons skip 20."
+      "text": "Settings (already set): Chart TF **M15**, Step by **the chart TF**, Speed **16 / s**, the default boxes (off: sub CTS zones, ended zones, collapsed zones, ended sub lines, moment marks), **Pause at each note** ticked.\n\nThe thick green line is H1 structure 0 (buying). The thin green line is M15 sub 2, about to end. A hollow dot is a corner that can still move; a light piece of line touches one.\n\nPress Space (or ▶) to play; each note stops the replay until you press Space again. ← / → step one candle, **Shift + ← / →** or the **◀20 / 20▶** buttons skip 20."
     },
     {
       "id": "sub-3-appears", "kind": "note",
       "on": { "zone": "M15 sub 3 c1 BOS", "change": "known" },
       "pin": [ { "zone": "M15 sub 3 c1 BOS" }, { "candle": "2025-12-26 15:30" } ],
       "title": "Sub 3 appears, sub 2 ends",
-      "text": "The 09:15 candle closed and sub 3 (selling) is known from here. Its whole line arrives at once, drawn back to its first BOS (12-24 09:45): its past cycle 0, then BOS c1, all locked; only CTS c1 is hollow.\n\nIts BOS zone is an **outline** back to its base candle (the orange arrow) and is **filled only from this candle on**, the first one it was active.\n\nSub 2's line is gone. Try the boxes: **ended sub lines** brings it back, **moment marks** shows the candle that confirmed each corner, **collapsed zones** shows cycle 0's two zones, which were never active."
+      "text": "The 09:15 candle closed and sub 3 (selling) is known from here. Its whole line arrives at once, drawn back to its first BOS (12-24 09:45): its past cycle 0, then BOS c1, all locked; only CTS c1 is hollow.\n\nIts BOS zone is an **outline** back to its base candle (the orange arrow) and is **filled only from this candle on**, the first one it was active.\n\nSub 2's line is gone. Try the boxes: **ended sub lines** brings it back, **moment marks** shows the candle that confirmed each corner, **collapsed zones: sub** shows cycle 0's BOS zone, which was never active (its CTS zone too, with **CTS zones: sub**)."
     },
     {
       "id": "cts-locks", "kind": "note", "clock": "2025-12-29 13:15",

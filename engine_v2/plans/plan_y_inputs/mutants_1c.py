@@ -34,12 +34,14 @@ TAPE = [
     ("poi_border_its_own_colour", X, 'line = kl.get("confirm_line_rgb", kl["rgb"])', 'line = s.get("confirm_line_rgb", s["rgb"])'),
     ("ended_as_strong_as_live", X, "VIEW_STYLE['fill_ended'][kind]", "VIEW_STYLE['fill'][kind]"),
     ("a_box_on_by_default", "engine_v2/replay_viewer/viewer_template.html", 'id="tMarks">', 'id="tMarks" checked>'),
+    ("sub_cts_zones_on_by_default", "engine_v2/replay_viewer/viewer_template.html", 'id="tCtsS">', 'id="tCtsS" checked>'),
     ("a_speed_missing", "engine_v2/replay_viewer/scenario.py", "32, 64, 128)", "32, 64)"),
 ]
 # Left out because they cannot change anything (run 1 kept both alive; checked):
 #   msPath without the freeze at an ended structure's end - the tape holds no point after any structure's end
 #   fillBars taking a stretch's end beyond the clock - idxOf floors to the last bar on screen, the clock's own
-CONTROLS = {"ended_box_shows_collapsed", "ended_parent_hidden", "ended_sub_shown", "skip_ignores_the_view"}   # the others: the drawing part
+CONTROLS = {"ended_box_shows_collapsed", "a_zone_box_ignores_the_role", "cts_box_ignored", "ended_cts_by_its_ended_box_alone",
+            "ended_box_ignored", "ended_parent_hidden", "ended_sub_shown", "skip_ignores_the_view"}   # the others: the drawing part
 PAGE = [   # (id, the page function, text in it, its replacement)
     ("segment_from_a_bos_light", "segFull", 'a.kind === "BOS" || ', ''),
     ("unlocked_corner_full", "segFull", 'a.lock && b.lock', 'a.lock'),
@@ -52,7 +54,11 @@ PAGE = [   # (id, the page function, text in it, its replacement)
     ("fill_through_an_inactive_candle", "fillBars", ': b - 1', ': b'),
     ("fill_paints_a_bar_twice", "fillBars", 'p && from <= p[1]', 'false'),
     ("active_from_the_future", "activeFrom", '.filter(s => s[0] <= k)', ''),
-    ("ended_box_shows_collapsed", "shown", 'e.collapsed && ', 'e.collapsed && !$("tEnded").checked && '),
+    ("ended_box_shows_collapsed", "shown", 'e.collapsed && ', 'e.collapsed && !zoneBox("ended", e) && '),
+    ("a_zone_box_ignores_the_role", "zoneBox", 'roleOf(z.layer)', '"parent"'),
+    ("cts_box_ignored", "shown", '!zoneBox("CTS", e)', 'false'),
+    ("ended_cts_by_its_ended_box_alone", "shown", '!zoneBox("CTS", e)', '!zoneBox("CTS", e) && !(e.end_k !== null && e.end_k <= k && zoneBox("ended", e))'),
+    ("ended_box_ignored", "onChart", 'zoneBox("ended", z)', 'true'),
     ("ended_parent_hidden", "msShown", 's.role === "parent" || ', ''),
     ("ended_sub_shown", "msShown", '$("tEndSub").checked', 'true'),
     ("skip_ignores_the_view", "skip", 'chartStep(kk, dir, true)', 'chartStep(kk, dir, false)'),

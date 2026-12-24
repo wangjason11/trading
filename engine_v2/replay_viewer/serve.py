@@ -55,7 +55,7 @@ td, th {{ border-bottom: 1px solid #ddd; padding: 6px 10px; text-align: left; ve
 <h3>How to play a case</h3><ol>
 <li>Click the case's title. The page opens at the scenario's start, with its view settings already set (shown in the
 bar: Chart TF, Step by, Speed, the layer boxes) and its first note on the chart.</li>
-<li>Press <b>Space</b> (or ▶) to play — one step per second by default. <b>Pause at each note</b> is ticked: each note
+<li>Press <b>Space</b> (or ▶) to play — 16 candles per second by default. <b>Pause at each note</b> is ticked: each note
 stops the replay until you press Space again. A question always stops it.</li>
 <li>Answer a question on its card: pick an option (Claude's recommendation is shown with its reason), add your words if
 you like, attach a zone / candle / price from the chart with the <b>+</b> buttons, then <b>Submit</b>. The chip in the bar

@@ -183,6 +183,9 @@ def test_the_pages_boxes_and_speeds_are_the_scenarios():
     box = dict(re.findall(r"(\w+): \"(t\w+)\"", re.search(r"const LAYER_BOX = \{(.*?)\};", html, re.S).group(1)))
     checked = {i: bool(c) for i, c in re.findall(r'<input type="checkbox" id="(\w+)"( checked)?>', html)}
     assert {layer: checked[i] for layer, i in box.items()} == sc.VIEW_DEFAULTS["layers"]
+    zone_boxes = {a: on for a, on in sc.VIEW_DEFAULTS["layers"].items() if a.endswith(("_parent", "_sub"))}      # PLAN_Y §9.4b
+    assert zone_boxes == dict(CTS_parent=True, CTS_sub=False, ended_parent=False, ended_sub=False, collapsed_parent=False,
+                              collapsed_sub=False)
     speeds = re.search(r'<select id="speed".*?</select>', html, re.S).group(0)
     assert tuple(float(x) for x in re.findall(r"<option[^>]*>([\d.]+)</option>", speeds)) == sc.SPEEDS
     assert float(re.search(r"<option selected>([\d.]+)</option>", speeds).group(1)) == sc.VIEW_DEFAULTS["speed"] == 16

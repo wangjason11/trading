@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; NEXT: stage 2 ⇧.
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; NEXT: stage 2 ⇧ (§10).
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -70,7 +70,7 @@ an empty `activation_history` (confirmed and ended on the same candle) is not dr
   engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv` → `artifacts/replay/replay_S_X1.html` (0.53 MB). Tape: 4,228
   M15 / 1,058 H1 candles, 59 zones (H1 8, M15 51), 86 events; the engine's H1 candles = the M15 aggregation (0 differ);
   14 zones not drawn (12 KL zones confirmed and ended on one candle — the collapsed cycles — and 2 POIs never
-  confirmed). A link opens a moment: `#t=2025-12-31 15:00&tf=M15` (or `#k=` / `#h1=`; `&unit=m15`, `&ended=1`,
+  confirmed). A link opens a moment: `#t=2025-12-31 15:00&tf=M15` (or `#k=` / `#h1=`; `&unit=m15`, `&ended_sub=1` — any box by its layer name, §7.3 —,
   `&zoom=N`). Checked by headless Chrome renders + the suite (2,176 passed). Found while building:
   * **A look-ahead caught by the first render:** an event was first stamped "known at its moment" — but a structure's
     early history is built when the structure starts (an H1 structure after a reversal; a sub from `starting_idx` at
@@ -283,8 +283,9 @@ imports), so a case's page is rebuilt on every open — no tape cache.
   "tape": { "kind": "save", "save": "<repo-relative save dir>", "m15": "<repo-relative M15 frame csv>" },
   "start": "YYYY-MM-DD HH:MM", "end": "YYYY-MM-DD HH:MM",
   "view": { "tf": "M15" | "H1", "step": "tf" | "m15", "speed": 0.5|1|2|4|8|16|32|64|128, "pause_on_notes": true, "zoom": 160,
-            "layers": { "H1": true, "M15": true, "CTS": true, "ended": false, "events": true, "ms_lines": true,
-                        "ended_sub_lines": false, "moment_marks": false, "collapsed": false } },
+            "layers": { "H1": true, "M15": true, "CTS_parent": true, "CTS_sub": false, "ended_parent": false, "ended_sub": false,
+                        "collapsed_parent": false, "collapsed_sub": false, "events": true, "ms_lines": true,
+                        "ended_sub_lines": false, "moment_marks": false } },
   "cues": [ { "id": "<slug>", "kind": "note" | "question",
               "clock": "YYYY-MM-DD HH:MM"  |  "on": { "zone": "<label>", "base": "<optional>",
                                                       "change": "known" | "bounds" | "active" | "inactive" | "ended",
@@ -932,7 +933,7 @@ last the close of the current candle, left out while the newest vertex sits on t
   (today 2 / 1 with a heavier inner edge). Colour by side, a POI's = the KL zones' (sell red, buy green), set in
   `export_tape.py`'s `style`, never in `style_registry.py`. ONE outline around the whole zone, no line between its bound steps (16 of the
   59 zones have several, up to 17). The dots' lengths scale with the width; a cue's orange pin outline sits outside it.
-- "collapsed zones" (off), independent of "ended zones" (neither box shows the other's zones): an ended zone's light outline, never filled, from its base candle to the
+- "collapsed zones" (off; parent and sub apart since §9.4b), independent of "ended zones" (neither box shows the other's zones): an ended zone's light outline, never filled, from its base candle to the
   moment its structure became known (the moment it is recorded as confirmed AND ended).
 - "What changed" lists a collapsed zone once, only while its box is ticked; "Zones live now" never.
 
@@ -950,6 +951,27 @@ last the close of the current candle, left out while the newest vertex sits on t
   H1 from inside an hour, the first one forward closes that hour, the first one back is the previous hour's close. Clamped at the replay's ends; playback stops.
 - Forward stops on the first pausing cue inside the 20, exactly as a step does (`firstPauseIn`, §7.4), so no question is
   jumped over; the next press goes on. "What changed" lists everything that changed over the skipped candles.
+
+### 9.4b The zone filters split parent / sub (the user 2026-12-24, before stage 2) — BUILT the same day
+
+> "For CTS zones, ended zones, collapsed zones, they should all have separate filtering for parent & sub. In other words, I
+> can filter out just sub CTS zones while keeping parent CTS zones (this should actually be default). For ended and
+> collapsed zones, by default they should all be off. However, I should have the option to show only parent collapsed
+> zones or only sub ended zones."
+
+View-only: the tape already carries each zone's role, kind and state; no engine file, no `/compare`. The three boxes become
+six (`CTS_parent` on; `CTS_sub`, `ended_parent`, `ended_sub`, `collapsed_parent`, `collapsed_sub` off), keyed on the role,
+never on the timeframe.
+- **A CTS zone that has ended or collapsed needs BOTH its boxes** (the user, in the case `viewer-zone-filters-parent-sub`,
+  entries `20261224T082819Z-1` and `20261224T083044Z-2`: the recommended option, then "Yes, finish it as shown"): an
+  unticked box always hides its zones. The other option (the ended / collapsed box alone) would bring back 9 hidden sub CTS
+  zones under "ended zones: sub" at 2025-12-29 13:30 (25 zones instead of 16).
+- "What changed" and "Zones live now" follow the CTS and collapsed boxes, as before: a hidden sub CTS zone is not listed.
+- The layer keys `CTS` / `ended` / `collapsed` are gone (a scenario that names one is refused, no alias); a saved entry
+  keeps the keys it was written with. The two older demos use the defaults, the H1 one + `ended_parent`; their notes that
+  named the old boxes were corrected (no question's text or options touched).
+- Checked: all 64 settings of the six boxes, at a moment holding all 12 kinds of zone, draw exactly the zones a second
+  filter of the tape gives (`e2e_ms_lines_check`, 26 checks; `e2e_feedback_check`, 63); 5 new mutants on the split.
 
 ### 9.5 Predictions (before code)
 

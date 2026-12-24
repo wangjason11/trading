@@ -25,9 +25,11 @@ M15_SECONDS = 900
 CHANGES = ("known", "bounds", "active", "inactive", "ended")
 VIEW_DEFAULTS = dict(tf="M15", step="tf", speed=16, pause_on_notes=True, zoom=160,
                      # the page's boxes: events = the dots; ms_lines = the lines; moment_marks = the diamonds at the
-                     # confirmations; collapsed = zones confirmed and ended on one candle (PLAN_Y §9.3, §9.4)
-                     layers=dict(H1=True, M15=True, CTS=True, ended=False, events=True, ms_lines=True,
-                                 ended_sub_lines=False, moment_marks=False, collapsed=False))
+                     # confirmations; collapsed = zones confirmed and ended on one candle (PLAN_Y §9.3, §9.4); a zone
+                     # filter is split by role: parent | sub (§9.4b)
+                     layers=dict(H1=True, M15=True, CTS_parent=True, CTS_sub=False, ended_parent=False, ended_sub=False,
+                                 collapsed_parent=False, collapsed_sub=False, events=True, ms_lines=True,
+                                 ended_sub_lines=False, moment_marks=False))
 SPEEDS = (0.5, 1, 2, 4, 8, 16, 32, 64, 128)
 
 

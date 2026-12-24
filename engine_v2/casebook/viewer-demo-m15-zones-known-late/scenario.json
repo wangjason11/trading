@@ -9,21 +9,20 @@
   "start": "2025-12-30 22:00",
   "end": "2025-12-31 12:00",
   "view": {
-    "tf": "M15", "step": "tf", "speed": 16, "pause_on_notes": true, "zoom": 160,
-    "layers": { "H1": true, "M15": true, "CTS": true, "ended": false, "events": true }
+    "tf": "M15", "step": "tf", "speed": 16, "pause_on_notes": true, "zoom": 160
   },
   "cues": [
     {
       "id": "intro", "kind": "note", "clock": "2025-12-30 22:00",
       "title": "About this replay",
-      "text": "Settings (already set): Chart TF **M15**, Step by **the chart TF**, Speed **16 / s**, the default boxes (off: ended zones, collapsed zones, ended sub lines, moment marks), **Pause at each note** ticked.\n\nOver the next 14 hours, sub 3 (an M15 sub-structure, selling) moves from its cycle 1 to its cycle 2; cycle 2's zones appear while price trades down into an H1 POI.\n\nPress Space (or ▶) to play; each note stops the replay until you press Space again. ← / → step one candle; the side panel lists what changed at each step."
+      "text": "Settings (already set): Chart TF **M15**, Step by **the chart TF**, Speed **16 / s**, the default boxes (off: sub CTS zones, ended zones, collapsed zones, ended sub lines, moment marks), **Pause at each note** ticked.\n\nOver the next 14 hours, sub 3 (an M15 sub-structure, selling) moves from its cycle 1 to its cycle 2; cycle 2's zones appear while price trades down into an H1 POI.\n\nPress Space (or ▶) to play; each note stops the replay until you press Space again. ← / → step one candle; the side panel lists what changed at each step."
     },
     {
       "id": "bos-known", "kind": "note",
       "on": { "zone": "M15 sub 3 c2 BOS", "change": "known" },
       "pin": [ { "zone": "M15 sub 3 c2 BOS" }, { "candle": "2025-12-30 06:45" } ],
       "title": "Watch sub 3",
-      "text": "The 02:00 candle just closed and confirmed sub 3 cycle 2's BOS, so its sell BOS zone (0.58170–0.58196) is known now. Its box starts at its base candle, 2025-12-30 06:45 (the orange marker), **19.5 hours back**: drawn where it belongs, the way a live platform draws a zone it learns about late, as an outline until this candle and filled from it on.\n\nAt the same moment cycle 1's three zones end (reason: next_cycle) and disappear — tick \"ended zones\" to keep them on screen, dashed."
+      "text": "The 02:00 candle just closed and confirmed sub 3 cycle 2's BOS, so its sell BOS zone (0.58170–0.58196) is known now. Its box starts at its base candle, 2025-12-30 06:45 (the orange marker), **19.5 hours back**: drawn where it belongs, the way a live platform draws a zone it learns about late, as an outline until this candle and filled from it on.\n\nAt the same moment cycle 1's three zones end (reason: next_cycle) and disappear — tick \"ended zones: sub\" to keep them on screen, lighter (its CTS zone needs \"CTS zones: sub\" too)."
     },
     {
       "id": "h1-poi-touch", "kind": "note", "clock": "2025-12-31 06:00",
