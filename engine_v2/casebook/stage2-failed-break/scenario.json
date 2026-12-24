@@ -1,0 +1,43 @@
+{
+  "id": "stage2-failed-break",
+  "title": "Stage 2, design point 4, the other outcome: a break that fails (sub 1, 12-22)",
+  "tape": {
+    "kind": "save",
+    "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+    "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+  },
+  "start": "2025-12-22 10:00",
+  "end": "2025-12-22 16:30",
+  "view": {
+    "tf": "M15",
+    "step": "tf",
+    "speed": 16,
+    "pause_on_notes": true,
+    "zoom": 120
+  },
+  "cues": [
+    {
+      "id": "break-that-fails",
+      "kind": "note",
+      "clock": "2025-12-22 13:15",
+      "pin": [
+        {
+          "zone": "M15 sub 1 c4 BOS"
+        },
+        {
+          "price": 0.57897,
+          "label": "the zone's top before this candle"
+        }
+      ],
+      "title": "A close beyond the zone that will fail",
+      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go on.\n\nSub 1 is selling; its BOS zone's top was 0.57897 (the line). This M15 candle closes at 0.57918, above it. By your rule a watch opens here, the top stays at 0.57897, and the outcome is known within 5 candles.\n\n**The replay does something else:** on this same candle it moves the zone's top to 0.57926 (the candle's high) and shows no watch mark. It can only do that because the engine has read the next candles and found that no reversal pattern completes from here.\n\nSo the replay is right where a watch ends in a reversal (01-09) and too early where it fails (here, and twice more on this window: 12-22 12:00 and 12-29 06:15)."
+    },
+    {
+      "id": "next-break-succeeds",
+      "kind": "note",
+      "clock": "2025-12-22 14:30",
+      "title": "Five candles later: another close beyond, and this one completes",
+      "text": "This candle closes above the moved top (0.57926). Its reversal pattern completes 5 candles later, so the replay shows the rev watch mark here and holds the top.\n\nLive, both candles look the same at their close: a close beyond the zone, outcome not yet known."
+    }
+  ]
+}

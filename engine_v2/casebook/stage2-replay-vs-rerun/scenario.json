@@ -100,7 +100,7 @@
         }
       ],
       "title": "An H1 candle closes below the BOS zone",
-      "text": "The replay puts a **Rev cand** mark on this H1 candle (07:00). The engine only knows that a reversal pattern started here when the pattern completes, at 13:00, five hours later. It then dates the mark back.\n\nUntil then every re-run shows the opposite reading: no mark, and the H1 BOS zone's bottom following each new low: 0.57305 now (the dashed line), 0.57272 at 09:00, 0.57264 at 11:00, 0.57263 at 12:00. The replay holds it at 0.5736.\n\nAt 13:00 the reversal is confirmed and the two agree again.\n\nThe same thing shows on three sub marks (each inside one hour). And at three candles where a breakout pattern was still forming, the re-run has widened a CTS zone that the replay leaves alone."
+      "text": "The replay puts a **rev watch** mark (called Rev cand until 2026-12-24) on this H1 candle (07:00). The engine only knows that a reversal pattern started here when the pattern completes, at 13:00, five hours later. It then dates the mark back.\n\nUntil then every re-run shows the opposite reading: no mark, and the H1 BOS zone's bottom following each new low: 0.57305 now (the dashed line), 0.57272 at 09:00, 0.57264 at 11:00, 0.57263 at 12:00. The replay holds it at 0.5736.\n\nAt 13:00 the reversal is confirmed and the two agree again.\n\nThe same thing shows on three sub marks (each inside one hour). And at three candles where a breakout pattern was still forming, the re-run has widened a CTS zone that the replay leaves alone."
     },
     {
       "id": "sub-5-ended-then-back",

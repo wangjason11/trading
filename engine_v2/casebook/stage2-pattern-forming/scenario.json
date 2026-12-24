@@ -30,7 +30,7 @@
         }
       ],
       "title": "An H1 candle closes below the BOS zone",
-      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\nThe 07:00 H1 candle closes at 0.57334, below the H1 BOS zone's bottom (0.5736).\n\n**The engine's rule:** a close beyond the BOS zone opens a reversal watch. If a reversal pattern that starts on this candle completes within 5 candles, the structure reverses. If not, it was a false break and the zone's bottom moves to this candle's low (0.57305).\n\nOn this candle neither outcome is known.\n\n**The replay** already shows the Rev cand mark on this candle and holds the bottom at 0.5736: it knows the pattern will complete.\n\n**A re-run on the candles up to here** treats the pattern as failed: no mark, and the bottom moves to 0.57305 (the line)."
+      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\nThe 07:00 H1 candle closes at 0.57334, below the H1 BOS zone's bottom (0.5736).\n\n**The engine's rule:** a close beyond the BOS zone opens a reversal watch. If a reversal pattern that starts on this candle completes within 5 candles, the structure reverses. If not, it was a false break and the zone's bottom moves to this candle's low (0.57305).\n\nOn this candle neither outcome is known.\n\n**The replay** already shows the rev watch mark (called rev cand until 2026-12-24) on this candle and holds the bottom at 0.5736: it knows the pattern will complete.\n\n**A re-run on the candles up to here** treats the pattern as failed: no mark, and the bottom moves to 0.57305 (the line)."
     },
     {
       "id": "still-undecided",

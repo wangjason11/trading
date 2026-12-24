@@ -17,6 +17,8 @@ candidate and move the bottom to each low (`rv_anchor_failed`) (PLAN_Y §10.6).
 
 **The question it asks.** What the engine says between the close beyond a zone and its pattern's outcome.
 
-**Decisions it fed.** None yet.
+**Decisions it fed.** Design point 4 (PLAN_Y §10.6): undecided while the pattern forms - the zone's edge stays, a watch mark
+from the close-break candle, the outcome stamped on the candle that decides it. The mark relabelled `rev watch`.
 
 ## Filed
+- 20261224T184644Z-1 → PLAN_Y §10.6 (the first option + the user's notes in the chat) (2026-12-24)

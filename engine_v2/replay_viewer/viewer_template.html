@@ -373,12 +373,12 @@ function drawLines(ctx) {
       labels.push({ role: "sub", text: `${msName(s)} ${m.kind} c${m.c} conf`, x, y: above ? y - d - 3 : y + d + 10, dir: above ? -1 : 1, mid: true, soft: true });
       dots.push({ x, y, r: d, html: () => markHtml(s, m) });
     }
-    for (const e of EVENTS) {      // the reversal candidates: no corner of a line, their own dark grey dot
+    for (const e of EVENTS) {      // the reversal candidates (labelled `rev watch`, the user 2026-12-24): no corner of a line, their own dark grey dot
       if (e.ev !== "REVERSAL_CANDIDATE" || e.known_k > k || !shown(e) || !msShown(MS_OF[e.owner])) continue;
       const x = xOfIdx(idxOf(eventTime(e))), y = series.priceToCoordinate(e.price), r = VS[roleOf(e.layer)].dot; if (x === null || y === null) continue;
       dot(x, y, r, "#555", true);
       const above = e.dir === -1;
-      labels.push({ role: roleOf(e.layer), text: `${msName(MS_OF[e.owner])} rev cand`, x, y: above ? y - r - 4 : y + r + 11, dir: above ? -1 : 1, mid: true });
+      labels.push({ role: roleOf(e.layer), text: `${msName(MS_OF[e.owner])} rev watch`, x, y: above ? y - r - 4 : y + r + 11, dir: above ? -1 : 1, mid: true });
       dots.push({ x, y, r, html: () => eventHtml(e) });
     }
   }

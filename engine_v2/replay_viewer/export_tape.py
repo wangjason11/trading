@@ -42,7 +42,7 @@ HERE = Path(__file__).resolve().parent
 RAW = "NZD_USD_H1_2025-11-15_2026-01-20"
 PRE = RAW + "_sd-1_eps0p0001_rk2-5"
 EVENT_TYPES = {"CTS_ESTABLISHED": "CTS est", "CTS_CONFIRMED": "CTS conf", "BOS_CONFIRMED": "BOS",
-               "REVERSAL_CANDIDATE": "Rev cand"}
+               "REVERSAL_CANDIDATE": "Rev watch"}
 # The viewer's own drawing values (the user, 2026-12-24 — PLAN_Y §8.2 1c-7), by ROLE, never by timeframe: `parent` = a
 # structure with a lower timeframe under it. Line width, dot radius and zone border in px; `light` = the opacity of a
 # segment touching an anchor that is not locked; `up` / `down` = the line colours (darker than the candles'). `fill` /

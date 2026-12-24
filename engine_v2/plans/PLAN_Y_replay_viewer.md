@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first two ANSWERED 2026-12-24, §10.3 / §10.4; the third ANSWERED, §10.5; the fourth asked: the case `stage2-pattern-forming`, §10.6), then the plan.
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first two ANSWERED 2026-12-24, §10.3 / §10.4; the third ANSWERED, §10.5; the fourth ANSWERED, §10.6; next: the fifth, the window's first structure), then the plan.
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -621,7 +621,7 @@ cycle" bounds (the zones that ended since the parent's previous cycle began?).
   `casebook build <case-id>` writes a read-only page.
 - "Can you clarify what are the current dots you are plotting? I’m a bit confused as to what the difference sizes and
   coloring mean." — Each dot = one MS event: `CTS est` (CTS_ESTABLISHED), `CTS conf` (CTS_CONFIRMED), `BOS`
-  (BOS_CONFIRMED), `Rev cand` (REVERSAL_CANDIDATE); the label's prefix = whose: `H1` the parent structure, `s<N>` M15
+  (BOS_CONFIRMED), `Rev cand` (REVERSAL_CANDIDATE; relabelled `Rev watch` 2026-12-24, §10.6); the label's prefix = whose: `H1` the parent structure, `s<N>` M15
   sub N. Size = the layer (H1 1.4, M15 0.9). Colour = the layer + the type, NOT the direction: black every H1 event;
   an M15 sub's BOS blue, its other events grey. Position: on the candle of the event's MOMENT (`ev.idx`), at the
   event's price = its ANCHOR candle's extreme; shown once known. So a CTS est dot lands on its anchor (on all 5 H1
@@ -1139,7 +1139,7 @@ the engine's reading at that moment, or the record's stamp.
 | 1 | A live sub at its parent's end (subs 2 and 5): what the engine says until the new parent's first_confluence search can run | `stage2-sub-at-parent-end` | ANSWERED 2026-12-24 (§10.3): the user's rule — live without a break; a duplicate probe is known at its trigger |
 | 2 | A first_confluence probe that RUNS (sub 0): its two weeks of life are written after the fact; what the cycle's confluence sub is before the probe is final | `stage2-first-confluence-probe` | ANSWERED 2026-12-24 (§10.4): nothing to trade before the probe is final; known ≠ actionable; a record creation idx |
 | 3 | A POI picked, then replaced (sub 3, twice): what a cycle's POI is while its CTS is still extending | `stage2-poi-pick-replaced` | ANSWERED 2026-12-24 (§10.5): the current pick is live; a replaced pick ends as re-picked, both on the record |
-| 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch (and a breakout pattern on the CTS side) | `stage2-pattern-forming` | asked 2026-12-24 (§10.6) |
+| 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch (and a breakout pattern on the CTS side) | `stage2-pattern-forming` (+ `stage2-failed-break`) | ANSWERED 2026-12-24 (§10.6): undecided while the pattern forms — the edge held, a watch mark, the outcome stamped where it is decided |
 | 5 | The window's first structure (Scenario 1 reads the whole frame) | — | not asked yet |
 | 6 | Hovers (lens names, the POI's fib band) | — | view-only, with the build |
 
@@ -1350,3 +1350,29 @@ stretches are mostly unsampled in §10.1.
 or fails — undecided, the edge frozen, a watch mark from the close-break candle, the outcome stamped on the candle that
 decides it (recommended: the engine's own rule — "while active, bos_threshold MUST NOT update"); or a failed break at
 once, the edge moving each candle as the re-runs do.
+
+**Answered by the user (2026-12-24, entry `20261224T184644Z-1`, the first option — undecided, the edge stays, a watch
+mark, the outcome stamped on the candle that decides it), with, in the chat (verbatim):**
+
+> see my response. For the H1 s0 rev cand label, I'm wondering if the cand indiciates candidate rather than candle. The
+> mark is meant to indicate that this is where a potential reversal pattern may be forming, that is not too much to
+> know. The behavior is also correct that BOS should be held at 0.5736 during the "watch" period (that's still the most
+> up to date information we have). If reversal is successful, then no updates needed on the BOS (it already ends at the
+> previous 0.5736 value). If not successful, then at that moment the price would immediately jump from 0.5736 up to the
+> previous candle, to the new lower BOS outer. On appearance, the replay seems to be doing the right thing based on the
+> results, but I'll take your word for it that it's still not right. Finally, for the current H1 s0 rev cand mark (and
+> any other reversal candidate marks), let's replace "cand" with "watch" so it's more clear
+
+**What follows from it:**
+- `cand` = candidate, yes. The mark the viewer draws comes from `REVERSAL_CANDIDATE`, which the engine emits only when
+  the pattern from that candle WILL complete; a close-break whose pattern fails gets `REVERSAL_WATCH_START` only (not
+  drawn) and its edge moved on the same candle. So the replay is right where a watch ends in a reversal (the edge held,
+  as the user describes) and too early where it fails: 3 of the window's 9 watches (sub 1 M15 2455 and 2460, sub 2 M15
+  2816) — shown in the case `stage2-failed-break` (2460: the top 0.57897 → 0.57926 on the close-break candle itself).
+- The user's rule for the failed outcome: the edge is held during the watch ("still the most up to date information we
+  have") and jumps at the moment the failure is known, to the new outer over the candles up to then. For the plan: the
+  candle at which a pattern anchored at i can no longer complete (≤ i + `range_max_k`); the catch-up over i+1…that
+  candle (a later close-break inside it opens its own watch — 2460 → 2465 above); the watch mark from
+  `REVERSAL_WATCH_START` (every close-break, real-time) rather than from the candidate; the same on the CTS side.
+- **Relabelled (view-only, done 2026-12-24):** the reversal mark reads `rev watch` (`export_tape.EVENT_TYPES`
+  "Rev watch"; the MS-line label in `viewer_template.html`), on the H1 and on every sub.
