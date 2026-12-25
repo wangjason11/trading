@@ -285,6 +285,11 @@ def _assert_sweep_invariants(pool: SubStructurePool) -> None:
         for a, b in zip(recs, recs[1:]):
             # half-open [start, end): a handover may share the boundary candle
             assert a.end_idx is not None and a.end_idx <= b.start_idx, (a, b)
+    # PLAN_Y stage 2, S1: a record is created on `created_idx`; `seq` = the order of creation, so it never steps back;
+    # known is not actionable — the lifecycle start is never before the creation
+    in_seq = sorted(pool.all_records(), key=lambda r: r.seq)
+    assert [r.created_idx for r in in_seq] == sorted(r.created_idx for r in in_seq), [(r.seq, r.created_idx) for r in in_seq]
+    assert all(r.created_idx <= r.start_idx for r in in_seq)
 
 
 # =============================================================================
@@ -2265,9 +2270,49 @@ def test_the_re_point_leaves_a_record_ended_at_an_earlier_candle():
 def test_record_frozen_at_its_start_copies_ended_by_from_a_replacement_end():
     """Phase 1's "the sub froze while this record was pending" branch copies `ended_by` from the ENDING record
     (PLAN_I S1 landing review, lens B — the branch was reached only with a `parent_end`, whose `ended_by` is None).
-    S=(+1,150): A = FC(0,0) t=103 → [150, …). B = FC(0,1) t=350 converges on S; the (0,1) floor 500 binds → start
-    500, created while S is live. R=(+1,300): subseq(0,0) t=400 replaces A at 400 → S ends 400
-    (same_dir_replacement). At 500 B's RECORD_START finds S frozen → B zero-length, `ended_by` = R (A's ender)."""
+    S=(+1,150): A = FC(0,0) t=103 → [150, …). B = FC(0,1) t=350 converges on S; its probe finalizes at 500 → start
+    500, created at 350 while S is live (a record waits between its creation and its start only for its probe —
+    PLAN_Y §10.8.3 S1: a parent floor no longer makes it wait, the trigger is processed AT the floor). R=(+1,300):
+    subseq(0,0) t=400 replaces A at 400 → S ends 400 (same_dir_replacement). At 500 B's RECORD_START finds S frozen
+    → B zero-length, `ended_by` = R (A's ender)."""
+    pool = SubStructurePool()
+    tables = _tables({(0, 0): (103, 600), (0, 1): (350, None)}, {0: +1})
+    resolve = _resolver({
+        (CONF, 103): _rs(150, 150),
+        (CONF, 350): _rs(150, 500),
+        (CONF, 400): _rs(300, 400),
+    })
+    geom = _geom(pool, {(+1, 150): None, (+1, 300): None})
+    result, logs = _run(
+        [
+            _trig(CONF, 0, 0, "first_confluence", 103, +1),
+            _trig(CONF, 0, 1, "first_confluence", 350, +1),
+            _trig(CONF, 0, 0, "subsequent_confluence", 400, +1),
+        ],
+        pool=pool, tables=tables, resolve=resolve, geom=geom,
+    )
+    S, R = _sub(pool, +1, 150), _sub(pool, +1, 300)
+    A, B = S.records
+    assert _window(S) == (150, 400, "same_dir_replacement")
+    assert (A.ended_by_pool_idx, A.ended_by_sub_id) == (R.pool_idx, R.sub_id)
+    assert B.is_zero_length and (B.created_idx, B.start_idx) == (350, 500)
+    assert (B.trigger_end_idx, B.end_reason, B.ended_by_pool_idx, B.ended_by_sub_id) == (
+        400, "same_dir_replacement", R.pool_idx, R.sub_id)
+    assert any("-> frozen zero-length" in l for l in logs), logs
+    assert result.unresolved == []
+    _assert_sweep_invariants(pool)
+
+
+# =============================================================================
+# PLAN_Y §10.8.3 S1: `created_idx` = max(trigger_idx, parent_floor_idx); a trigger is PROCESSED there
+# =============================================================================
+
+def test_a_trigger_before_its_parent_floor_is_processed_at_the_floor():
+    """The user (PLAN_Y §10.4): a record is created at "the latest (max) between trigger candle and parent cycle's
+    start". S=(+1,150): A = FC(0,0) t=103. B = FC(0,1) t=350 converges on S, but its parent cycle (0,1) exists only
+    from 500 (a dated-back cycle): B is processed AT 500, not at 350. In between, R=(+1,300) (subseq(0,0) t=400)
+    replaces A and S ends at 400 — so at 500 B meets a sub that is already over: zero-length, linked to S's ender.
+    Before S1 the trigger was processed at 350 (the sweep then knew at 350 of a parent cycle that began at 500)."""
     pool = SubStructurePool()
     tables = _tables({(0, 0): (103, 500), (0, 1): (500, None)}, {0: +1})
     resolve = _resolver({
@@ -2286,14 +2331,34 @@ def test_record_frozen_at_its_start_copies_ended_by_from_a_replacement_end():
     )
     S, R = _sub(pool, +1, 150), _sub(pool, +1, 300)
     A, B = S.records
-    assert _window(S) == (150, 400, "same_dir_replacement")
-    assert (A.ended_by_pool_idx, A.ended_by_sub_id) == (R.pool_idx, R.sub_id)
-    assert B.is_zero_length and B.start_idx == 500
-    assert (B.trigger_end_idx, B.end_reason, B.ended_by_pool_idx, B.ended_by_sub_id) == (
-        400, "same_dir_replacement", R.pool_idx, R.sub_id)
-    assert any("-> frozen zero-length" in l for l in logs), logs
+    assert (A.created_idx, A.start_idx) == (103, 150)                # trigger 103, floor 103; the probe finalizes at 150
+    assert (B.trigger_idx, B.parent_floor_idx, B.created_idx, B.start_idx) == (350, 500, 500, 500)
+    assert B.is_zero_length and (B.trigger_end_idx, B.end_reason, B.ended_by_sub_id) == (400, "same_dir_replacement", R.sub_id)
+    # the order of processing: B's fire comes after the replacement at 400, and its record after A's end
+    at = lambda text: next(i for i, l in enumerate(logs) if text in l)
+    assert at("type=subsequent_confluence trigger_idx=400") < at("type=first_confluence trigger_idx=350")
+    assert at("record_end ('confluence', 0, 0, 0)") < at("record ('confluence', 0, 1, 0)")
+    assert [r.seq for r in (A, R.records[0], B)] == [0, 1, 2]        # `seq` = the order of creation
     assert result.unresolved == []
     _assert_sweep_invariants(pool)
+
+
+def test_created_idx_is_the_later_of_the_trigger_and_the_parent_floor_and_never_after_the_start():
+    """Three shapes (the record-floor tests above): the trigger binds, the floor binds, the probe's finalize binds
+    (`created_idx` < `start_idx`: KNOWN is not ACTIONABLE, PLAN_Y §10.4)."""
+    for cycles, sd, key, rs, trig, want in (
+            ({(1, 2): (3611, None)}, {1: -1}, (CONF, 3819), _rs(3760, 3487, cond="cached", cache_hit=True),
+             _trig(CONF, 1, 2, "subsequent_confluence", 3819, -1), (3819, 3819)),
+            ({(1, 0): (3611, None)}, {1: -1}, (CONF, 2815), _rs(2803, 2844, cond="no_retrace"),
+             _trig(CONF, 1, 0, "first_confluence", 2815, -1), (3611, 3611)),
+            ({(0, 0): (463, 2611)}, {0: +1}, (CONF, 463), _rs(454, 1020, cond="second_cts_reached"),
+             _trig(CONF, 0, 0, "first_confluence", 463, +1), (463, 1020))):
+        pool = SubStructurePool()
+        _run([trig], pool=pool, tables=_tables(cycles, sd), resolve=_resolver({key: rs}),
+             geom=_geom(pool, {(trig.direction, rs.starting_idx): None}))
+        (rec,) = [r for s in pool.all() for r in s.records]
+        assert (rec.created_idx, rec.start_idx) == want
+        assert rec.created_idx == max(rec.trigger_idx, rec.parent_floor_idx) <= rec.start_idx
 
 
 # =============================================================================
@@ -2363,3 +2428,55 @@ def test_a_tick_may_not_queue_a_trigger_in_the_past():
                             resolve_start=_resolver({}), build_geometry=_geom(pool, {}),
                             resolve_reversal=_rev_resolver({}), resolve_cross_fib_limit=_no_limit,
                             synth_reversal_trigger=_synth_stub, log=lambda *_: None, proximity=drv)
+
+
+# =============================================================================
+# PLAN_Y stage 2, S1: a trigger is processed at its record's creation candle — the pins the mutation run asked for
+# =============================================================================
+
+def test_a_trigger_a_tick_fires_before_its_parent_floor_is_processed_at_the_floor():
+    """The proximity tick's triggers follow the same rule as the first list's: (0,1) exists only from 1500, so the
+    trigger the tick fires for it at 1203 is processed (and its record created) at 1500."""
+    pool = SubStructurePool()
+    early = _trig(CONF, 0, 1, "subsequent_confluence", 1203, +1)
+    drv = _ProbeDriver(1199, fire=[early])
+    drv.pool_view = lambda: None
+    tables = _tables({(0, 0): (463, 1500), (0, 1): (1500, None)}, {0: +1})
+    res = run_lifecycle_sweep([], pool=pool, tables=tables, resolve_start=_resolver({(CONF, 1203): _rs(1100, 1203)}),
+                              build_geometry=_geom(pool, {}), resolve_reversal=_rev_resolver({}),
+                              resolve_cross_fib_limit=_no_limit, synth_reversal_trigger=_synth_stub,
+                              log=lambda *_: None, proximity=drv)
+    assert [(r.trigger_idx, r.parent_floor_idx, r.created_idx, r.start_idx) for r in pool.all_records()] == [
+        (1203, 1500, 1500, 1500)]
+    assert res.unresolved == []
+
+
+def test_a_collapsed_cycles_trigger_is_logged_at_its_trigger_candle_not_at_the_floor():
+    """A trigger that creates nothing keeps its place in the log and in the unresolved table: (1,0) is collapsed
+    (floor 3611 >= end 2995), its trigger at 2815 is logged BEFORE the live cycle's trigger at 3000 is processed —
+    not at the floor 3611 (the unresolved table's row order on a save would move)."""
+    pool = SubStructurePool()
+    tables = _tables({(0, 0): (103, None), (1, 0): (3611, 2995)}, {0: +1, 1: -1})
+    result, logs = _run(
+        [
+            _trig(CONF, 1, 0, "first_confluence", 2815, -1),
+            _trig(CONF, 0, 0, "first_confluence", 3000, +1),
+        ],
+        pool=pool, tables=tables, resolve=_resolver({(CONF, 3000): _rs(2900, 3000)}), geom=_geom(pool, {(+1, 2900): None}),
+    )
+    at = lambda text: next(i for i, l in enumerate(logs) if text in l)
+    assert at("UNRESOLVED (skipping) reason=collapsed_parent_cycle") < at("fire lens=confluence parent=(0,0)")
+    assert [(u.trigger_idx, u.reason) for u in result.unresolved] == [(2815, "collapsed_parent_cycle")]
+    assert [(r.trigger_idx, r.created_idx) for r in pool.all_records()] == [(3000, 3000)]
+
+
+def test_a_trigger_processed_before_its_record_can_be_created_raises(monkeypatch):
+    """The tripwire behind `_fire_idx`: were a trigger ever processed before its parent cycle exists (here the old
+    behaviour, at its trigger candle), the sweep stops instead of creating a record that knows the future."""
+    from engine_v2.multitf import lifecycle_sweep as ls
+    monkeypatch.setattr(ls._Sweep, "_fire_idx", lambda self, t: int(t.trigger_idx))
+    pool = SubStructurePool()
+    tables = _tables({(0, 0): (103, 500), (0, 1): (500, None)}, {0: +1})
+    with pytest.raises(AssertionError, match="before its record can be created"):
+        _run([_trig(CONF, 0, 1, "first_confluence", 350, +1)], pool=pool, tables=tables,
+             resolve=_resolver({(CONF, 350): _rs(150, 350)}), geom=_geom(pool, {(+1, 150): None}))

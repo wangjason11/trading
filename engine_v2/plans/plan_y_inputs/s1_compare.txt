@@ -1,0 +1,23 @@
+PLAN_Y stage 2, S1 (created_idx): the landing replay against S_X1 (20261028_195331_ebbf223)
+cmp_fig_full.py: CSVs 30 / 30 common, md5-different 2 (the two lens *_triggers.csv); the three figures: 0 differing traces, layouts equal (79, 424, 192 traces)
+confluence triggers: 10 -> 10 rows; new columns ['created_idx']; every old column cell-for-cell equal: True; created_idx = max(trigger_idx, parent_floor_idx) <= start_idx on every row: True
+sub_id          trigger_type trigger_idx parent_floor_idx created_idx probe_finalize_idx start_idx seq
+     0      first_confluence         463              463         463               1020      1020   0
+     1              reversal        1940              463        1940               1940      1940   1
+     2              reversal        2470              463        2470               2470      2470   2
+     2      first_confluence        2611             2611        2611               2470      2611   3
+     3              reversal        2829             2611        2829               2829      2829   4
+     4 subsequent_confluence        3283             2611        3283               3283      3283   6
+     5              reversal        3589             2611        3589               3491      3589   8
+     5      first_confluence        3611             3611        3611               3491      3611   9
+     7 subsequent_confluence        3819             3611        3819               3819      3819  11
+     8              reversal        4200             3611        4200               4143      4200  13
+counter triggers: 4 -> 4 rows; new columns ['created_idx']; every old column cell-for-cell equal: True; created_idx = max(trigger_idx, parent_floor_idx) <= start_idx on every row: True
+sub_id       trigger_type trigger_idx parent_floor_idx created_idx probe_finalize_idx start_idx seq
+     3      first_counter        2995             2611        2995               2829      2995   5
+     5 subsequent_counter        3491             2611        3491               3491      3491   7
+     6      first_counter        3743             3611        3743               3743      3743  10
+     8 subsequent_counter        4143             3611        4143               4143      4143  12
+.png PNG equal: True
+_M15_confluence.png PNG equal: True
+_M15_counter.png PNG equal: True

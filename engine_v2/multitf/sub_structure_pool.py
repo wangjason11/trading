@@ -154,8 +154,11 @@ class TriggerRecord:
     sub's structural anchor), `parent_bos_anchor_idx` (FC only: the H1 BOS anchor),
     `probe_input_idx` (the M15 candle the probe started from).
 
-    Real-time: `start_idx = max(probe_finalize_idx, trigger_idx,
-    parent_floor_idx)` — the record EXISTS from here and nothing earlier;
+    Real-time: `created_idx = max(trigger_idx, parent_floor_idx)` (a property) — the candle the record is CREATED
+    on: its trigger has happened and its parent cycle exists (the user 2026-12-24, PLAN_Y §10.4: "the latest (max)
+    between trigger candle and parent cycle's start"); the sweep processes the trigger there. KNOWN is not ACTIONABLE:
+    `start_idx = max(probe_finalize_idx, trigger_idx,
+    parent_floor_idx)` — the record's LIFECYCLE starts here (decisions can be made from here) and nothing earlier;
     `trigger_end_idx` = the first end condition (own reversal /
     same_dir_replacement / parent_end), or the sub's frozen end on a post-end
     re-trigger; `end_idx = max(trigger_end_idx, start_idx)`.
@@ -197,6 +200,13 @@ class TriggerRecord:
     seq: int = 0                     # creation order (deterministic tie-break; never identity)
     extra_trigger_idxs: List[int] = field(default_factory=list)
     ended_by_pool_idx: Optional[int] = None  # the replacer's pool_idx — sweep-time (NOT exported)
+
+    @property
+    def created_idx(self) -> int:
+        """The candle this record is created on in real time (PLAN_Y §10.4 / §10.8.3 S1): the later of its trigger
+        candle and its parent cycle's floor. Derived, never stored — ONE formula; exported as a `_triggers.csv`
+        column. `created_idx <= start_idx`; `seq` orders the records created on one candle."""
+        return max(int(self.trigger_idx), int(self.parent_floor_idx))
 
     @property
     def is_zero_length(self) -> bool:

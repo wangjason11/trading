@@ -39,7 +39,9 @@ _SUBS_COLUMNS = [
 # Never exported: the opaque source trigger and the sweep-time FKs (`pool_idx` /
 # `ended_by_pool_idx` — the creation index; the CSV carries the final `sub_id`, PLAN_I §9.3 D4).
 _TRIGGER_NOT_EXPORTED = frozenset({"source_trigger", "pool_idx", "ended_by_pool_idx"})
-_TRIGGER_COLUMNS = [f.name for f in fields(TriggerRecord) if f.name not in _TRIGGER_NOT_EXPORTED] + ["is_zero_length"]
+# ... + the two derived properties: `is_zero_length`, and `created_idx` (PLAN_Y §10.8.3 S1, 2026-12-25 — appended last)
+_TRIGGER_COLUMNS = ([f.name for f in fields(TriggerRecord) if f.name not in _TRIGGER_NOT_EXPORTED]
+                    + ["is_zero_length", "created_idx"])
 _UNRESOLVED_COLUMNS = [f.name for f in fields(UnresolvedTrigger)]
 
 

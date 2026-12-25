@@ -2161,7 +2161,20 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
     Per kind: the running probe H1 255–484 (230); the duplicate probe 652–682, 902–934 (64); the POI pick 115–116,
     707–709, 748–755 (13); a pattern still forming 616, 651, 706, 747, 897–901, 1038, 1049 (11); hovers only
     710–746, 872–896, 1035–1037, 1039–1048 (75).
-  - With the records and on all five windows: `plan_y_inputs/check_tape_s0_<window>.txt` (run 2026-12-25).
+  - **With the records, hourly, on all five windows** (`plan_y_inputs/check_tape_s0_<window>.txt`, run 2026-12-25) —
+    1,288 of 4,067 cuts differ; no kind beyond the five above:
+
+    | window | cuts | differ | at H1 |
+    |---|---|---|---|
+    | 2025-11-15 → 2026-01-20 (reference) | 998 | 393 | the ranges above (the records add no cut) |
+    | 2025-06-01 → 07-20 | 780 | 289 | 378–392, 488–761 |
+    | 2025-08-01 → 09-20 | 801 | 150 | 390–410, 448–505, 631–662, 784–821, 859 |
+    | 2025-10-01 → 11-15 | 729 | 127 | 101–120, 126–133, 580–678 |
+    | 2026-02-01 → 03-20 | 759 | 329 | 212–319, 513–732, 813 (212–303 include a POI `ic_band` hover difference) |
+
+    Two tape-builder cases came out of these runs, both view-only fixes: an H1 hour with no M15 candle (`8188cf3`),
+    and a sub that has its record but no structure event yet — a run cut on the candle the sub is created on, its
+    probe ran to the last candle (August, H1 815–819): `ms_lines` gives it no line and names it in `meta.skipped`.
   - Not done in S0: the probe of a cut that ends inside an hour (the hourly cuts stand until it is done).
 
 #### 10.8.3 S1–S3 — records, the duplicate probe, POI picks
@@ -2175,6 +2188,30 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
   five windows, `record_created_idx_check.py`); a record takes part in nothing (no incumbent test, no reference
   ladder, no zone) before its `start_idx`. (`start_idx == max(created_idx, probe_finalize_idx)` is how the sweep
   computes `start_idx`, not a pin.)
+  - **As built 2026-12-25 (engine; zero behaviour change).** `created_idx` is a derived PROPERTY of `TriggerRecord`
+    (one formula, never stored — the plan said "set where the sweep creates the record"; a stored copy could disagree
+    with its two inputs), exported as the LAST column of both `*_triggers.csv`. `lifecycle_sweep._Sweep._fire_idx`: a
+    trigger's FIRE is queued at `max(trigger_idx, parent floor)`, from the first list and from the proximity tick
+    alike; a trigger of a missing or collapsed cycle keeps its trigger candle (it creates nothing, and the unresolved
+    table keeps its row order); `_resolve_and_record` asserts that no trigger is processed before that candle.
+    - Step 0 (`plan_y_inputs/s1_floor_vs_trigger.py` / `.txt`, five windows): 40 resolved triggers, 4 with the floor
+      after the trigger, all 4 in a collapsed cycle → zero change predicted.
+    - The landing replay against S_X1 (`plan_y_inputs/s1_compare.txt`) = the prediction: 28 / 30 CSVs byte-equal; the
+      two lens `*_triggers.csv` = S_X1's cell for cell + the new column (`created_idx` = `trigger_idx` on all 14 rows;
+      below `start_idx` on one — sub 0's first_confluence record, created 463, lifecycle start 1020); the three
+      figures' full JSON and the PNGs equal; chart counts 79 / 232, 192 / 154, 424 / 372; the gate PASS, skip grep 33.
+      **A save-format boundary from the next save on:** against S_X1 the two `*_triggers.csv` differ by that column
+      alone — compare them by column name.
+    - Tests: `test_lifecycle_sweep_unit.py` (+5: processed at the floor from the list and from a tick; a collapsed
+      cycle's trigger logged at its trigger candle; the assertion; the three shapes of `created_idx`), the shared
+      `_assert_sweep_invariants` (+ `created_idx` never steps back in `seq` order, `created_idx <= start_idx`),
+      `test_sub_tables_export.py` (the column, last, = the formula on every row). Suite 2,292. Mutants 11 / 11
+      (`plan_y_inputs/mutants_s1.py`).
+    - **The mutant runner read three live mutants as killed** (the tick's push, the collapsed cycle's candle, the
+      assertion): its scratch copy holds no `plans/` and no save, so 43 replay-viewer tests fail in every copy. Fixed
+      in `plan_e_inputs/review_scripts/mutant_runner.py`: a CONTROL copy with no change runs beside the mutants and its
+      failures are taken out of every mutant's list. Earlier "n / n KILLED" lines from runs after the viewer tests
+      joined the suite (2026-12-19) were not re-checked.
 - **S2 the duplicate at its trigger.** In the first_confluence path the `pending` test comes before the probe-cache
   lookup; the lookup moves first — a hit writes the record at the trigger, a miss stays pending until S11. Measured
   (`CUT_VARIANT=fc_dup_at_trigger`): the full run unchanged, H1 652–690 and 902–940 0 differences.

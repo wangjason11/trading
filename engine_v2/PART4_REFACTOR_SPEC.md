@@ -1482,6 +1482,14 @@ equal idx `reversal > parent_end > same_dir_replacement`; write-once):
 post-end re-trigger); `end_idx = max(trigger_end_idx, start_idx)`;
 `is_zero_length = trigger_end_idx is not None and trigger_end_idx <= start_idx`.
 
+**Created vs actionable (PLAN_Y stage 2, S1 — 2026-12-25).** `created_idx = max(trigger_idx, parent_floor_idx)` (a
+derived property, the last column of `_triggers.csv`) is the candle the record is CREATED on in real time: its trigger
+has happened and its parent cycle exists (the user, 2026-12-24: "the latest (max) between trigger candle and parent
+cycle's start"). The sweep processes a trigger there, never earlier (`_Sweep._fire_idx`; asserted in
+`_resolve_and_record`); a trigger of a missing or collapsed cycle is logged at its trigger candle. The record's
+LIFECYCLE still starts at `start_idx = max(probe_finalize_idx, created_idx)`: known is not actionable, so
+`created_idx <= start_idx`, and `seq` (the order of creation) never steps back in `created_idx`.
+
 **When parent cycle K ends**, every record in K ends `parent_end` at
 `end_m15[(S,K)]` — but the **sub** does not necessarily end: a record of the
 same sub in cycle K+1 that started **at** that idx keeps the sub continuous
@@ -1875,7 +1883,7 @@ lose them):**
 | File | Rows |
 |---|---|
 | `{basename}_M15_{lens}_subs.csv` | one row per sub on the lens: `sub_id, direction, starting_idx, start_idx, end_idx, end_reason, natural_reversal_idx, lenses, relative_dir_segments, n_records, first_record_lens, first_record_parent_sid, first_record_parent_cycle_id, first_record_trigger_type, first_record_trigger_idx` |
-| `{basename}_M15_{lens}_triggers.csv` | one row per record on the lens (incl. zero-length): every `TriggerRecord` field except `source_trigger`, plus `is_zero_length` |
+| `{basename}_M15_{lens}_triggers.csv` | one row per record on the lens (incl. zero-length): every `TriggerRecord` field except `source_trigger` (and the sweep-time `pool_idx` / `ended_by_pool_idx`), plus the two derived properties `is_zero_length`, `created_idx` (the last column, PLAN_Y S1 2026-12-25) |
 | `{basename}_M15_unresolved_triggers.csv` | one row per unresolved trigger (pool-wide, written once) |
 
 `{basename}_M15_{lens}_sids.csv` is **removed** (its role is split across the

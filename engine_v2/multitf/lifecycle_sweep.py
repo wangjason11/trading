@@ -207,10 +207,20 @@ class _Sweep:
         self._push_counter += 1
         heapq.heappush(self._heap, (idx, phase, tuple(order), self._push_counter, payload))
 
+    def _fire_idx(self, t: SweepTrigger) -> int:
+        """The moment a trigger is PROCESSED = the candle its record is created on (`TriggerRecord.created_idx`,
+        PLAN_Y §10.4 / §10.8.3 S1): the later of its trigger candle and its parent cycle's floor — a trigger of a
+        dated-back parent cycle is not processed before that cycle exists. A trigger that creates nothing (no such
+        cycle / a collapsed cycle) is logged at its trigger candle, as before."""
+        S, C = t.cycle
+        if not self.tables.has_cycle(S, C) or self.tables.is_collapsed(S, C):
+            return int(t.trigger_idx)
+        return max(int(t.trigger_idx), int(self.tables.floor(S, C)))
+
     # --- entry ---
     def run(self, triggers: List[SweepTrigger]) -> None:
         for t in triggers:
-            self._push(t.trigger_idx, _PHASE_FIRE, (_KIND_TRIGGER_FIRE,) + _fire_order_key(t),
+            self._push(self._fire_idx(t), _PHASE_FIRE, (_KIND_TRIGGER_FIRE,) + _fire_order_key(t),
                        ("fire", t))
         if self.proximity is not None:
             for idx, order, payload in self.proximity.initial_ticks():
@@ -341,6 +351,10 @@ class _Sweep:
             )
         # The record's real-time start — ONE formula for the record (step 5) and the sub's cross-fib limit.
         floor = int(self.tables.floor(S, C))
+        assert int(idx) >= max(int(t.trigger_idx), floor), (
+            f"[sweep] {t.trigger_type} trigger {t.cycle}@{t.trigger_idx} processed at {idx}, before its record can be "
+            f"created (parent floor {floor})"
+        )
         record_start = max(finalize_idx, int(t.trigger_idx), floor)
         # 3. geometry — build first, pool entry only on success. On a MISS the sub's cross-fib limit `P` is
         #    computed first, from THIS trigger at its record's start (PLAN_I R6-2 (a)): the sub's MS run
@@ -585,7 +599,7 @@ class _Sweep:
     def _phase5_proximity_tick(self, payload: Any, t: int) -> None:
         fired, unresolved = self.proximity.on_tick(payload, int(t))
         for trig in fired:
-            self._push(trig.trigger_idx, _PHASE_FIRE, (_KIND_TRIGGER_FIRE,) + _fire_order_key(trig),
+            self._push(self._fire_idx(trig), _PHASE_FIRE, (_KIND_TRIGGER_FIRE,) + _fire_order_key(trig),
                        ("fire", trig))
         for trig, reason, detail in unresolved:
             self._unresolved(trig, reason, detail)

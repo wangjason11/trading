@@ -980,7 +980,7 @@ with the same filename suffixes prefixed `*_M15_counter_` /
 | `*_M15_{lens}_wvmi.csv` | chart loop |
 | `*_M15_{lens}_wvmi_lps.csv` — the per-LP WVMI rows (step 4, 2026-10-26; `relative_dir` from this lens's `attrs["sids"]`) | chart loop |
 | `*_M15_{lens}_subs.csv` — one row per unique sub on this lens | `debug/export_sub_tables.py`, BEFORE the chart loop |
-| `*_M15_{lens}_triggers.csv` — one row per `TriggerRecord` on this lens (incl. zero-length) | `debug/export_sub_tables.py`, BEFORE the chart loop |
+| `*_M15_{lens}_triggers.csv` — one row per `TriggerRecord` on this lens (incl. zero-length); + the LAST column `created_idx` since PLAN_Y stage 2 S1 (2026-12-25, zero behaviour change — no save holds it yet: against S_X1 both files differ by that column alone, compare them by column name; `plans/plan_y_inputs/s1_compare.txt`) | `debug/export_sub_tables.py`, BEFORE the chart loop |
 
 **Pool-wide** (1 file): `*_M15_unresolved_triggers.csv` — one row per
 `UnresolvedTrigger` (`debug/export_sub_tables.py`, written once).

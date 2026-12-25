@@ -330,7 +330,8 @@ def test_empty_lens_writes_header_only_files(lens_dfs, tmp_path):
     assert header == _SUBS_COLUMNS
     assert rows == []
     header, rows = _read(tmp_path / "base_M15_counter_triggers.csv")
-    assert [c for c in header if c != "is_zero_length"] == _TRIGGER_FIELDS
+    assert [c for c in header if c not in ("is_zero_length", "created_idx")] == _TRIGGER_FIELDS   # + `created_idx`: PLAN_Y §10.8.3 S1
+    assert header[-2:] == ["is_zero_length", "created_idx"]
     assert "is_zero_length" in header
     assert rows == []
 
@@ -344,10 +345,12 @@ def test_triggers_csv_columns_every_field_except_source_trigger_plus_is_zero_len
     header, rows = _read(tmp_path / "base_M15_confluence_triggers.csv")
     assert "source_trigger" not in header
     assert "is_zero_length" in header
-    # Declaration order for the dataclass fields; `is_zero_length` is the only
-    # extra column (appended — its position is not load-bearing).
-    assert [c for c in header if c != "is_zero_length"] == _TRIGGER_FIELDS
-    assert set(header) == set(_TRIGGER_FIELDS) | {"is_zero_length"}
+    # Declaration order for the dataclass fields; the derived `is_zero_length` and `created_idx` are the only
+    # extra columns (appended — its position is not load-bearing).
+    assert [c for c in header if c not in ("is_zero_length", "created_idx")] == _TRIGGER_FIELDS   # + `created_idx`: PLAN_Y §10.8.3 S1
+    assert header[-2:] == ["is_zero_length", "created_idx"]
+    assert set(header) == set(_TRIGGER_FIELDS) | {"is_zero_length", "created_idx"}
+    assert rows and all(int(r["created_idx"]) == max(int(r["trigger_idx"]), int(r["parent_floor_idx"])) for r in rows)
     # Spot-check the names the plan cares about are really there.
     for c in ("lens", "parent_sid", "parent_cycle_id", "trigger_sub_sid", "sub_id",
               "trigger_type", "trigger_idx", "probe_finalize_idx",
