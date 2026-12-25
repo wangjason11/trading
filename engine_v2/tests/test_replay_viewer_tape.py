@@ -214,3 +214,34 @@ def test_the_trigger_records_are_the_save_s_rows_known_from_their_lifecycle_star
     assert first["sid_key"] == "rec|confluence|main:+1@2025-11-20T22:00|c0|first_confluence@2025-11-21T17:45|+1"
     lines = {s["owner"] for s in tape["ms"]}
     assert all(r["sub"] in lines and r["parent"] in lines for r in tape["records"])
+
+
+def test_a_sub_with_a_record_but_no_structure_event_yet_has_no_line_and_is_listed(tape, tmp_path):
+    """A run cut on the candle a sub is created on: the sub has its record, its probe ran to the last candle, no CTS
+    yet — so no event, no zone, and no line can be drawn. The lines are still built; the sub is named in the skipped
+    list, once though it sits on both lenses' tables (2026-12-25)."""
+    from engine_v2.replay_viewer import export_tape as xt
+    d = serve.DEFAULT_REPLAY_TAPE
+    save = Path(d["save"])
+    h1, m15 = pd.read_csv(save / f"{xt.RAW}_raw.csv"), pd.read_csv(d["m15"])
+    h1["time"], m15["time"] = pd.to_datetime(h1["time"], utc=True), pd.to_datetime(m15["time"], utc=True)
+    clock = Clock(h1, m15)
+    exists = {("H1", int(s["owner"].split("s")[-1])): s["known_k"] for s in tape["ms"] if s["layer"] == "H1"}
+    last = max(int(s["owner"].split()[-1]) for s in tape["ms"] if s["layer"] == "M15")
+    on = 0
+    for f in save.glob(f"{xt.PRE}*_structure_events.csv"):
+        rows = pd.read_csv(f)
+        if "_M15_" in f.name:
+            rows = rows[[xt._meta(m)["sub_id"] != last for m in rows["meta"]]]
+        rows.to_csv(tmp_path / f.name, index=False)
+    for lens in ("confluence", "counter"):
+        subs = pd.read_csv(save / f"{xt.PRE}_M15_{lens}_subs.csv")
+        subs.to_csv(tmp_path / f"{xt.PRE}_M15_{lens}_subs.csv", index=False)
+        on += int((subs["sub_id"] == last).any())
+        exists.update({("M15", int(r.sub_id)): int(r.start_idx) for r in subs.itertuples()})
+    skipped = []
+    lines = xt.ms_lines(tmp_path, clock, exists, skipped)
+    assert on == 2, "the fixture's last sub is no longer on both lenses: pick another"
+    assert skipped == [f"M15 sub {last} line (no structure event yet)"]
+    strip = lambda ls: [{k: v for k, v in s.items() if k != "sid_key"} for s in ls]
+    assert strip(lines) == strip([s for s in tape["ms"] if s["owner"] != f"M15 sub {last}"])

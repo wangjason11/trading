@@ -1,0 +1,108 @@
+the base run: 3440 M15 / 861 H1 candles (2025-08-01 00:00 .. 2025-09-19 20:00), 56 elements, 6 lines, 8 trigger records
+the first structure, handed to every cut run: BUY from H1 366 (2025-08-22 06:00); 306 cuts end before it
+
+=== every difference, with the cuts (H1 candles) it shows at — 801 cuts, 150 with a difference
+  only on the tape  record | confluence lens, parent H1 s0 c0 | first_confluence +1 at step 1503
+      at cuts 390–410 (21 cuts)
+      first: known from step 1561; its sub "M15 sub[+1 from M15 1490]"
+  only on the tape  structure | M15 sub[+1 from M15 1490] | all of it
+      at cuts 390–410 (21 cuts)
+      first: known from step 1561; 2 zones, 2 event marks, its line
+      last:  known from step 1561; 3 zones, 3 event marks, its line
+  differs           zone | M15 sub[+1 from M15 1779] c0 | BOS | hover lenses
+      at cuts 448–469 (22 cuts)
+      first: tape "confluence + counter"  |  cut "confluence"
+  only in the cut   zone | M15 sub[+1 from M15 1779] c0 | POI
+      at cuts 448–505 (58 cuts)
+      first: known from step 1795; base / IC candle 2025-08-27 14:15; top, bottom now [0.58304, 0.58262]
+  differs           zone | H1 s0 c0 | CTS | bound steps so far
+      at cuts 631 (1 cuts)
+      first: 13 entries the same; tape only []  |  cut only [[2527, 0.59278, 0.58642, "CTS_THRESHOLD_UPDATED"]]
+  differs           zone | H1 s0 c0 | CTS | top, bottom now
+      at cuts 631 (1 cuts)
+      first: tape [0.59179, 0.58642]  |  cut [0.59278, 0.58642]
+  only in the cut   zone | M15 sub[+1 from M15 1779] c1 | POI
+      at cuts 631–634 (4 cuts)
+      first: known from step 2525; base / IC candle 2025-09-05 04:45; top, bottom now [0.58601, 0.58588]
+      last:  known from step 2525; base / IC candle 2025-09-05 04:45; top, bottom now [0.58601, 0.58588]; ended [2531, "parent_end"]
+  differs           line | M15 sub[+1 from M15 1779] | structure | ended at step
+      at cuts 632–662 (31 cuts)
+      first: tape null  |  cut 2531
+  differs           zone | M15 sub[+1 from M15 1779] c1 | BOS | active stretches so far
+      at cuts 632–662 (31 cuts)
+      first: 0 entries the same; tape only [[2525, null]]  |  cut only [[2525, 2531]]
+  differs           zone | M15 sub[+1 from M15 1779] c1 | BOS | ended
+      at cuts 632–662 (31 cuts)
+      first: tape null  |  cut [2531, "parent_end"]
+  only on the tape  record | confluence lens, parent H1 s0 c1 | first_confluence +1 at step 2531
+      at cuts 632–662 (31 cuts)
+      first: known from step 2531; its sub "M15 sub[+1 from M15 1779]"
+  differs           line | M15 sub[+1 from M15 1779] | c1 | cts
+      at cuts 634–662 (29 cuts)
+      first: 4 entries the same; tape only [[2538, 1757325600, 1757327400, 0.59314, "updated"], [2539, 1757325600, 1757328300, 0.5932, "updated"]]  |  cut only []
+      last:  4 entries the same; tape only [[2538, 1757325600, 1757327400, 0.59314, "updated"], [2539, 1757325600, 1757328300, 0.5932, "updated"], [2540, 1757329200, 1757329200, 0.59324, "updated"], [2541, 1757329200, 1757330100, 0.59326, "updated"], [2542, 1757329200, 1757331000, 0.59383, "updated"], [2544, 1757332800, 1757332800, 0.59397, "updated"], [2547, 1757332800, 1757335500, 0.59416, "updated"], [2548, 1757336400, 1757336400, 0.59447, "updated"], [2550, 1757336400, 1757338200, 0.59457, "updated"], [2592, 1757376000, 1757376000, 0.59466, "updated"], [2593, 1757376000, 1757376900, 0.5949, "updated"],
+  differs           zone | M15 sub[+1 from M15 1779] c1 | POI | active stretches so far
+      at cuts 635–662 (28 cuts)
+      first: 0 entries the same; tape only [[2542, null]]  |  cut only [[2525, 2531]]
+  differs           zone | M15 sub[+1 from M15 1779] c1 | POI | base / IC candle
+      at cuts 635–662 (28 cuts)
+      first: tape 2025-09-05 11:45  |  cut 2025-09-05 04:45
+  differs           zone | M15 sub[+1 from M15 1779] c1 | POI | bound steps so far
+      at cuts 635–662 (28 cuts)
+      first: 0 entries the same; tape only [[2542, 0.5874, 0.5872, "INIT"]]  |  cut only [[2525, 0.58601, 0.58588, "INIT"]]
+  differs           zone | M15 sub[+1 from M15 1779] c1 | POI | ended
+      at cuts 635–662 (28 cuts)
+      first: tape null  |  cut [2531, "parent_end"]
+  differs           zone | M15 sub[+1 from M15 1779] c1 | POI | hover ip_rank
+      at cuts 635–662 (28 cuts)
+      first: tape "3C.i"  |  cut "3C.iv"
+  differs           zone | M15 sub[+1 from M15 1779] c1 | POI | known from step
+      at cuts 635–662 (28 cuts)
+      first: tape 2542  |  cut 2525
+  differs           zone | M15 sub[+1 from M15 1779] c1 | POI | top, bottom now
+      at cuts 635–662 (28 cuts)
+      first: tape [0.5874, 0.5872]  |  cut [0.58601, 0.58588]
+  differs           zone | H1 s0 c1 | CTS | bound steps so far
+      at cuts 784 (1 cuts)
+      first: 9 entries the same; tape only []  |  cut only [[3139, 0.59876, 0.59509, "CTS_THRESHOLD_UPDATED"]]
+  differs           zone | H1 s0 c1 | CTS | top, bottom now
+      at cuts 784 (1 cuts)
+      first: tape [0.59833, 0.59509]  |  cut [0.59876, 0.59509]
+  only on the tape  record | confluence lens, parent H1 s0 c2 | first_confluence +1 at step 3143
+      at cuts 785–814 (30 cuts)
+      first: known from step 3143; its sub "M15 sub[+1 from M15 2834]"
+  only on the tape  structure | M15 sub[+1 from M15 2834] | all of it
+      at cuts 785–814 (30 cuts)
+      first: known from step 3143; 3 zones, 5 event marks, its line
+      last:  known from step 3143; 5 zones, 6 event marks, its line
+  only on the tape  structure | M15 sub[-1 from M15 3245] | all of it
+      at cuts 815–819 (5 cuts)
+      first: known from step 3263; 0 zones, 0 event marks, its line
+  differs           zone | M15 sub[-1 from M15 3245] c0 | BOS | hover lenses
+      at cuts 820–821 (2 cuts)
+      first: tape "confluence + counter"  |  cut "counter"
+  differs           line | H1 s0 | c2 | cand
+      at cuts 859 (1 cuts)
+      first: 14 entries the same; tape only [[3439, 1758312000, 1758311100, 0.58538, null]]  |  cut only []
+  differs           zone | H1 s0 c2 | BOS | bound steps so far
+      at cuts 859 (1 cuts)
+      first: 13 entries the same; tape only [[3439, 0.59288, 0.58538, "BOS_THRESHOLD_UPDATED"]]  |  cut only []
+  differs           zone | H1 s0 c2 | BOS | top, bottom now
+      at cuts 859 (1 cuts)
+      first: tape [0.59288, 0.58538]  |  cut [0.59288, 0.58539]
+
+=== per cut
+  H1 60–389, 411–447, 506–630, 663–783, 822–858, 860: 0 differences  
+  H1 390–410, 785–814: 2 differences  1 x only on the tape record; 1 x only on the tape structure
+  H1 448–469: 2 differences  1 x differs zone hover lenses; 1 x only in the cut zone
+  H1 470–505: 1 differences  1 x only in the cut zone
+  H1 631: 3 differences  1 x differs zone bound steps so far; 1 x differs zone top, bottom now; 1 x only in the cut zone
+  H1 632–633: 5 differences  1 x differs line ended at step; 1 x differs zone active stretches so far; 1 x differs zone ended; 1 x only in the cut zone; 1 x only on the tape record
+  H1 634: 6 differences  1 x differs line cts; 1 x differs line ended at step; 1 x differs zone active stretches so far; 1 x differs zone ended; 1 x only in the cut zone; 1 x only on the tape record
+  H1 635–662: 12 differences  1 x differs line cts; 1 x differs line ended at step; 2 x differs zone active stretches so far; 1 x differs zone base / IC candle; 1 x differs zone bound steps so far; 2 x differs zone ended; 1 x differs zone hover ip_rank; 1 x differs zone known from step; 1 x differs zone top, bottom now; 1 x only on the tape record
+  H1 784: 2 differences  1 x differs zone bound steps so far; 1 x differs zone top, bottom now
+  H1 815–819: 1 differences  1 x only on the tape structure
+  H1 820–821: 1 differences  1 x differs zone hover lenses
+  H1 859: 3 differences  1 x differs line cand; 1 x differs zone bound steps so far; 1 x differs zone top, bottom now
+
+=== RESULT: FAIL — 801 cuts, 150 differ; not allowed: H1 390–410, 448–505, 631–662, 784–821, 859

@@ -260,8 +260,10 @@ def ms_line(evs: list, layer: str, owner: str, clock: Clock, known_k: int, end_k
     return dict(role=ROLES[layer], layer=layer, owner=owner, sd=sd, known_k=known_k, end_k=end_k, cycles=out)
 
 
-def ms_lines(save: Path, clock: Clock, exists: dict) -> list:
-    """Every structure's line: one per H1 sid, one per unique sub (a sub on both lenses: its copies must be equal)."""
+def ms_lines(save: Path, clock: Clock, exists: dict, skipped: list) -> list:
+    """Every structure's line: one per H1 sid, one per unique sub (a sub on both lenses: its copies must be equal).
+    A sub with a record but no structure event yet (its probe ran to the data's last candle: no CTS) has no line —
+    it is listed in `skipped` (seen on a run cut at the candle the sub is created on, 2026-12-25)."""
     out = []
     h1 = _structure_events(save / f"{PRE}_structure_events.csv")
     for sid in sorted(s for layer, s in exists if layer == "H1"):
@@ -273,7 +275,13 @@ def ms_lines(save: Path, clock: Clock, exists: dict) -> list:
         evs = _structure_events(save / f"{PRE}_M15_{lens}_structure_events.csv")
         for r in pd.read_csv(save / f"{PRE}_M15_{lens}_subs.csv").itertuples():
             sub = int(r.sub_id)
-            line = ms_line([e for e in evs if e.meta["sub_id"] == sub], "M15", f"M15 sub {sub}", clock,
+            own = [e for e in evs if e.meta["sub_id"] == sub]
+            if not own:
+                note = f"M15 sub {sub} line (no structure event yet)"
+                if note not in skipped:
+                    skipped.append(note)
+                continue
+            line = ms_line(own, "M15", f"M15 sub {sub}", clock,
                            exists[("M15", sub)], clock.m15_k(r.end_idx))
             assert subs.setdefault(sub, line) == line, f"sub {sub}: its two lens copies give different lines"
     return out + [subs[s] for s in sorted(subs)]
@@ -367,7 +375,7 @@ def build_tape(save: Path, m15_csv: Path, start_k: int | None):
         elements += events(pd.read_csv(save / f"{PRE}_M15_{lens}_structure_events.csv"), "M15", clock, seen_e, exists)
     for i, e in enumerate(elements):
         e["id"] = i
-    lines = ms_lines(save, clock, exists)
+    lines = ms_lines(save, clock, exists, skipped)
     sub_first = {}
     for lens in ("confluence", "counter"):
         for r in pd.read_csv(save / f"{PRE}_M15_{lens}_subs.csv").itertuples():

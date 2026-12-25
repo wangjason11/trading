@@ -36,6 +36,8 @@ TAPE = [
     ("a_box_on_by_default", "engine_v2/replay_viewer/viewer_template.html", 'id="tMarks">', 'id="tMarks" checked>'),
     ("sub_cts_zones_on_by_default", "engine_v2/replay_viewer/viewer_template.html", 'id="tCtsS">', 'id="tCtsS" checked>'),
     ("a_speed_missing", "engine_v2/replay_viewer/scenario.py", "32, 64, 128)", "32, 64)"),
+    ("a_sub_without_events_breaks_the_lines", X, 'if not own:', 'if False:'),
+    ("a_skipped_line_listed_once_per_lens", X, 'if note not in skipped:', 'if True:'),
 ]
 # Left out because they cannot change anything (run 1 kept both alive; checked):
 #   msPath without the freeze at an ended structure's end - the tape holds no point after any structure's end
