@@ -36,7 +36,7 @@ from __future__ import annotations
 import os
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
-from typing import List, Optional, Dict, Any, Literal, Sequence, Tuple
+from typing import Callable, List, Optional, Dict, Any, Literal, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
@@ -236,8 +236,9 @@ def _has_unfilled_imbalance_after(df: pd.DataFrame, idx: int, fib_state: FibStat
     scenario check is sd-strict too since 2026-05-23 — IMBALANCE_FILL_SEMANTICS). `evaluated_at=None` (no knowability
     cut, Plan F) for both consumers: the drawn POI identifies ICs retrospectively on the final fib (the activation
     SWEEP enforces when a POI can go live; Plan E §2.4 item 8), and MS's in-flight read (`poi_inner_for_fib`, PLAN_I
-    S5) is used only at candles after the CTS, where every gap it counts has formed (MARKET_STRUCTURE_SPEC "Snapshot
-    vs per-candle")."""
+    S5) hands this function a frame CUT at the asked candle — its gap list holds only the gaps formed by then
+    (`_as_of_frames`, PLAN_Y stage 2 S3b; the pick history's asks hand it the same cut) — so the cut is made by the
+    caller, not here (MARKET_STRUCTURE_SPEC "Snapshot vs per-candle")."""
     cts_idx = fib_state.cts_idx
     return has_unfilled_imbalance(
         df,
@@ -992,6 +993,29 @@ def is_current_pick(poi: "POIZone") -> bool:
     return poi.meta.get("end_reason") != POI_END_REPICKED and poi.meta.get("not_picked_idx") is None
 
 
+def _as_of_frames(df: pd.DataFrame) -> Callable[[int], pd.DataFrame]:
+    """`frame_at(t)` = what an IC selection asked AS OF candle `t` may read of `df` (a frame indexed 0..n-1): the
+    candles up to `t`, the frame's scalar stamps (`timeframe`, `pair`, ...) and the imbalances that exist at `t`
+    (`formed_at <= t` — the c3 rule, IMBALANCE_FILL_SEMANTICS "Knowability"). ONE cut for both as-of consumers:
+    the pick history's asks (`_pick_asks`) and MarketStructure's in-flight read (`poi_inner_for_fib`, PLAN_Y stage 2
+    S3b).
+
+    The frame's lists (zones, events) do not go on an as-of frame — pandas deep-copies `attrs` on every derived
+    object, and the selection reads the imbalances only; so the bare copy is made once per `df` here and each
+    `frame_at` is a slice of it (0.07 s for a replay's 454 in-flight reads, measured)."""
+    bare = df.copy(deep=False)
+    bare.attrs = {}
+    stamps = {k: v for k, v in df.attrs.items() if isinstance(v, (str, int, float, bool))}
+    imbalances: List[ImbalanceInstance] = df.attrs.get("imbalances", [])
+
+    def frame_at(t: int) -> pd.DataFrame:
+        frame = bare.iloc[: int(t) + 1]
+        frame.attrs = {**stamps, "imbalances": [inst for inst in imbalances if inst.formed_at <= int(t)]}
+        return frame
+
+    return frame_at
+
+
 def _pick_asks(
     df: pd.DataFrame,
     fib_tracker: FibTracker,
@@ -1028,12 +1052,7 @@ def _pick_asks(
     if not history:
         return {}
     last_idx = int(df.index.max())
-    bare = df.copy(deep=False)
-    bare.attrs = {}
-    # The frame's stamps (`timeframe`, `pair`, ...: scalars) go on every as-of frame; its lists (zones, events) do
-    # not — pandas deep-copies `attrs` on every derived object, and the selection reads the imbalances only.
-    stamps = {k: v for k, v in df.attrs.items() if isinstance(v, (str, int, float, bool))}
-    imbalances: List[ImbalanceInstance] = df.attrs.get("imbalances", [])
+    frame_at = _as_of_frames(df)
     changes: Dict[Tuple[int, int], List[Tuple[int, tuple]]] = defaultdict(list)
     prev: Dict[Tuple[int, int], tuple] = {}
     for moment, records in history:
@@ -1047,8 +1066,7 @@ def _pick_asks(
                 prev[key] = now
 
     def ask(t: int, records: tuple):
-        frame = bare.iloc[: t + 1]
-        frame.attrs = {**stamps, "imbalances": [inst for inst in imbalances if inst.formed_at <= t]}
+        frame = frame_at(t)
         for fs in records:
             if not _poi_record_gate(fs):
                 continue
@@ -2243,15 +2261,25 @@ def poi_inner_for_fib(
     (`IMBALANCE_FILL_THRESHOLD`; the drawn POI's `POIConfig` default is the same constant — pinned).
 
     The fib's IC reference is built HERE, inside the re-raising `try` (PLAN_K A4, §9 C01): `tracker.ic_reference(
-    fib_state, df, evaluated_at=evaluated_at)` — MS's embedded tracker at the fed event's moment, the frame = MS's
+    fib_state, df, evaluated_at=evaluated_at)` — MS's embedded tracker at the asked candle, the frame = MS's
     resolver frame (already cut at the run's data edge) — so an error there surfaces as `ICSelectionError` and never
-    reaches the sub geometry's narrow `except (ValueError, IndexError)`. A None fib returns before the call."""
+    reaches the sub geometry's narrow `except (ValueError, IndexError)`. A None fib returns before the call.
+
+    **Asked AS OF `evaluated_at` (PLAN_Y stage 2 S3b, 2026-12-25 — the user: "the read asks as of its own candle,
+    like every other gap question"):** the selection runs on `_as_of_frames(df)(evaluated_at)` — the candles up to
+    the asked candle and the imbalances formed by it, the SAME cut as the pick history's asks (`_pick_asks`), so MS's
+    read at a candle IS the history's pick as of that candle. Until S3b it ran on the whole frame and its gap list:
+    asked on the CTS anchor's own candle it counted a gap that forms on the NEXT candle (1 of 1,350 reads on five
+    windows). MS asks again on the first candle after the anchor (`market_structure._maybe_confirm_cts_via_proximity`),
+    where that gap exists. The IC reference keeps the whole frame with `evaluated_at` (its watch counts a break
+    once its confirmation ≤ the asked candle, PLAN_K §11.2 LA1 — the pattern landings' subject, like the asks')."""
     try:
         df.attrs["timeframe"]
         if fib_state is None:
             return None
         ref = tracker.ic_reference(fib_state, df, evaluated_at=int(evaluated_at))
-        sel = select_ic(df, fib_state, POIConfig(fill_threshold=fill_threshold), ic_reference=ref)
+        sel = select_ic(_as_of_frames(df)(int(evaluated_at)), fib_state, POIConfig(fill_threshold=fill_threshold),
+                        ic_reference=ref)
     except Exception as exc:
         where = ("no fib" if fib_state is None else
                  f"sid {fib_state.structure_id}, cycle {fib_state.cycle_id}, fib {fib_state.bos_idx}..{fib_state.cts_idx}")

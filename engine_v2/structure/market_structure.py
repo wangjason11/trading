@@ -70,7 +70,9 @@ BosInnerResolver = Callable[[pd.DataFrame, int, int], Optional[float]]
 # ranked one — or None), and calls
 # `check_processing_order()` at the end of every run (the order tripwire, PLAN_I §9.2 F16 / F17 (i)).
 # `poi_inner_for_fib(df, fib, fill_threshold, *, tracker, evaluated_at)` — PLAN_K A4 / A14: the IC reference is built
-# by `tracker.ic_reference(...)` INSIDE the read's re-raising scope, at `evaluated_at` (the fed event's moment).
+# by `tracker.ic_reference(...)` INSIDE the read's re-raising scope, at `evaluated_at` — the candle the read is asked
+# AS OF: the fed event's moment, or (PLAN_Y stage 2 S3b) the first candle after the CTS anchor that reads a snapshot
+# asked on or before the anchor; the selection runs on the candles up to it and the gaps formed by it.
 PoiInnerForFib = Callable[..., Optional[float]]
 # (df, representative fib or None, fill_threshold, *, tracker, evaluated_at) -> the pick's inner | None
 
@@ -215,6 +217,10 @@ class MarketStructureState:
     # POI inner snapshot for the current cycle — refreshed at CTS_ESTABLISHED
     # and each CTS_UPDATED. Stays empty until first refresh.
     poi_inners_for_cycle: List[float] = field(default_factory=list)
+    # The candle the snapshot was asked AS OF (PLAN_Y stage 2 S3b; None = never asked this structure). A snapshot
+    # asked on or before the CTS anchor is asked again on the first candle after it that uses it
+    # (`_maybe_confirm_cts_via_proximity`). Part of the state, so a frozen look-ahead's undo restores it.
+    poi_inners_evaluated_at: Optional[int] = None
 
     # -------------------------------------------------
     # Week 5 Part 3A: BOS barrier semantics + reversal watch
@@ -1929,6 +1935,13 @@ class MarketStructure:
             and i > st.cts.idx
         ):
             return
+        # PLAN_Y stage 2 S3b: the snapshot is the POI pick AS OF the candle it was asked on. A gap whose first gap
+        # candle is the CTS anchor exists from the candle AFTER the anchor, so a snapshot asked on or before the
+        # anchor (a raw CTS_UPDATED / a lag-0 CTS_ESTABLISHED: asked on the anchor itself) is asked again here, on
+        # the first candle after the anchor that reads it — as of this candle. From then on it stands until the
+        # next CTS move (MARKET_STRUCTURE_SPEC "Snapshot vs per-candle").
+        if st.poi_inners_evaluated_at is not None and st.poi_inners_evaluated_at <= st.cts.idx:
+            self._refresh_poi_inners_for_cycle(int(i))
         hit = self._check_proximity_at_candle(i)
         if hit is None:
             return
@@ -1943,14 +1956,18 @@ class MarketStructure:
         PLAN_I S5 (D5, Q7): the SAME fib decision as the drawn fib — the embedded tracker's representative fib of
         this cycle (`FibTracker.representative_fib`: the active latest cross, else the active single, else None),
         its IC pick's inner (a pattern's IC or a ranked one; `poi_inner_for_fib`, which also reads the frame's candle stamp on
-        every call, a no-fib refresh included — PLAN_H PR1). Its imbalance questions were asked at the fed event's
-        MOMENT (the tracker's knowability cut, Plan F). No tracker (direct construction) = no POI inner — the
+        every call, a no-fib refresh included — PLAN_H PR1). The FIB's imbalance questions were asked at the fed
+        event's MOMENT (the tracker's knowability cut, Plan F); the PICK's are asked as of `moment` (below). No tracker (direct construction) = no POI inner — the
         proximity check reads the BOS inner only.
 
-        `moment` = the fed event's MOMENT (`ef.event_moment`): the pattern path's apply candle, the raw path's
-        re-stepped candle (PLAN_K A14). The read builds the fib's IC reference from the tracker AT that moment
-        (`poi_zones.poi_inner_for_fib`, inside its re-raising scope — PLAN_K A4 / §9 C01)."""
+        `moment` = the candle the snapshot is asked AS OF: the fed event's MOMENT (`ef.event_moment` — the pattern
+        path's apply candle, the raw path's re-stepped candle, PLAN_K A14), or the first candle after the CTS anchor
+        that reads a snapshot asked on or before the anchor (`_maybe_confirm_cts_via_proximity`, PLAN_Y stage 2
+        S3b). The read runs the selection on the candles up to `moment` and the gaps formed by it, and builds the
+        fib's IC reference from the tracker AT it (`poi_zones.poi_inner_for_fib`, inside its re-raising scope —
+        PLAN_K A4 / §9 C01)."""
         st = self.state
+        st.poi_inners_evaluated_at = int(moment)
         if self._fib_tracker is None:
             st.poi_inners_for_cycle = []
             return

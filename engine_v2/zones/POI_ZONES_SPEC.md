@@ -588,7 +588,9 @@ candle when its run (before the E1 trim) reached the cap, else the next candle; 
 **ONE selector, two consumers (PLAN_H D2):** the drawn POI (`derive_poi_zones`, on the FINAL fib record) and
 MarketStructure's in-flight read (`poi_inner_for_fib`, on its embedded FibTracker's AS-OF representative fib at each
 CTS_ESTABLISHED / CTS_UPDATED — PLAN_I S5, the drawn fib's own decision; its pick can differ from the final one while
-the CTS still extends) call the same `select_ic`, each with the record's IC reference (§3.2) from the same builder
+the CTS still extends; since PLAN_Y stage 2 S3b on the frame cut at the asked candle — the candles up to it, the gaps
+formed by it, `_as_of_frames`, the pick history's own cut (§4 "Pick history") — and asked again on the first candle
+after the CTS anchor that reads it, MARKET_STRUCTURE_SPEC "Snapshot vs per-candle") call the same `select_ic`, each with the record's IC reference (§3.2) from the same builder
 at its own moment (PLAN_H D2; PLAN_K §3.1). The
 leg cap comes from the FRAME (`df.attrs["timeframe"]`, stamped by
 `apply_candle_classification`; a missing stamp raises), as does each stacked leg's body floor (the frame's
@@ -947,7 +949,9 @@ showed a POI the finished run never had).
   handled event that changed one. `_pick_asks` asks the selection at each such moment m AND at m + 1 (when the CTS
   anchor is the moment's own candle, the next candle is the first that can complete a gap or a pattern on it), from
   the cycle's CTS-established moment (a record that stood before it: asked AT it) to the cycle's end — on the record
-  as it was, the candles up to t (`iloc[:t + 1]`), the imbalances formed by t, the IC reference as of t. Measured on
+  as it was, the candles up to t (`iloc[:t + 1]`), the imbalances formed by t, the IC reference as of t (the cut =
+  `_as_of_frames(df)(t)`, shared with MarketStructure's own read since S3b — one cut, so MS's read at a candle is
+  this history's pick as of that candle; pinned on two fixtures, `tests/test_plan_y_s3b_ms_read.py`). Measured on
   five windows (`plans/plan_y_inputs/s3_poi_picks.txt`): asked at EVERY candle, the pick changes on such a candle
   only (14 of 14); the m + 1 ask answered otherwise than m's 0 times of 508 (`s3_landing_runs.txt`).
 - **… and where the IC reference changes** (the S3 landing review, 2026-12-25). The reference (§3.2) read as of a

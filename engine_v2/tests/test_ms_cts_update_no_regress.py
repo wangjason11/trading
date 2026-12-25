@@ -139,15 +139,24 @@ def test_every_cts_updated_is_a_strict_new_extreme_of_its_cycle(rows, sd):
 def _refresh_spy(monkeypatch, record):
     """Spy MS's POI refresh (PLAN_I S5: no argument — it reads the embedded tracker, which was just fed the
     triggering event): `record(self, the fed event)` at each refresh. The last event the tracker handled IS the
-    refresh's trigger (an establishment or an update — nothing is fed between it and the refresh)."""
+    refresh's trigger (an establishment or an update — nothing is fed between it and the refresh).
+
+    Since PLAN_Y stage 2 S3b a snapshot asked on or before the CTS anchor is asked AGAIN on the first candle after
+    the anchor that reads it (`_maybe_confirm_cts_via_proximity`): that second ask follows no new event — its
+    candle is after the anchor and after the first ask — and is not recorded here."""
     from engine_v2.structure.market_structure import MarketStructure
     orig = MarketStructure._refresh_poi_inners_for_cycle
 
     def _spy(self, moment):
         ev = self._fib_tracker._handled[-1]
         assert ev.type in ("CTS_ESTABLISHED", "CTS_UPDATED"), ev.type
+        st = self.state
+        if int(moment) != int(ef.event_moment(ev)):
+            # the second ask: the snapshot was asked on or before the anchor, this candle is after both
+            assert st.poi_inners_evaluated_at is not None and \
+                st.poi_inners_evaluated_at <= st.cts.idx < int(moment), (moment, ev.type, ef.event_moment(ev))
+            return orig(self, moment)
         # PLAN_K A14 / §9 C06: the refresh reads the IC reference AT the fed event's moment (pattern + raw paths)
-        assert int(moment) == int(ef.event_moment(ev)), (moment, ev.type, ef.event_moment(ev))
         record(self, ev)
         return orig(self, moment)
     monkeypatch.setattr(MarketStructure, "_refresh_poi_inners_for_cycle", _spy)

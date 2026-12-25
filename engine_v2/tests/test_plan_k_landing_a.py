@@ -777,7 +777,12 @@ def test_the_read_takes_the_fed_events_moment_on_both_paths(monkeypatch, fixture
     else:
         _quiet(se.compute_bounded_structure, _prepare_df(_make_second_cts_moment_after_anchor_data()), 0, 1,
                cross_fib_limit=NO_P)
-    assert seen and all(at == moment for at, moment, *_ in seen)
+    # A read is asked at the fed event's moment — or, since PLAN_Y stage 2 S3b, AGAIN on the first candle after the
+    # CTS anchor that uses a snapshot asked on the anchor (no new event: the last fed one is still that update).
+    at_event = [s for s in seen if s[0] == s[1]]
+    again = [s for s in seen if s[0] != s[1]]
+    assert at_event and all(at > moment and (fib is None or fib.cts_idx < at) for at, moment, *_, fib in again)
+    assert {(typ, via) for _at, _mo, typ, via, _a, _f in again} <= {(typ, via) for _at, _mo, typ, via, _a, _f in at_event}
     assert refs == [at for at, *_, fib in seen if fib is not None] and refs
     if fixture == "regress":
         kinds = {(typ, via == CTS_UPDATED_RAW_VIA) for _at, _mo, typ, via, _a, _f in seen}

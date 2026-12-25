@@ -2315,7 +2315,7 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
       |---|---|---|
       | `poi_zones.select_ic_records` / `derive_poi_zones` / `derive_ic_candidates` | one selection per fib record, on its final state, IC reference as of the structure's end; the record gate reads the FINAL `active OR locked` | one selection per event the tracker handled for the record (the record as of that event, the IC reference as of its moment); consecutive equal picks = one POI; the gate asked as of each event |
       | `fib_tracker` | keeps each record's final state only | keeps each record's state after every handled event (the selection's input; `FibState` is immutable, so a list of references) |
-      | `market_structure._refresh_poi_inners_for_cycle` | the current pick's inner at each CTS event | unchanged — already the as-of pick; a tripwire: the drawn pick live at an event's moment == this read. **Measured 2026-12-25: NOT quite as-of — 1 of 1,350 reads counts an imbalance one candle early ("S3 as built", the last point but one; case `stage2-ms-read-one-candle-early`); the tripwire was not built (the census replaced it)** |
+      | `market_structure._refresh_poi_inners_for_cycle` | the current pick's inner at each CTS event | unchanged — already the as-of pick; a tripwire: the drawn pick live at an event's moment == this read. **Measured 2026-12-25: NOT quite as-of — 1 of 1,350 reads counts an imbalance one candle early ("S3 as built", the last point but one; case `stage2-ms-read-one-candle-early`) — FIXED by S3b ("S3b as built": asked as of its candle, asked again after the CTS anchor); the tripwire was not built (the census replaced it)** |
       | `zone_proximity.build_cycle_proximity_scans` / `_parent_rungs` | every POI of the cycle is a rung at every candle of the scan; asserts its end is past the scan | the rung = the pick live at the scan start (the fib is locked from the cycle's CTS confirmation, so it is the final pick); a pick ended before the scan is skipped; the assertion stays for the live one |
       | `multitf/proximity_overlay.build_sub_zone_view` (`assert len(pz) == 1`) | one POI per sub cycle in the as-of projection | the one pick live at the read's moment |
       | `orchestrator` overlay check (`assert inners == [rung.inner]`) | one POI per sub cycle in the sub's projection | compares with the pick live at the rung's usable moment |
@@ -2506,6 +2506,47 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
         `test_plan_k_landing_a.py`'s cap pin reads the as-of reads as "a candle of the cycle's own life". Mutants
         52 / 52: 50 on the first run; the 2 survivors were `export_tape` mutants whose test sat in a file that
         cannot run in a mutant copy (GOTCHAS "A Test in a File That Needs the Saved Outputs…") — moved, killed.
+    - **S3b as built (2026-12-25) — the market structure's own POI read asked AS OF its candle; ZERO change of any
+      output, as predicted.** The user (case `stage2-ms-read-one-candle-early`): "Yes: the read asks as of its own
+      candle, like every other gap question".
+      - **What was built.** (1) ONE as-of cut, `poi_zones._as_of_frames(df)` → `frame_at(t)`: the candles up to
+        `t`, the frame's scalar stamps, the gaps formed by `t` — used by the pick history's asks (`_pick_asks`,
+        which had it inline) AND by `poi_inner_for_fib` (was: the whole frame and its whole gap list). So MS's read
+        at a candle IS the history's ask at that candle. The IC reference keeps the whole frame + `evaluated_at`
+        (the pattern landings' subject, §10.8.4). (2) **The second ask** — a point the plan's variant
+        (`s3_ms_read_variant.py`, the cut alone) did NOT have, found while reading MARKET_STRUCTURE_SPEC "Snapshot
+        vs per-candle" before the edit: MS keeps the read as a SNAPSHOT from one CTS event to the next, and the
+        zone-proximity test reads it only on candles AFTER the CTS anchor (`i > st.cts.idx`). Asked on the anchor's
+        own candle (a raw CTS update) the cut read rightly misses a gap whose first gap candle is the anchor — but
+        that gap exists on the very next candle, where the snapshot is first read, and a snapshot cut at the event
+        alone would stay WITHOUT it until the next CTS move (stale, where the old whole-frame read was "early but
+        right when read": the spec's old note said "do NOT add a refresh-time cut" for exactly this). So
+        `MarketState.poi_inners_evaluated_at` records the candle the snapshot was asked as of, and
+        `_maybe_confirm_cts_via_proximity` asks AGAIN, as of the tested candle, when the snapshot was asked on or
+        before the anchor — once per anchor, on the first candle that reads it. The measured case: at M15 3132
+        (12:00) the read now says 11:00's edge 0.58568; had the test read it at 3133 it would have been asked again
+        and said 11:45's 0.58499 (that cycle's test never ran before the next CTS move — cycle 0, blocked).
+      - **Measured, five windows** (`plan_y_inputs/s3b_ms_read.py` → `.txt`; the code before S3b emulated in the
+        same process): 1,350 reads at a CTS event, **1** answers otherwise than the whole-frame read (the case
+        above); **406 second asks, 0** answer otherwise than the first; **6,311 candles** the zone-proximity test
+        ran on — the POI edge it read differs on **0**; **0 output tables** change. Cost: the cut 0.07 s per
+        replay (454 reads); the 128 second asks of the reference window ≈ 1 s (`multi_tf_dual` 17.5 → 21.0 s on
+        the landing replay, which ran beside a mutant run — the machine).
+      - **`/compare`** (one cause; reference window): vs the S3 review-fix replay **30 / 30 CSVs byte-equal, the
+        three figures' full-JSON hashes equal** (`fig_hash.py`), the skip-grep lines identical but for the pandas
+        FutureWarning's line number (`market_structure.py:2495` → `:2510`); vs the save S_Y2 `s3_compare.py` =
+        the committed S3 output (AS PREDICTED); gate PASS; skip grep 33; chart counts 81 / 235, 198 / 163,
+        430 / 381. Timing: data_fetch 7.34, candle_features 0.74, market_structure 0.60, downstream 0.73,
+        multi_tf_dual 21.02, chart_h1 8.53, chart_m15_counter 16.27, chart_m15_confluence 48.00, total 103.6 s.
+        The hourly check on the S3b code (`plan_y_inputs/check_tape_s3b_2025-11-15_2026-01-20.txt`) = the
+        review-fix report line for line but the header's engine code: 323 of 998 cuts, 877 difference lines.
+      - **Tests** `tests/test_plan_y_s3b_ms_read.py` (21: the cut; the read on it, the reference on the whole
+        frame; a gap formed on the next candle counts one candle later; the second ask candle by candle; the real
+        MS on two fixtures — the snapshot the test reads was always asked after the anchor, MS's read = the pick
+        history's ask at that candle; the asked candle restored by a look-ahead undo; the cut copies no list twice). Two older spies learned the
+        second ask (`test_ms_cts_update_no_regress._refresh_spy`, `test_plan_k_landing_a`'s both-paths pin).
+        Mutants `plan_y_inputs/mutants_s3b.py`: 29 / 29 (28 on the first run; the survivor — the bare copy keeping
+        the frame's lists, a cost-only line — got its own test). Suite 2,444.
     - Both open cases' cues were moved to the CLOSE of the candle they describe (a clock reading = an M15 candle's
       close; the dropped-pick case fired one H1 candle early: 17:00 / 19:00 → 18:00 / 20:00; unanswered, so its
       wording is unchanged).
@@ -2840,6 +2881,9 @@ blockers and the two assertions against the code before folding anything in. Wha
    every other gap question".** Its own landing (**S3b**), one cause, `/compare` against the save before it
    (prediction: no output table moves on the reference window; 0 on the five windows by the variant
    `plan_y_inputs/s3_ms_read_variant.py`). Built AFTER the S1–S3 landing review, on its findings' fixes.
+   **BUILT 2026-12-25 (§10.8.3 "S3b as built"): the read is cut at its candle AND asked again on the first candle
+   after the CTS anchor that uses it — without the second ask the read would be stale one candle later, where the
+   case shows it right. 0 of 6,311 tested candles read another POI edge, 0 output tables change on five windows.**
 
 **The nine `one_maru_opposite` → `one_maru_continuous` reads** (the user's question; `watch_final_rules.txt`, the
 `[final_m -> final_v]` lines). All nine have the same shape: the first candle is in the breakout direction by candle

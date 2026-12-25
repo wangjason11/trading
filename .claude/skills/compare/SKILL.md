@@ -1008,6 +1008,15 @@ IC reference changes, the final selection tied to the last ask) changed NO outpu
 figures equal to the S3 landing replay. The hourly check `replay_viewer.check_tape`: 329 → 323 of
 998 cuts differ (`plan_y_inputs/check_tape_s3_2025-11-15_2026-01-20.txt`; after the review's fixes the same 323,
 877 difference lines — `check_tape_s3fix_…txt`; the report's last line before RESULT is the line total). Replay cost: `multi_tf_dual` 13.7 → 15.8 s on the landing replay.
+**Landing S3b (2026-12-25; PLAN_Y §10.8.3 "S3b as built"; MARKET_STRUCTURE_SPEC "Snapshot vs per-candle") — MS's own
+POI read asked as of its candle (the selection on the candles up to it and the gaps formed by it) and asked again on
+the first candle after the CTS anchor that reads it — ZERO change, not a save-format boundary:** vs the S3
+review-fix replay 30 / 30 CSVs byte-equal and the three figures' `fig_hash.py` hashes equal; vs S_Y2 `s3_compare.py`
+= the committed S3 output; skip grep 33 (the pandas FutureWarning's line `market_structure.py:2495` → `:2510` — it
+moves with edits above it); chart counts 81 / 235, 198 / 163, 430 / 381. A delta in a later `/compare` that traces
+to a CTS confirmed by zone proximity on the candle after a CTS move: read `plan_y_inputs/s3b_ms_read.py` (it logs
+every read, every second ask and the POI edge each tested candle read, before / after). Replay cost: + ~1 s in
+`multi_tf_dual` (128 second asks on the reference window).
 
 **M15.counter** and **M15.confluence** (9 files each — 7 per-lens debug CSVs
 with the same filename suffixes prefixed `*_M15_counter_` /

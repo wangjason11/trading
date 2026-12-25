@@ -1,0 +1,27 @@
+== 2025-11-15_2026-01-20_s2
+   reads at a CTS event: 454; answering otherwise than the whole-frame read: 0
+   asked again on the first candle after the CTS anchor that uses the read: 128; answering otherwise than the first ask: 0
+   candles the zone-proximity test ran on: 1439 before, 1439 after; the POI edge it read differs on 0
+   output tables changed: 0 
+== 2025-06-01_2025-07-20_s0b
+   reads at a CTS event: 235; answering otherwise than the whole-frame read: 0
+   asked again on the first candle after the CTS anchor that uses the read: 40; answering otherwise than the first ask: 0
+   candles the zone-proximity test ran on: 359 before, 359 after; the POI edge it read differs on 0
+   output tables changed: 0 
+== 2025-08-01_2025-09-20_s0b
+   reads at a CTS event: 259; answering otherwise than the whole-frame read: 0
+   asked again on the first candle after the CTS anchor that uses the read: 110; answering otherwise than the first ask: 0
+   candles the zone-proximity test ran on: 2302 before, 2302 after; the POI edge it read differs on 0
+   output tables changed: 0 
+== 2025-10-01_2025-11-15_s0b
+   reads at a CTS event: 199; answering otherwise than the whole-frame read: 0
+   asked again on the first candle after the CTS anchor that uses the read: 71; answering otherwise than the first ask: 0
+   candles the zone-proximity test ran on: 815 before, 815 after; the POI edge it read differs on 0
+   output tables changed: 0 
+== 2026-02-01_2026-03-20_s0b
+   reads at a CTS event: 203; answering otherwise than the whole-frame read: 1
+      M15 frame from 2026-03-17 21:30 (198 candles), candle 58 = 2026-03-18 12:00, structure 0 cycle 0, fib 50..58: whole frame 0.58499 | as of the candle 0.58568
+   asked again on the first candle after the CTS anchor that uses the read: 57; answering otherwise than the first ask: 0
+   candles the zone-proximity test ran on: 1396 before, 1396 after; the POI edge it read differs on 0
+   output tables changed: 0 
+== all windows: 1350 reads at a CTS event, 1 answer otherwise than the whole-frame read; 406 second asks, 0 answer otherwise than the first; 6311 tested candles, the POI edge read differs on 0; 0 output tables changed

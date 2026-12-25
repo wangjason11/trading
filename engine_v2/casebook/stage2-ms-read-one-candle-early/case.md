@@ -27,3 +27,6 @@ its own `/compare`).
 
 ## Filed
 - 20261225T210042Z-1 → PLAN_Y §10.8.10 item 7 (yes: the read asks as of its own candle) (2026-12-25)
+  - BUILT 2026-12-25 as landing S3b (PLAN_Y §10.8.3 "S3b as built"): the read is cut at its own candle and asked
+    again on the first candle after the CTS anchor that uses it (without that the read would be stale at 12:30, where
+    this case shows it right); 0 of 6,311 tested candles read another POI edge, 0 output tables change on five windows.

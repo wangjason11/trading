@@ -445,7 +445,8 @@ divergence) is that spec's Appendix A, part 2.
 
 **Snapshot vs per-candle — deliberate approximation:** The proximity
 check uses a per-cycle POI snapshot, NOT a full per-candle activity check.
-Refresh points are CTS_ESTABLISHED and CTS_UPDATED only — between those,
+Refresh points are CTS_ESTABLISHED and CTS_UPDATED — plus, since PLAN_Y stage 2 S3b, ONE second ask on the
+first candle after the CTS anchor that reads a snapshot asked on or before the anchor (below) — between those,
 POI inners stay fixed (the embedded tracker's state can still move at a
 CTS_CONFIRMED / CTS_THRESHOLD_UPDATED, but the check is gated off once the
 cycle's CTS is confirmed). What can go stale between two refreshes (read
@@ -479,16 +480,28 @@ imbalance reference; + the immediate unfilled imbalance until PLAN_P), since PLA
 SAME helper on their own list — POI_ZONES_SPEC §3.6) —
 stay uncut (`evaluated_at=None`; the drawn POI's own reads, PLAN_H). Since PLAN_S step 3, Step 1B's read (each
 candidate's closest prior gap, `is_filled` through the candle BEFORE it, POI_ZONES_SPEC §3.7) takes no moment at
-all — every candle it reads is ≤ the candidate. A refresh on
-`st.cts.idx` itself (a lag-0 `CTS_ESTABLISHED`, a raw `CTS_UPDATED`) can
-therefore count, in the pick, a gap whose c2 is the refresh candle — one that
-forms only at the NEXT candle. The consumer gate makes that safe:
-`_maybe_confirm_cts_via_proximity` is gated `i > st.cts.idx` and every window
-ends at or before the fib's CTS anchor (≤ `st.cts.idx`), so every gap it counts
-(c2 ≤ `st.cts.idx`) has formed (`formed_at` ≤ `st.cts.idx + 1` ≤ `i`) by the
-candle it is used on. **Do NOT add a refresh-time cut to the pick:** it would drop
-a gap that is formed at every candle the snapshot is read on (and the snapshot
-stays fixed until the next refresh).
+all — every candle it reads is ≤ the candidate.
+
+**The pick is asked AS OF its candle, and asked again after the CTS anchor (PLAN_Y stage 2 S3b, 2026-12-25 — the
+user: "the read asks as of its own candle, like every other gap question").** Those reads take no moment of their
+own, so the cut is made on what they are HANDED: `poi_inner_for_fib` runs `select_ic` on
+`poi_zones._as_of_frames(df)(moment)` — the candles up to the asked candle and the gaps formed by it
+(`formed_at <= moment`), the SAME cut as the pick history's asks (POI_ZONES_SPEC §4 "Pick history"), so MS's read
+at a candle is the history's pick as of that candle. Until S3b it ran on the whole resolver frame and its whole gap
+list: a refresh on `st.cts.idx` itself (a lag-0 `CTS_ESTABLISHED`, a raw or pattern `CTS_UPDATED`) counted a gap
+whose c2 is the refresh candle — one that forms only at the NEXT candle (measured: 1 of 1,350 reads on five
+windows; 02–03 2026, M15 3132). The old text here called that safe — the snapshot's only reader
+(`_maybe_confirm_cts_via_proximity`) is gated `i > st.cts.idx`, by which candle the gap has formed — and warned
+"do NOT add a refresh-time cut: it would drop a gap that is formed at every candle the snapshot is read on". Both
+halves are kept by the SECOND ASK: `MarketState.poi_inners_evaluated_at` = the candle the snapshot was asked as
+of; when the proximity test is about to read a snapshot asked on or before the CTS anchor
+(`poi_inners_evaluated_at <= st.cts.idx`), it is asked again as of the tested candle — once per anchor, on the
+first candle after the anchor whose gates pass. A snapshot asked after its anchor (a new cycle established by a
+pattern that applies later) is not asked again: every gap on the anchor had formed. So the snapshot the test reads
+was always asked on a candle AFTER the anchor and no later than the tested one (pinned,
+`tests/test_plan_y_s3b_ms_read.py`). Measured, five windows (`plans/plan_y_inputs/s3b_ms_read.txt`): 406 second
+asks, 0 answer otherwise than the first; 6,311 tested candles, the POI edge read differs from the pre-S3b run on 0;
+0 output tables change. The state field is part of `state.__dict__`, so a frozen look-ahead's undo restores it.
 
 Whichever fires first confirms the CTS at that candle's idx:
 - `CTS_CONFIRMED.meta["confirmation_method"] = "pullback"` if pullback won

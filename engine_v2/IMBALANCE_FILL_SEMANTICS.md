@@ -83,12 +83,14 @@ moment, not the write:
 - **MarketStructure's in-flight POI-inner snapshot** (refreshed at each
   CTS_ESTABLISHED / CTS_UPDATED; since PLAN_I S5 the embedded FibTracker's
   representative fib → `poi_inner_for_fib`): its FIB is decided at the fed event's
-  moment like the drawn fib's (FibTracker below); the IP pick on it
-  (`select_ic`'s IC cond3 — the immediate gap since PLAN_P — / its tiebreak and ranking rules' imbalance reads) is built at the refresh candle and may count a
-  gap whose c3 is the NEXT candle — but the snapshot's only reader
-  (`_maybe_confirm_cts_via_proximity`) is gated `i > st.cts.idx`, so every gap it
-  counts has formed by the candle it is used on. No cut on the pick (see
-  MARKET_STRUCTURE_SPEC "Snapshot vs per-candle").
+  moment like the drawn fib's (FibTracker below); the IC pick on it
+  (`select_ic`'s IC cond3 — the immediate gap since PLAN_P — / its tiebreak and ranking rules' imbalance reads, which
+  take no moment themselves) runs on a frame cut at the asked candle — the candles up to it, the gaps formed by it
+  (`poi_zones._as_of_frames`, PLAN_Y stage 2 S3b, 2026-12-25; until then the whole frame: a read on the CTS anchor's
+  own candle counted a gap whose c3 is the NEXT candle). The snapshot's only reader
+  (`_maybe_confirm_cts_via_proximity`, gated `i > st.cts.idx`) asks it AGAIN as of its own candle when it was asked
+  on or before the anchor — the read moment's cut, this section's rule (MARKET_STRUCTURE_SPEC "Snapshot vs
+  per-candle").
 - (The cycle-0 liveness caches — MS's `cycle0_data["has_unfilled"]` and FibTracker's
   twin, both Scenario-2 cond2 stored UNCUT — are retired: FibTracker's with the
   H1-main logic in PLAN_I S4, MS's with its resolver in S5.)
