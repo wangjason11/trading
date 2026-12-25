@@ -1,0 +1,4 @@
+commit_hash=b3ac5ec
+timestamp=20261225_054500
+branch=week9-entries-decisions
+commit_message=PLAN_Y stage 2, S1 + S2 saved (S_S2): created_idx on every trigger record; a duplicate first_confluence probe known at its trigger
