@@ -877,3 +877,31 @@ def test_the_projection_assert_covers_every_reference_rung_and_a_bos_zones_outer
         _assert_proximity_zones_in_projection(ov, pool, [res([init, grown], inner=0.58370)])
     with pytest.raises(AssertionError, match="BOS outer"):
         _assert_proximity_zones_in_projection(ov, pool, [res([init])])     # the projection never expanded
+
+
+# ---------- a sub cycle's earlier POI picks (PLAN_Y stage 2 S3) ----------
+
+def test_the_view_takes_a_cycles_current_poi_pick_not_its_earlier_ones():
+    """The projection at c0's CTS confirmation holds three POI records of the cycle: a pick replaced earlier, a pick
+    left without one, and the current pick. The view's POI is the current one."""
+    sub = SimpleNamespace(pool_idx=3, geometry=(SimpleNamespace(events=[
+        _ev("BOS_CONFIRMED", 10, 0), _ev("CTS_CONFIRMED", 20, 0)], df=None), 100))
+    steps = [{"event": "INIT", "base_idx": 4, "top": 1.42, "bottom": 1.41}]
+    earlier, dropped, current = _pz(0, 1.417, 1.416, "buy"), _pz(0, 1.4165, 1.4155, "buy"), _pz(0, 1.418, 1.415, "buy")
+    earlier.meta.update(end_reason="repicked", not_picked_idx=None)
+    dropped.meta.update(end_reason="next_cycle", not_picked_idx=115)
+
+    def project(s, cap):
+        return {"kl_zones": [_kl(0, 1.42, 1.41, "buy", steps)], "poi_zones": [earlier, dropped, current]}
+
+    zones = build_sub_zone_view(sub, project, log=lambda *_: None)
+    assert zones == [SubZone(0, "BOS", 1.42, 110, ((110, 1.41),)), SubZone(0, "POI", 1.418, 120, ((120, 1.415),))]
+
+
+def test_the_projection_check_compares_a_poi_rung_with_the_cycles_current_pick():
+    from engine_v2.pipeline.orchestrator import _assert_proximity_zones_in_projection
+    pool, s, _rung, ov = _final_fixture()
+    current = SimpleNamespace(top=0.58126, bottom=0.58096, side="sell", meta={"cycle_id": 2})
+    earlier = SimpleNamespace(top=0.58200, bottom=0.58150, side="sell", meta={"cycle_id": 2, "end_reason": "repicked"})
+    both = SimpleNamespace(meta={"sub_id": 3, "slice_begin": 0}, kl_zones=[], poi_zones=[earlier, current])
+    _assert_proximity_zones_in_projection(ov, pool, [both])

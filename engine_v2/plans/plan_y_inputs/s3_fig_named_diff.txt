@@ -1,0 +1,58 @@
+     A      B      d  element / (parent_sid,parent_cycle,sub_id)
+== rk2-5.html: traces 79 -> 81; shapes 232 -> 235; layout equal: False
+   + added   ('POI zone (inactive)', 2)
+   + added   ('POI zone (inactive)', 3)
+   ~ changed ('POI zone (inactive)', 0) ['customdata', 'x', 'y']
+   ~ changed ('POI zone (inactive)', 1) ['customdata', 'x', 'y']
+== rk2-5_M15_counter.html: traces 192 -> 198; shapes 154 -> 163; layout equal: False
+   + added   ('H1 POI zone (overlay)', 4)
+   + added   ('H1 POI zone (overlay)', 5)
+   + added   ('M15 POI zone', 14)
+   + added   ('M15 POI zone', 15)
+   + added   ('M15 POI zone', 16)
+   + added   ('M15 POI zone', 17)
+   ~ changed ('H1 POI zone (overlay)', 0) ['customdata', 'x', 'y']
+   ~ changed ('H1 POI zone (overlay)', 1) ['customdata', 'x', 'y']
+   ~ changed ('H1 POI zone (overlay)', 2) ['customdata', 'x', 'y']
+   ~ changed ('H1 POI zone (overlay)', 3) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 0) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 1) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 2) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 3) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 4) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 5) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 6) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 7) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 8) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 9) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 10) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 11) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 12) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 13) ['customdata', 'x', 'y']
+== rk2-5_M15_confluence.html: traces 424 -> 430; shapes 372 -> 381; layout equal: False
+   + added   ('H1 POI zone (overlay)', 4)
+   + added   ('H1 POI zone (overlay)', 5)
+   + added   ('M15 POI zone', 30)
+   + added   ('M15 POI zone', 31)
+   + added   ('M15 POI zone', 32)
+   + added   ('M15 POI zone', 33)
+   ~ changed ('H1 POI zone (overlay)', 0) ['customdata', 'x', 'y']
+   ~ changed ('H1 POI zone (overlay)', 1) ['customdata', 'x', 'y']
+   ~ changed ('H1 POI zone (overlay)', 2) ['customdata', 'x', 'y']
+   ~ changed ('H1 POI zone (overlay)', 3) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 14) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 15) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 16) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 17) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 18) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 19) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 20) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 21) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 22) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 23) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 24) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 25) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 26) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 27) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 28) ['customdata', 'x', 'y']
+   ~ changed ('M15 POI zone', 29) ['customdata', 'x', 'y']

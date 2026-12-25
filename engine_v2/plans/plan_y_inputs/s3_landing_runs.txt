@@ -1,0 +1,24 @@
+== 2025-11-15_2026-01-20_s2: run 70.0 s; the as-of asks 11.0 s in 10 derivations, 604 asks; records standing before their cycle's CTS-established moment with no change at it: 0; asks on the candle after a moment (same record): 205, with another answer than the moment's: 0; selections on the whole frame against the candles up to the ask: 591, another pick: 0
+   [poi_picks] earlier picks=1: sid=0 cycle=0 IC 112 picked 115 not picked from 117
+   [M15_sub3_reversal][poi_picks] earlier picks=2: sid=0 cycle=1 IC 219 picked 240 repicked 252, sid=0 cycle=2 IC 219 picked 403 repicked 438
+   [poi_picks] WARNING lines (all derivations): 0
+   recorded: H1 sid 0 cycle 0 IC 112 band 61.8-80 picked 115 not picked from 117 end 652 (next_cycle) history [(115, 'on', 'initial'), (117, 'off', 'imbalance_filled')]
+   recorded: sub 3 cycle 1 IC 2808 band 61.8-80 picked 2829 not picked from None end 2841 (repicked) history [(2829, 'on', 'initial')]
+   recorded: sub 3 cycle 2 IC 2808 band 80-100 picked 2992 not picked from None end 3027 (repicked) history [(2992, 'on', 'initial')]
+== 2025-06-01_2025-07-20_s0b: run 43.2 s; the as-of asks 7.0 s in 6 derivations, 253 asks; records standing before their cycle's CTS-established moment with no change at it: 0; asks on the candle after a moment (same record): 87, with another answer than the moment's: 0; selections on the whole frame against the candles up to the ask: 253, another pick: 0
+   [poi_picks] earlier picks=1: sid=0 cycle=0 IC 375 picked 377 repicked 393
+   [poi_picks] WARNING lines (all derivations): 0
+   recorded: H1 sid 0 cycle 0 IC 375 band 80-100 picked 377 not picked from None end 393 (repicked) history [(378, 'on', 'initial')]
+== 2025-08-01_2025-09-20_s0b: run 48.6 s; the as-of asks 7.8 s in 6 derivations, 235 asks; records standing before their cycle's CTS-established moment with no change at it: 0; asks on the candle after a moment (same record): 75, with another answer than the moment's: 0; selections on the whole frame against the candles up to the ask: 234, another pick: 0
+   [M15_sub2_subsequent_confluence][poi_picks] earlier picks=2: sid=0 cycle=0 IC 56 picked 66 repicked 295, sid=0 cycle=1 IC 690 picked 796 repicked 813
+   [poi_picks] WARNING lines (all derivations): 0
+   recorded: sub 2 cycle 0 IC 1785 band 80-100 picked 1795 not picked from None end 2024 (repicked) history [(1795, 'on', 'initial')]
+   recorded: sub 2 cycle 1 IC 2419 band 61.8-80 picked 2525 not picked from None end 2542 (repicked) history [(2525, 'on', 'initial')]
+== 2025-10-01_2025-11-15_s0b: run 56.5 s; the as-of asks 9.9 s in 3 derivations, 214 asks; records standing before their cycle's CTS-established moment with no change at it: 0; asks on the candle after a moment (same record): 75, with another answer than the moment's: 0; selections on the whole frame against the candles up to the ask: 214, another pick: 0
+   [poi_picks] earlier picks=2: sid=0 cycle=0 IC 98 picked 101 not picked from 121, sid=0 cycle=1 IC 508 picked 584 repicked 596
+   [poi_picks] WARNING lines (all derivations): 0
+   recorded: H1 sid 0 cycle 0 IC 98 band 61.8-80 picked 101 not picked from 121 end 584 (next_cycle) history [(101, 'on', 'initial'), (121, 'off', 'ic_not_touching_fib_zone')]
+   recorded: H1 sid 0 cycle 1 IC 508 band 61.8-80 picked 584 not picked from None end 596 (repicked) history [(584, 'on', 'initial')]
+== 2026-02-01_2026-03-20_s0b: run 45.3 s; the as-of asks 5.8 s in 6 derivations, 210 asks; records standing before their cycle's CTS-established moment with no change at it: 0; asks on the candle after a moment (same record): 66, with another answer than the moment's: 0; selections on the whole frame against the candles up to the ask: 209, another pick: 1
+   WHOLE-FRAME DIFFERS sid=0 cycle=0 fib 50..58 as of 58: cut 54 | whole 57
+   [poi_picks] WARNING lines (all derivations): 0

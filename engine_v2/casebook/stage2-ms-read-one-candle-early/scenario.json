@@ -1,0 +1,63 @@
+{
+  "id": "stage2-ms-read-one-candle-early",
+  "title": "Stage 2, a look-ahead found: the engine's own POI read is one candle early (M15, 2026-03-18 12:00)",
+  "tape": {
+    "kind": "save",
+    "save": "engine_v2/plans/plan_y_inputs/tapes/2026-02-01_2026-03-20",
+    "m15": "engine_v2/plans/plan_y_inputs/tapes/2026-02-01_2026-03-20/m15.csv"
+  },
+  "start": "2026-03-18 09:30",
+  "end": "2026-03-18 13:30",
+  "view": {
+    "tf": "M15",
+    "step": "tf",
+    "speed": 16,
+    "pause_on_notes": true,
+    "zoom": 60
+  },
+  "cues": [
+    {
+      "id": "read-early",
+      "kind": "note",
+      "clock": "2026-03-18 12:15",
+      "pin": [
+        {
+          "price": 0.58568,
+          "label": "11:00 candle's low: the POI edge as of now"
+        },
+        {
+          "price": 0.58499,
+          "label": "11:45 candle's low: the edge the engine read"
+        }
+      ],
+      "title": "The engine's own POI read answers one candle early",
+      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. This is the February-March 2026 window (not the usual one). Press Space to go on.\n\nNothing is drawn for this: it is the engine's own bookkeeping. A selling M15 structure is forming here (it goes live at 20:30, when this cycle is already over). Each time its low moves, the engine re-reads which candle is the cycle's POI, for its own zone-proximity test.\n\nOn this candle the low moves to 0.58404. Run on the candles up to here, **one** candle qualifies: **11:00** (edge 0.58568, the upper line). The engine's read answered **11:45** (edge 0.58499, the lower line).\n\n11:45 qualifies only through the gap between its low (0.58499) and the high of the **12:15** candle (0.58440). That candle has not opened yet."
+    },
+    {
+      "id": "read-right",
+      "kind": "question",
+      "clock": "2026-03-18 12:30",
+      "pin": [
+        {
+          "price": 0.58499,
+          "label": "the gap's top: 11:45 candle's low"
+        },
+        {
+          "price": 0.5844,
+          "label": "the gap's bottom: this candle's high"
+        }
+      ],
+      "title": "One candle later the gap exists and the read is right",
+      "text": "Now the gap is there (the two lines), so 11:45 does qualify and the engine's read, still 11:45, is correct. The early answer lasted one candle.\n\n**The numbers.** On the five windows the engine makes 1,350 of these reads; this is the only one that differs from the same read made on the candles up to its own moment. Re-running all five windows with the read made as of its own candle changes nothing in any output (no event, zone, sub or trigger).\n\n**The cause.** The read looks through the list of gaps of the whole run, not the gaps that exist at its candle. Your rule for every other gap question is that a gap exists from the close of its third candle; this read is the one place that does not follow it. On other data it could confirm a CTS by zone proximity against the wrong candle's edge for one candle.\n\nNothing has been changed yet. **Fix it?**",
+      "options": [
+        "Yes: the read asks as of its own candle, like every other gap question (no output changes on the five windows)",
+        "No: leave it as it is",
+        "Something else (say what in the box)"
+      ],
+      "recommend": {
+        "option": "Yes: the read asks as of its own candle, like every other gap question (no output changes on the five windows)",
+        "why": "it is your own gap rule and the one read that breaks it; it changes nothing today, so the fix costs no re-review of results"
+      }
+    }
+  ]
+}

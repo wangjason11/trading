@@ -1,0 +1,30 @@
+== 2026-02-01_2026-03-20_s0b: 1 ask(s) where the whole-frame selection picks another candle
+
+M15 frame from 2026-03-17 21:30:00+00:00, structure 0 cycle 0, fib 50..58; asked as of candle 58 (2026-03-18 12:00:00+00:00)
+  candles up to the ask: pick 54   checks [(52, 'no'), (54, 'IC candidate'), (56, 'no'), (57, 'no')]
+  whole frame:           pick 57   checks [(52, 'no'), (54, 'IC candidate'), (56, 'IC candidate'), (57, 'IC candidate')]
+  imbalances the whole frame has and the cut frame has not (c1, c3, formed at, direction): [(58, 61, 59, -1)]
+       49 03-18 09:45  o 0.58634 h 0.58640 l 0.58620 c 0.58633
+       50 03-18 10:00  o 0.58634 h 0.58642 l 0.58620 c 0.58630
+       51 03-18 10:15  o 0.58629 h 0.58634 l 0.58587 c 0.58587
+       52 03-18 10:30  o 0.58586 h 0.58593 l 0.58578 c 0.58592
+       53 03-18 10:45  o 0.58590 h 0.58602 l 0.58565 c 0.58580
+       54 03-18 11:00  o 0.58578 h 0.58614 l 0.58568 c 0.58609
+       55 03-18 11:15  o 0.58608 h 0.58628 l 0.58495 c 0.58498
+       56 03-18 11:30  o 0.58498 h 0.58554 l 0.58480 c 0.58527
+       57 03-18 11:45  o 0.58526 h 0.58560 l 0.58499 c 0.58542
+       58 03-18 12:00  o 0.58544 h 0.58555 l 0.58404 c 0.58441
+       59 03-18 12:15  o 0.58440 h 0.58440 l 0.58350 c 0.58366
+       60 03-18 12:30  o 0.58366 h 0.58392 l 0.58292 c 0.58306
+       61 03-18 12:45  o 0.58308 h 0.58326 l 0.58212 c 0.58219
+  the market structure runs' own reads for this cycle (frame length, moment, fib, inner):
+    frame   198 candles  moment    52  fib (50, 52)  inner ()
+    frame   198 candles  moment    53  fib (50, 53)  inner ()
+    frame   198 candles  moment    55  fib None  inner ()
+    frame   198 candles  moment    56  fib (50, 56)  inner (0.58568,)
+    frame   198 candles  moment    58  fib (50, 58)  inner (0.58499,)
+    frame   198 candles  moment    59  fib (50, 59)  inner (0.58499,)
+    frame   198 candles  moment    60  fib (50, 60)  inner (0.58499,)
+    frame   198 candles  moment    61  fib (50, 61)  inner (0.58499,)
+    frame   198 candles  moment    62  fib (50, 62)  inner (0.58499,)
+    frame   198 candles  moment    63  fib (50, 63)  inner (0.58499,)

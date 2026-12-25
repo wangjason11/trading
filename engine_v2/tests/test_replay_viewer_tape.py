@@ -15,6 +15,7 @@ import pytest
 
 from engine_v2.replay_viewer import scenario as sc
 from engine_v2.replay_viewer import serve
+from engine_v2.replay_viewer import export_tape as xt
 from engine_v2.replay_viewer.export_tape import Clock, build_tape, mark_collapsed_pois, ms_line
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -245,3 +246,43 @@ def test_a_sub_with_a_record_but_no_structure_event_yet_has_no_line_and_is_liste
     assert skipped == [f"M15 sub {last} line (no structure event yet)"]
     strip = lambda ls: [{k: v for k, v in s.items() if k != "sid_key"} for s in ls]
     assert strip(lines) == strip([s for s in tape["ms"] if s["owner"] != f"M15 sub {last}"])
+
+
+# ------------------------------------------------------------------ one zone per POI pick (PLAN_Y stage 2 S3)
+def _poi_rows(rows):
+    meta = lambda picked, end, reason, on: repr(dict(
+        sub_id=9, cycle_id=1, struct_direction=1, structure_path_id="M15.confluence", ip_rank=None, ic_zone_band="61.8-80",
+        end_idx=end, end_reason=reason, activation_history=[dict(idx=on, active=True, reason="initial")],
+        **({} if picked is None else dict(picked_idx=picked))))
+    return pd.DataFrame([dict(ic_idx=ic, side="buy", top=1.5, bottom=1.4, meta=meta(picked, end, reason, on))
+                         for ic, picked, end, reason, on in rows])
+
+
+def test_each_pick_of_a_cycle_is_its_own_zone_keyed_by_the_candle_it_was_picked():
+    """A cycle picks candle 4, then 5, then 4 again: three zones, the two on candle 4 told apart by `picked_idx`; the
+    other lens's copy of a pick is the same zone."""
+    clock = _clock([2.0] * 16, [1.0] * 16)
+    rows = _poi_rows([(4, 6, 8, "repicked", 6), (5, 8, 10, "repicked", 8), (4, 10, None, None, 10)])
+    seen, skipped = {}, []
+    zones = xt.poi_zones(rows, "M15", clock, seen, skipped)
+    assert [(z["left_time"], z["picked_time"], z["known_k"], z["end_k"]) for z in zones] == [
+        (clock.m15_time(4), clock.m15_time(6), 6, 8), (clock.m15_time(5), clock.m15_time(8), 8, 10),
+        (clock.m15_time(4), clock.m15_time(10), 10, None)]
+    assert xt.poi_zones(rows, "M15", clock, seen, skipped) == [] and skipped == []           # the other lens: no new zone
+    for z in zones:
+        z.update(type="zone")
+    line = dict(layer="M15", owner="M15 sub 9", sd=1, cycles=[])
+    xt.stable_keys(zones, [line], {"M15 sub 9": clock.m15_time(2)})
+    assert [z["sid_key"] for z in zones] == [
+        "M15|sub:+1@2026-01-05T00:30|c1|POI@2026-01-05T01:00@2026-01-05T01:30",
+        "M15|sub:+1@2026-01-05T00:30|c1|POI@2026-01-05T01:15@2026-01-05T02:00",
+        "M15|sub:+1@2026-01-05T00:30|c1|POI@2026-01-05T01:00@2026-01-05T02:30"]
+
+
+def test_a_poi_of_a_save_without_picked_idx_keeps_its_old_key():
+    clock = _clock([2.0] * 16, [1.0] * 16)
+    zones = xt.poi_zones(_poi_rows([(4, None, None, None, 6)]), "M15", clock, {}, [])
+    assert zones[0]["picked_time"] is None
+    zones[0].update(type="zone")
+    xt.stable_keys(zones, [dict(layer="M15", owner="M15 sub 9", sd=1, cycles=[])], {"M15 sub 9": clock.m15_time(2)})
+    assert zones[0]["sid_key"] == "M15|sub:+1@2026-01-05T00:30|c1|POI@2026-01-05T01:00"

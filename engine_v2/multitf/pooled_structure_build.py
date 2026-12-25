@@ -62,6 +62,7 @@ def project_to_window(
     structure_path_id: str = "H1.main >> M15",
     log_prefix: str = "",
     cross_fib_limits: Optional[Mapping[int, Any]] = None,
+    poi_pick_history: bool = True,
 ) -> Dict[str, Any]:
     """Derive the render snapshots for ONE lifecycle window over a natural-end run.
 
@@ -101,6 +102,7 @@ def project_to_window(
         lifecycle_cap=cap,
         cap_reason=cap_reason,
         cross_fib_limits=cross_fib_limits,
+        poi_pick_history=poi_pick_history,
     )
     downstream["events"] = events
     return downstream

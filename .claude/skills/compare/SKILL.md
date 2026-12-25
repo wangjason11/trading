@@ -983,6 +983,25 @@ and the PNGs equal; chart counts 79 / 232, 192 / 154, 424 / 372; the gate lines 
 run mode, gate PASS, the save = the S2 landing replay: the 30 CSVs + figures + PNGs checked against S_X1 again. Its
 commit message calls it "S_S2" — NOT PLAN_S step 2's save `20261021_081421_cbaed31`; the docs say S_Y2).
 
+**PLAN_Y stage 2, landing S3 (2026-12-25; `plans/PLAN_Y_replay_viewer.md` §10.8.3 "S3 as built"; POI_ZONES_SPEC §4
+"Pick history") — every pick a cycle's POI selection has had is kept; a BEHAVIOUR change (+ POI records) AND a
+SAVE-FORMAT BOUNDARY for the three `*_poi_zones.csv` (NOT SAVED YET — the first save with it will be named here):**
+every POI row's `meta` gains `picked_idx` / `not_picked_idx` right after `cts_established_idx`; an earlier pick is
+its own row (`end_reason` `repicked`, or a dropped pick with `not_picked_idx` and an off flip `not_picked` /
+its walk's reason). Vs S_Y2: 27 / 30 CSVs byte-equal; the 3 POI tables: every base row unchanged but for the two
+keys, + H1 IC 112 (sid 0 cycle 0, picked 115, `not_picked_idx` 117, end 652), + on both lens tables sub 3 cycle 1 IC
+2808 (picked 2829, end 2841 `repicked`) and sub 3 cycle 2 IC 2808 (picked 2992, end 3027 `repicked`) — H1 2 → 3
+rows, confluence 17 → 19, counter 7 → 9; `*_ic_candidates.csv` unchanged (the current selection's rows only). A
+positional `cmp_save.py` breaks on the POI `meta` cell and the inserted rows — use the keyed
+`python engine_v2/plans/plan_y_inputs/s3_compare.py BASE CUR_DEBUG` (prints `AS PREDICTED`; expected output
+`plan_y_inputs/s3_compare.txt`). Figures: 0 traces / shapes removed or changed, layouts equal; added H1 + 2 traces /
++ 3 shapes, each M15 chart + 6 / + 9 → chart counts 81 / 235, 198 / 163, 430 / 381; the three PNGs differ
+(`plan_y_inputs/s3_fig_multiset.py BASE CUR_CHARTS` → `s3_fig_multiset.txt`; `fig_named_diff.py`). Skip grep 33, the
+same families, + the run log's `[poi_picks] earlier picks=N: …` lines (2 on the reference window; not caught by the
+grep) — **a `[poi_picks] WARNING` line IS caught and is a finding** (a final pick that no ask saw, or a current
+pick's activation cut by the history; 0 on five windows). The hourly check `replay_viewer.check_tape`: 329 → 323 of
+998 cuts differ (`plan_y_inputs/check_tape_s3_2025-11-15_2026-01-20.txt`). Replay cost: + ~7 s in `multi_tf_dual`.
+
 **M15.counter** and **M15.confluence** (9 files each — 7 per-lens debug CSVs
 with the same filename suffixes prefixed `*_M15_counter_` /
 `*_M15_confluence_`, plus the two per-lens pool tables):

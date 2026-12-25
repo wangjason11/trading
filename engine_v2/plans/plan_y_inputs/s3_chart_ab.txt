@@ -1,0 +1,30 @@
+PYTHONPATH=. python engine_v2/plans/plan_y_inputs/s3_chart_ab.py   (2026-12-25, one replay run; A = every POI pick, B = the cycles' current picks alone)
+=== Replay Timing ===
+data_fetch                           5.92s
+candle_features                      0.60s
+patterns                             0.03s
+imbalance                            0.01s
+market_structure                     0.37s
+downstream                           0.60s
+trigger_detectors                    0.04s
+multi_tf_dual                       17.90s
+chart_h1                             6.82s
+chart_m15_counter                   13.43s
+chart_m15_confluence               228.19s
+--------------------------------
+tracked subtotal                   273.92s
+untracked overhead                   0.16s
+total (wall clock)                 274.08s
+=== CHART A/B (M15 confluence export, seconds)
+  B  POI records 19    37.9 s
+  A  POI records 22    38.4 s
+  B  POI records 19    37.3 s
+  A  POI records 22    38.4 s
+  B  POI records 19    37.5 s
+  A  POI records 22    38.7 s
+
+The three replays around it (seconds): multi_tf_dual / chart_h1 / chart_m15_counter / chart_m15_confluence / total
+  S3 final code, slow spell     30.41 / 13.67 / 25.92 / 73.84 / 157.23
+  HEAD ca4309c (no S3), slow    29.26 / 13.12 / 24.19 / 46.86 / 134.77
+  S3 final code, clean          15.77 /  7.03 / 13.46 / 40.11 /  83.66
+  S_Y2 save (no S3), morning    13.71 /  6.64 / 12.61 / 37.89 /  79.8

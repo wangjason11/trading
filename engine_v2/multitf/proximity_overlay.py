@@ -51,6 +51,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from engine_v2.multitf.sub_structure_pool import LENS_CONFLUENCE, LENS_COUNTER, PooledStructure, SubStructurePool
 from engine_v2.structure import event_fields as ef
+from engine_v2.zones.poi_zones import is_current_pick
 from engine_v2.zones.zone_proximity import CycleProximityScan, ProximityRung, ZoneProximityTrigger
 
 Cycle = Tuple[int, int]
@@ -130,7 +131,9 @@ def build_sub_zone_view(
                 outer_steps.append((int(s["expanded_idx"]) + sb, float(s[edge])))
             zones.append(SubZone(cycle_id, "BOS", inner, m, tuple(outer_steps)))
         else:
-            pz = [p for p in down["poi_zones"] if int(p.meta["cycle_id"]) == cycle_id]
+            # The cycle's CURRENT pick as of its CTS confirmation (PLAN_Y stage 2 S3): the fib locks there, so it
+            # is the final one; the cycle's earlier picks ended before it.
+            pz = [p for p in down["poi_zones"] if int(p.meta["cycle_id"]) == cycle_id and is_current_pick(p)]
             if not pz:
                 continue
             assert len(pz) == 1, f"[prox_overlay] pool#{sub.pool_idx} c{cycle_id}: {len(pz)} POIs at {m}"
@@ -143,7 +146,8 @@ def build_sub_zone_view(
 def project_sub_as_of(sub: PooledStructure, cap_abs: Optional[int]) -> Dict[str, Any]:
     """One sub's zones read as of an entity-absolute M15 moment (PLAN_R §5.2): the SAME `project_to_window` the
     sub's real projection uses, floorless, capped there (None = the natural end), with the sub's cross-fib limit
-    localized to its slice."""
+    localized to its slice. Without the POI pick history (PLAN_Y stage 2 S3): a view's reader takes each cycle's
+    pick as of the cap, which the selection on the records as of the cap is."""
     from engine_v2.multitf.pooled_structure_build import project_to_window
 
     bounded, slice_begin = sub.geometry
@@ -152,6 +156,7 @@ def project_sub_as_of(sub: PooledStructure, cap_abs: Optional[int]) -> Dict[str,
         bounded, floor=None, cap=(None if cap_abs is None else int(cap_abs) - sb),
         cap_reason="proximity_view", direction=int(sub.direction), timeframe="M15",
         log_prefix=f"PROX_VIEW{sub.pool_idx}", cross_fib_limits={0: sub.cross_fib_limit.localized(sb)},
+        poi_pick_history=False,
     )
 
 

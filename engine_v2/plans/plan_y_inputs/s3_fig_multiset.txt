@@ -1,0 +1,45 @@
+     A      B      d  element / (parent_sid,parent_cycle,sub_id)
+== rk2-5.html: traces 79 -> 81, shapes 232 -> 235; layout without shapes equal: True
+   traces only in BASE: 0; only in CUR: 2
+     + 'POI zone (inactive)' x=2025-11-21T14:00:00.000000000..2025-12-24T02:00:00.000000000 :: buy | sid=0 | cycle_id=0 | 112 | 115
+     + 'POI zone (inactive)' x=2025-11-21T14:00:00.000000000..2025-12-24T02:00:00.000000000 :: buy | sid=0 | cycle_id=0 | 112 | 115
+   shapes only in BASE: 0; only in CUR: 3
+     + rect x 2025-11-21T17:00:00+00:00..2025-11-21T18:00:00+00:00 y 0.55914..0.56064 dash=None fill=rgba(225, 220, 30, 0.18000000000000002)
+     + rect x 2025-11-21T14:00:00+00:00..2025-12-24T02:00:00+00:00 y 0.55914..0.56064 dash=None fill=rgba(0,0,0,0)
+     + line x 2025-11-21T17:00:00+00:00..2025-11-21T17:00:00+00:00 y 0.55914..0.56064 dash=None fill=None
+== rk2-5_M15_confluence.html: traces 424 -> 430, shapes 372 -> 381; layout without shapes equal: True
+   traces only in BASE: 0; only in CUR: 6
+     + 'M15 POI zone' x=2025-12-29T04:00:00.000000000..2025-12-29T12:15:00.000000000 :: sell | sub_id=3 | cycle_id=1<br>first record: lens=confluence | parent_sid=0 | parent_cycle_id=1 | 2808 | 2829
+     + 'M15 POI zone' x=2025-12-29T04:00:00.000000000..2025-12-29T12:15:00.000000000 :: sell | sub_id=3 | cycle_id=1<br>first record: lens=confluence | parent_sid=0 | parent_cycle_id=1 | 2808 | 2829
+     + 'M15 POI zone' x=2025-12-29T04:00:00.000000000..2025-12-31T10:45:00.000000000 :: sell | sub_id=3 | cycle_id=2<br>first record: lens=confluence | parent_sid=0 | parent_cycle_id=1 | 2808 | 2992
+     + 'M15 POI zone' x=2025-12-29T04:00:00.000000000..2025-12-31T10:45:00.000000000 :: sell | sub_id=3 | cycle_id=2<br>first record: lens=confluence | parent_sid=0 | parent_cycle_id=1 | 2808 | 2992
+     + 'H1 POI zone (overlay)' x=2025-11-21T14:45:00.000000000..2025-12-24T02:45:00.000000000 :: buy | sid=0 | cycle_id=0 | 112 | 115
+     + 'H1 POI zone (overlay)' x=2025-11-21T14:45:00.000000000..2025-12-24T02:45:00.000000000 :: buy | sid=0 | cycle_id=0 | 112 | 115
+   shapes only in BASE: 0; only in CUR: 9
+     + rect x 2025-12-29T09:15:00+00:00..2025-12-29T12:15:00+00:00 y 0.58279..0.58318 dash=None fill=rgba(255, 180, 30, 0.45)
+     + rect x 2025-12-29T04:00:00+00:00..2025-12-29T12:15:00+00:00 y 0.58279..0.58318 dash=None fill=rgba(0,0,0,0)
+     + line x 2025-12-29T09:15:00+00:00..2025-12-29T09:15:00+00:00 y 0.58279..0.58318 dash=None fill=None
+     + rect x 2025-12-31T02:00:00+00:00..2025-12-31T10:45:00+00:00 y 0.58279..0.58318 dash=None fill=rgba(255, 180, 30, 0.45)
+     + rect x 2025-12-29T04:00:00+00:00..2025-12-31T10:45:00+00:00 y 0.58279..0.58318 dash=None fill=rgba(0,0,0,0)
+     + line x 2025-12-31T02:00:00+00:00..2025-12-31T02:00:00+00:00 y 0.58279..0.58318 dash=None fill=None
+     + rect x 2025-11-21T17:45:00+00:00..2025-11-21T18:45:00+00:00 y 0.55914..0.56064 dash=None fill=rgba(225, 220, 30, 0.18000000000000002)
+     + rect x 2025-11-21T14:45:00+00:00..2025-12-24T02:45:00+00:00 y 0.55914..0.56064 dash=None fill=rgba(0,0,0,0)
+     + line x 2025-11-21T17:45:00+00:00..2025-11-21T17:45:00+00:00 y 0.55914..0.56064 dash=None fill=None
+== rk2-5_M15_counter.html: traces 192 -> 198, shapes 154 -> 163; layout without shapes equal: True
+   traces only in BASE: 0; only in CUR: 6
+     + 'M15 POI zone' x=2025-12-29T04:00:00.000000000..2025-12-29T12:15:00.000000000 :: sell | sub_id=3 | cycle_id=1<br>first record: lens=confluence | parent_sid=0 | parent_cycle_id=1 | 2808 | 2829
+     + 'M15 POI zone' x=2025-12-29T04:00:00.000000000..2025-12-29T12:15:00.000000000 :: sell | sub_id=3 | cycle_id=1<br>first record: lens=confluence | parent_sid=0 | parent_cycle_id=1 | 2808 | 2829
+     + 'M15 POI zone' x=2025-12-29T04:00:00.000000000..2025-12-31T10:45:00.000000000 :: sell | sub_id=3 | cycle_id=2<br>first record: lens=confluence | parent_sid=0 | parent_cycle_id=1 | 2808 | 2992
+     + 'M15 POI zone' x=2025-12-29T04:00:00.000000000..2025-12-31T10:45:00.000000000 :: sell | sub_id=3 | cycle_id=2<br>first record: lens=confluence | parent_sid=0 | parent_cycle_id=1 | 2808 | 2992
+     + 'H1 POI zone (overlay)' x=2025-11-21T14:45:00.000000000..2025-12-24T02:45:00.000000000 :: buy | sid=0 | cycle_id=0 | 112 | 115
+     + 'H1 POI zone (overlay)' x=2025-11-21T14:45:00.000000000..2025-12-24T02:45:00.000000000 :: buy | sid=0 | cycle_id=0 | 112 | 115
+   shapes only in BASE: 0; only in CUR: 9
+     + rect x 2025-12-29T09:15:00+00:00..2025-12-29T12:15:00+00:00 y 0.58279..0.58318 dash=None fill=rgba(255, 180, 30, 0.45)
+     + rect x 2025-12-29T04:00:00+00:00..2025-12-29T12:15:00+00:00 y 0.58279..0.58318 dash=None fill=rgba(0,0,0,0)
+     + line x 2025-12-29T09:15:00+00:00..2025-12-29T09:15:00+00:00 y 0.58279..0.58318 dash=None fill=None
+     + rect x 2025-12-31T02:00:00+00:00..2025-12-31T10:45:00+00:00 y 0.58279..0.58318 dash=None fill=rgba(255, 180, 30, 0.45)
+     + rect x 2025-12-29T04:00:00+00:00..2025-12-31T10:45:00+00:00 y 0.58279..0.58318 dash=None fill=rgba(0,0,0,0)
+     + line x 2025-12-31T02:00:00+00:00..2025-12-31T02:00:00+00:00 y 0.58279..0.58318 dash=None fill=None
+     + rect x 2025-11-21T17:45:00+00:00..2025-11-21T18:45:00+00:00 y 0.55914..0.56064 dash=None fill=rgba(225, 220, 30, 0.18000000000000002)
+     + rect x 2025-11-21T14:45:00+00:00..2025-12-24T02:45:00+00:00 y 0.55914..0.56064 dash=None fill=rgba(0,0,0,0)
+     + line x 2025-11-21T17:45:00+00:00..2025-11-21T17:45:00+00:00 y 0.55914..0.56064 dash=None fill=None

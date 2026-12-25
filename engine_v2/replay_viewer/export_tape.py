@@ -146,7 +146,11 @@ def poi_zones(df: pd.DataFrame, layer: str, clock: Clock, seen: dict, skipped: l
         m = _meta(r.meta)
         owner = (f"H1 s{m['structure_id']} c{m['cycle_id']}" if layer == "H1"
                  else f"M15 sub {m['sub_id']} c{m['cycle_id']}")
-        key = (owner, "POI", int(r.ic_idx))
+        # One zone per PICK (PLAN_Y stage 2 S3): a cycle's selection can pick a candle, pick another, and pick the
+        # first again — two POIs on one IC candle, told apart by the candle each became the pick (`picked_idx`;
+        # absent on a save from before S3).
+        picked = m.get("picked_idx")
+        key = (owner, "POI", int(r.ic_idx), picked)
         if key in seen:
             seen[key]["hover"]["lenses"] += f" + {m.get('structure_path_id', '').split('.')[-1]}"
             continue
@@ -162,6 +166,7 @@ def poi_zones(df: pd.DataFrame, layer: str, clock: Clock, seen: dict, skipped: l
         z = _zone(layer, owner, "POI", r.side, known, end, m.get("end_reason"), to_t(r.ic_idx),
                   [[known, to_t(r.ic_idx), float(r.top), float(r.bottom), "INIT"]],
                   _stretches(m["activation_history"], to_k, known, end), hover)
+        z["picked_time"] = None if picked is None else to_t(picked)
         seen[key] = z
         out.append(z)
     return out
@@ -295,7 +300,8 @@ def stable_keys(elements: list, lines: list, sub_first: dict) -> dict:
     """A stable string key `sid_key` on every element and line (PLAN_Y §10.8.2): the same thing has the same key in
     another run of the same window, whatever that run numbers its structures. -> {owner label: owner key}.
       owner    `main:<±1>@<its first BOS anchor's H1 candle>` / `sub:<±1>@<its first M15 candle>` (the pool's own key)
-      a zone   `<TF>|<owner>|c<cycle>|BOS` / `CTS` / `POI@<its IC candle>`
+      a zone   `<TF>|<owner>|c<cycle>|BOS` / `CTS` / `POI@<its IC candle>[@<the candle it became the pick>]`
+               (the second stamp since PLAN_Y stage 2 S3 — a tape from an older save has none)
       an event `<TF>|<owner>|c<cycle>|<type>@<its candle>`;   a line `<TF>|<owner>|line`"""
     owners = {}
     for line in lines:
@@ -308,6 +314,8 @@ def stable_keys(elements: list, lines: list, sub_first: dict) -> dict:
         if e["type"] == "zone":
             owner, cycle = e["owner"].rsplit(" c", 1)
             kind = e["kind"] if e["kind"] != "POI" else f"POI@{_stamp(e['left_time'])}"
+            if e.get("picked_time") is not None:
+                kind += f"@{_stamp(e['picked_time'])}"
             e["sid_key"] = f"{e['layer']}|{owners[owner]}|c{cycle}|{kind}"
         else:
             e["sid_key"] = f"{e['layer']}|{owners[e['owner']]}|c{e['cycle']}|{e['ev']}@{_stamp(e['time'])}"

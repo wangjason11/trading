@@ -618,7 +618,11 @@ def test_every_retrospective_reference_reads_to_the_lifecycle_cap(monkeypatch):
     """A3 / §3.4: the stamp, the drawn selection and the CSV's selection (+ both `ic_records=None` fallbacks) build the
     FINAL reference as of the structure's lifecycle cap (`evaluated_at=lifecycle_cap`, PLAN_K §11.2 LA1) — the drawn
     pick and the exported meta are one value. (Behaviour at a cap:
-    `test_the_final_reference_is_the_as_of_reference_at_the_cap_on_the_whole_frame`.)"""
+    `test_the_final_reference_is_the_as_of_reference_at_the_cap_on_the_whole_frame`.)
+
+    Since PLAN_Y stage 2 S3 the selection is ALSO asked as of each moment the pick can change (the pick history,
+    `poi_zones._pick_asks`): those reads are as of their own candle — a moment the tracker changed a record, or the
+    candle after it — never the cap."""
     from engine_v2.pipeline.orchestrator import _run_downstream_pipeline
     from engine_v2.tests._cross_fib_limits import main_limits
     from engine_v2.tests.test_unified_probe import _make_ip_multicycle_data, _prepare_df
@@ -634,13 +638,28 @@ def test_every_retrospective_reference_reads_to_the_lifecycle_cap(monkeypatch):
     cap = len(res.df) - 2
     out = _quiet(_run_downstream_pipeline, res.df, res.events, 1, wvmi="off",
                  cross_fib_limits=main_limits(res.events), lifecycle_cap=cap)
-    assert ends and set(ends) == {cap}
-    ends.clear()
     t = out["fib_tracker"]
+    # A cycle is asked before its end only, and the cap ends every cycle: no ask is made AT the cap.
+    ask_moments = {m + d for m, _records in t.record_history() for d in (0, 1) if m + d < cap}
+    assert ask_moments
+
+    def final_and_asks():
+        final = [e for e in ends if e == cap]
+        asks = [e for e in ends if e != cap]
+        ends.clear()
+        return final, asks
+
+    final, asks = final_and_asks()
+    n_records = len(t.get_fibs_for_charting())
+    assert len(final) >= 2 * n_records                                              # the stamp + the drawn selection
+    assert asks and set(asks) <= ask_moments
     _quiet(poi_zones.derive_poi_zones, res.df, res.events, t, POIConfig(), lifecycle_cap=cap)
+    final, asks = final_and_asks()
+    assert final and asks and set(asks) <= ask_moments
     _quiet(poi_zones.derive_ic_candidates, res.df, res.events, t, POIConfig(), structure_path_id="H1.main",
            lifecycle_cap=cap)
-    assert ends and set(ends) == {cap}
+    final, asks = final_and_asks()
+    assert final and set(asks) <= ask_moments
 
 
 def test_a_lens_chart_renders_a_reference_with_no_known_break(tmp_path, monkeypatch):

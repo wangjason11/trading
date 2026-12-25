@@ -29,7 +29,9 @@ from engine_v2.multitf.subsequent_counter_trigger import (
 from engine_v2.zones.kl_zones_v1 import derive_kl_zones_v1
 
 # Week 7: POI zones
-from engine_v2.zones.poi_zones import derive_ic_candidates, derive_poi_zones, POIConfig, select_ic_records
+from engine_v2.zones.poi_zones import (
+    derive_ic_candidates, derive_poi_zones, is_current_pick, POIConfig, select_ic_records,
+)
 from engine_v2.zones.structure_lifecycle import (
     compute_cycle_lifecycle, compute_main_cross_fib_limits, compute_reversal_idx_by_sid,
 )
@@ -231,6 +233,7 @@ def _run_downstream_pipeline(
     lifecycle_cap: Optional[int] = None,
     cap_reason: str = "lifecycle_end",
     cross_fib_limits: Optional[Mapping[int, Any]] = None,
+    poi_pick_history: bool = True,
 ) -> Dict[str, Any]:
     """Run downstream pipeline (KL zones -> wave candles -> Fib -> POI -> WVMI).
 
@@ -416,7 +419,10 @@ def _run_downstream_pipeline(
     # (`select_ic_records`) and handed to both readers: the drawn POIs (one per
     # record — the pick, PLAN_H landing B) and the debug CSV (`*_ic_candidates.csv`).
     poi_config = POIConfig()
-    ic_records = select_ic_records(df, events, fib_tracker, poi_config, lifecycle_cap=lifecycle_cap)
+    # `poi_pick_history=False` (a proximity view of a sub): the current picks alone, PLAN_Y stage 2 S3.
+    ic_records = select_ic_records(df, events, fib_tracker, poi_config, lifecycle_floor=lifecycle_floor,
+                                   lifecycle_cap=lifecycle_cap, cap_reason=cap_reason,
+                                   pick_history=poi_pick_history)
     poi_zones = derive_poi_zones(
         df,
         events,
@@ -428,6 +434,14 @@ def _run_downstream_pipeline(
         ic_records=ic_records,
     )
     print(f"{pfx}[poi_zones] total=", len(poi_zones))
+    earlier_picks = [r for r in ic_records if r.earlier]
+    if earlier_picks:
+        # The picks a cycle had before its current one (PLAN_Y stage 2 S3): each its own POI over its own stretch.
+        print(f"{pfx}[poi_picks] earlier picks={len(earlier_picks)}: " + ", ".join(
+            f"sid={r.fib_state.structure_id} cycle={r.fib_state.cycle_id} IC {r.selection.pick.ic_idx} picked "
+            f"{r.picked_idx} " + (f"repicked {r.replaced_idx}" if r.replaced_idx is not None
+                                  else f"not picked from {r.not_picked[-1][0] if r.not_picked else None}")
+            for r in earlier_picks))
 
     # 8b) The same selection as debug records (`*_ic_candidates.csv`): every
     # Step 1 check with its pattern or failure reason + a no-IC row per record
@@ -927,7 +941,7 @@ def _assert_proximity_zones_in_projection(overlay: Any, pool: Any, results: list
             zones = [z for z in res.kl_zones if z.source_kind == "BOS" and int(z.meta["cycle_id"]) == rung.sub_cycle_id]
             inners = [float(z.meta["inner"]) for z in zones]
         else:
-            zones = [p for p in res.poi_zones if int(p.meta["cycle_id"]) == rung.sub_cycle_id]
+            zones = [p for p in res.poi_zones if int(p.meta["cycle_id"]) == rung.sub_cycle_id and is_current_pick(p)]
             inners = [float(p.top) if p.side == "buy" else float(p.bottom) for p in zones]
         assert inners == [rung.inner], (
             f"[multi_tf:dual] {key} H1 {h}: sub_{sub.sub_id} c{rung.sub_cycle_id} {rung.zone_kind} {rung.inner} "

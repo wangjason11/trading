@@ -123,7 +123,7 @@ import pandas as pd
 from engine_v2.common.types import KLZone
 from engine_v2.structure import event_fields as ef
 from engine_v2.structure.market_structure import StructureEvent
-from engine_v2.zones.poi_zones import POIZone, poi_activation_floor_idx
+from engine_v2.zones.poi_zones import POIZone, is_current_pick, poi_activation_floor_idx
 from engine_v2.zones.structure_lifecycle import compute_reversal_idx_by_sid
 
 
@@ -901,10 +901,13 @@ def build_cycle_proximity_scans(
 
         cts_zone = _find_kl_zone_for_cycle(kl_zones, sid, cycle_id, "CTS")
 
+        # The cycle's CURRENT pick (PLAN_Y stage 2 S3): the scan starts at the cycle's CTS confirmation, where
+        # its fib locks — the picks it had before ended by then, and a pick left without one is no reference.
         cycle_poi_zones = [
             pz for pz in poi_zones
             if pz.meta.get("structure_id") == sid
             and pz.meta.get("cycle_id") == cycle_id
+            and is_current_pick(pz)
         ]
 
         # Scan window

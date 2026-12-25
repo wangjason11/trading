@@ -1,0 +1,13 @@
+27 of 30 CSVs byte-equal; differ: 3
+  M15_confluence_poi_zones.csv: 17 -> 19 rows; base rows unchanged (meta + the 2 new keys): 17 of 17; added 2
+    + ic=2808 sid=0 cycle=1 parent=(0,1) 0.58279-0.58318 status=ended picked=2829 not_picked_from=None end=2841 (repicked) history=[(2829, 'on', 'initial')]
+    + ic=2808 sid=0 cycle=2 parent=(0,1) 0.58279-0.58318 status=ended picked=2992 not_picked_from=None end=3027 (repicked) history=[(2992, 'on', 'initial')]
+    picked_idx set on 17 of 19 rows
+  M15_counter_poi_zones.csv: 7 -> 9 rows; base rows unchanged (meta + the 2 new keys): 7 of 7; added 2
+    + ic=2808 sid=0 cycle=1 parent=(0,1) 0.58279-0.58318 status=ended picked=2829 not_picked_from=None end=2841 (repicked) history=[(2829, 'on', 'initial')]
+    + ic=2808 sid=0 cycle=2 parent=(0,1) 0.58279-0.58318 status=ended picked=2992 not_picked_from=None end=3027 (repicked) history=[(2992, 'on', 'initial')]
+    picked_idx set on 9 of 9 rows
+  poi_zones.csv: 2 -> 3 rows; base rows unchanged (meta + the 2 new keys): 2 of 2; added 1
+    + ic=112 sid=0 cycle=0 parent=(,) 0.55914-0.56064 status=ended picked=115 not_picked_from=117 end=652 (next_cycle) history=[(115, 'on', 'initial'), (117, 'off', 'imbalance_filled')]
+    picked_idx set on 3 of 3 rows
+AS PREDICTED

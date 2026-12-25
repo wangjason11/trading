@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
-from typing import List, Mapping, Optional, Dict, Any
+from typing import List, Mapping, Optional, Dict, Any, Tuple
 
 import pandas as pd
 
@@ -172,6 +172,8 @@ class FibTracker:
         self._quiet = bool(quiet)
         # Every event a public handler was fed, in feed order — `check_processing_order`'s input.
         self._handled: List[StructureEvent] = []
+        # The records after each handled event that changed one (`record_history`; PLAN_Y stage 2 S3).
+        self._record_log: List[Tuple[int, Dict[tuple, "FibState"]]] = []
 
         # Fib states per key. Two key shapes coexist in this dict:
         #   - (sid, cycle_id)                          → single fib
@@ -288,6 +290,24 @@ class FibTracker:
         if single is not None and single.active:
             return single
         return None
+
+    def _log_records(self, event: StructureEvent) -> None:
+        """Keep the records as they stand after `event` (called at the end of every public handler) when the event
+        changed one. `FibState` is immutable, so an entry is a dict of references."""
+        snap = dict(self._fibs)
+        if self._record_log:
+            last = self._record_log[-1][1]
+            if len(last) == len(snap) and all(last.get(k) is v for k, v in snap.items()):
+                return
+        self._record_log.append((ef.event_moment(event), snap))
+
+    def record_history(self) -> List[Tuple[int, Dict[tuple, "FibState"]]]:
+        """`[(moment, {key: FibState})]` — every record as it stood after each handled event that changed one, in
+        feed order (the moment = `event_fields.event_moment`). The POI pick history's input (PLAN_Y stage 2 S3,
+        `poi_zones.select_ic_records`): the selection is asked on the record AS IT WAS at each of these moments, never
+        only on its final state. The records here carry no end-of-run stamp (`_finalize_lifecycle_fields`,
+        `stamp_ic_references`)."""
+        return list(self._record_log)
 
     def check_processing_order(self) -> None:
         """The end-of-run order tripwire (PLAN_I §9.3 D5, R6-4, R9-1): the events this tracker was fed, in feed
@@ -788,7 +808,9 @@ class FibTracker:
         questions are asked at the event's moment, `meta["confirmed_at"]`."""
         self._handled.append(event)
         with self._evaluating(event):
-            return self._on_cts_established(event, df, bos_idx, bos_price)
+            out = self._on_cts_established(event, df, bos_idx, bos_price)
+        self._log_records(event)
+        return out
 
     def _on_cts_established(
         self,
@@ -1030,7 +1052,9 @@ class FibTracker:
         `meta["confirmed_at"]` on the pattern path (Plan E E3·0)."""
         self._handled.append(event)
         with self._evaluating(event):
-            return self._on_cts_updated(event, df)
+            out = self._on_cts_updated(event, df)
+        self._log_records(event)
+        return out
 
     def _on_cts_updated(
         self,
@@ -1262,7 +1286,9 @@ class FibTracker:
         # Record confirmation candle (used to bound prospective-BOS search for n+1)
         self._cts_confirmed_idx[(sid, cycle_id)] = int(event.idx)
 
-        return self._handle_cross_cycle_cts_confirmed(sid, cycle_id, event)
+        out = self._handle_cross_cycle_cts_confirmed(sid, cycle_id, event)
+        self._log_records(event)
+        return out
 
     def _handle_cross_cycle_cts_confirmed(
         self,
@@ -1457,6 +1483,7 @@ class FibTracker:
         self._handled.append(event)
         with self._evaluating(event):
             self._on_cts_threshold_updated(event, df)
+        self._log_records(event)
 
     def _on_cts_threshold_updated(
         self,

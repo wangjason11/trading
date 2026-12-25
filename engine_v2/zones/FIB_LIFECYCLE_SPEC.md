@@ -679,6 +679,16 @@ inactive record stays out. The CTS_ESTABLISHED requirement is unchanged (the use
 the reference window; 0–2 sub cycles per other window, never the H1 main (`plans/PLAN_W_part1_last_items.md`
 §2.2).
 
+**Update 2026-12-25 (PLAN_Y stage 2 S3) — the tracker keeps every record's past states.** `FibTracker.record_history()`
+= `[(moment, {key: FibState})]`: the records as they stood after each handled event that changed one
+(`_log_records`, called at the end of `on_cts_established` / `on_cts_updated` / `on_cts_confirmed` /
+`on_cts_threshold_updated`; the moment = `event_fields.event_moment`; `FibState` is immutable, so an entry is a dict
+of references — no copy). Its one reader: the POI pick history (`poi_zones._pick_asks`, POI_ZONES_SPEC §4 "Pick
+history") — the IC selection asked on the record AS IT WAS at each of those moments, with the gate above asked on
+that state (a record `active` then and inactive at the end did have a POI then). The logged records carry no
+end-of-run stamp (`_finalize_lifecycle_fields`, `stamp_ic_references`): a final record differs from its last log
+entry in `meta`, `start_idx`, `end_idx`, `end_reason` and `status`.
+
 ---
 
 ## 12. Implementation sequencing — session-by-session plan

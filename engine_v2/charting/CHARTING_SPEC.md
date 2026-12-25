@@ -221,6 +221,12 @@ To change any visual element:
   (`_zone_render.collapsed_cycles`) are not drawn on the H1 chart, the M15 charts or
   the H1 overlay — on H1 that is sid 1's retroactive cycles (1,0)/(1,1) (the
   "collapsed parent cycles"); see "Collapsed-cycle zones" under the KL section.
+- **Every pick of a cycle is drawn (PLAN_Y stage 2 S3, 2026-12-25 — no drawer change):** a cycle can carry several POI
+  records, one per pick (POI_ZONES_SPEC §4 "Pick history"): an earlier pick is drawn like any ended POI over
+  `[start_time, end_time]` — its end = the candle another candle was picked (`repicked`) — filled only over its own
+  active stretch; a pick dropped with no new pick stays as an outline to its cycle's end. Reference window: + H1
+  cycle 0 IC 112 (H1 chart + both H1 overlays), + sub 3 cycle 1 / cycle 2 IC M15 2808 (both M15 charts) — counts 81 /
+  235, 198 / 163, 430 / 381. The hover has no pick line yet (hover items are long-term parked).
 - **3-tier opacity (MAIN H1 chart only)**: tier picked by `meta["status"]` (3-state lifecycle convention). Sub charts use per-TF tier.
 - **Outline (Item 5)**: single rect outline (no fill) spanning `[start_time, end_time]`. Color matches the side's confirm line (`confirm_line_rgb`: dark olive `60,90,20` buy / dark brick `120,45,15` sell since the 2026-09-21 side tints; the `101,67,33` brown in the code is only a `.get` fallback), width = `confirm_line_width` (=2). Opacity = `confirm_opacity_active × tier`.
 - **Fill (Item 5)**: ONE filled rect per active stretch in `meta["activation_history"]` — each `A` event paired with the next `D` (or `end_idx` for trailing activate). Inactive stretches render as outline only.

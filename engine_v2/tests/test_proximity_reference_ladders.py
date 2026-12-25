@@ -940,3 +940,20 @@ def test_review_7_an_overlay_rung_is_pass_tested():
     assert passes == {7: [r.key]}
     assert trig == [(3, "sd", "BOS", 1.40), (10, "opp_sd", "CTS", 1.43), (15, "sd", "BOS", 1.40)]
     assert scan.locked["sd"]
+
+
+# ---------- only the cycle's current POI pick is a reference (PLAN_Y stage 2 S3) ----------
+
+def test_a_cycles_earlier_and_dropped_poi_picks_are_no_reference():
+    """A cycle with three POI records: its current pick, a pick replaced before the scan (ended `repicked`) and a
+    pick left without one (`not_picked_idx`). The scan is the one with the current pick alone — an earlier pick's
+    end inside the scan would otherwise fail the "ends after the scan" check, a dropped one would be a rung."""
+    events, kl, pz = _cycle(pois=((1.4100, 1.4090), (1.4150, 1.4140), (1.4180, 1.4170)))
+    pz[1].meta.update(end_idx=1, end_reason="repicked")
+    pz[2].meta.update(not_picked_idx=1)
+    df = _df()
+    _set(df, 5, l=1.4185, c=1.4190)                  # within 8 pips of the dropped pick's inner only
+    _set(df, 9, l=1.4105, c=1.4110)                  # at the current pick
+    alone = _drive(_scan(df, events, kl, pz[:1]))
+    assert _drive(_scan(df, events, kl, pz)) == alone
+    assert alone[0][0][:3] == (9, "sd", "POI")

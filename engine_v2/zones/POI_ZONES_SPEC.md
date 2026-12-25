@@ -836,7 +836,16 @@ still holds; the register item "Opposite-direction POIs" is closed by this.
 - `status`: "active" | "inactive" | "ended" (+ "disappeared" — a reserved terminal-invalidation status; see Zone States). Charting note (2026-09-20): a POI whose CYCLE collapsed (its BOS KL zone is `inactive` with clamped `confirmed_idx >= end_idx`) is not drawn on any chart (`charting/_zone_render.collapsed_cycles` / `is_poi_of_collapsed_cycle`); an `"inactive"` POI whose cycle is live (never met its activation conditions) is still drawn as an outline. POI fills are side-tinted since 2026-09-21 (buy gold-lime, sell amber — CHARTING_SPEC §7).
 - `end_idx` / `end_reason`: terminal axis inherited from the owning cycle (`compute_cycle_lifecycle`): `"reversal"` | `"next_cycle"` (the next cycle's clamped lifecycle-start = the CTS-established **moment** `meta["confirmed_at"]`, Plan C 2026-09-20) | for subs the sub's `cap_reason` — `"reversal"` | `"same_dir_replacement"` | `"parent_end"` — when the unique sub's `end_idx` capped the cycle (`"lifecycle_end"` is no longer emitted) | `None`
 - `activation_history`: per-candle activate/deactivate flips (condition axis) — `[{"idx", "active", "reason"}]`
-  (entries carried `versions` too until landing B)
+  (entries carried `versions` too until landing B). Since PLAN_Y stage 2 S3 (2026-12-25) limited to the candles the
+  IC IS its cycle's pick ("Pick history" below): an off flip made by the pick history alone has the reason
+  `"not_picked"` (`POI_OFF_NOT_PICKED`)
+- `picked_idx` / `not_picked_idx` (PLAN_Y stage 2 S3, 2026-12-25; right after `cts_established_idx` in the meta; both
+  in the mirror's `_ZONE_META_IDX_KEYS`; a save before S3 lacks them — "Pick history" below): `picked_idx` = the
+  candle the IC became its cycle's pick (a MOMENT, never below the cycle's lifecycle start; None = it is the pick on
+  no candle of the cycle's life, e.g. a collapsed cycle, or the derivation ran without the pick history);
+  `not_picked_idx` = the candle from which the cycle's selection has NO pick while this POI stays on the record
+  (None = it is, or ended as, a pick). Read "is this the cycle's POI now" via `poi_zones.is_current_pick`, never
+  the two keys by hand
 - `cts_established_idx`: the owning cycle's CTS-established **moment** (`CTS_ESTABLISHED.meta["confirmed_at"]`)
   — the activation floor's cycle term (see "Activation floor" below). **Meaning changed by Plan D (2026-09-23):**
   saves before it hold the CTS anchor (then `CTS_ESTABLISHED.idx`) under this key. **A cycle with no
@@ -884,10 +893,11 @@ produce (the planned FibState lifecycle work will produce it for
 |--------|---------|----------|
 | `active` | Condition holds at end-of-data (the activation conditions: the IC within the fib, an unfilled sd imbalance after the IC, the touch of the IC's band — §4 "Lifecycle") | Rendered fully (bright tier) |
 | `inactive` | Alive but condition currently off (reversible — e.g. imbalance filled; can reactivate) | Rendered faded |
-| `ended` | Terminal — cycle/structure ended (`reversal` \| `next_cycle` (next cycle's clamped start on the CTS-established moment) \| the sub's window end: `reversal` / `same_dir_replacement` / `parent_end`). Irreversible | Rendered faded |
+| `ended` | Terminal — the pick was replaced by another candle (`repicked`, PLAN_Y stage 2 S3 — "Pick history") or its cycle/structure ended (`reversal` \| `next_cycle` (next cycle's clamped start on the CTS-established moment) \| the sub's window end: `reversal` / `same_dir_replacement` / `parent_end`). Irreversible | Rendered faded |
 | `disappeared` | Terminal **+ suppressed** (invalidation). Reserved; no producer since PLAN_I S4 retired `scenario1_revert` (a FibState hook — FIB_LIFECYCLE_SPEC §10), not by POI | NOT rendered (kept in list for history) |
 
 ### Zone End Time (Priority Order)
+0. **Re-picked (PLAN_Y stage 2 S3):** an earlier pick ends on the candle another candle is picked (`end_reason = "repicked"`), always before its cycle's end (asserted) — "Pick history" below
 1. **Reversal:** `end_time = reversal_confirmed_idx` (all zones end immediately)
 2. **New CTS:** Cycle N zones end at cycle N+1's clamped lifecycle-start = `max(CTS_{N+1} ESTABLISHED.meta["confirmed_at"], struct_start[, lifecycle_floor])` — the CTS-established **moment**, not the CTS anchor (`meta["cts_anchor_idx"]`, `CTS_ESTABLISHED.idx` until Plan E E4a; Plan C, 2026-09-20)
 3. **Sub window end (subs only):** the unique sub's `end_idx` (`lifecycle_cap`), tagged with the sub's `end_reason`
@@ -923,6 +933,53 @@ produce (the planned FibState lifecycle work will produce it for
   one candle before the gap existed) to `formed_at`: on the reference window H1 sid 1 cyc 2 IC 865 and IC 860 each
   re-activate at 954 and 998 (were 953 and 997), and M15 sub 7 IC 4048 re-activates at 4119 (was 4118)
 - `confirmed_idx` collapses to the **LAST** activate idx (NOT the first). Per-candle activation lives in `activation_history`; query it via `zones/poi_lifecycle.py` (`poi_active_as_of`, `poi_confirmed_idx_as_of`), never the scalar. Consumers that treat `[confirmed_idx, end_idx]` as one active span are blind to earlier active stretches (this caused the sid1-cyc2 proximity-trigger loss — see GOTCHAS; the proximity scan reads no activation since PLAN_Q)
+
+### Pick history — every pick a cycle has had (PLAN_Y stage 2 S3, 2026-12-25)
+
+**The user's rule (PLAN_Y §10.5):** the CURRENT pick is the POI — live and tradeable from the candle it is picked;
+a pick replaced by another candle ends on that candle; both stay on the record. Before S3 a cycle's POI was derived
+once, on the fib's FINAL state, so a candle that had been the pick earlier in the cycle left no record (a cut run
+showed a POI the finished run never had).
+
+- **Where the pick can change.** The selection reads the fib record and the IC reference, and both change only when
+  the tracker handles an event of the cycle. `FibTracker.record_history()` keeps every record as it stood after each
+  handled event that changed one. `_pick_asks` asks the selection at each such moment m AND at m + 1 (when the CTS
+  anchor is the moment's own candle, the next candle is the first that can complete a gap or a pattern on it), from
+  the cycle's CTS-established moment (a record that stood before it: asked AT it) to the cycle's end — on the record
+  as it was, the candles up to t (`iloc[:t + 1]`), the imbalances formed by t, the IC reference as of t. Measured on
+  five windows (`plans/plan_y_inputs/s3_poi_picks.txt`): asked at EVERY candle, the pick changes on such a candle
+  only (14 of 14); the m + 1 ask answered otherwise than m's 0 times of 508 (`s3_landing_runs.txt`).
+- **The records** (`_cycle_pick_records`). Consecutive asks with one IC = ONE pick. Another IC → the earlier pick's
+  record ends on that candle, `end_reason = "repicked"` (`POI_END_REPICKED`). No pick → the last pick stays the
+  cycle's record and goes INACTIVE from that candle (an off flip `"not_picked"`; `not_picked_idx` while the stretch
+  is open); it resumes if the same candle is picked again, and ends when another candle is picked or its cycle ends
+  — **provisional, the user's answer pending (viewer case `stage2-poi-pick-dropped`; the other option: it ends on
+  that candle with its own reason).** A pick that is the pick on no candle of the cycle's life (replaced or dropped
+  at or before the lifecycle start; a collapsed cycle) gets no record.
+- **The current record is byte-stable.** Its fields come from the selection on the FINAL fib state, exactly as
+  before S3 (every POI of a pre-S3 run keeps every value; + the two keys). So `picked_idx` says since when its IC is
+  the pick, but its pattern / ranking fields are the final selection's, not the selection's as of `picked_idx` (29 of
+  53 final picks' fields move after their first pick; the per-pick field history is deferred — register §D.3).
+  An EARLIER pick's record holds the selection of its last ask. A final pick that is not the last ask's pick = a
+  change on a candle that is no ask moment: `[poi_picks] WARNING … the final pick IC … is not the pick as of the
+  cycle's last ask` (0 on five windows).
+- **Readers.** By-location readers of "the cycle's POI" — the proximity ladders (`zone_proximity.build_cycle_proximity_scans`),
+  the sub zone view (`proximity_overlay.build_sub_zone_view`), the orchestrator's overlay check — take
+  `is_current_pick` zones only: a fib is locked from its cycle's CTS confirmation, so from there the current pick is
+  final. Exports, both charts and the viewer's tape carry every pick over its own stretch (`*_poi_zones.csv`: one row
+  per pick; `*_ic_candidates.csv`: the CURRENT selection's rows only — an earlier pick's candidate block is not
+  exported, register §D.3). The tape's zone key: `POI@<IC candle>@<picked-at candle>`.
+- **The proximity views run without the history.** `project_sub_as_of` (one derivation per sub per cap, 55 on the
+  reference window) passes `poi_pick_history=False` → `select_ic_records(pick_history=False)`: its only POI reader
+  takes the pick current at its cap. With the history the sub stage took 55 s instead of 14 s. A derivation without
+  the history cannot limit a current pick's activation to its picked candles, so `derive_poi_zones` prints
+  `[poi_picks] WARNING … cut from its activation history` whenever the history DOES cut a current pick (0 on five
+  windows: every current pick is active only on candles it is the pick).
+- **The run log:** `[poi_picks] earlier picks=N: sid=… cycle=… IC … picked … repicked … | not picked from …` per
+  derivation that has any (slice-local indices on a sub). Reference window: H1 cycle 0 IC 112 (picked 115, not
+  picked from 117); sub 3 cycle 1 and cycle 2, IC M15 2808 (picked 2829 → repicked 2841; 2992 → 3027).
+- **Cost:** 604 asks in 10 derivations on the reference window: `multi_tf_dual` 13.7 → 15.8 s on the landing replay (+ 7 s
+  on 23 s measured back to back on a slow machine); the charts + ~1 s (PLAN_Y §10.8.3 "S3 as built").
 
 ### Activation floor — cycle lifecycle-start clamp (REVISED 2026-05-26; floor terms REVISED by Plan C 2026-09-20; cycle term moved to the MOMENT by Plan D 2026-09-23)
 

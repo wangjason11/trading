@@ -695,6 +695,13 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   inactive POI is not tradable). Next: a worked example per flip, then the options to the user; + stage 2 checks
   whether the IC was knowable at the first activation. An ENGINE change if the rule moves (`/compare`). Detail: PLAN_Y
   §8.3, `engine_v2/plans/plan_y_inputs/poi_known_from.txt`. OPEN (the user's rule decision; before the entry logic).
+- **A POI pick's fields as of the candle it became the pick + an earlier pick's candidate block** (PLAN_Y stage 2
+  S3, 2026-12-25 — two things the plan text asked for and the build left out, to keep every pre-S3 POI row
+  byte-stable): (1) a current pick's record holds the FINAL selection's pattern / ranking fields, not the selection's
+  as of `picked_idx` (29 of 53 final picks' fields move after their first pick, five windows) — what the viewer's
+  hover shows at a past candle is S12's question (the tape from a run + hovers); (2) `*_ic_candidates.csv` exports the
+  CURRENT selection's rows only — an earlier pick's candidate block is in no CSV (its POI row is). Detail:
+  POI_ZONES_SPEC §4 "Pick history", PLAN_Y §10.8.3 "S3 as built". OPEN (with S12; (2) only if a question needs it).
 - **A same-direction sub's zone INSIDE the parent POI as the sd proximity reference** (the user 2026-12-24, on the counter
   trigger at H1 1035 that starts sub 8: "I'm wondering if we could have the triggers earlier and build the new sub earlier
   if say we changed ref zone to M15 sub7 c0 POI") — today the reference there is the parent's POI (0.57786). Two of the

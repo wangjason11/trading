@@ -2303,7 +2303,7 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
       |---|---|---|
       | `poi_zones.select_ic_records` / `derive_poi_zones` / `derive_ic_candidates` | one selection per fib record, on its final state, IC reference as of the structure's end; the record gate reads the FINAL `active OR locked` | one selection per event the tracker handled for the record (the record as of that event, the IC reference as of its moment); consecutive equal picks = one POI; the gate asked as of each event |
       | `fib_tracker` | keeps each record's final state only | keeps each record's state after every handled event (the selection's input; `FibState` is immutable, so a list of references) |
-      | `market_structure._refresh_poi_inners_for_cycle` | the current pick's inner at each CTS event | unchanged — already the as-of pick; a tripwire: the drawn pick live at an event's moment == this read |
+      | `market_structure._refresh_poi_inners_for_cycle` | the current pick's inner at each CTS event | unchanged — already the as-of pick; a tripwire: the drawn pick live at an event's moment == this read. **Measured 2026-12-25: NOT quite as-of — 1 of 1,350 reads counts an imbalance one candle early ("S3 as built", the last point but one; case `stage2-ms-read-one-candle-early`); the tripwire was not built (the census replaced it)** |
       | `zone_proximity.build_cycle_proximity_scans` / `_parent_rungs` | every POI of the cycle is a rung at every candle of the scan; asserts its end is past the scan | the rung = the pick live at the scan start (the fib is locked from the cycle's CTS confirmation, so it is the final pick); a pick ended before the scan is skipped; the assertion stays for the live one |
       | `multitf/proximity_overlay.build_sub_zone_view` (`assert len(pz) == 1`) | one POI per sub cycle in the as-of projection | the one pick live at the read's moment |
       | `orchestrator` overlay check (`assert inners == [rung.inner]`) | one POI per sub cycle in the sub's projection | compares with the pick live at the rung's usable moment |
@@ -2313,6 +2313,99 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
       | `export_plotly`, `export_m15_chart` | one POI per cycle | every pick drawn over its own stretch (LONG-TERM PARKED items stay parked: only what keeps the charts correct) |
       | `replay_viewer.export_tape` (`mark_collapsed_pois`, zone ids) | zone id `POI@<IC candle>` | `POI@<IC candle>@<picked-at candle>`; the scenario label `M15 sub 3 c2 POI` names the pick live at the cue's clock |
       | tests, `check_tape` | — | the allowed-cuts list loses 115–116, 707–709, 748–755 |
+  - **S3 as built 2026-12-25 (engine; + 3 POI records on the reference window, every other value unchanged).**
+    - **The tracker's record log.** `FibTracker.record_history()` — every record as it stood after each handled event
+      that changed one (`_log_records` at the end of the four public handlers; FIB_LIFECYCLE_SPEC §11 "Update
+      2026-12-25").
+    - **The asks** (`poi_zones._pick_asks`). At each logged moment m that changed a record of the cycle, and at
+      m + 1, from the cycle's CTS-established moment (a record that stood before it: asked AT it; 0 such on five
+      windows) to the cycle's end: the selection on the record as it was, the candles up to t, the imbalances formed
+      by t, the IC reference as of t. The m + 1 ask is an addition to this plan's "one selection per event": when
+      the CTS anchor is the moment's own candle, the next candle is the first that can complete a gap or a pattern on
+      it. Measured (`plan_y_inputs/s3_landing_runs.txt`): 0 of 508 m + 1 asks answer otherwise than m's — kept as a
+      guard, with the tripwire below for any other candle.
+    - **The records** (`_cycle_pick_records` → `select_ic_records` → `derive_poi_zones`). Consecutive asks with one
+      IC = one pick; another IC → the earlier record ends there, `end_reason = "repicked"`; no pick → the open
+      record goes inactive from that candle (`activation_history` off, reason `"not_picked"`; meta `not_picked_idx`)
+      and resumes if picked again — **the dropped pick is built as "inactive, stays on the record" (Claude's
+      recommendation) while the user's answer to case `stage2-poi-pick-dropped` is pending; the other option
+      changes `_cycle_pick_records`' no-pick branch + `derive_poi_zones`' end only.** A pick that is the pick on no
+      candle of the cycle's life gets no record. New POI meta keys `picked_idx`, `not_picked_idx` (right after
+      `cts_established_idx`; in the mirror's `_ZONE_META_IDX_KEYS`); `poi_zones.is_current_pick(poi)`.
+    - **Two deviations from the plan text above, both to keep every pre-S3 POI row byte-stable** (register §D.3 "A
+      POI pick's fields as of the candle it became the pick…"): (1) the CURRENT record's fields are the FINAL
+      selection's, as before S3 — not "the fields of the selection as of the candle it became the pick" (29 of 53
+      final picks' fields move after their first pick); its `picked_idx` and its activation limited to its picked
+      candles are the as-of part. A final pick that is not the last ask's = a change on a candle that is no ask
+      moment → `[poi_picks] WARNING` (0 on five windows). (2) `*_ic_candidates.csv` keeps the current selection's
+      rows only (the reader table said "the candidate block per selection, keyed by its moment").
+    - **The readers** (the table above, as built): the proximity ladders (`zone_proximity.build_cycle_proximity_scans`),
+      the sub zone view (`proximity_overlay.build_sub_zone_view`) and the orchestrator's overlay check filter
+      `is_current_pick`; exports, both charts and the tape take every pick. The tape's zone key:
+      `POI@<IC candle>@<picked-at candle>` (the suffix only when the save has `picked_idx` — an older save's tape is
+      unchanged).
+    - **The proximity views run without the history** (not in the plan): `project_sub_as_of` passes
+      `poi_pick_history=False` (→ `project_to_window` → `_run_downstream_pipeline` → `select_ic_records(pick_history=
+      False)`). The first build asked in all 55 views: the sub stage took 55–68 s (14 s at S_Y2), 94 of 99 s of the
+      asks inside the views. Their one POI reader takes the pick current at the view's cap, which needs no history;
+      what the history adds to a current pick — its activation cut to its picked candles — is watched by a
+      `[poi_picks] WARNING … cut from its activation history` in `derive_poi_zones` (0 on five windows).
+    - **Cost:** reference window 604 asks in 10 derivations. Measured back to back in one process during a slow
+      spell of the machine: the pipeline 30.3 / 30.0 s with the asks, 22.9 / 23.1 s without (+ 7 s). The clean landing
+      replay: `multi_tf_dual` 15.8 s (13.7 at the S_Y2 save), `downstream` 0.6 s, total 83.7 s (79.8). The charts: the
+      confluence export 38.5 s with every pick, 37.6 s with the current picks alone (three pairs in one run,
+      `plan_y_inputs/s3_chart_ab.py` → `.txt`) — four replays in the slow spell read 73–78 s there and looked like a
+      chart regression; the committed code's replay in the same spell (134.8 s total) and the A/B showed the machine.
+    - **The landing replay against S_Y2 = the prediction** (`plan_y_inputs/s3_compare.py` → `.txt`: "AS PREDICTED";
+      `s3_fig_multiset.txt`, `s3_fig_named_diff.txt`): 27 of 30 CSVs byte-equal; the 3 `*_poi_zones.csv`: every base
+      row unchanged but for the two new keys; + H1 IC 112 (sid 0 c0, 0.55914–0.56064, picked 115, `not_picked_idx`
+      117, history 115 on / 117 off `imbalance_filled`, end 652 `next_cycle`), + on both lens tables sub 3 c1 IC M15
+      2808 (picked 2829, end 2841 `repicked`) and sub 3 c2 IC 2808 (picked 2992, end 3027 `repicked`): H1 2 → 3 rows,
+      confluence 17 → 19, counter 7 → 9. Charts: 0 traces / shapes removed or changed, layouts equal; added H1 + 2
+      traces / + 3 shapes, each M15 chart + 6 / + 9 → 81 / 235, 198 / 163, 430 / 381 (the three PNGs differ). Gate
+      PASS, skip grep 33 (the same families), 0 `[poi_picks] WARNING`. **A save-format boundary from the next save
+      on:** every POI row's `meta` cell gains the two keys — compare the POI tables keyed (`s3_compare.py`).
+    - **Five windows** (`s3_landing_runs.txt`): + 8 records = the prediction (3 / 1 / 2 / 2 / 0); 0 WARNING lines.
+    - **The hourly check, reference window: 329 → 323 cuts differ** (`plan_y_inputs/check_tape_s3_2025-11-15_2026-01-20.txt`).
+      Every "zone only in the cut" difference is gone (13 cuts → 0): H1 115–116 and 752–755 are clean (6 cuts). The
+      prediction "the 13 cuts clear" was wrong for 7 of them, which keep a HOVER-only difference: 707–709 the lens
+      label of sub 3 c1's POIs (the kind those cuts already had — the counter lens's record does not exist yet), and
+      748–751 one new line, `hover ic_band` of sub 3 c2's earlier pick — tape `80-100`, cut `61.8-80`: the same candle
+      stayed the pick while the band its selection found it in moved at H1 752, and an earlier pick's record holds
+      its LAST ask's selection (deviation 1; the same line stands at 1044–1045 on a current pick since S2). Nothing
+      new outside those cuts. Left: the running probe 255–484 (230), a pattern still forming 616, 651, 706, 747,
+      897–901, 1038, 1049 (11), hovers only (82) — the hovers are S12's.
+    - **Every earlier pick's recorded stretch = step 0's candle-by-candle census** on the five windows
+      (`s3_landing_runs.txt`, the `recorded:` lines against `s3_poi_picks.txt`): 8 of 8, to the candle (06–07 2025 H1
+      c0 IC 375: picked 377, active 378–392 — the census's "1 candle inactive, 15 active").
+    - **Tests:** `tests/test_plan_y_s3_poi_picks.py` (57: the records from the asks; the asks themselves on a scripted
+      record log and on the fixture — each on the candles up to t, the imbalances formed by t, the reference as of t;
+      the history's place in `select_ic_records`; the mask; the tracker's log; `derive_poi_zones` on handed records;
+      the switch down to `project_sub_as_of`), `test_proximity_reference_ladders.py` (+1: an earlier and a dropped
+      pick are no reference), `test_proximity_overlay.py` (+2: the sub view and the projection check take the current
+      pick), `test_replay_viewer_tape.py` (+2: one zone per pick, the key), + the three pins that moved
+      (`test_institutional_pattern.py`, `test_plan_h_landing_b.py`, `test_plan_k_landing_a.py`). Suite 2,361
+      (`run_suite_parallel.py`, 30 s). **Mutants 76 / 76** (`plan_y_inputs/mutants_s3.py`): 56 killed on the first
+      run, the 20 survivors (the asks' moments and cut frames, the history's wiring, the log's two writes, the three
+      reader filters) by the tests added for them. Both end-to-end viewer checks pass (26 + 114; the feedback check
+      failed 1 of 114 once while the mutants ran beside it — a fixed 0.8 s wait — and passed alone).
+    - **A look-ahead found while landing S3 — measured, shown, nothing changed (the user's rule: show before
+      fixing).** The reader table's row for `market_structure._refresh_poi_inners_for_cycle` said "already the as-of
+      pick". It is not quite: `poi_zones.poi_inner_for_fib` runs the IC selection on MS's WHOLE resolver frame, so
+      at a moment m IC condition 3 can count an imbalance whose first c3 closes after m. Five windows
+      (`plan_y_inputs/s3_ms_read_variant.py` → `.txt`): 1,350 in-flight reads with a fib (every MS run: mains, sub
+      geometries, probes, proximity views), **1 differs** from the same read on the candles up to its moment —
+      02–03 2026, the M15 frame from 03-17 21:30 (sub 3's, selling), cycle 0, fib 3124..3132 at the CTS update of
+      M15 3132 (03-18 12:00): the read answers IC 3131 (inner 0.58499), as of 3132 the only IC candidate is 3128
+      (0.58568); 3131 qualifies through the gap 3131 / 3132 / 3133, formed at 3133; the read at 3133 is right
+      (`s3_whole_frame_pick.py` → `.txt`). The VARIANT (the read on the candles up to its moment, the imbalances
+      formed by it) changes 0 output tables on all five windows. Asked in the viewer: **case
+      `stage2-ms-read-one-candle-early`** (its tape = the 02–03 2026 window, `plan_y_inputs/tapes/2026-02-01_2026-03-20`,
+      built by `plan_y_inputs/make_window_tape.py`) — fix it (the c3 knowability rule; Claude's recommendation) or
+      leave it. If fixed: its own landing, one cause, `/compare` (prediction: nothing moves on the reference window).
+    - Both open cases' cues were moved to the CLOSE of the candle they describe (a clock reading = an M15 candle's
+      close; the dropped-pick case fired one H1 candle early: 17:00 / 19:00 → 18:00 / 20:00; unanswered, so its
+      wording is unchanged).
 
 #### 10.8.4 S4–S7 — the patterns (`patterns/structure_patterns.py`)
 

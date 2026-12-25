@@ -1,0 +1,6 @@
+lens,parent_sid,parent_cycle_id,trigger_sub_sid,sub_id,trigger_type,trigger_idx,probe_finalize_idx,probe_finalize_condition,parent_bos_anchor_idx,probe_input_idx,starting_idx,direction,sub_tf,relative_dir,parent_floor_idx,start_idx,trigger_end_idx,end_idx,end_reason,ended_by_sub_id,seq,extra_trigger_idxs,is_zero_length,created_idx
+confluence,0,0,0,0,first_confluence,847,903,no_retrace,205.0,821,832,-1,M15,confluence,847,903,2059.0,2059.0,parent_end,,0,[],False,847
+confluence,0,1,0,1,first_confluence,2059,1957,second_cts_reached,436.0,1744,1759,-1,M15,confluence,2059,2059,2947.0,2947.0,reversal,,1,[],False,2059
+confluence,0,1,1,2,reversal,2947,2947,no_retrace,,2879,2879,1,M15,counter,2059,2947,3166.0,3166.0,reversal,,2,[],False,2947
+confluence,0,1,2,3,reversal,3166,3166,no_retrace,,2968,3124,-1,M15,confluence,2059,3166,3256.0,3256.0,reversal,,3,[],False,3166
+confluence,0,1,3,4,reversal,3256,3256,no_retrace,,3165,3229,1,M15,counter,2059,3256,,,,,4,[],False,3256

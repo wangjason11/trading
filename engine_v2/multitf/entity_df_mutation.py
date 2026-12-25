@@ -163,6 +163,9 @@ _ZONE_META_IDX_KEYS = (
     # PLAN_S step 3 (2026-10-21) — Step 1B, the prior-imbalance preference (the two counts are counts):
     "prior_imbalance_first_c2_idx",     # POI (the IC's closest prior sd gap's first c2; None = no prior gap)
     "prior_imbalance_outranked_ic_idx",  # POI (the pattern the preference outranked; None unless it did)
+    # PLAN_Y stage 2 S3 — the candle a POI's IC became its cycle's pick (None: no pick history):
+    "picked_idx",
+    "not_picked_idx",       # POI (the candle from which its cycle's selection has no pick; None otherwise)
 )
 
 # FibState meta keys with entity-df indices (the dataclass fields bos_idx /

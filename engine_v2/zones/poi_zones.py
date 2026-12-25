@@ -964,6 +964,187 @@ class ICRecordSelection:
     fib_state: FibState
     cts_established_idx: int
     selection: ICSelection
+    # The record's place in its cycle's PICK HISTORY (PLAN_Y stage 2 S3 — `_cycle_pick_records`):
+    # `picked_idx` = the candle its IC became the cycle's pick (None: no pick, or the cycle has no history);
+    # `earlier` = a pick the cycle had BEFORE its current one (its fib record and selection are those of the last
+    # moment it was the pick; never in the debug CSV); `replaced_idx` = the candle another candle was picked — the
+    # POI ends there, `POI_END_REPICKED`; `not_picked` = the stretches `[from, to)` (to None = open) after
+    # `picked_idx` in which the selection had NO pick — the POI is inactive there, `POI_OFF_NOT_PICKED`.
+    picked_idx: Optional[int] = None
+    earlier: bool = False
+    replaced_idx: Optional[int] = None
+    not_picked: Tuple[Tuple[int, Optional[int]], ...] = ()
+
+
+# A POI's `end_reason` when its cycle's selection picked ANOTHER candle (the user, PLAN_Y §10.5: "a replaced pick ends
+# as re-picked"), and its activation history's off-reason while the selection has no pick at all (§10.8.3).
+POI_END_REPICKED = "repicked"
+POI_OFF_NOT_PICKED = "not_picked"
+
+
+def is_current_pick(poi: "POIZone") -> bool:
+    """True for the POI that is its cycle's CURRENT pick at the end of the run it was derived in (PLAN_Y stage 2
+    S3): not ended `POI_END_REPICKED` and not left without a pick (`meta["not_picked_idx"]`). A cycle has at most
+    one per fib record; its earlier picks stay on the record with their own stretches. A reader that reads a
+    cycle's POI BY LOCATION (the proximity ladders) takes this one — a fib is locked from its cycle's CTS
+    confirmation, so from there the current pick is final. `.get`: a zone with neither key carries no pick history
+    (built by hand, or before S3) and IS its cycle's pick."""
+    return poi.meta.get("end_reason") != POI_END_REPICKED and poi.meta.get("not_picked_idx") is None
+
+
+def _pick_asks(
+    df: pd.DataFrame,
+    fib_tracker: FibTracker,
+    config: POIConfig,
+    est_moment_by_key: Dict[Tuple[int, int], int],
+    cycle_life: Dict[Tuple[int, int], tuple],
+) -> Dict[Tuple[int, int], List[Tuple[int, Optional[int], Optional[FibState], Optional[ICSelection]]]]:
+    """Each cycle's pick AS OF the moments it can change (PLAN_Y stage 2 S3): `{(sid, cycle): [(t, ic_idx | None,
+    fib record, selection)]}` in time order.
+
+    The selection reads a fib record (its anchors; every fill is judged through the record's CTS anchor) and the IC
+    reference, so its answer changes when the tracker changes a record of the cycle. Measured on five windows
+    (`plans/plan_y_inputs/s3_poi_picks.py`): asked at EVERY candle, the pick changes on such a candle only (14 of
+    14). The candle AFTER such a moment m is asked too: when the CTS anchor is the moment's own candle, the candle
+    after it is the first that can complete a gap or a pattern on the new anchor (how often it answers otherwise:
+    `plans/plan_y_inputs/s3_landing_runs.txt`). A pick that changes on any other candle shows as a final pick that
+    is not the last ask's — logged by `_cycle_pick_records`. So the selection is asked at t = m and t = m + 1 for every
+    `FibTracker.record_history` entry that changed a record of the cycle, from the cycle's CTS-established moment
+    (a record that stood before it: asked AT it) to its end — on the record AS IT WAS, the candles up to t, the imbalances formed by t and the IC reference as of
+    t. An IC-reference change between two such moments takes effect at the next one (MS's own read,
+    `poi_inner_for_fib`, refreshes on the same events)."""
+    history = fib_tracker.record_history()
+    if not history:
+        return {}
+    last_idx = int(df.index.max())
+    bare = df.copy(deep=False)
+    bare.attrs = {}
+    # The frame's stamps (`timeframe`, `pair`, ...: scalars) go on every as-of frame; its lists (zones, events) do
+    # not — pandas deep-copies `attrs` on every derived object, and the selection reads the imbalances only.
+    stamps = {k: v for k, v in df.attrs.items() if isinstance(v, (str, int, float, bool))}
+    imbalances: List[ImbalanceInstance] = df.attrs.get("imbalances", [])
+    changes: Dict[Tuple[int, int], List[Tuple[int, tuple]]] = defaultdict(list)
+    prev: Dict[Tuple[int, int], tuple] = {}
+    for moment, records in history:
+        by_cycle: Dict[Tuple[int, int], list] = defaultdict(list)
+        for fs in records.values():
+            by_cycle[(int(fs.structure_id), int(fs.cycle_id))].append(fs)
+        for key, lst in by_cycle.items():
+            now, was = tuple(lst), prev.get(key)
+            if was is None or len(was) != len(now) or any(a is not b for a, b in zip(was, now)):
+                changes[key].append((int(moment), now))
+                prev[key] = now
+
+    def ask(t: int, records: tuple):
+        frame = bare.iloc[: t + 1]
+        frame.attrs = {**stamps, "imbalances": [inst for inst in imbalances if inst.formed_at <= t]}
+        for fs in records:
+            if not _poi_record_gate(fs):
+                continue
+            sel = select_ic(frame, fs, config, ic_reference=fib_tracker.ic_reference(fs, df, evaluated_at=t))
+            if sel.pick is not None:
+                return (t, int(sel.pick.ic_idx), fs, sel)
+        return (t, None, None, None)
+
+    out: Dict[Tuple[int, int], list] = {}
+    for key, lst in changes.items():
+        est = est_moment_by_key.get(key)
+        if est is None:
+            continue
+        life = cycle_life.get(key)
+        end = life[1] if life is not None else None
+        asks = []
+        # A record that stood BEFORE the cycle's CTS-established moment (a cross fib set up ahead of its cycle) is
+        # asked from that moment: of the changes at or before it, the last one counts, as of `est`.
+        ahead = [c for c in lst if c[0] < est]
+        lst = ([(int(est), ahead[-1][1])] if ahead and not any(c[0] == est for c in lst) else []) + \
+            [c for c in lst if c[0] >= est]
+        for n, (moment, records) in enumerate(lst):
+            nxt = lst[n + 1][0] if n + 1 < len(lst) else None
+            for t in (moment, moment + 1):
+                if t > last_idx or (end is not None and t >= end) or (nxt is not None and t >= nxt):
+                    continue
+                asks.append(ask(t, records))
+        if asks:
+            out[key] = asks
+    return out
+
+
+def _cycle_pick_records(
+    asks: List[Tuple[int, Optional[int], Optional[FibState], Optional[ICSelection]]],
+    current: Optional[ICRecordSelection],
+    cts_established_idx: int,
+    live_from: int,
+    live_to: Optional[int],
+    log_key: str,
+) -> Tuple[List[ICRecordSelection], Optional[ICRecordSelection]]:
+    """A cycle's pick history as records (PLAN_Y stage 2 S3; the user's rule, PLAN_Y §10.5: the CURRENT pick is the
+    POI): `(earlier, current)` — the picks the cycle had before its current one, oldest first, and `current` with its
+    `picked_idx` / `not_picked`. `asks` = `_pick_asks`' list; `current` = the cycle's record on its final fib state
+    (None when the cycle ends with no record); `live_from` / `live_to` = the cycle's lifecycle start / end (None =
+    open) — a pick counts from `live_from`, and one that is the pick on no candle of the cycle's life (replaced, or
+    left without a pick, at or before `live_from`; a collapsed cycle) never lived: an earlier pick gets no record,
+    the current record no `picked_idx`.
+
+    Consecutive asks with one IC are ONE pick. When ANOTHER candle is picked the earlier pick's record ends there
+    (`replaced_idx`). While the selection has NO pick the last pick stays the cycle's record, inactive
+    (`not_picked`), and resumes if it is picked again. The current record's selection is the final one, so a final
+    pick that differs from the last ask's is a change of pick on a candle that is no ask moment: logged, never
+    silent (0 on five windows)."""
+    earlier: List[ICRecordSelection] = []
+    open_rec: Optional[dict] = None
+    for t, ic, fs, sel in asks:
+        at = max(int(t), int(live_from))
+        if ic is None:
+            if open_rec is not None and (not open_rec["gaps"] or open_rec["gaps"][-1][1] is not None):
+                open_rec["gaps"].append([at, None])
+            continue
+        if open_rec is not None and open_rec["ic"] == ic:
+            if open_rec["gaps"] and open_rec["gaps"][-1][1] is None:
+                open_rec["gaps"][-1][1] = at
+            open_rec["fs"], open_rec["sel"] = fs, sel
+            continue
+        if open_rec is not None:
+            if open_rec["gaps"] and open_rec["gaps"][-1][1] is None:
+                open_rec["gaps"][-1][1] = at                     # no pick up to the candle the other one is picked
+            earlier.append(_earlier_record(open_rec, cts_established_idx, replaced_idx=at))
+        open_rec = {"ic": ic, "picked": at, "gaps": [], "fs": fs, "sel": sel}
+    final_ic = None if current is None or current.selection.pick is None else int(current.selection.pick.ic_idx)
+    if open_rec is not None and open_rec["ic"] == final_ic:
+        gaps = tuple((a, b) for a, b in open_rec["gaps"] if b is None or b > a)
+        if _is_pick_on_a_candle(int(open_rec["picked"]), live_to, gaps):
+            current = replace(current, picked_idx=int(open_rec["picked"]), not_picked=gaps)
+        open_rec = None
+    elif final_ic is not None and asks:
+        print(f"[poi_picks] WARNING {log_key}: the final pick IC {final_ic} is not the pick as of the cycle's last "
+              f"ask (t={asks[-1][0]}: {asks[-1][1]}) - a change of pick on a candle that is no ask moment")
+    if open_rec is not None:
+        # The cycle's last pick is not its current record's: dropped with no new pick (inactive to the cycle's
+        # end), or the logged case above.
+        earlier.append(_earlier_record(open_rec, cts_established_idx, replaced_idx=None))
+    earlier = [r for r in earlier if _is_pick_on_a_candle(
+        r.picked_idx, live_to if r.replaced_idx is None else r.replaced_idx, r.not_picked)]
+    return earlier, current
+
+
+def _is_pick_on_a_candle(picked_idx: int, until: Optional[int], not_picked: Sequence[Tuple[int, Optional[int]]]) -> bool:
+    """True when `[picked_idx, until)` (until None = open) holds a candle outside the `not_picked` stretches."""
+    at = int(picked_idx)
+    for a, b in sorted(not_picked):
+        if a > at:
+            break
+        if b is None:
+            return False
+        at = max(at, int(b))
+    return until is None or at < int(until)
+
+
+def _earlier_record(open_rec: dict, cts_established_idx: int, *, replaced_idx: Optional[int]) -> ICRecordSelection:
+    gaps = tuple((a, b) for a, b in open_rec["gaps"] if b is None or b > a)
+    return ICRecordSelection(
+        fib_state=open_rec["fs"], cts_established_idx=int(cts_established_idx), selection=open_rec["sel"],
+        picked_idx=int(open_rec["picked"]), earlier=True, replaced_idx=replaced_idx, not_picked=gaps,
+    )
 
 
 def select_ic_records(
@@ -972,7 +1153,10 @@ def select_ic_records(
     fib_tracker: Optional[FibTracker],
     config: POIConfig,
     *,
+    lifecycle_floor: Optional[int] = None,
     lifecycle_cap: Optional[int] = None,
+    cap_reason: str = "lifecycle_end",
+    pick_history: bool = True,
 ) -> List[ICRecordSelection]:
     """The POI records in `get_fibs_for_charting` order, each with its selection
     (PLAN_H §8.5: computed ONCE per pipeline run, handed to `derive_poi_zones` and
@@ -997,6 +1181,19 @@ def select_ic_records(
        (`fib_tracker.ic_reference(..., evaluated_at=lifecycle_cap)`, the call
        `FibTracker.stamp_ic_references` makes: the drawn pick and the exported meta are one value, PLAN_K A3;
        the watch on the whole frame, never cut at the cap — §11.2 LA1).
+
+    Then each cycle's PICK HISTORY (PLAN_Y stage 2 S3; `_pick_asks` → `_cycle_pick_records`): the records above are
+    the cycles' CURRENT picks, each stamped with the candle it became the pick (`picked_idx`); the picks a cycle had
+    BEFORE it come as `earlier` records, placed before the cycle's current one (a cycle that ends with no record:
+    after the others, in cycle order). `lifecycle_floor` / `lifecycle_cap` / `cap_reason` = the downstream's (the
+    cycles' lifecycle bounds the history).
+
+    `pick_history=False` — the records above alone, no history: for a derivation whose only POI reader takes the
+    pick that is current AT ITS CAP (a proximity view of a sub, `proximity_overlay.project_sub_as_of`: the
+    selection on the records as of the cap IS that pick). The history adds nothing such a reader takes except the
+    cut of a current pick's activation history to its picked candles (`derive_poi_zones`, logged when it cuts
+    anything: 0 on five windows) — and costs one selection per ask (55 views on the reference window: the sub
+    stage 14 s -> 55 s with it).
     """
     if fib_tracker is None:
         return []
@@ -1025,7 +1222,41 @@ def select_ic_records(
                 ic_reference=fib_tracker.ic_reference(fib_state, df, evaluated_at=lifecycle_cap),
             ),
         ))
-    return out
+
+    if not pick_history:
+        return out
+
+    # The pick history (S3). One current record per cycle is the rule the history is written for; a cycle with
+    # several gated fib records keeps today's records untouched.
+    reversal_idx_by_sid = compute_reversal_idx_by_sid(structure_events)
+    cycle_life = compute_cycle_lifecycle(structure_events, reversal_idx_by_sid, lifecycle_floor, lifecycle_cap, cap_reason)
+    est_moment_by_key = {key: int(ev.meta["confirmed_at"]) for key, ev in cts_established_by_key.items()}
+    asks_by_key = _pick_asks(df, fib_tracker, config, est_moment_by_key, cycle_life)
+    current_by_key: Dict[Tuple[int, int], List[int]] = defaultdict(list)
+    for n, rec in enumerate(out):
+        current_by_key[(int(rec.fib_state.structure_id), int(rec.fib_state.cycle_id))].append(n)
+    before: Dict[int, List[ICRecordSelection]] = {}
+    orphans: List[ICRecordSelection] = []
+    for key in sorted(asks_by_key):
+        positions = current_by_key.get(key, [])
+        if len(positions) > 1:
+            continue
+        life = cycle_life.get(key)
+        live_from = int(life[0]) if life is not None else est_moment_by_key[key]
+        current = out[positions[0]] if positions else None
+        earlier, current = _cycle_pick_records(
+            asks_by_key[key], current, est_moment_by_key[key], live_from,
+            None if life is None or life[1] is None else int(life[1]), f"sid={key[0]} cycle={key[1]}")
+        if positions:
+            out[positions[0]] = current
+            before[positions[0]] = earlier
+        else:
+            orphans.extend(earlier)
+    merged: List[ICRecordSelection] = []
+    for n, rec in enumerate(out):
+        merged.extend(before.get(n, []))
+        merged.append(rec)
+    return merged + orphans
 
 
 def derive_poi_zones(
@@ -1127,7 +1358,8 @@ def derive_poi_zones(
     fill_idx_cache = _compute_fill_idx_cache(df, imbalances, config.fill_threshold)
 
     if ic_records is None:
-        ic_records = select_ic_records(df, structure_events, fib_tracker, config, lifecycle_cap=lifecycle_cap)
+        ic_records = select_ic_records(df, structure_events, fib_tracker, config, lifecycle_floor=lifecycle_floor,
+                                       lifecycle_cap=lifecycle_cap, cap_reason=cap_reason)
 
     # One record = one fib record that passed the gate and has a CTS_ESTABLISHED
     # (`select_ic_records`); its pick — a pattern's IC or a ranked one — or None
@@ -1157,6 +1389,13 @@ def derive_poi_zones(
         life = cycle_life.get((sid, cycle_id))
         end_idx: Optional[int] = life[1] if life is not None else None
         end_reason: Optional[str] = life[2] if life is not None else None
+        if rec.replaced_idx is not None:
+            # An earlier pick: it ends on the candle another candle was picked (PLAN_Y stage 2 S3) — inside its
+            # cycle's life (`_pick_asks` asks before the cycle's end only).
+            assert end_idx is None or rec.replaced_idx < end_idx, (
+                f"[poi_zones] pick IC {pick.ic_idx} of ({sid},{cycle_id}) replaced at {rec.replaced_idx}, at or after "
+                f"its cycle's end {end_idx}")
+            end_idx, end_reason = int(rec.replaced_idx), POI_END_REPICKED
         end_time = _time(end_idx) if end_idx is not None else None
 
         # Last candle for the activation scan window.
@@ -1216,6 +1455,15 @@ def derive_poi_zones(
             lifecycle_floor_idx=struct_start_by_sid.get(int(sid)),
             pattern_confirmed_idx=None if ranked else int(pick.pattern_confirmed_idx),
         )
+        # Active only while this candle IS the cycle's pick (S3).
+        walked = activation_history
+        activation_history = _mask_to_picked(walked, rec.picked_idx, rec.not_picked, scan_end)
+        if not rec.earlier and activation_history is not walked:
+            # A derivation without the pick history (`select_ic_records(pick_history=False)`: a proximity view)
+            # keeps these candles — never silent.
+            print(f"[poi_picks] WARNING sid={sid} cycle={cycle_id}: the current pick IC {int(pick.ic_idx)} meets its "
+                  f"conditions on candles it is not the cycle's pick (picked {rec.picked_idx}, without a pick "
+                  f"{[list(g) for g in rec.not_picked]}) - cut from its activation history")
 
         # confirmed_idx = idx of the most recent ACTIVATE event (if any).
         confirmed_idx: Optional[int] = None
@@ -1293,6 +1541,13 @@ def derive_poi_zones(
                 "bos_anchor_idx": fib_state.bos_idx,
                 "cts_anchor_idx": fib_state.cts_idx,
                 "cts_established_idx": cts_established_idx,
+                # The candle this IC became its cycle's pick (PLAN_Y stage 2 S3; None = the cycle has no pick
+                # history — it never lived) — in the mirror's `_ZONE_META_IDX_KEYS`.
+                "picked_idx": rec.picked_idx,
+                # The candle from which the cycle's selection has NO pick, when that is how the run ends (the POI
+                # is inactive from there, `POI_OFF_NOT_PICKED`); None otherwise. An index key of the mirror too.
+                "not_picked_idx": (int(rec.not_picked[-1][0])
+                                   if rec.not_picked and rec.not_picked[-1][1] is None else None),
             },
         )
         zones.append(zone)
@@ -1440,6 +1695,9 @@ def derive_ic_candidates(
         ic_records = select_ic_records(df, structure_events, fib_tracker, config, lifecycle_cap=lifecycle_cap)
     out: List[ICCandidateRecord] = []
     for rec in ic_records:
+        if rec.earlier:
+            # An earlier pick of the cycle (PLAN_Y stage 2 S3): the debug rows are the CURRENT selection's.
+            continue
         fib_state, sel = rec.fib_state, rec.selection
         sid, cycle_id = int(fib_state.structure_id), int(fib_state.cycle_id)
         base = (sid, cycle_id, int(fib_state.struct_direction), int(fib_state.bos_idx), int(fib_state.cts_idx))
@@ -1502,6 +1760,50 @@ def derive_ic_candidates(
                 **prior,
                 meta={"structure_path_id": structure_path_id},
             ))
+    return out
+
+
+def _mask_to_picked(
+    history: List[Dict[str, Any]],
+    picked_idx: Optional[int],
+    not_picked: Sequence[Tuple[int, Optional[int]]],
+    scan_end: int,
+) -> List[Dict[str, Any]]:
+    """A POI's activation history limited to the candles its IC IS the cycle's pick (PLAN_Y stage 2 S3): from
+    `picked_idx`, outside the `not_picked` stretches. An off flip made by the pick history alone carries
+    `POI_OFF_NOT_PICKED`; every other flip keeps the walk's idx and reason. Unchanged when the walk never has the
+    POI active outside those candles (every POI before S3: 53 of 53 on five windows)."""
+    if picked_idx is None or (not not_picked and (not history or int(history[0]["idx"]) >= int(picked_idx))):
+        return history
+
+    def walk_at(k: int) -> Tuple[bool, str]:
+        state = (False, "unknown")
+        for ev in history:
+            if int(ev["idx"]) > k:
+                break
+            state = (bool(ev["active"]), str(ev["reason"]))
+        return state
+
+    def picked_at(k: int) -> bool:
+        return k >= int(picked_idx) and not any(a <= k and (b is None or k < b) for a, b in not_picked)
+
+    points = {int(ev["idx"]) for ev in history} | {int(picked_idx)}
+    for a, b in not_picked:
+        points.add(int(a))
+        if b is not None:
+            points.add(int(b))
+    out: List[Dict[str, Any]] = []
+    was = False
+    for k in sorted(points):
+        if k > scan_end:
+            break
+        walk_on, walk_reason = walk_at(k)
+        on = walk_on and picked_at(k)
+        if on and not was:
+            out.append({"idx": k, "active": True, "reason": "initial" if not out else "conditions_re-met"})
+        elif was and not on:
+            out.append({"idx": k, "active": False, "reason": walk_reason if not walk_on else POI_OFF_NOT_PICKED})
+        was = on
     return out
 
 

@@ -361,7 +361,10 @@ def test_poi_meta_carries_the_pick_in_place_of_the_variants():
         "prior_imbalance_outranked_ic_idx", "prior_imbalance_outranked_ip_rank",            # PLAN_S step 3
         "status", "activation_history", "bos_anchor_idx", "cts_anchor_idx",
         "cts_established_idx",
+        "picked_idx", "not_picked_idx",                                                     # PLAN_Y stage 2 S3
     ]
+    # S3: the candle the IC became the cycle's pick = its pattern's confirmation here; never left without a pick.
+    assert (poi.meta["picked_idx"], poi.meta["not_picked_idx"]) == (poi.meta["activation_history"][0]["idx"], None)
     assert poi.meta["ip_outcome"] == "pattern"                                       # PLAN_L L2
     assert poi.meta["ic_zone_band"] == "61.8-80"                                     # PLAN_P: Step 1 found it
     assert (poi.meta["ranking_rule"], poi.meta["ranking_runner_up_ic_idx"], poi.meta["ranking_in_play_count"],

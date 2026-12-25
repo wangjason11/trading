@@ -19,7 +19,7 @@
     {
       "id": "pick-live",
       "kind": "note",
-      "clock": "2025-11-21 17:00",
+      "clock": "2025-11-21 18:00",
       "pin": [
         {
           "price": 0.56064,
@@ -36,7 +36,7 @@
     {
       "id": "pick-dropped",
       "kind": "question",
-      "clock": "2025-11-21 19:00",
+      "clock": "2025-11-21 20:00",
       "pin": [
         {
           "price": 0.56064,

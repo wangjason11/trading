@@ -1,0 +1,11 @@
+== 2025-11-15_2026-01-20_s2: 454 in-flight reads with a fib in the run as it is; the whole-frame answer differs from the as-of answer on 0 (0 distinct)
+   the variant run (the read as of its moment): 454 reads, 0 distinct where the whole frame would have answered otherwise; output tables changed: 0
+== 2025-06-01_2025-07-20_s0b: 235 in-flight reads with a fib in the run as it is; the whole-frame answer differs from the as-of answer on 0 (0 distinct)
+   the variant run (the read as of its moment): 235 reads, 0 distinct where the whole frame would have answered otherwise; output tables changed: 0
+== 2025-08-01_2025-09-20_s0b: 259 in-flight reads with a fib in the run as it is; the whole-frame answer differs from the as-of answer on 0 (0 distinct)
+   the variant run (the read as of its moment): 259 reads, 0 distinct where the whole frame would have answered otherwise; output tables changed: 0
+== 2025-10-01_2025-11-15_s0b: 199 in-flight reads with a fib in the run as it is; the whole-frame answer differs from the as-of answer on 0 (0 distinct)
+   the variant run (the read as of its moment): 199 reads, 0 distinct where the whole frame would have answered otherwise; output tables changed: 0
+== 2026-02-01_2026-03-20_s0b: 203 in-flight reads with a fib in the run as it is; the whole-frame answer differs from the as-of answer on 1 (1 distinct)
+   M15 frame from 2026-03-17 21:30 (198 candles), structure 0 cycle 0, fib 50..58, moment 58 = 2026-03-18 12:00: whole frame 0.58499 | as of the moment 0.58568
+   the variant run (the read as of its moment): 203 reads, 1 distinct where the whole frame would have answered otherwise; output tables changed: 0
