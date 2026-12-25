@@ -276,7 +276,9 @@ itself:
   one probe that runs Phase 2, FC (0,0): probe and sub both 1020). A line = the probe's start / lifecycle start no
   longer matches its own structure — PLAN_T §2.2.5 lists the known causes (a pool hit, the probe's bound).
 
-Also read (not caught by the grep) `[probe_cache] hit|APPROX hit …` and
+Also read (not caught by the grep) `[probe_cache] hit|APPROX hit …` (since PLAN_Y stage 2 S2, 2026-12-25, also
+`[probe_cache] hit … no probe bound (<why>) …` — a first_confluence resolved as a duplicate of a known probe although
+its own bound cannot be had; 0 on the reference window's finished run; `(probe pending)` is caught by the grep) and
 `[probe_cache] REF-ZONE DIFFERS …` — a probe skipped because an earlier
 same-direction, same-input probe already finalized (the §17.8 accepted
 approximation's tripwire). Any lifecycle delta must be traceable to one of

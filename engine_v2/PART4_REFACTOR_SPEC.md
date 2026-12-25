@@ -382,7 +382,9 @@ may initially be NULL. We **wait** — no first_confluence sub is built until
 parent CTS_CONFIRMED resolves it (consistent with today's "pending" handling,
 but the result is "do not produce" rather than "produce tentatively"); under
 the pool a still-pending trigger is logged as
-`UnresolvedTrigger(reason="pending")` (§17.7). When it resolves,
+`UnresolvedTrigger(reason="pending")` (§17.7) — **unless it is a duplicate of a known probe** (PLAN_Y stage 2
+S2, 2026-12-25): the probe cache's key (direction, the BOS anchor mapped to M15) needs only the trigger, so a hit
+resolves the trigger at its trigger candle, bound or no bound (§17.8). When it resolves,
 `parent_cts_anchor_idx` is set to the confirmed CTS's **anchor**
 (`cts_anchor_idx`), which is *earlier* than the confirmation candle: the
 confirmation candle gates only *when* the value becomes known; the CTS anchor
@@ -2760,7 +2762,8 @@ is unconfirmed — a NULL `parent_cts_anchor_idx`,
 
 - Hide entirely. No chart elements produced — under the pool the trigger is
   an `UnresolvedTrigger(reason="pending")` row in
-  `*_M15_unresolved_triggers.csv` (§17.7), no record, no sub.
+  `*_M15_unresolved_triggers.csv` (§17.7), no record, no sub. (A pending trigger that duplicates a known probe is
+  not pending in this sense: it gets its record at its trigger — §17.8, PLAN_Y stage 2 S2.)
 - When `parent_cts_anchor_idx` resolves, the sub's data appears at the resolving
   candle's time, retroactively visible across the resolved range (its record
   still starts no earlier than `max(probe_finalize_idx, trigger_idx,
@@ -2933,7 +2936,7 @@ attribution all agree.
 |---|---|---|---|
 | **`PooledStructure`** (= **unique sub**) | one MS run + its cap-free derived geometry (KL/POI/fib/wave-candle bounds & anchors), computed **once**, run cap = **data edge**; carries ONE real-time lifecycle aggregated from its records. **This is what we trade on.** | `(parent_path, sub_TF, direction, starting_idx)`; `pool_idx` = creation order (the sweep's key, never exported); `sub_id` = lifecycle-START order, numbered at the sweep's end (PLAN_I §9.3 D4; None if the sub never starts) | one per unique tuple |
 | **`TriggerRecord`** | a triggered **instance** of a unique sub, with its **own parent-bound lifecycle**; carries provenance (trigger, probe) and the chart lens | `(lens, parent_sid, parent_cycle_id, trigger_sub_sid)`; FK `pool_idx` during the sweep, `sub_id` after it (None only on the zero-length records of a sub that never starts) | N ≥ 1 per built sub; two triggers in the same `(lens, parent_sid, parent_cycle_id)` resolving to the same sub share ONE record |
-| **`UnresolvedTrigger`** | a trigger that produced no record: `pending` (FC probe not finalized), `collapsed_parent_cycle`, `probe_failed`, `geometry_failed` (§17.7) | — (log row; no `sub_id`, no `trigger_sub_sid`) | one per unresolved trigger |
+| **`UnresolvedTrigger`** | a trigger that produced no record: `pending` (FC probe not finalized — its parent CTS not confirmed yet and its probe key not in the cache), `collapsed_parent_cycle`, `probe_failed`, `geometry_failed` (§17.7) | — (log row; no `sub_id`, no `trigger_sub_sid`) | one per unresolved trigger |
 
 `PooledStructure` stores its elements in slice-local coords + `slice_begin`;
 the one shared M15 feature frame is the store (§17.9). Geometry is
@@ -3322,7 +3325,11 @@ FINAL iteration's threshold and moves on every reset — cold review
 2026-09-20) and `[probe_cache] REF-ZONE DIFFERS …` is logged when they
 differ, so a `/compare` delta is traceable to the assumption. A hit
 returns `starting_idx`, `finalize_idx`, `bos0_inner` and **skips
-`unified_probe`**; `[probe_cache] APPROX hit` when the bound differs. A
+`unified_probe`**; `[probe_cache] APPROX hit` when the bound differs. **The lookup needs no bound (PLAN_Y stage 2
+S2, 2026-12-25):** a first_confluence whose bound cannot be had — its parent CTS is not confirmed yet (pending), or
+the anchor does not map / gives an empty window — still looks its key up (`_cached_probe_hit`, `[probe_cache] hit …
+no probe bound (<why>) …`): a hit is a duplicate of a known probe, known at the trigger (the user, 2026-12-24), and
+resolves; only a miss is the pending / failed row. No probe ever RUNS without its bound (asserted in the sweep). A
 different-input probe that converges on the same `starting_idx` is a different
 run: it probes, keeps its own finalize, and the **pool** (not the cache) dedups
 the MS. A re-probe of an identical `(input, probe_end_idx)` must be

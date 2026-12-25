@@ -453,20 +453,68 @@ class TestResolveFirstConfluence:
         assert res.probe_input_idx is None          # nothing was mapped yet
         assert "parent_input_idx" in res.detail     # names the H1 meta key (exported in the CSV `detail`)
 
-    def test_missing_parent_cts_anchor_returns_probe_failure(self):
-        """The `raw_end is None` half of the resolver's missing-meta branch (the
-        Post-E·3 review: only the input half was tested). A meta carrying ONLY
-        the pre-Post-E·3 key `probe_end_idx` is "missing" too — no reader alias."""
+    def test_a_parent_cts_not_confirmed_yet_is_pending_with_its_m15_input_and_no_probe(self):
+        """`parent_cts_anchor_idx` None = the parent CTS is not confirmed yet (PLAN_Y stage 2, S2): the probe has no
+        bound and does not run; the M15 input IS known (the BOS anchor's hour is over). No pool / a cache miss →
+        `ProbeFailure("probe pending")`. A meta carrying ONLY the pre-Post-E·3 key `probe_end_idx` is the same — no
+        reader alias."""
         h1, m15 = self._fixtures()
         for with_old_key in (False, True):
-            trig = _make_trigger("first_confluence")
-            v = trig.meta.pop("parent_cts_anchor_idx")
-            if with_old_key:
-                trig.meta["probe_end_idx"] = v
-            res = _resolve_first_confluence_via_unified_probe(trig, h1, m15)
-            assert isinstance(res, ProbeFailure), with_old_key
-            assert res.probe_input_idx is None
-            assert "parent_cts_anchor_idx" in res.detail
+            for pool in (None, SubStructurePool()):
+                trig = _make_trigger("first_confluence", parent_sd=1, lower_sd=1, parent_input_idx=3, parent_cts_anchor_idx=7)
+                v = trig.meta.pop("parent_cts_anchor_idx")
+                if with_old_key:
+                    trig.meta["probe_end_idx"] = v
+                with _patched_fc_ref(_ref_zone("ad_hoc_bos_0", 13, inner=0.6020, outer=0.6000)), \
+                        _patched_probe(return_value=_fake_probe_result()) as mock_probe:
+                    res = _resolve_first_confluence_via_unified_probe(trig, h1, m15, pool=pool)
+                mock_probe.assert_not_called()
+                assert isinstance(res, ProbeFailure), with_old_key
+                assert (res.detail, res.probe_input_idx) == ("probe pending", 13)
+
+    @pytest.mark.parametrize("end, why", [(None, "probe pending"), (99, "out of parent bounds"), (3, "degenerate probe window")])
+    def test_a_duplicate_of_a_known_probe_resolves_without_the_probes_bound(self, end, why, capsys):
+        """The user (2026-12-24): a duplicate probe is known at its trigger. The cache key (direction, the BOS anchor
+        mapped to M15 = 13) needs only the trigger, so a HIT resolves whether or not the bound can be had — the parent
+        CTS not confirmed yet (None), its anchor outside the frame (99), an empty window (H1 3 → M15 12 <= 13). The
+        probe never runs; the result is the known probe's, `cache_hit=True`; without the cache entry each case is the
+        failure it was."""
+        h1, m15 = self._fixtures()
+        ref = _ref_zone("ad_hoc_bos_0", 13, inner=0.6020, outer=0.6000)
+        for with_entry in (True, False):
+            pool = SubStructurePool()
+            if with_entry:
+                pool.record_probe("H1.main", "M15", 1, 13, ProbeCacheEntry(
+                    starting_idx=15, finalize_idx=20, finalize_condition="no_retrace", bos0_inner=0.6021,
+                    probe_end_idx=28, ref_inner=0.6020))
+            trig = _make_trigger("first_confluence", parent_cycle_id=1, parent_sd=1, lower_sd=1,
+                                 parent_input_idx=3, parent_cts_anchor_idx=7 if end is None else end)
+            if end is None:
+                trig.meta["parent_cts_anchor_idx"] = None             # the parent CTS is not confirmed yet
+            with _patched_fc_ref(ref), _patched_probe(return_value=_fake_probe_result()) as mock_probe:
+                res = _resolve_first_confluence_via_unified_probe(trig, h1, m15, pool=pool)
+            mock_probe.assert_not_called()
+            out = capsys.readouterr().out
+            if with_entry:
+                assert isinstance(res, ResolvedStart), (end, res)
+                assert (res.starting_idx, res.finalize_idx, res.finalize_condition, res.bos0_inner) == (15, 20, "no_retrace", 0.6021)
+                assert (res.parent_bos_anchor_idx, res.probe_input_idx, res.cache_hit) == (3, 13, True)
+                assert "[probe_cache] hit first_confluence sid=0 cycle=1 key=(1,13) no probe bound (" in out and why in out
+                assert "WARNING" not in out and "REF-ZONE DIFFERS" not in out
+            else:
+                assert isinstance(res, ProbeFailure) and why in res.detail and res.probe_input_idx == 13
+                assert ("WARNING" in out) == (end is not None)        # a pending trigger is normal: no warning
+
+    def test_a_duplicate_without_a_bound_still_warns_when_its_reference_differs(self, capsys):
+        h1, m15 = self._fixtures()
+        pool = SubStructurePool()
+        pool.record_probe("H1.main", "M15", 1, 13, ProbeCacheEntry(
+            starting_idx=15, finalize_idx=20, finalize_condition="no_retrace", bos0_inner=0.6021, probe_end_idx=28, ref_inner=0.6030))
+        trig = _make_trigger("first_confluence", parent_sd=1, lower_sd=1, parent_input_idx=3, parent_cts_anchor_idx=7)
+        trig.meta["parent_cts_anchor_idx"] = None
+        with _patched_fc_ref(_ref_zone("ad_hoc_bos_0", 13, inner=0.6020, outer=0.6000)):
+            res = _resolve_first_confluence_via_unified_probe(trig, h1, m15, pool=pool)
+        assert isinstance(res, ResolvedStart) and "[probe_cache] REF-ZONE DIFFERS" in capsys.readouterr().out
 
     def test_input_mapping_failure_returns_probe_failure(self):
         # parent_df has 10 hours but the M15 frame only covers the first 3 →

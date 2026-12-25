@@ -181,7 +181,8 @@ class FirstConfluenceTrigger:
     lifecycle `end_idx` of PART4 §17). Named `probe_end_idx` until Plan E
     Post-E·3 (2026-09-27; `end_idx` before Plan C). None (pending) until that
     CTS_CONFIRMED fires; a pending trigger is logged as
-    `UnresolvedTrigger(reason="pending")`.
+    `UnresolvedTrigger(reason="pending")` — unless its probe key is already in the probe cache (a duplicate of a
+    known probe is known at the trigger and gets its record there; PLAN_Y stage 2 S2).
 
     The parent-cycle end lives in `multitf/parent_tables.py` (one helper for
     every record).

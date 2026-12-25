@@ -1,0 +1,11 @@
+2025-11-15_2026-01-20: detected 5, pending at the window's end 0, a duplicate of a known probe 2, its own probe 1, in a collapsed parent cycle 2, failed before / in the probe 0
+    duplicate: sid=0 cycle=1, direction 1, the known probe from M15 2365, final at M15 2470
+    duplicate: sid=1 cycle=2, direction -1, the known probe from M15 3304, final at M15 3491
+2025-06-01_2025-07-20: detected 1, pending at the window's end 0, a duplicate of a known probe 0, its own probe 1, in a collapsed parent cycle 0, failed before / in the probe 0
+2025-08-01_2025-09-20: detected 3, pending at the window's end 0, a duplicate of a known probe 1, its own probe 2, in a collapsed parent cycle 0, failed before / in the probe 0
+    duplicate: sid=0 cycle=1, direction 1, the known probe from M15 1772, final at M15 1795
+2025-10-01_2025-11-15: detected 2, pending at the window's end 0, a duplicate of a known probe 0, its own probe 2, in a collapsed parent cycle 0, failed before / in the probe 0
+2026-02-01_2026-03-20: detected 2, pending at the window's end 0, a duplicate of a known probe 0, its own probe 2, in a collapsed parent cycle 0, failed before / in the probe 0
+
+five windows: {'detected': 13, 'pending': 0, 'hit': 3, 'miss': 8, 'failed': 0, 'collapsed': 2}
+S2's prediction for the FINISHED runs: no change (no pending trigger, no trigger failing a check before the lookup).

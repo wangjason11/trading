@@ -1364,14 +1364,15 @@ def test_post_sweep_invariants_hold_on_the_groundtruth_chains():
         (ProbeFailure(detail="no CTS reference zone", probe_input_idx=90), False, "probe_failed",
          "no CTS reference zone", 90),
         (None, False, "probe_failed", "None", None),
-        ("never-called", True, "pending", None, None),
+        (ProbeFailure("probe pending", 90), True, "pending", "not finalized", None),
     ],
 )
 def test_subsequent_is_processed_when_the_cycle_first_trigger_failed(
     fc_value, fc_pending, exp_reason, exp_detail_fragment, exp_probe_input,
 ):
     """§4.3 "Triggers are independent": FC(0,0) t=103 fails (resolver returns
-    ProbeFailure / None) or is pending (status != finalized → never probed) →
+    ProbeFailure / None) or is pending (status != finalized: asked for a duplicate of a known probe only, PLAN_Y
+    stage 2 S2 — never probed, its row keeps no M15 input) →
     UnresolvedTrigger with the matching reason/detail; the subsequent_confluence
     at 403 still resolves and builds its record (tss 0 — the failed FC consumed
     no trigger_sub_sid, no sub_id). One frame per input column (PLAN_E §9.2):
@@ -1403,10 +1404,7 @@ def test_subsequent_is_processed_when_the_cycle_first_trigger_failed(
     assert u.probe_input_idx == exp_probe_input
     if exp_detail_fragment is not None:
         assert exp_detail_fragment in u.detail
-    if fc_pending:
-        assert [t.trigger_idx for t, _hi in resolve.calls] == [403]    # pending → never probed
-    else:
-        assert [t.trigger_idx for t, _hi in resolve.calls] == [103, 403]
+    assert [t.trigger_idx for t, _hi in resolve.calls] == [103, 403]   # a pending one is asked too (a duplicate?)
     assert any("UNRESOLVED (skipping)" in line for line in logs), logs
     # the subsequent still built
     (S,) = pool.all()
@@ -2480,3 +2478,56 @@ def test_a_trigger_processed_before_its_record_can_be_created_raises(monkeypatch
     with pytest.raises(AssertionError, match="before its record can be created"):
         _run([_trig(CONF, 0, 1, "first_confluence", 350, +1)], pool=pool, tables=tables,
              resolve=_resolver({(CONF, 350): _rs(150, 350)}), geom=_geom(pool, {(+1, 150): None}))
+
+
+# =============================================================================
+# PLAN_Y stage 2, S2: a pending first_confluence that is a duplicate of a known probe is recorded at its trigger
+# =============================================================================
+
+def test_a_pending_first_confluence_that_duplicates_a_known_probe_is_recorded_at_its_trigger():
+    """The user (2026-12-24): a duplicate probe is known at once. S=(+1,150) is known since A (FC(0,0) at 103). The
+    H1 parent's cycle 1 BOS confirms at 500: its first_confluence trigger's probe key is S's — the resolver answers
+    from the probe cache (`cache_hit`) although the parent CTS of cycle 1 is not confirmed (pending). The record is
+    written at 500, exactly as the finished run writes it; nothing is left unresolved."""
+    pool = SubStructurePool()
+    tables = _tables({(0, 0): (103, 500), (0, 1): (500, None)}, {0: +1})
+    resolve = _resolver({(CONF, 103): _rs(150, 150), (CONF, 500): _rs(150, 150, cond="no_retrace", cache_hit=True)})
+    geom = _geom(pool, {(+1, 150): None})
+    for pending in (True, False):                         # the cut run (pending) = the finished run (confirmed)
+        pool = SubStructurePool()
+        geom = _geom(pool, {(+1, 150): None})
+        resolve.calls.clear()
+        result, logs = _run(
+            [_trig(CONF, 0, 0, "first_confluence", 103, +1),
+             _trig(CONF, 0, 1, "first_confluence", 500, +1, pending=pending, parent_input=120)],
+            pool=pool, tables=tables, resolve=resolve, geom=geom,
+        )
+        (S,) = pool.all()
+        A, B = S.records
+        assert (B.trigger_type, B.parent_cycle_id, B.trigger_idx, B.created_idx, B.start_idx, B.probe_finalize_idx) == (
+            "first_confluence", 1, 500, 500, 500, 150), pending
+        assert (A.end_idx, A.end_reason, B.end_idx) == (500, "parent_end", None)
+        assert result.unresolved == []
+        assert [t.trigger_idx for t, _hi in resolve.calls] == [103, 500]          # asked ONCE per trigger
+        assert any("a duplicate of a known probe - recorded at its trigger" in l for l in logs) == pending
+        _assert_sweep_invariants(pool)
+
+
+def test_a_pending_first_confluence_in_a_collapsed_cycle_is_not_asked():
+    """No record could be created there: the resolver is not called, the row stays `pending` (as before S2)."""
+    pool = SubStructurePool()
+    tables = _tables({(0, 0): (103, None), (1, 0): (3611, 2995)}, {0: +1, 1: -1})
+    resolve = _resolver({(CONF, 2815): _rs(150, 150, cache_hit=True)})
+    result, _logs = _run([_trig(CONF, 1, 0, "first_confluence", 2815, -1, pending=True)],
+                         pool=pool, tables=tables, resolve=resolve, geom=_geom(pool, {}))
+    assert resolve.calls == [] and pool.all() == []
+    assert [(u.trigger_idx, u.reason) for u in result.unresolved] == [(2815, "pending")]
+
+
+def test_a_pending_first_confluence_never_gets_a_probe_of_its_own():
+    """Its probe has no bound: a resolver that answers a pending trigger with a probe that RAN is a bug."""
+    pool = SubStructurePool()
+    tables = _tables({(0, 0): (103, None)}, {0: +1})
+    with pytest.raises(AssertionError, match="a probe ran without its bound"):
+        _run([_trig(CONF, 0, 0, "first_confluence", 103, +1, pending=True)], pool=pool, tables=tables,
+             resolve=_resolver({(CONF, 103): _rs(150, 150)}), geom=_geom(pool, {(+1, 150): None}))

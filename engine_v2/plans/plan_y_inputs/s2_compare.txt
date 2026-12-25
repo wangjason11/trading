@@ -1,0 +1,19 @@
+PLAN_Y stage 2, S2 (a duplicate first_confluence probe is known at its trigger): the landing replay against S_X1 (20261028_195331_ebbf223) and against S1's replay
+CSVs: baseline 30, current 30, common 30, md5-different 2
+  DIFF NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5_M15_confluence_triggers.csv
+  DIFF NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5_M15_counter_triggers.csv
+FIG NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5.html: traces 79/79 differing-traces(all attrs)=0 layout_equal=True
+FIG NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5_M15_confluence.html: traces 424/424 differing-traces(all attrs)=0 layout_equal=True
+FIG NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5_M15_counter.html: traces 192/192 differing-traces(all attrs)=0 layout_equal=True
+against S1's replay: 28 CSVs compared (all but the H1 raw / final frames, which are byte-equal to S_X1 above), 0 differ - the two *_triggers.csv included (S1 = S_X1 + the created_idx column on them)
+PNG equal: -1_eps0p0001_rk2-5.png True
+PNG equal: 2-5_M15_confluence.png True
+PNG equal: _rk2-5_M15_counter.png True
+run.log against S1's (timings masked): 9215 / 9215 lines, 3 differ
+   - data_fetch                          Ns
+   + data_fetch                           Ns
+   - tracked subtotal                   Ns
+   + tracked subtotal                    Ns
+   - total (wall clock)                 Ns
+   + total (wall clock)                  Ns
+fetch gate PASS; skip grep 33; chart counts 79 / 232, 192 / 154, 424 / 372

@@ -288,6 +288,21 @@ class _Sweep:
             f"type={t.trigger_type} trigger_idx={t.trigger_idx} dir={t.direction}"
         )
         if t.pending:
+            # A first_confluence whose parent CTS is not confirmed yet: its own probe has no bound, but a DUPLICATE of
+            # a known probe is known at the trigger (PLAN_Y stage 2, S2 — the probe cache's key needs only the
+            # trigger). The resolver is asked only when the record could be created (the cycle exists, not collapsed).
+            S, C = t.cycle
+            if self.tables.has_cycle(S, C) and not self.tables.is_collapsed(S, C):
+                known = self.resolve_start(t, int(t.trigger_idx), cycle0_proximity_blocked=cycle0_proximity_blocked_for(
+                    t.trigger_type, t.cycle, self.parent_path))
+                if isinstance(known, ResolvedStart):
+                    assert known.cache_hit, f"[sweep] {t.cycle}@{t.trigger_idx}: a probe ran without its bound"
+                    self.log(
+                        f"[sweep] fire parent=({t.parent_sid},{t.parent_cycle_id}) trigger_idx={t.trigger_idx}: "
+                        f"the parent CTS is not confirmed yet, a duplicate of a known probe - recorded at its trigger"
+                    )
+                    self._resolve_and_record(t, idx, resolved=known)
+                    return
             self._unresolved(t, "pending", "first_confluence probe not finalized")
             return
         self._resolve_and_record(t, idx)
@@ -314,7 +329,8 @@ class _Sweep:
             self._resolve_and_record(t, R, reversing_sub=sub)
 
     def _resolve_and_record(self, t: SweepTrigger, idx: int,
-                            reversing_sub: Optional[PooledStructure] = None) -> None:
+                            reversing_sub: Optional[PooledStructure] = None,
+                            resolved: Optional["ResolvedStart"] = None) -> None:
         S, C = t.cycle
         # 1. collapsed parent cycle → log, don't build (no probe, no MS).
         assert self.tables.has_cycle(S, C), (
@@ -329,7 +345,9 @@ class _Sweep:
         # The cycle-0 carve-out flag (PLAN_T T2): evaluated ONCE here, handed to the probe and to the geometry.
         blocked = cycle0_proximity_blocked_for(t.trigger_type, t.cycle, self.parent_path)
         # 2. probe (the cache lives inside the resolver).
-        if t.trigger_type == "reversal":
+        if resolved is not None:                  # already asked (`_phase0_fire`'s duplicate at the trigger)
+            res = resolved
+        elif t.trigger_type == "reversal":
             assert reversing_sub is not None
             res = self.resolve_reversal(reversing_sub, int(idx), int(t.direction))
         else:

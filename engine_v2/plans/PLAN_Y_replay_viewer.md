@@ -2215,6 +2215,34 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
 - **S2 the duplicate at its trigger.** In the first_confluence path the `pending` test comes before the probe-cache
   lookup; the lookup moves first — a hit writes the record at the trigger, a miss stays pending until S11. Measured
   (`CUT_VARIANT=fc_dup_at_trigger`): the full run unchanged, H1 652–690 and 902–940 0 differences.
+  - **As built 2026-12-25 (engine; the finished runs unchanged, the cut runs fixed).** The rule was built wider than
+    "pending": **the lookup comes before the probe's bound.** `_resolve_first_confluence_via_unified_probe` maps the
+    input, works out the bound (or why there is none: the parent CTS not confirmed yet = `"probe pending"`; its
+    anchor outside the frame; the end not mapping; an empty window), builds the reference zone, and when there is no
+    bound asks the probe cache alone (`_cached_probe_hit`, the hit branch of `_probe_with_cache` as a helper): a hit
+    resolves with `cache_hit=True` (log `[probe_cache] hit … no probe bound (<why>) …`, the reference tripwire still
+    runs), a miss is the `ProbeFailure` it was (a pending miss prints no warning — it is normal). With a bound the
+    path is `_probe_with_cache`'s, unchanged. The sweep (`_phase0_fire`): a pending first_confluence in a cycle
+    that exists and is not collapsed asks the resolver ONCE; a `ResolvedStart` (asserted `cache_hit` — no probe may
+    run without its bound) goes to `_resolve_and_record(…, resolved=)`, anything else stays the `pending` row,
+    which keeps no M15 input, as before.
+    - Step 0 (`plan_y_inputs/s2_fc_duplicates.py` / `.txt`, the five finished runs): 13 first_confluence triggers —
+      3 duplicates of a known probe (reference (0,1) and (1,2), August (0,1)), 8 with their own probe, 2 in a
+      collapsed cycle; 0 pending at a window's end, 0 failing a bound check → the finished runs do not change.
+    - The landing replay (`plan_y_inputs/s2_compare.txt`) = the prediction: every CSV byte-equal to S1's replay
+      (= S_X1 + S1's `created_idx` column), the three figures' full JSON and the PNGs equal to S_X1, `run.log` equal
+      to S1's line for line (timings apart), gate PASS, skip grep 33.
+    - **The hourly check, reference window: 393 → 329 cuts differ** (`plan_y_inputs/check_tape_s2_2025-11-15_2026-01-20.txt`).
+      Exactly the duplicate-probe kind is gone — H1 652–682 and 902–934, 64 cuts, 17 of the 58 difference groups —
+      none new, none changed. Left: the running probe 255–484 (230), the POI pick 115–116, 707–709, 748–755 (13),
+      a pattern still forming 616, 651, 706, 747, 897–901, 1038, 1049 (11), hovers only (75).
+    - Tests: `test_first_trigger_migration.py` (pending = `"probe pending"` with its M15 input and no probe; a
+      duplicate resolves for each kind of missing bound, each fails without the cache entry; the reference tripwire),
+      `test_lifecycle_sweep_unit.py` (the pending duplicate's record = the finished run's, asked once; not asked in
+      a collapsed cycle; a probe without its bound raises). Suite 2,299. Mutants 16 / 16 (`plan_y_inputs/mutants_s2.py`).
+    - A behaviour the finished runs could show one day (0 on five windows): a first_confluence whose bound FAILS
+      (anchor outside the frame, an empty window) and whose key is in the cache is now a record, not a
+      `probe_failed` row.
 - **S3 the POI picks.** Today each cycle's POI is derived once, on the final fib and with the IC reference read as of
   the structure's END (`poi_zones`: `evaluated_at=lifecycle_cap`), then its activation is walked candle by candle.
   The MS's own read refreshes at each CTS establishment / update. New: the selection is asked as of every moment the

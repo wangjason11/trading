@@ -616,6 +616,53 @@ def _build_sibling_cts_ref_zone_from_pool(
     )
 
 
+def _cached_probe_hit(
+    pool: SubStructurePool,
+    *,
+    parent_path: str,
+    sub_tf: str,
+    direction: int,
+    input_idx: int,
+    reference_zone: "ReferenceZone",
+    probe_end_idx: Optional[int],
+    label: str,
+    no_bound: str = "",
+) -> Optional[Tuple[int, int, str, Optional[float], str, bool]]:
+    """The probe cache's HIT for a key, as `_probe_with_cache` returns it, or None on a miss (nothing printed).
+
+    `probe_end_idx=None` (PLAN_Y stage 2, S2): the probe's own search bound is not known — a first_confluence trigger
+    whose parent CTS is not confirmed yet. The key `(direction, input_idx)` IS known at the trigger, and a hit ignores
+    the bound anyway (rule (a) of `_probe_with_cache`), so the trigger is a duplicate of a known probe from its
+    trigger candle on (the user, 2026-12-24). `no_bound` says why, for the log line."""
+    hit = pool.get_cached_probe(parent_path, sub_tf, direction, input_idx)
+    if hit is None:
+        return None
+    if probe_end_idx is None:
+        bound = f"no probe bound ({no_bound})"
+        kind = "hit"
+    else:
+        bound = f"probe_end_idx={probe_end_idx}"
+        kind = "hit" if hit.probe_end_idx == int(probe_end_idx) else "APPROX hit"
+    print(
+        f"[probe_cache] {kind} {label} key=({direction},{input_idx}) "
+        f"{bound} cached_end={hit.probe_end_idx} "
+        f"-> starting_idx={hit.starting_idx} finalize={hit.finalize_idx} "
+        f"cond={hit.finalize_condition}"
+    )
+    ref_inner = float(reference_zone.inner)
+    cached_ref = hit.ref_inner if hit.ref_inner is not None else hit.bos0_inner
+    if cached_ref is None or not math.isclose(ref_inner, float(cached_ref), abs_tol=1e-9):
+        print(
+            f"[probe_cache] REF-ZONE DIFFERS {label} key=({direction},{input_idx}): "
+            f"ref_inner={ref_inner} cached_ref_inner={cached_ref} "
+            f"(first-probe-is-truth assumption applied)"
+        )
+    return (
+        int(hit.starting_idx), int(hit.finalize_idx), str(hit.finalize_condition),
+        hit.bos0_inner, "finalized", True,
+    )
+
+
 def _probe_with_cache(
     pool: Optional[SubStructurePool],
     *,
@@ -657,27 +704,11 @@ def _probe_with_cache(
     from engine_v2.structure.unified_probe import unified_probe
 
     if pool is not None:
-        hit = pool.get_cached_probe(parent_path, sub_tf, direction, input_idx)
-        if hit is not None:
-            kind = "hit" if hit.probe_end_idx == int(probe_end_idx) else "APPROX hit"
-            print(
-                f"[probe_cache] {kind} {label} key=({direction},{input_idx}) "
-                f"probe_end_idx={probe_end_idx} cached_end={hit.probe_end_idx} "
-                f"-> starting_idx={hit.starting_idx} finalize={hit.finalize_idx} "
-                f"cond={hit.finalize_condition}"
-            )
-            ref_inner = float(reference_zone.inner)
-            cached_ref = hit.ref_inner if hit.ref_inner is not None else hit.bos0_inner
-            if cached_ref is None or not math.isclose(ref_inner, float(cached_ref), abs_tol=1e-9):
-                print(
-                    f"[probe_cache] REF-ZONE DIFFERS {label} key=({direction},{input_idx}): "
-                    f"ref_inner={ref_inner} cached_ref_inner={cached_ref} "
-                    f"(first-probe-is-truth assumption applied)"
-                )
-            return (
-                int(hit.starting_idx), int(hit.finalize_idx), str(hit.finalize_condition),
-                hit.bos0_inner, "finalized", True,
-            )
+        known = _cached_probe_hit(pool, parent_path=parent_path, sub_tf=sub_tf, direction=direction,
+                                  input_idx=input_idx, reference_zone=reference_zone, probe_end_idx=probe_end_idx,
+                                  label=label)
+        if known is not None:
+            return known
         print(f"[probe_cache] miss {label} key=({direction},{input_idx}) probe_end_idx={probe_end_idx}")
 
     result = unified_probe(
@@ -739,6 +770,14 @@ def _resolve_first_confluence_via_unified_probe(
     Returns a `ResolvedStart` (`parent_bos_anchor_idx` = the parent BOS anchor,
     H1, that seeded the M15 input) or a `ProbeFailure`.
 
+    **A duplicate is known at the trigger (PLAN_Y stage 2, S2 — the user 2026-12-24).** The probe's cache key
+    (direction, the parent BOS anchor mapped to M15) needs only the trigger; the probe's BOUND needs the parent CTS
+    anchor, known only at that CTS's confirmation. So the order is: the input, the reference zone, then — when the
+    bound cannot be had (the parent CTS not confirmed yet: `parent_cts_anchor_idx` None; or the anchor does not map /
+    gives an empty window) — the cache lookup alone: a hit resolves (`cache_hit=True`), a miss is the
+    `ProbeFailure` (`"probe pending"` when the CTS is not confirmed: the trigger's own probe runs from S11 on).
+    With the bound in hand the lookup is `_probe_with_cache`'s, as before.
+
     `cross_fib_limit` (PLAN_T T1): the sub's limit for Phase 2's MS as a zero-argument callable, called on a
     probe-cache miss only (`_probe_with_cache`); the sweep's resolver always hands it (the orchestrator's
     `_resolve_start`); None is accepted only where Phase 2 never runs (a cache hit, a failure before the probe).
@@ -747,12 +786,11 @@ def _resolve_first_confluence_via_unified_probe(
 
     label = f"first_confluence sid={trigger.parent_sid} cycle={trigger.parent_cycle_id}"
     raw_input = trigger.meta.get("parent_input_idx")   # H1; missing → a logged ProbeFailure (tested)
-    raw_end = trigger.meta.get("parent_cts_anchor_idx")   # H1; missing → a logged ProbeFailure (tested)
-    if raw_input is None or raw_end is None:
-        print(f"[entity_compute] WARNING: missing parent_input_idx/parent_cts_anchor_idx in trigger meta for {label}")
-        return ProbeFailure("missing parent_input_idx/parent_cts_anchor_idx", None)
+    raw_end = trigger.meta.get("parent_cts_anchor_idx")   # H1; None = the parent CTS is not confirmed yet (pending)
+    if raw_input is None:
+        print(f"[entity_compute] WARNING: missing parent_input_idx in trigger meta for {label}")
+        return ProbeFailure("missing parent_input_idx", None)
     parent_bos_anchor_idx = int(raw_input)
-    parent_cts_anchor_idx = int(raw_end)
     if parent_bos_anchor_idx not in parent_df.index:
         print(f"[entity_compute] WARNING: parent_input_idx={parent_bos_anchor_idx} out of parent_df bounds for {label}")
         return ProbeFailure(f"parent_input_idx {parent_bos_anchor_idx} out of parent bounds", None)
@@ -774,25 +812,44 @@ def _resolve_first_confluence_via_unified_probe(
     if m15_input_idx is None:
         print(f"[entity_compute] WARNING: parent→M15 input mapping failed for {label}")
         return ProbeFailure("parent→M15 input mapping failed", None)   # no M15 input yet
-    if parent_cts_anchor_idx not in parent_df.index:
-        print(f"[entity_compute] WARNING: parent_cts_anchor_idx={parent_cts_anchor_idx} out of parent_df bounds for {label}")
-        return ProbeFailure(f"parent_cts_anchor_idx {parent_cts_anchor_idx} out of parent bounds", int(m15_input_idx))
-    parent_cts_anchor_time = pd.to_datetime(parent_df.loc[parent_cts_anchor_idx, "time"], utc=True)
-    m15_probe_end_idx = map_candle_to_lower_tf(parent_cts_anchor_time, trigger.lower_sd, m15_df)
-    if m15_probe_end_idx is None:
-        print(f"[entity_compute] WARNING: parent→M15 end mapping failed for {label}")
-        return ProbeFailure("parent→M15 end mapping failed", int(m15_input_idx))
-    if m15_probe_end_idx <= m15_input_idx:
-        print(
-            f"[entity_compute] WARNING: degenerate probe window for {label} "
-            f"(m15_input={m15_input_idx} m15_end={m15_probe_end_idx})"
-        )
-        return ProbeFailure(f"degenerate probe window ({m15_input_idx} >= {m15_probe_end_idx})", int(m15_input_idx))
-
+    # The probe's bound, or why it cannot be had. Without it only a DUPLICATE of a known probe resolves (S2).
+    m15_probe_end_idx, no_bound, warn = None, None, None
+    if raw_end is None:
+        no_bound = "probe pending"                       # the parent CTS is not confirmed yet: no warning, it is normal
+    elif int(raw_end) not in parent_df.index:
+        no_bound = f"parent_cts_anchor_idx {int(raw_end)} out of parent bounds"
+        warn = f"parent_cts_anchor_idx={int(raw_end)} out of parent_df bounds for {label}"
+    else:
+        parent_cts_anchor_time = pd.to_datetime(parent_df.loc[int(raw_end), "time"], utc=True)
+        m15_probe_end_idx = map_candle_to_lower_tf(parent_cts_anchor_time, trigger.lower_sd, m15_df)
+        if m15_probe_end_idx is None:
+            no_bound = "parent→M15 end mapping failed"
+            warn = f"parent→M15 end mapping failed for {label}"
+        elif m15_probe_end_idx <= m15_input_idx:
+            no_bound = f"degenerate probe window ({m15_input_idx} >= {m15_probe_end_idx})"
+            warn = f"degenerate probe window for {label} (m15_input={m15_input_idx} m15_end={m15_probe_end_idx})"
+            m15_probe_end_idx = None
     ref_zone = _build_first_confluence_ref_zone(m15_df, int(m15_input_idx), int(trigger.lower_sd))
-    if ref_zone is None:
+    if ref_zone is None:                                 # no reference: nothing to look up or probe with
+        if warn is not None:                             # a bad bound is named first, as before S2
+            print(f"[entity_compute] WARNING: {warn}")
+            return ProbeFailure(no_bound, int(m15_input_idx))
         print(f"[entity_compute] WARNING: ad_hoc_bos_0 reference zone unavailable for {label} — skipping trigger")
         return ProbeFailure("ad-hoc BOS_0 reference zone unavailable", int(m15_input_idx))
+    if m15_probe_end_idx is None:
+        known = None if pool is None else _cached_probe_hit(
+            pool, parent_path=parent_path, sub_tf=trigger.lower_tf, direction=int(trigger.lower_sd),
+            input_idx=int(m15_input_idx), reference_zone=ref_zone, probe_end_idx=None, label=label, no_bound=no_bound)
+        if known is None:
+            if warn is not None:
+                print(f"[entity_compute] WARNING: {warn}")
+            return ProbeFailure(no_bound, int(m15_input_idx))
+        starting_idx, finalize_idx, cond, bos0_inner, _status, _hit = known
+        return ResolvedStart(
+            starting_idx=starting_idx, parent_bos_anchor_idx=parent_bos_anchor_idx,
+            bos0_inner=bos0_inner, finalize_idx=finalize_idx, finalize_condition=cond,
+            probe_input_idx=int(m15_input_idx), cache_hit=True,
+        )
 
     starting_idx, finalize_idx, cond, bos0_inner, status, cache_hit = _probe_with_cache(
         pool, m15_df=m15_df, parent_path=parent_path, sub_tf=trigger.lower_tf,
