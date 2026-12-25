@@ -2145,6 +2145,25 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
 - **Tests:** the comparison on a small synthetic tape pair (one difference per kind found, an identical pair passes);
   the stable-ID tests above.
 
+- **As built 2026-12-25 (commit `c0713b8`, view-only).** `replay_viewer/check_tape.py` (`--window`, `--cuts hourly |
+  sample | list`, `--jobs`, `--work`, `--allow`, `--out`; exit code 0 only when no cut differs outside the allowed
+  ones); the pick hand-over (`hand_over_pick`: the base run writes `pick.json`, a cut run is given it; a cut before the
+  pick's start candle is not run); `sid_key` on every element, line and record (`export_tape.stable_keys`; the POI key
+  is `POI@<IC candle>` — the picked-at candle joins it in S3, when a cycle can hold more than one); the tape's new
+  `records` list (`export_tape.trigger_records`: each record known from its lifecycle start; compared by the check,
+  not drawn). Tests: `tests/test_replay_viewer_check_tape.py` (15), two in `test_replay_viewer_tape.py`.
+  - **The yardstick, reference window, hourly, without the records** (`check_tape` before the records joined):
+    **393 of 998 cuts differ** (503 before, §10.1). The 112 first-structure cuts are gone. Two cuts are NEW, hidden
+    until now behind the first-structure difference: **H1 115–116** — a cut run has an H1 structure 0 cycle 0 POI
+    (IC 11-21 14:00, 0.55914–0.56064, active from M15 463) that the finished run never has (from H1 117 no cut run
+    has it either). It is the POI-pick kind with no successor: a pick that was live for two hours and then dropped —
+    S3 must clear it, and S3's rule needs an end reason for a pick that ends with no new pick.
+    Per kind: the running probe H1 255–484 (230); the duplicate probe 652–682, 902–934 (64); the POI pick 115–116,
+    707–709, 748–755 (13); a pattern still forming 616, 651, 706, 747, 897–901, 1038, 1049 (11); hovers only
+    710–746, 872–896, 1035–1037, 1039–1048 (75).
+  - With the records and on all five windows: `plan_y_inputs/check_tape_s0_<window>.txt` (run 2026-12-25).
+  - Not done in S0: the probe of a cut that ends inside an hour (the hourly cuts stand until it is done).
+
 #### 10.8.3 S1–S3 — records, the duplicate probe, POI picks
 
 - **S1 `created_idx`.** `TriggerRecord.created_idx = max(trigger_idx, parent_floor_idx)`, set where the sweep creates
@@ -2316,6 +2335,14 @@ the same rules:
   (454), another candle from which the sub is actionable. The user's words ("wait for either 2 CTS or CTS confirmed")
   fit both. A case shows 802 against 1020; the answer fixes a per-condition table (the real-time finalize candle and
   how far each phase may read).
+- **The case for that question: `stage2-probe-final`** (built 2026-12-25). Checked live (the probe run on the candles
+  up to k): before M15 802 its finalize candle is k itself (the bound); for every k in 802..1019 it is 802
+  (`no_retrace`: the sub's own cycle 0 CTS is confirmed there, by a pullback pattern, and the window in which a retrace
+  can move the start — CTS established + 1 .. the confirmed CTS's anchor − 1 — is closed); from 1020 the finished
+  run's label `second_cts_reached` takes over and stamps 1020. So today's stamp is 218 M15 candles LATER than the first
+  candle at which the start is certain. Claude's earlier case (`stage2-first-confluence-probe`) read the user's "CTS
+  confirmed" as the PARENT's and told them "final on 12-01" — corrected in the new case's question. Claude's
+  recommendation: final at the sub's cycle 0 CTS confirmation, or at its second CTS if that comes first.
 - **Then:** the `pending` gate goes; a record exists from `created_idx` in a `probing` state (its probe fields empty,
   exported and masked as-of; `seq` taken at `created_idx`); the probe cache's "first to finalize is the truth" is
   restated for a key still probing. The ORACLE = the probe bounded at every k (`fc_probe_live.py`, extended to print
