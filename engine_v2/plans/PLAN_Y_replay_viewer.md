@@ -2243,6 +2243,9 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
     - A behaviour the finished runs could show one day (0 on five windows): a first_confluence whose bound FAILS
       (anchor outside the frame, an empty window) and whose key is in the cache is now a record, not a
       `probe_failed` row.
+  - **The user, 2026-12-25, on S1 + S2:** "yes save now, review after the POI-pick change" — S1 and S2 are saved
+    together (one save, the new `/compare` baseline: it holds the `created_idx` column), and the landing review
+    (two read-only reviewers) runs ONCE after S3, covering S1–S3.
 - **S3 the POI picks.** Today each cycle's POI is derived once, on the final fib and with the IC reference read as of
   the structure's END (`poi_zones`: `evaluated_at=lifecycle_cap`), then its activation is walked candle by candle.
   The MS's own read refreshes at each CTS establishment / update. New: the selection is asked as of every moment the
