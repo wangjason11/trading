@@ -21,7 +21,8 @@ convention) or ended (a new end reason).
 
 **Decisions it fed.** PLAN_Y §10.8.10 item 6 / §10.8.3 (S3): a dropped pick goes inactive on that candle and stays on
 the record (as built); the selection and the activation are two processes; a replaced pick that is picked again ends
-and restarts. Open: whether a pick that can never qualify again should end instead (a census first).
+and restarts. No third way to end (the census `plan_y_inputs/s3_pick_returns.txt`: picked again 0 of 19; the user, in
+the chat: "agreed, keep what is built").
 
 ## Filed
 - 20261225T205548Z-1 → PLAN_Y §10.8.10 item 6 ("Your recommendation is correct"; the follow-up census owed) (2026-12-25)

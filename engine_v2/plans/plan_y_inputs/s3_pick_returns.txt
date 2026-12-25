@@ -1,0 +1,35 @@
+== 2025-11-15_2026-01-20_s2
+   PICK LOST  H1 frame from 2025-11-16 22:00 cycle 0: candle 112 (2025-11-21 14:00) the pick until 117 (2025-11-21 19:00): record off; the pick now: none; picked again: never; a candidate again later: no
+   BACK       M15 frame from 2025-11-21 03:00 cycle 0: candle 247 (2025-11-25 16:45) stopped qualifying at 288 (2025-11-26 03:00): band 61.8-80, fib 50..288; qualifies again at 371 (2025-11-26 23:45) as candidate, band in play 80-100, fib 50..371; the pick then: 246
+   PICK LOST  M15 frame from 2025-12-23 21:15 cycle 0: candle 59 (2025-12-24 12:00) the pick until 74 (2025-12-24 15:45): record off; the pick now: none; picked again: never; a candidate again later: no
+   PICK LOST  M15 frame from 2025-12-23 21:15 cycle 1: candle 219 (2025-12-29 04:00) the pick until 252 (2025-12-29 12:15): another candle is preferred; the pick now: 232 (2025-12-29 07:15); picked again: never; a candidate again later: yes
+   PICK LOST  M15 frame from 2025-12-23 21:15 cycle 2: candle 219 (2025-12-29 04:00) the pick until 438 (2025-12-31 10:45): band 61.8-80; the pick now: 341 (2025-12-30 10:30); picked again: never; a candidate again later: no
+   PICK LOST  M15 frame from 2026-01-12 13:30 cycle 0: candle 74 (2026-01-13 08:00) the pick until 84 (2026-01-13 10:30): record off; the pick now: none; picked again: never; a candidate again later: no
+== 2025-06-01_2025-07-20_s0b
+   PICK LOST  H1 frame from 2025-06-01 21:00 cycle 0: candle 375 (2025-06-23 12:00) the pick until 393 (2025-06-24 06:00): band 61.8-80; the pick now: 378 (2025-06-23 15:00); picked again: never; a candidate again later: no
+   PICK LOST  M15 frame from 2025-06-23 00:00 cycle 0: candle 52 (2025-06-23 13:00) the pick until 121 (2025-06-24 06:15): band 61.8-80; the pick now: 67 (2025-06-23 16:45); picked again: never; a candidate again later: no
+== 2025-08-01_2025-09-20_s0b
+   PICK LOST  M15 frame from 2025-08-27 00:15 cycle 0: candle 56 (2025-08-27 14:15) the pick until 295 (2025-09-01 02:00): band 61.8-80; the pick now: 127 (2025-08-28 08:00); picked again: never; a candidate again later: no
+   PICK LOST  M15 frame from 2025-08-27 00:15 cycle 1: candle 690 (2025-09-05 04:45) the pick until 813 (2025-09-08 11:30): another candle is preferred; the pick now: 718 (2025-09-05 11:45); picked again: never; a candidate again later: yes
+== 2025-10-01_2025-11-15_s0b
+   PICK LOST  H1 frame from 2025-10-01 00:00 cycle 0: candle 98 (2025-10-07 02:00) the pick until 121 (2025-10-08 01:00): record off; the pick now: none; picked again: never; a candidate again later: no
+   PICK LOST  H1 frame from 2025-10-01 00:00 cycle 1: candle 508 (2025-10-30 04:00) the pick until 596 (2025-11-04 21:00): another candle is preferred; the pick now: 527 (2025-10-30 23:00); picked again: never; a candidate again later: yes
+   PICK LOST  M15 frame from 2025-10-06 07:15 cycle 0: candle 79 (2025-10-07 03:00) the pick until 95 (2025-10-07 07:00): another candle is preferred; the pick now: 84 (2025-10-07 04:15); picked again: never; a candidate again later: yes
+   PICK LOST  M15 frame from 2025-10-06 07:15 cycle 0: candle 84 (2025-10-07 04:15) the pick until 167 (2025-10-08 01:00): band 61.8-80; the pick now: 137 (2025-10-07 17:30); picked again: never; a candidate again later: no
+   PICK LOST  M15 frame from 2025-10-29 03:15 cycle 0: candle 55 (2025-10-29 17:00) the pick until 60 (2025-10-29 18:15): another candle is preferred; the pick now: 58 (2025-10-29 17:45); picked again: never; a candidate again later: no
+   PICK LOST  M15 frame from 2025-10-29 03:15 cycle 0: candle 58 (2025-10-29 17:45) the pick until 64 (2025-10-29 19:15): record off; the pick now: none; picked again: never; a candidate again later: no
+   PICK LOST  M15 frame from 2025-10-29 03:15 cycle 3: candle 107 (2025-10-30 06:00) the pick until 328 (2025-11-03 14:15): another candle is preferred; the pick now: 127 (2025-10-30 11:00); picked again: never; a candidate again later: no
+== 2026-02-01_2026-03-20_s0b
+   PICK LOST  M15 frame from 2026-02-25 17:15 cycle 0: candle 53 (2026-02-26 06:30) the pick until 88 (2026-02-26 15:15): band 61.8-80; the pick now: 80 (2026-02-26 13:15); picked again: never; a candidate again later: no
+   PICK LOST  M15 frame from 2026-03-17 21:30 cycle 0: candle 54 (2026-03-18 11:00) the pick until 59 (2026-03-18 12:15): another candle is preferred; the pick now: 57 (2026-03-18 11:45); picked again: never; a candidate again later: yes
+   PICK LOST  M15 frame from 2026-03-18 23:45 cycle 0: candle 55 (2026-03-19 13:30) the pick until 77 (2026-03-19 19:00): band 61.8-80; the pick now: 68 (2026-03-19 16:45); picked again: never; a candidate again later: no
+
+== TOTAL, 5 windows: 75 cycles with asks, 1516 asks, 119 candles that were an IC candidate at some ask
+a PICK that stopped being the pick (14 replaced by another candle, 5 with no pick after it; as asked - a pick replaced before its cycle went live has no record), by what the candle was on the next ask -> picked again later
+      7  another candle is preferred              picked again: 0
+      7  band                                     picked again: 0
+      5  record off                               picked again: 0
+an IC CANDIDATE (the pick included) that stopped qualifying, by the reason -> qualifies again later (-> of those, picked later)
+     20  band                                     qualifies again: 1  (picked later: 0)
+      7  record off                               qualifies again: 0  (picked later: 0)
+      1  gap                                      qualifies again: 0  (picked later: 0)

@@ -2328,9 +2328,8 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
       IC = one pick; another IC → the earlier record ends there, `end_reason = "repicked"`; no pick → the open
       record goes inactive from that candle (`activation_history` off, reason `"not_picked"`; meta `not_picked_idx`)
       and resumes if picked again — **CONFIRMED by the user 2026-12-25 (§10.8.10 item 6; case
-      `stage2-poi-pick-dropped`): "inactive, stays on the record". Open with them: whether a dropped pick that can
-      never qualify again should END instead (a census first; it would change `_cycle_pick_records`' no-pick branch
-      + `derive_poi_zones`' end only).** A pick that is the pick on no
+      `stage2-poi-pick-dropped`): "inactive, stays on the record"; no separate ending for a pick that cannot
+      qualify again (measured, the user: "agreed, keep what is built").** A pick that is the pick on no
       candle of the cycle's life gets no record. New POI meta keys `picked_idx`, `not_picked_idx` (right after
       `cts_established_idx`; in the mirror's `_ZONE_META_IDX_KEYS`); `poi_zones.is_current_pick(poi)`.
     - **Two deviations from the plan text above, both to keep every pre-S3 POI row byte-stable** (register §D.3 "A
@@ -2714,13 +2713,23 @@ blockers and the two assertions against the code before folding anything in. Wha
    imbalance in the fib, the IC touching the fib band). S3 put the selection's "no pick" on top of the walk as one
    more off reason (`not_picked`). (c) A pick replaced by another candle that is later picked AGAIN ends and
    restarts: the user "would still prefer that it end and restarts" — as built (`_cycle_pick_records`: the first
-   record ended `repicked`, the second pick of the same candle is a new record with its own `picked_idx`). (d) OPEN,
-   the user's question, to be MEASURED and shown before anything changes: can a replaced IC be picked again; can an
-   IC that stopped qualifying with no other IC qualify again; is there a class of ICs that, once a must-have breaks,
-   can never come back — those could END on that candle (a third way a POI ends, beside a new pick and the cycle's
-   end) instead of staying inactive. The user: "If its overall too much trouble, I think we can just go with your
-   exact recommendation instead." → the census on the five windows (`plan_y_inputs/s3_pick_returns.py`), then their
-   call.
+   record ended `repicked`, the second pick of the same candle is a new record with its own `picked_idx`). (d) The
+   user's question — can a replaced IC be picked again; can an IC that stopped qualifying qualify again; is there a
+   class that can never come back, which could END on that candle instead of staying inactive — **MEASURED and
+   CLOSED 2026-12-25: the user, "agreed, keep what is built".** Five windows, the run's own as-of asks
+   (`plan_y_inputs/s3_pick_returns.py` → `.txt`): 75 cycles, 1,516 asks, 119 candles that were an IC candidate at
+   some ask. A PICK stopped being the pick 19 times as asked (14 replaced by another candle, 5 with no pick after
+   it; 8 of the 19 are on the record, the others were replaced before their cycle went live) — by what the candle
+   was on the next ask: 7 still a candidate with another candle preferred, 7 out of the band, 5 the fib record off;
+   **picked again: 0 of 19.** An IC CANDIDATE (the pick included) stopped qualifying 28 times: 20 the band
+   (condition 4), 7 the record off, 1 the gap (condition 3); **qualified again: 1** (the band) — the M15 frame
+   from 2025-11-21 03:00, cycle 0, candle 247 (11-25 16:45): out of the 61.8–80 band at 288 (11-26 03:00, the CTS
+   moved), a candidate again at 371 (11-26 23:45) when Step 1A's 80–100 band came into play; not picked (246 was).
+   By the rules only the GAP class cannot come back (a fill is permanent and is judged through the fib's CTS
+   anchor, which only moves forward); the band moves with the CTS and has the 80–100 fallback, a fib record can
+   switch back on, an outranked candidate wins again if its rival drops out. That class is 1 of 28 and 0 of the 19
+   picks, so no third way for a POI to end is built: a dropped pick stays inactive on the record, and ends when
+   another candle is picked or its cycle ends.
 7. **The market structure's own POI read, one candle early — ANSWERED 2026-12-25 (viewer case
    `stage2-ms-read-one-candle-early`, entry `20261225T210042Z-1`): "Yes: the read asks as of its own candle, like
    every other gap question".** Its own landing (**S3b**), one cause, `/compare` against the save before it

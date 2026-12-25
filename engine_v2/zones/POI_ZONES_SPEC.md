@@ -953,8 +953,10 @@ showed a POI the finished run never had).
   record ends on that candle, `end_reason = "repicked"` (`POI_END_REPICKED`). No pick → the last pick stays the
   cycle's record and goes INACTIVE from that candle (an off flip `"not_picked"`; `not_picked_idx` while the stretch
   is open); it resumes if the same candle is picked again, and ends when another candle is picked or its cycle ends
-  — **confirmed by the user 2026-12-25 (viewer case `stage2-poi-pick-dropped`, PLAN_Y §10.8.10 item 6); open with
-  them: whether a dropped pick that can never qualify again should END on that candle instead (measured first).** A
+  — **confirmed by the user 2026-12-25 (viewer case `stage2-poi-pick-dropped`, PLAN_Y §10.8.10 item 6). No third
+  way to end: on five windows a pick that lost its place was picked again 0 times of 19, and only a candle whose
+  immediate gap filled can never qualify again (1 of 28 candidates that stopped qualifying, 0 picks) —
+  `plans/plan_y_inputs/s3_pick_returns.txt`; the user: "agreed, keep what is built".** A
   pick that is the pick on no candle of the cycle's life (replaced or dropped
   at or before the lifecycle start; a collapsed cycle) gets no record.
 - **The current record is byte-stable.** Its fields come from the selection on the FINAL fib state, exactly as
