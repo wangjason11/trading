@@ -19,6 +19,9 @@ at H1 172 and the selection has no IC (the only candidate a pinbar). The finishe
 **The question it asks.** What happens to a live pick when the selection finds no candle any more: inactive (today's
 convention) or ended (a new end reason).
 
-**Decisions it fed.** (open)
+**Decisions it fed.** PLAN_Y §10.8.10 item 6 / §10.8.3 (S3): a dropped pick goes inactive on that candle and stays on
+the record (as built); the selection and the activation are two processes; a replaced pick that is picked again ends
+and restarts. Open: whether a pick that can never qualify again should end instead (a census first).
 
 ## Filed
+- 20261225T205548Z-1 → PLAN_Y §10.8.10 item 6 ("Your recommendation is correct"; the follow-up census owed) (2026-12-25)

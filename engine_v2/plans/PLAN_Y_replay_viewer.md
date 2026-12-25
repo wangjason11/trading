@@ -2327,9 +2327,10 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
     - **The records** (`_cycle_pick_records` → `select_ic_records` → `derive_poi_zones`). Consecutive asks with one
       IC = one pick; another IC → the earlier record ends there, `end_reason = "repicked"`; no pick → the open
       record goes inactive from that candle (`activation_history` off, reason `"not_picked"`; meta `not_picked_idx`)
-      and resumes if picked again — **the dropped pick is built as "inactive, stays on the record" (Claude's
-      recommendation) while the user's answer to case `stage2-poi-pick-dropped` is pending; the other option
-      changes `_cycle_pick_records`' no-pick branch + `derive_poi_zones`' end only.** A pick that is the pick on no
+      and resumes if picked again — **CONFIRMED by the user 2026-12-25 (§10.8.10 item 6; case
+      `stage2-poi-pick-dropped`): "inactive, stays on the record". Open with them: whether a dropped pick that can
+      never qualify again should END instead (a census first; it would change `_cycle_pick_records`' no-pick branch
+      + `derive_poi_zones`' end only).** A pick that is the pick on no
       candle of the cycle's life gets no record. New POI meta keys `picked_idx`, `not_picked_idx` (right after
       `cts_established_idx`; in the mirror's `_ZONE_META_IDX_KEYS`); `poi_zones.is_current_pick(poi)`.
     - **Two deviations from the plan text above, both to keep every pre-S3 POI row byte-stable** (register §D.3 "A
@@ -2402,7 +2403,8 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
       formed by it) changes 0 output tables on all five windows. Asked in the viewer: **case
       `stage2-ms-read-one-candle-early`** (its tape = the 02–03 2026 window, `plan_y_inputs/tapes/2026-02-01_2026-03-20`,
       built by `plan_y_inputs/make_window_tape.py`) — fix it (the c3 knowability rule; Claude's recommendation) or
-      leave it. If fixed: its own landing, one cause, `/compare` (prediction: nothing moves on the reference window).
+      leave it. **ANSWERED 2026-12-25: fix it (§10.8.10 item 7)** — its own landing S3b, one cause, `/compare`
+      (prediction: nothing moves on the reference window).
     - Both open cases' cues were moved to the CLOSE of the candle they describe (a clock reading = an M15 candle's
       close; the dropped-pick case fired one H1 candle early: 17:00 / 19:00 → 18:00 / 20:00; unanswered, so its
       wording is unchanged).
@@ -2694,6 +2696,36 @@ blockers and the two assertions against the code before folding anything in. Wha
    a later candle eligible to start a pattern there (against the same threshold, or beyond a moving tracker as in the
    reversal sets) is S9's measurement, shown to the user before the build.
 5. **The four pattern changes (S4–S7) share one review round** with the user; their `/compare`s stay separate.
+6. **A POI pick dropped with nothing replacing it — ANSWERED 2026-12-25 (viewer case `stage2-poi-pick-dropped`,
+   entry `20261225T205548Z-1`; the choice "Something else", the text verbatim):**
+
+   > Your recommendation is correct. We should have 2 separate processes, 1 to identify the IC for the POI, and 1 to determine whether the POI zone is active. Let me know if that's not the case.
+   >
+   > I think I would like to double check whether once a different candle becomes the IC, is it still possible for the previous IC to be selected again. Also as an extension, if an IC no longer qualifies and there are no ICs, can that IC later qualify again. This impacts how we would determine the end of POIs. If a old POI ends because of a new POI, but then later on the old POI comes back, then did it end and start again? Or would it have just been inactive? I think right now I would still prefer that it end and restarts.
+   >
+   > If failing IC will no longer give the IC the chance to become POI again, then that essentially ends the IC whereas determining whether it is active only changes its activeness. This would add a way where POI can end in addition to a new POI or the cycle ends. However, I'm currently not sure the case that an IC can go away then come back again and if an IC can be replaced by another one but then come back again. The IC rules are complicated, but I believe there are certain rules that it must meet. I wonder if at least some ICs where once it breaks must meet rules, then it can never can back. If there is some subset of ICs that are like this, then at least those we can consider ended. However, that may be a complicated group to find.
+   >
+   > If its overall too much trouble, I think we can just go with your exact recommendation instead.
+
+   **What it decides.** (a) The dropped pick goes INACTIVE on that candle and stays on the record — S3 as built, no
+   longer provisional. (b) Two separate processes — confirmed, that is how the code is built: the SELECTION
+   (`select_ic`: which candle is the IC, asked at every moment the fib record changes) and the ACTIVATION WALK
+   (`_compute_poi_activation_history`: per candle, is this IC's zone active — its CTS at or after the IC, an unfilled
+   imbalance in the fib, the IC touching the fib band). S3 put the selection's "no pick" on top of the walk as one
+   more off reason (`not_picked`). (c) A pick replaced by another candle that is later picked AGAIN ends and
+   restarts: the user "would still prefer that it end and restarts" — as built (`_cycle_pick_records`: the first
+   record ended `repicked`, the second pick of the same candle is a new record with its own `picked_idx`). (d) OPEN,
+   the user's question, to be MEASURED and shown before anything changes: can a replaced IC be picked again; can an
+   IC that stopped qualifying with no other IC qualify again; is there a class of ICs that, once a must-have breaks,
+   can never come back — those could END on that candle (a third way a POI ends, beside a new pick and the cycle's
+   end) instead of staying inactive. The user: "If its overall too much trouble, I think we can just go with your
+   exact recommendation instead." → the census on the five windows (`plan_y_inputs/s3_pick_returns.py`), then their
+   call.
+7. **The market structure's own POI read, one candle early — ANSWERED 2026-12-25 (viewer case
+   `stage2-ms-read-one-candle-early`, entry `20261225T210042Z-1`): "Yes: the read asks as of its own candle, like
+   every other gap question".** Its own landing (**S3b**), one cause, `/compare` against the save before it
+   (prediction: no output table moves on the reference window; 0 on the five windows by the variant
+   `plan_y_inputs/s3_ms_read_variant.py`). Built AFTER the S1–S3 landing review, on its findings' fixes.
 
 **The nine `one_maru_opposite` → `one_maru_continuous` reads** (the user's question; `watch_final_rules.txt`, the
 `[final_m -> final_v]` lines). All nine have the same shape: the first candle is in the breakout direction by candle

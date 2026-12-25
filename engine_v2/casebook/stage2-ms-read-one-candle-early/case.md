@@ -22,6 +22,8 @@ moment, the imbalances formed by it) changes 0 output tables on all five (`plan_
 
 **The question it asks.** Fix the read to ask as of its own candle (the c3 knowability rule), or leave it.
 
-**Decisions it fed.** (open)
+**Decisions it fed.** PLAN_Y §10.8.10 item 7 / §10.8.3: fix it - the read asks as of its own candle (landing S3b,
+its own `/compare`).
 
 ## Filed
+- 20261225T210042Z-1 → PLAN_Y §10.8.10 item 7 (yes: the read asks as of its own candle) (2026-12-25)
