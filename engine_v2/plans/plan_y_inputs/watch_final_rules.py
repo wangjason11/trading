@@ -26,6 +26,10 @@ The rule sets are replayed side by side, each adding one thing:
 Two other readings of the direction rule, each against final_v:
   final_vs  STRICT: both must equal d; a 0 on either side never agrees (no doji, no close on the previous close)
   final_vo  final_v, and `one_maru_opposite`'s second candle must be OPPOSITE under the rule (agreed direction -d)
+  final_va  THE USER'S READING (2026-12-25, sec. 10.8.10): `one_maru_opposite`'s second candle is tested on the rule's
+            direction ALONE - "not in the breakout direction" = its agreed direction is not d. Beyond final_v this
+            takes a second candle whose BODY is in the direction and whose volume direction is against it (a split
+            candle: its direction is undefined, so it is not the breakout direction)
 
 A  the watch sets (sec. 10.6c) under each rule set, against today's run
 B  every pattern detection of the run (`detect_best_for_anchor`: breakouts, pullbacks, reversals): today's pick vs
@@ -54,10 +58,10 @@ from engine_v2.patterns.types import PatternStatus as PS
 
 ORDER = ("continuous", "one_maru_opposite", "one_maru_continuous", "double_maru")
 SHORT = {"continuous": "cont", "one_maru_opposite": "omo", "one_maru_continuous": "omc", "double_maru": "dm"}
-RULES = ("today", "own", "final", "final_m", "final_v", "final_vs", "final_vo")
-MODE = {"final_v": "agreed", "final_vs": "strict", "final_vo": "agreed"}      # which direction column a rule set reads
-M_COND = ("final_m", "final_v", "final_vs", "final_vo")                       # a big maru counts in shape 3's conditions
-PAIRS = (("today", "own"), ("own", "final"), ("final", "final_m"), ("own", "final_m"), ("final_m", "final_v"), ("final_v", "final_vs"), ("final_v", "final_vo"))
+RULES = ("today", "own", "final", "final_m", "final_v", "final_vs", "final_vo", "final_va")
+MODE = {"final_v": "agreed", "final_vs": "strict", "final_vo": "agreed", "final_va": "agreed"}      # which direction column a rule set reads
+M_COND = ("final_m", "final_v", "final_vs", "final_vo", "final_va")                       # a big maru counts in shape 3's conditions
+PAIRS = (("today", "own"), ("own", "final"), ("final", "final_m"), ("own", "final_m"), ("final_m", "final_v"), ("final_v", "final_vs"), ("final_v", "final_vo"), ("final_v", "final_va"))
 CAP = 5                                                    # a watch = its first candle + 5 more (the user's 6)
 
 
@@ -195,7 +199,7 @@ def status(bps, p, i, d, T, k, rule):
     bp = bps[MODE.get(rule)]
     if p == "one_maru_opposite" and k > i and rule in MODE:        # its 2nd candle: "not in the direction"
         d1, v1 = int(bps["dir"][i + 1]), int(bps["vol"][i + 1])
-        if d1 == d or (rule == "final_vo" and int(bp._row(i + 1).direction) != -d):
+        if (d1 == d and rule != "final_va") or (rule == "final_vo" and int(bp._row(i + 1).direction) != -d):
             return "fail"
     keep, bp.n_visible = bp.n_visible, k + 1
     try:

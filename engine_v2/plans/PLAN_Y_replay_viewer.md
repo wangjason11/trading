@@ -2292,7 +2292,7 @@ the same rules:
 | S4 | the selection above replaces "continuous first, then the two-candle successes, then confirmations" | 74: a two-candle pattern one candle before today's `continuous` success |
 | S5 | `continuous`: the shape is fixed by its first two candles (a pinbar first = shape 2; else a pinbar second = shape 1; else shape 3), only that shape's three conditions are read; a second candle that breaks a must-have fails it there | 122: 54 succeed on the third candle instead of being confirmed later, 55 new, 13 lost |
 | S6 | shape 3: a maru second candle passes the must-haves; its first and second condition read "normal or maru, and big" | 91: 67 new, 24 win the same candle as a two-candle pattern |
-| S7 | `vol_dir` joins the pattern row as a REQUIRED column (no silent default: a missing column would switch the rule off); one helper `in_direction(candle, d)`; every `direction == d` read goes through it: the candles of the four patterns and both confirmation loops | agreed reading 67: 43 lost, 15 new through a doji, 9 `one_maru_opposite` → `one_maru_continuous`; strict reading 60 more lost |
+| S7 | `vol_dir` joins the pattern row as a REQUIRED column (no silent default: a missing column would switch the rule off); one helper `in_direction(candle, d)`; every `direction == d` read goes through it: the candles of the four patterns and both confirmation loops | agreed reading 67: 43 lost, 15 new through a doji, 9 `one_maru_opposite` → `one_maru_continuous`; + 8 new `one_maru_opposite` by the user's second-candle rule (§10.8.10 item 3: the agreed direction alone) = 75; strict reading 60 more lost |
 
 - **Callers:** `market_structure.py` — the reversal anchor (793), the breakout (996), the pullback (1008), the
   reversal inside a watch (1029), the re-read at a breakout's apply (1357); `patterns/pattern_engine.py` (the `pat`
@@ -2310,8 +2310,8 @@ the same rules:
 - **ANSWERED 2026-12-25 (§10.8.10): the agreed reading; `one_maru_opposite`'s second candle as below.** Was open: the direction rule where one of the two directions is 0. The user's words are the
   strict reading ("both … must both equal the reference direction and each other"); their rule for the institutional
   pattern is the agreed reading ("When one of them is 0, we can simply take the direction of the other"). Claude's
-  recommendation: the agreed reading. Also theirs to confirm: `one_maru_opposite`'s second candle keeps today's test
-  (its candle direction is not d) and must not be in direction d under the rule.
+  recommendation: the agreed reading. `one_maru_opposite`'s second candle — ANSWERED (§10.8.10 item 3): tested on the
+  agreed direction ALONE (not d); today's extra test on the candle's own direction goes.
 - **Each landing's step 0:** the shadow count inside the run itself — the reads that change AND which of them reach an
   event. **Pins:** the status table of §10.6d candle by candle; the user's two overlap examples; the three shapes'
   gates; the two examples of §10.6e; a status at k reads no candle after k (the frame truncated at k gives the same
@@ -2514,11 +2514,40 @@ blockers and the two assertions against the code before folding anything in. Wha
 2. **The direction rule's 0 cases: the earlier rule** ("When one of them is 0, we can simply take the direction of the
    other"; the user: "so it's unified") — S7 = the agreed direction (`candles_v2.agreed_direction`), 67 reads on five
    windows. S7 no longer waits.
-3. **`one_maru_opposite`'s second candle.** Claude's question ("only has to be not in the breakout direction, as
-   today") was inside the question the user answered with "Again we use the earlier rule"; read as: the second
-   candle's direction is the agreed direction like every other candle's, and the test stays "not in direction d".
-   Stated back to the user in the reply; the stricter reading (opposite by candle AND volume) would drop 15 more
-   patterns on five windows.
+3. **`one_maru_opposite`'s second candle — ANSWERED by the user 2026-12-25 (the chat, after Claude stated its
+   reading back):**
+
+   > Also to answer some of your other outstanding questions: Yes we use the earlier definition where if one is 0 and
+   > the other is in a particular direction, we take that direction. On your one maru opposite, the second candle’s
+   > test of “not in the breakout direction”, here 3 variants can meet this (assuming breakout direction is up):
+   > volume & candle both down, volume is down and candle not, candle is down and volume not. The 2nd & 3rd one
+   > technically would have their direction undefined, which then meets the condition of not = breakout direction.
+   > Here even when we deal with 0s, 0+0 and 0+down both would qualify.
+
+   **The rule:** the second candle is tested on the rule's direction ALONE — it qualifies when its agreed direction
+   (`candles_v2.agreed_direction`) is NOT the breakout direction d. With d = up:
+
+   | candle direction | volume direction | the rule's direction | second candle of `one_maru_opposite`? |
+   |---|---|---|---|
+   | down | down | down | yes |
+   | down | 0 | down (take the other) | yes |
+   | 0 | down | down (take the other) | yes |
+   | 0 | 0 | undefined | yes |
+   | down | up | undefined (they disagree) | yes |
+   | **up** | **down** | **undefined (they disagree)** | **yes — NEW against what Claude measured** |
+   | up | 0, or 0 | up | no |
+   | up | up | up | no |
+
+   Claude's measured reading (`watch_final_rules.py` rule set `final_v`) kept today's test as well (the candle's own
+   direction is not d), which rejects the row in bold: a second candle whose body is up while it closes under the
+   previous close. The user's rule takes it. Rule set `final_va` (added 2026-12-25) = the user's rule. **Measured on
+   the five windows (`watch_final_rules_totals.txt`, `final_v -> final_va`): 8 more reads, every one "no pattern →
+   `one_maru_opposite`"** (3 in the 06–07 2025 window, 5 in 08–09 2025, 0 in the other three); the reversal watch
+   sets do not change (26 sets, the same outcomes). So S7 = 67 + 8 = 75 reads. Example, M15 2025-06-30, breakout up:
+   15:00 opens 0.60706, closes 0.60756 (up / up); 15:15 opens 0.60754, closes 0.60755 — its body is up by 0.1 pip and
+   it closes 0.1 pip UNDER the previous close 0.60756, so candle up / volume down: undefined, "not up"; 15:30 closes
+   0.60812 and confirms → `one_maru_opposite`, success on 15:30. Under Claude's earlier reading there was no pattern
+   from 15:00. The stricter reading (opposite by candle AND volume, `final_vo`) is NOT the rule.
 4. **A pattern from a later candle that succeeds first WINS, and every other pattern still forming is closed** (S10's
    rule; the example: M15 2025-12-22, the pattern from 14:45 succeeding at 15:00 against the one from 14:15 succeeding
    at 15:30). The user's picture: every possible pattern is tracked separately and simultaneously, none is knowable
