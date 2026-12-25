@@ -2226,3 +2226,22 @@ late (H1 s1 c2: active from 902, shown from 954). `plans/plan_y_inputs/poi_known
 **Rule:** any as-of read uses `confirmed_idx` .. `end_idx` for a KL zone and the first activation .. `end_idx` for a POI
 (its active state inside from `activation_history`), never `start_time` .. `end_time` (the same rule as
 "Lifecycle fields are real-time; pattern-definition fields are historical — never mix").
+
+## A Test in a File That Needs the Saved Outputs Cannot Kill a Mutant; a Hook on a Module's Function Misses a Caller That Imported the Name (PLAN_Y stage 2, the S1–S3 landing review, 2026-12-25)
+
+**Measured, two slips of one session:**
+
+1. `mutant_runner.py` runs the suite in a COPY of `engine_v2/` — no `artifacts/`, no casebook tapes. The tests of
+   `test_replay_viewer_tape.py` and `test_replay_viewer_casebook.py` fail or error in EVERY copy (the control lists
+   them, "not counted"), so a pin placed there never kills anything: two `export_tape.trigger_records` mutants
+   (`created_k`) survived a test that passes in the working tree. Moved to `test_replay_viewer_check_tape.py` (a
+   temp-folder CSV, no saved output) → both killed.
+2. A five-window measurement hooked `poi_zones.select_ic_records` and saw 0 calls: `pipeline/orchestrator.py` does
+   `from engine_v2.zones.poi_zones import … select_ic_records`, so its call never looks the name up on `poi_zones`.
+   The totals read "0 everything" — which looks like a clean result.
+
+**Rule:** (1) a pin for code under `replay_viewer/` that a mutant must kill goes in a test that needs nothing outside
+the copy (a `tmp_path` fixture, never the default tape / a save) — read the control line of a mutant run: any file
+named there cannot kill. (2) A measurement or test hook patches the name on EVERY module that imported it
+(`pz.f = orch.f = spy`), and a measurement that reports all zeros prints how many times its hook ran (`frames: 0` is
+the tell) before any other figure is believed.

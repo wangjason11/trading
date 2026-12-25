@@ -1,0 +1,67 @@
+== 2025-11-15_2026-01-20_s0b: 14.7 s; [poi_picks] WARNING lines 0
+   R1 asks' references: 591
+   R1 source None: 106
+   R1 source cross_limit_anchor: 234
+   R1 source prev_cycle_cts: 159
+   R1 source prev_structure_bos: 92
+   R2 stretches checked: 151
+   R5 current pick's picked_idx AFTER its cycle's CTS confirmation (clamped to the floor or real): 1
+   current picks: 20
+   current picks without picked_idx: 2
+   derivations with the history: 10
+   derivations without the history (views): 55
+   earlier records: 3
+== 2025-06-01_2025-07-20_s0b: 8.8 s; [poi_picks] WARNING lines 0
+   R1 asks' references: 253
+   R1 source None: 120
+   R1 source cross_limit_anchor: 31
+   R1 source prev_cycle_cts: 57
+   R1 source prev_structure_bos: 45
+   R2 stretches checked: 67
+   current picks: 7
+   current picks without picked_idx: 1
+   derivations with the history: 6
+   derivations without the history (views): 31
+   earlier records: 1
+== 2025-08-01_2025-09-20_s0b: 10.7 s; [poi_picks] WARNING lines 0
+   R1 asks' references: 234
+   R1 source None: 18
+   R1 source cross_limit_anchor: 128
+   R1 source prev_cycle_cts: 88
+   R2 reference changes on a candle that is no ask moment: 1
+   R2 stretches checked: 60
+   R5 current pick's picked_idx AFTER its cycle's CTS confirmation (clamped to the floor or real): 1
+   current picks: 6
+   derivations with the history: 6
+   derivations without the history (views): 23
+   earlier records: 2
+   R2 sid=0 cycle=0 fib 50..82 locked=True: ask t=318 ref cross_limit_anchor@0.59598 brk=(None,None) -> at 356 ref ICReference(price=0.59598, source='cross_limit_anchor', break_pattern_anchor_idx=353, break_confirmed_idx=356) (after the cycle's LAST ask, horizon 358); pick at ask None, pick at 356: None
+== 2025-10-01_2025-11-15_s0b: 27.5 s; [poi_picks] WARNING lines 0
+   R1 asks' references: 214
+   R1 source None: 59
+   R1 source cross_limit_anchor: 80
+   R1 source prev_cycle_cts: 75
+   R2 reference changes on a candle that is no ask moment: 3
+   R2 stretches checked: 53
+   current picks: 8
+   current picks without picked_idx: 3
+   derivations with the history: 3
+   derivations without the history (views): 18
+   earlier records: 2
+   R2 sid=0 cycle=0 fib 50..65 locked=True: ask t=134 ref cross_limit_anchor@0.5737 brk=(None,None) -> at 391 ref ICReference(price=0.5737, source='cross_limit_anchor', break_pattern_anchor_idx=389, break_confirmed_idx=391) (after the cycle's LAST ask, horizon 405); pick at ask None, pick at 391: None
+   R2 sid=0 cycle=2 fib 50..207 locked=True: ask t=232 ref cross_limit_anchor@0.5737 brk=(None,None) -> at 391 ref ICReference(price=0.5737, source='cross_limit_anchor', break_pattern_anchor_idx=389, break_confirmed_idx=391) (after the cycle's LAST ask, horizon 405); pick at ask 107, pick at 391: 107
+   R2 sid=0 cycle=3 fib 50..330 locked=True: ask t=334 ref cross_limit_anchor@0.5737 brk=(None,None) -> at 391 ref ICReference(price=0.5737, source='cross_limit_anchor', break_pattern_anchor_idx=389, break_confirmed_idx=391) (after the cycle's LAST ask, horizon 405); pick at ask 127, pick at 391: 127
+== 2026-02-01_2026-03-20_s0b: 25.7 s; [poi_picks] WARNING lines 0
+   R1 asks' references: 209
+   R1 source None: 44
+   R1 source cross_limit_anchor: 70
+   R1 source prev_cycle_cts: 79
+   R1 source prev_structure_bos: 16
+   R2 reference changes on a candle that is no ask moment: 2
+   R2 stretches checked: 49
+   current picks: 12
+   current picks without picked_idx: 4
+   derivations with the history: 6
+   derivations without the history (views): 32
+   R2 sid=0 cycle=0 fib 50..88 locked=True: ask t=99 ref cross_limit_anchor@0.59581 brk=(None,None) -> at 347 ref ICReference(price=0.59581, source='cross_limit_anchor', break_pattern_anchor_idx=346, break_confirmed_idx=347) (after the cycle's LAST ask, horizon 349); pick at ask 80, pick at 347: 80
+   R2 sid=0 cycle=1 fib 188..253 locked=True: ask t=283 ref cross_limit_anchor@0.59581 brk=(None,None) -> at 347 ref ICReference(price=0.59581, source='cross_limit_anchor', break_pattern_anchor_idx=346, break_confirmed_idx=347) (after the cycle's LAST ask, horizon 349); pick at ask 232, pick at 347: 232

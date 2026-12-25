@@ -26,6 +26,7 @@ Exit code 0 only when no cut differs outside the allowed ones. From `plan_y_inpu
 import argparse
 import concurrent.futures as cf
 import dataclasses
+import hashlib
 import json
 import os
 import pickle
@@ -43,6 +44,21 @@ KL_HEADER = "start_time,end_time,side,top,bottom,source_kind,source_time,source_
 EV_HEADER = "idx,category,type,price,meta\n"
 FIRST_CUT = 60                     # the first H1 candle a cut is made at
 SAMPLE_EVERY = 24
+
+
+def code_digest(root: Path = Path(__file__).resolve().parents[1]) -> str:
+    """The engine code a run is made on: a digest of every `engine_v2/**/*.py` outside `tests/` and `plans/`. Written
+    on every run's tape, so a work folder never mixes runs of two code states (a re-run after an edit used to reuse
+    the tapes already there; the landing review, 2026-12-25) - the commit alone does not say it: a working tree can
+    be ahead of it."""
+    h = hashlib.sha1()
+    for path in sorted(root.rglob("*.py")):
+        rel = path.relative_to(root).as_posix()
+        if rel.startswith(("tests/", "plans/")) or "__pycache__" in rel:
+            continue
+        h.update(rel.encode())
+        h.update(path.read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()[:12]
 
 
 def fetch(work: Path, window) -> None:
@@ -114,7 +130,7 @@ def one(work: Path, name: str) -> None:
     db.fetch_lower_tf_data = cached_m15        # the orchestrator imports it at call time
     out = work / f"cut_{name}"
     out.mkdir(exist_ok=True)
-    result = dict(name=name, n_h1=len(h1), n_m15=len(m15), error=None)
+    result = dict(name=name, n_h1=len(h1), n_m15=len(m15), error=None, code=code_digest())
     try:
         if not hand_over_pick(work, name, h1):
             result.update(elements=[], ms=[], records=[], subs={}, skipped=[], before_pick=True)
@@ -163,7 +179,11 @@ def sub_names(folder: Path) -> dict:
 
 
 def state_at(tape: dict, k: int) -> dict:
-    """Everything the page can show at clock step k, flat: {(what, owner, part, field): value}. Nothing stamped after k."""
+    """Everything the page can show at clock step k, flat: {(what, owner, part, field): value}. Nothing stamped after k.
+
+    Deliberately NOT compared: a run's own numbering (the tape's `id`, a sub's number, a record's `seq`), what is
+    built from compared values (`sid_key`, `label`, a line's `role`, a record's `zero_length` = its start and end)
+    and what only places an element on the page (`layer`)."""
     def stable(owner):
         return re.sub(r"M15 sub (\d+)", lambda m: "M15 sub" + tape["subs"][m.group(1)], owner)
     st = {}
@@ -181,6 +201,7 @@ def state_at(tape: dict, k: int) -> dict:
             st[key + ("known from step",)] = z["known_k"]
             st[key + ("base / IC candle",)] = z["left_time"]
             st[key + ("side",)] = z["side"]
+            st[key + ("picked at",)] = z.get("picked_time")          # a POI: the candle it became its cycle's pick
             st[key + ("top, bottom now",)] = [steps[-1][2], steps[-1][3]]
             st[key + ("bound steps so far",)] = [[s[0], s[2], s[3], s[4]] for s in steps]
             st[key + ("active stretches so far",)] = stretches
@@ -201,6 +222,7 @@ def state_at(tape: dict, k: int) -> dict:
         owner = stable(line["owner"])
         st[("line", owner, "structure", "exists")] = True
         st[("line", owner, "structure", "known from step")] = line["known_k"]
+        st[("line", owner, "structure", "direction")] = line.get("sd")
         st[("line", owner, "structure", "ended at step")] = line["end_k"] if line["end_k"] is not None and line["end_k"] <= k else None
         for c in line["cycles"]:
             for part in ("bos", "conf"):
@@ -215,6 +237,7 @@ def state_at(tape: dict, k: int) -> dict:
         st[key + ("exists",)] = True
         st[key + ("known from step",)] = r["known_k"]
         st[key + ("its sub",)] = stable(r["sub"])
+        st[key + ("created at step",)] = r.get("created_k")
         st[key + ("ended",)] = [r["end_k"], r["end_reason"]] if r["end_k"] is not None and r["end_k"] <= k else None
     return {key: v for key, v in st.items() if v not in (None, [])}
 
@@ -307,7 +330,12 @@ def spans(cuts, order) -> str:
 
 
 def run_cuts(work: Path, names: list, jobs: int) -> None:
-    todo = [n for n in names if not (work / f"cut_{n}" / "tape.json").exists()]
+    code = code_digest()
+
+    def done(n):
+        path = work / f"cut_{n}" / "tape.json"
+        return path.exists() and json.load(open(path)).get("code") == code      # a tape of another code state: again
+    todo = [n for n in names if not done(n)]
     env = {**os.environ, "PYTHONPATH": ".", "PYTHONIOENCODING": "utf-8"}
     cmd = lambda n: [sys.executable, "-m", "engine_v2.replay_viewer.check_tape", "--work", str(work), "--one", str(n)]
     with cf.ThreadPoolExecutor(jobs) as ex:
@@ -328,15 +356,18 @@ def report(work: Path, names: list, allowed: set, out) -> int:
     clock = lambda v: pd.Timestamp(v, unit="s").strftime("%Y-%m-%d %H:%M")
     m15_times = [pd.Timestamp(t, unit="s").strftime("%m-%d %H:%M") for t in base["m15_t"]]
     p(f"the base run: {len(base['m15_t'])} M15 / {len(base['h1_t'])} H1 candles ({clock(base['h1_t'][0])} .. {clock(base['h1_t'][-1])}), "
-      f"{len(base['elements'])} elements, {len(base['ms'])} lines, {len(base['records'])} trigger records")
+      f"{len(base['elements'])} elements, {len(base['ms'])} lines, {len(base['records'])} trigger records; "
+      f"engine code {base.get('code')}")
     p(f"the first structure, handed to every cut run: {'BUY' if pick['struct_direction'] == 1 else 'SELL'} from H1 {pick['start_idx']} "
       f"({pick['time'][:16]}); {sum(1 for n in names if n < pick['start_idx'])} cuts end before it\n")
     detail = len(names) <= 40             # many cuts: only the grouped report
-    summary, seen = [], defaultdict(list)
+    summary, seen, n_lines = [], defaultdict(list), defaultdict(int)
     for n in names:
         cut = json.load(open(work / f"cut_{n}" / "tape.json"))
         k = max(i for i, h in enumerate(hour_of) if h <= n)
         assert cut["n_m15"] == k + 1, (n, cut["n_m15"], k)
+        assert cut.get("code") == base.get("code"), (
+            f"cut {n} was run on engine code {cut.get('code')}, the base run on {base.get('code')}: run the check again")
         head = f"=== cut at H1 {n} = {clock(base['h1_t'][n])} (clock step {k}, M15 {m15_times[k]})"
         if cut["error"] and re.search(r"min\(\) .*empty", cut["error"]) and not state_at(base, k):
             cut = dict(elements=[], ms=[], records=[], subs={}, error=None)          # nothing on either tape yet
@@ -351,6 +382,7 @@ def report(work: Path, names: list, allowed: set, out) -> int:
         counts = defaultdict(int)
         for kind, key, text in lines:
             counts[(kind, key[0], key[3] if kind == "differs" else "")] += 1
+            n_lines[kind] += 1
             seen[(kind, key if kind == "differs" else key[:3] + ("",))].append((n, text))
         if detail:
             p(head + f": {len(lines)} differences" + ("" if lines else " — the tape at this step = the cut run"))
@@ -375,7 +407,10 @@ def report(work: Path, names: list, allowed: set, out) -> int:
         texts[t].add(c)
     for t, cuts in sorted(texts.items(), key=lambda kv: min(kv[1])):
         p(f"  H1 {spans(cuts, order)}: {t}")
-    p(f"\n=== RESULT: {'PASS' if not bad else 'FAIL'} — {len(summary)} cuts, {len(differ)} differ"
+    # the cuts counted once each cannot show a NEW difference inside a cut that already differs: the lines can
+    p(f"\n=== difference lines over all cuts: {sum(n_lines.values())} ("
+      + ", ".join(f"{n_lines[kind]} {kind}" for kind in ("only on the tape", "only in the cut", "differs")) + ")")
+    p(f"=== RESULT: {'PASS' if not bad else 'FAIL'} — {len(summary)} cuts, {len(differ)} differ"
       + (f" ({len(differ & allowed)} allowed)" if allowed else "") + (f"; not allowed: H1 {spans(bad, order)}" if bad else ""))
     return len(bad)
 

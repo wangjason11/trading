@@ -2128,7 +2128,9 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
   - an MS line = its owner; a trigger record = lens + parent (structure, cycle) + trigger type + trigger candle time +
     direction.
   The label (`H1 s0 c0 BOS`) stays the display name; scenario pins accept either. Test: unique on each of the five
-  windows' tapes; equal between the base run and an uncut re-run.
+  windows' tapes; equal between the base run and an uncut re-run. (As built, noted by the landing review
+  2026-12-25: ONE uniqueness test on the reference tape — its 185 keys are unique; the five-window form and the
+  base / uncut pair come with S12, the tape from a run.)
 - **Sampling.** `hourly` = every H1 candle from 60 on (998 on the reference window, ≈ 10 minutes at 16 at a time).
   Run ONCE on all five windows in S0 (the five kinds of §10.1 come from one window; the other four may hold a sixth),
   and on the reference window after every engine landing. `sample` = every 24th hour + the hour of, before and after
@@ -2176,6 +2178,13 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
     and a sub that has its record but no structure event yet — a run cut on the candle the sub is created on, its
     probe ran to the last candle (August, H1 815–819): `ms_lines` gives it no line and names it in `meta.skipped`.
   - Not done in S0: the probe of a cut that ends inside an hour (the hourly cuts stand until it is done).
+  - **After the S1–S3 landing review (2026-12-25, view-only; §10.8.3 "The S1–S3 landing review"):** the check also
+    compares a POI's picked candle (`picked at`), a line's direction and a trigger record's creation step
+    (`created at step` — the tape's `created_k`, S1's `created_idx`); every run's tape carries `code` = a digest of
+    the engine code it was made on (`code_digest`), a cut of another code state is run again and the report stops
+    when a cut and the base run differ; the report's header names the code and it ends with `=== difference lines
+    over all cuts: N (… only on the tape, … only in the cut, … differs)` above the RESULT line. Tests 15 → 53;
+    mutants `plan_y_inputs/mutants_s0_check.py` 50 / 50.
 
 #### 10.8.3 S1–S3 — records, the duplicate probe, POI picks
 
@@ -2273,7 +2282,10 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
     with the events knowable at k, for EVERY candle k of the H1 main and of every unique sub's life, five windows
     (31 structures, 0 errors):
     - **(i) Where the pick changes: 14 changes, every one on a candle with an event of the cycle** — its
-      CTS_ESTABLISHED (4: the first pick), a CTS_UPDATED (8), the next cycle's start (2: the POI's normal end). **0 on a
+      CTS_ESTABLISHED (3: the first pick), a CTS_UPDATED (9 — one of them a FIRST pick too: the 10–11 2025 window's
+      H1 cycle 0 has no pick at its CTS_ESTABLISHED, H1 97–100, and its first at the CTS update of H1 101), the next
+      cycle's start (2: the POI's normal end) — `s3_poi_picks.txt`'s totals; corrected by the landing review
+      2026-12-25 (the text said 4 / 8 / 2). **0 on a
       candle without one.** The mechanism: the selection reads the fib record (its anchors; the fill horizon is the
       fib's CTS anchor, `evaluated_at=None`) and the IC reference, and both change only on the cycle's events. So
       the selection is asked at each event the fib tracker handles for the record — the moments the MS's own read
@@ -2334,10 +2346,14 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
       `cts_established_idx`; in the mirror's `_ZONE_META_IDX_KEYS`); `poi_zones.is_current_pick(poi)`.
     - **Two deviations from the plan text above, both to keep every pre-S3 POI row byte-stable** (register §D.3 "A
       POI pick's fields as of the candle it became the pick…"): (1) the CURRENT record's fields are the FINAL
-      selection's, as before S3 — not "the fields of the selection as of the candle it became the pick" (29 of 53
-      final picks' fields move after their first pick); its `picked_idx` and its activation limited to its picked
+      selection's, as before S3 — not "the fields of the selection as of the candle it became the pick" (five
+      windows, `plan_y_inputs/s3_pick_fields.py` → `.txt`: of the 43 current picks with a picked candle, 35 end
+      on another fib CTS anchor than the one they were picked on, 31 with another list of checked candles, 12 with
+      another number of IC candidates, 4 in another band, 2 with another pattern result / ranking — re-measured
+      after the landing review; the "29 of 53" written here first had no evidence file); its `picked_idx` and its activation limited to its picked
       candles are the as-of part. A final pick that is not the last ask's = a change on a candle that is no ask
-      moment → `[poi_picks] WARNING` (0 on five windows). (2) `*_ic_candidates.csv` keeps the current selection's
+      moment → `[poi_picks] WARNING`, and since the landing review (below) the history is CLOSED on the final
+      selection at the cycle's last candle (0 on five windows). (2) `*_ic_candidates.csv` keeps the current selection's
       rows only (the reader table said "the candidate block per selection, keyed by its moment").
     - **The readers** (the table above, as built): the proximity ladders (`zone_proximity.build_cycle_proximity_scans`),
       the sub zone view (`proximity_overlay.build_sub_zone_view`) and the orchestrator's overlay check filter
@@ -2364,7 +2380,9 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
       confluence 17 → 19, counter 7 → 9. Charts: 0 traces / shapes removed or changed, layouts equal; added H1 + 2
       traces / + 3 shapes, each M15 chart + 6 / + 9 → 81 / 235, 198 / 163, 430 / 381 (the three PNGs differ). Gate
       PASS, skip grep 33 (the same families), 0 `[poi_picks] WARNING`. **A save-format boundary from the next save
-      on:** every POI row's `meta` cell gains the two keys — compare the POI tables keyed (`s3_compare.py`).
+      on:** every POI row's `meta` cell gains the two keys — ACROSS the boundary (a base from before S3) compare the
+      POI tables keyed (`s3_compare.py`: it fails on any added row but the three above, and exits 2 on a base that
+      already holds the keys — from there the positional compare reads them again).
     - **Five windows** (`s3_landing_runs.txt`): + 8 records = the prediction (3 / 1 / 2 / 2 / 0); 0 WARNING lines.
     - **The hourly check, reference window: 329 → 323 cuts differ** (`plan_y_inputs/check_tape_s3_2025-11-15_2026-01-20.txt`).
       Every "zone only in the cut" difference is gone (13 cuts → 0): H1 115–116 and 752–755 are clean (6 cuts). The
@@ -2404,6 +2422,90 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
       built by `plan_y_inputs/make_window_tape.py`) — fix it (the c3 knowability rule; Claude's recommendation) or
       leave it. **ANSWERED 2026-12-25: fix it (§10.8.10 item 7)** — its own landing S3b, one cause, `/compare`
       (prediction: nothing moves on the reference window).
+    - **The S1–S3 landing review (2026-12-25; two read-only reviewers, 287k + 267k = 554k tokens; their reports
+      and scripts: `plan_y_inputs/s1_s3_landing_review/`) and its fixes — ZERO change of any output; suite 2,361 →
+      2,423; mutants 52 / 52 (`plan_y_inputs/mutants_s3_review.py`) + the check tool's 50 / 50.**
+      - **S1 and S2: no finding** (`_fire_idx` on both push sites, `created_idx` on every path; only a cache hit
+        resolves without a bound).
+      - **S3, the real hole (reviewer A 1): the final selection was not tied to the cycle's last ask.**
+        `_cycle_pick_records` took the history from the asks and the current record from the FINAL selection, and
+        when the two disagreed a wrong record was written — the last ask IC X / the final IC Y: X kept with no end
+        beside Y (two current picks; the one case with a WARNING); X / no final pick: X live to the cycle's end and
+        a proximity rung, silent; no pick / final X: X marked dropped and out of the ladders, silent. Natural
+        occurrences: none found; reproduced by injection. **Fixed:** when the final pick is not the last ask's, the
+        history is closed on the final selection at the cycle's LAST candle (the candle before its end; the
+        frame's last while open) and `[poi_picks] WARNING … the final selection's pick (…) is not the pick as of
+        the cycle's last ask (…) - the history is closed on the final selection at candle N; the candle of the
+        change is not known` names both — one current pick at most, nothing silent.
+      - **The asks were not complete (A 2): the IC reference moves on candles that change no fib record** — a
+        cross limit's break becoming known at its confirmation, a counter sub's limit moving with its parent's
+        BOS threshold. **Fixed:** `FibTracker.ic_reference_changes(record, frame, after, until)` (between two moves
+        of the limit price the reference changes at most once — found by halving; each move's candle is compared
+        with the one before) and `_pick_asks` asks on every such candle of each stretch, to the cycle's last
+        candle. Measured on five windows (`plan_y_inputs/s3_review_fix_check.py` → `.txt`): 31 frames, 75 cycles,
+        1,524 asks, **8 of them on a reference change** (08–09 2025: one sub's cycle 0 at M15 356, another's open
+        cycle 0 at 191 and 192; 10–11 2025: one sub's cycles 0 / 2 / 3 at 391; 02–03 2026: one sub's cycles 0 / 1
+        at 347 — reviewer A's six stretches + the open cycle), all after their cycle's last record-change ask,
+        **0 move a pick, 0 of 83 records differ** with and without them, 0 WARNING.
+      - **Smaller engine items:** the record log's time order is asserted per cycle (A 3; 0 of 1,078 entries step
+        back); a cycle with several gated fib records prints `[poi_picks] … N gated fib records - no pick history`
+        instead of skipping silently (A 5; 0 cases). NOT changed, with the reason: the asks hand `ic_reference` the
+        whole frame (A 4) — the reference's watch reads a pattern by MS's convention (confirmation ≤ t on the
+        whole frame, PLAN_K §11.2 LA1); how a pattern is read in real time is S4–S7's subject for every watch (0
+        of 1,501 asks differ between the two frames). The `… cut from its activation history` WARNING on a
+        returning pick (A 6): kept — it states a fact (a proximity view keeps those candles) and a returning pick
+        is a case to look at (0 cases; the user: a pick that returns "ends and restarts").
+      - **A measured side-finding — the final selection reads the reference as of the run's cap, also for a cycle
+        that ended before it.** Of 64 ended cycles' final records on five windows, **1** reads another reference
+        than as of its cycle's last candle: 06–07 2025, the M15 frame from 07-16 02:00, cycle 0 — the cross
+        limit's break (anchor M15 226) is confirmed at 227, the candle cycle 1 starts; as of 226 the reference has
+        no known break. The pick is the same (no WARNING); the difference can only show in the record's check
+        fields (the IC table's `ic_ref_reason`, the hover) — the hovers' landing S12 owns it (deviation 1, register
+        §D.3). The fix above is the guard: a final pick that this ever moves closes the history loudly.
+      - **The check tool was almost unpinned (reviewer B 1):** 18 of 20 hand mutants of `check_tape.py` passed its
+        15 tests (the comparison's fields, `report`, `one`, `hand_over_pick`). **Fixed:** + 38 tests
+        (`tests/test_replay_viewer_check_tape.py`, 15 → 53: every value the page can show, one case each; the
+        report's verdict lines, the as-of step, a failed cut, the empty-run exception; the base run's handed
+        pick, a cut run's frames) and `plan_y_inputs/mutants_s0_check.py` — **50 / 50** (47 on the first run, the 3
+        survivors by tests added for them).
+      - **The check now also compares** (B 5): a POI's picked candle, a line's direction, a trigger record's
+        creation step (`created_k` — the tape's records carry S1's `created_idx` now; §10.8.2 had planned it, B 4).
+        Deliberately not compared, listed in `state_at`'s docstring: a run's own numbering (`id`, a sub's number,
+        `seq`), what is built from compared values (`sid_key`, `label`, `role`, `zero_length`), `layer`.
+      - **Which code a check folder ran on** (B 6): every run's tape carries a digest of the engine's code
+        (`check_tape.code_digest`: every `engine_v2/**/*.py` outside `tests/` and `plans/`, line endings
+        normalised); a cut whose tape is of another code state is run again, and the report stops if a cut and
+        the base run differ.
+      - **The headline is coarse** (B 7): the report now ends with `=== difference lines over all cuts: N (…)` —
+        a new difference inside a cut that already differs moves it.
+      - **`s3_compare.py` could not fail on an added row** (B 2): it now requires the added rows to be exactly the
+        three predicted ones, fails when a POI table is byte-equal to a pre-S3 base, and exits 2 on a base that
+        already holds the keys (5 bogus rows: exit 1; the real outputs: the committed `.txt`, unchanged).
+      - **No test ran a real change of pick** (B 3): `_make_repick_data` (22 candles, crafted + verified by
+        running the pipeline) — cycle 2 picks IC 14 at its CTS-established moment 19, the CTS update of 20 moves
+        the fib and the pick to IC 16 — runs the real MS, tracker, selection and activation walk end to end
+        (POI 14: picked 19, ended 20 `repicked`; POI 16: picked 20). + the four suite mutants B found surviving
+        (the lifecycle floor reaching the history, an ask falling through to a second gated record, a logged
+        moment that changes another cycle only, `derive_poi_zones`' own fallback call) — each with a test.
+      - **The docs' numbers** (B 4): step 0 (i) 4 / 8 / 2 → 3 / 9 / 2; the compare skill's "+ ~7 s" → 13.7 → 15.8
+        s; "29 of 53" → measured (deviation 1, above). Session measurements with no evidence file, kept as such:
+        the back-to-back pipeline timings 30.3 / 22.9 s and the first build's 55–68 s sub stage (both above).
+      - **The fixes' landing replay = the S3 landing replay** (zero change, the prediction): 30 / 30 CSVs
+        byte-equal, the three figures' fingerprints equal (`plan_m_inputs/fig_hash.py`: 81 / 235, 430 / 381,
+        198 / 163), the skip-grep lines identical (33), gate PASS, `s3_compare.py` vs S_Y2 = the committed output.
+        `multi_tf_dual` 17.5 s on that run (15.8 at the S3 landing; the chart stages ran ~12 % slower in the same
+        run — the machine). Total 93.7 s.
+      - **The hourly check on the fixed code = the S3 report line for line**
+        (`plan_y_inputs/check_tape_s3fix_2025-11-15_2026-01-20.txt` against `check_tape_s3_…txt`: only the header's
+        `engine code 57bb55cbbe36` and the new total differ): **323 of 998 cuts differ**, the same cuts; the three
+        newly compared values add no difference line; **877 difference lines** over all cuts (468 only on the
+        tape, 0 only in the cut, 409 differs) — the figure the later landings bring down.
+      - **Tests + mutants of the engine fixes:** `tests/test_plan_y_s3_poi_picks.py` 57 → 80 (the three closing
+        cases, the closing candle, the reference-change asks on a scripted log, the gate, the time order, the
+        several-records line, `ic_reference_changes` on scripted step functions, the real change of pick);
+        `test_plan_k_landing_a.py`'s cap pin reads the as-of reads as "a candle of the cycle's own life". Mutants
+        52 / 52: 50 on the first run; the 2 survivors were `export_tape` mutants whose test sat in a file that
+        cannot run in a mutant copy (GOTCHAS "A Test in a File That Needs the Saved Outputs…") — moved, killed.
     - Both open cases' cues were moved to the CLOSE of the candle they describe (a clock reading = an M15 candle's
       close; the dropped-pick case fired one H1 candle early: 17:00 / 19:00 → 18:00 / 20:00; unanswered, so its
       wording is unchanged).
@@ -2436,7 +2538,10 @@ the same rules:
 - **Callers:** `market_structure.py` — the reversal anchor (793), the breakout (996), the pullback (1008), the
   reversal inside a watch (1029), the re-read at a breakout's apply (1357); `patterns/pattern_engine.py` (the `pat`
   columns); `patterns/cross_limit_watch.py` (S4 can move a cross-limit break moment → the IC reference and a POI can
-  move in S4's `/compare`); `structure/true_first_breakout.py` — every structure's FIRST breakout: it calls the four
+  move in S4's `/compare`; **to decide here, from the S1–S3 landing review (reviewer A 4):** its callers — the POI
+  pick's as-of asks and MS's own POI read — hand it the WHOLE frame and count a break once its confirmation ≤ the
+  asked candle, PLAN_K §11.2 LA1; with the patterns read in real time the watch should read the frame cut at the
+  asked candle like every other — 0 of 1,501 asks differ between the two on five windows today, register §D.3); `structure/true_first_breakout.py` — every structure's FIRST breakout: it calls the four
   pattern functions itself (so S5–S7 reach it) and ranks by (the candle it takes effect, its own pattern order
   `continuous` > `double_maru` > `one_maru_continuous` > `one_maru_opposite`) — the pattern order before the earliest
   first candle, and another order than the user's; `structure/unified_probe.py` (through the two above).

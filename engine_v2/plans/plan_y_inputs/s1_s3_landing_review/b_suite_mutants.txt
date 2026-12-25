@@ -1,0 +1,7 @@
+baseline: 105 files; 3 with failures/errors in the copy
+SURVIVED every logged moment is a change of every cycle
+SURVIVED ask: the first gated record's answer, pick or not
+KILLED   history: lifecycle cap ignored
+      test_plan_k_landing_a.py: 64 passed, 12 warnings  ->  1 failed, 63 passed, 12 warnings
+SURVIVED history: lifecycle floor ignored
+SURVIVED derive_poi_zones hands no floor/cap to the history

@@ -324,7 +324,8 @@ def stable_keys(elements: list, lines: list, sub_first: dict) -> dict:
 
 def trigger_records(save: Path, clock: Clock, owners: dict) -> list:
     """The sub trigger records as of the clock (PLAN_Y §10.8.2; compared by the check, not drawn yet): each is known
-    from its lifecycle start. `parent` = the H1 structure's label; `sid_key` holds lens + parent (structure, cycle) +
+    from its lifecycle start (`known_k`); `created_k` = the candle it was created on (its trigger, or the parent
+    cycle's lifecycle floor if later - PLAN_Y §10.4), compared from the lifecycle start on. `parent` = the H1 structure's label; `sid_key` holds lens + parent (structure, cycle) +
     trigger type + trigger candle + direction."""
     out = []
     for lens in ("confluence", "counter"):
@@ -338,6 +339,8 @@ def trigger_records(save: Path, clock: Clock, owners: dict) -> list:
                 lens=lens, parent=parent, parent_cycle=int(r.parent_cycle_id), trigger_type=r.trigger_type,
                 trigger_k=int(r.trigger_idx), dir=int(r.direction), sub=f"M15 sub {int(r.sub_id)}", seq=int(r.seq),
                 known_k=int(r.start_idx), end_k=end, end_reason=None if pd.isna(r.end_reason) else r.end_reason,
+                # the candle the record was created on (S1; a save from before it has no such column)
+                created_k=int(r.created_idx) if hasattr(r, "created_idx") and not pd.isna(r.created_idx) else None,
                 zero_length=bool(r.is_zero_length),
                 sid_key=(f"rec|{lens}|{owners.get(parent, parent)}|c{int(r.parent_cycle_id)}|{r.trigger_type}"
                          f"@{_stamp(clock.m15_time(r.trigger_idx))}|{int(r.direction):+d}")))

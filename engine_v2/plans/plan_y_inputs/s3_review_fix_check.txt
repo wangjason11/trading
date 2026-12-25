@@ -1,0 +1,27 @@
+== 2025-11-15_2026-01-20_s2
+== 2025-06-01_2025-07-20_s0b
+   FINAL REF M15 frame from 2025-07-16 02:00 cycle 0: as of the cap (None) ICReference(price=0.59664, source='cross_limit_anchor', break_pattern_anchor_idx=226, break_confirmed_idx=227); as of the cycle's last candle 226: ICReference(price=0.59664, source='cross_limit_anchor', break_pattern_anchor_idx=None, break_confirmed_idx=None)
+== 2025-08-01_2025-09-20_s0b
+   REF ASK   M15 frame from 2025-09-11 00:00 cycle 0: candle 356 (2025-09-16 17:00); the pick None (the ask before: None); the cycle's last record-change ask 318, its end 359
+   REF ASK   M15 frame from 2025-09-17 06:45 cycle 0: candle 191 (2025-09-19 06:30); the pick None (the ask before: None); the cycle's last record-change ask 105, its end None
+   REF ASK   M15 frame from 2025-09-17 06:45 cycle 0: candle 192 (2025-09-19 06:45); the pick None (the ask before: None); the cycle's last record-change ask 105, its end None
+== 2025-10-01_2025-11-15_s0b
+   REF ASK   M15 frame from 2025-10-29 03:15 cycle 0: candle 391 (2025-11-04 06:00); the pick None (the ask before: None); the cycle's last record-change ask 134, its end 406
+   REF ASK   M15 frame from 2025-10-29 03:15 cycle 2: candle 391 (2025-11-04 06:00); the pick 107 (the ask before: 107); the cycle's last record-change ask 232, its end 406
+   REF ASK   M15 frame from 2025-10-29 03:15 cycle 3: candle 391 (2025-11-04 06:00); the pick 127 (the ask before: 127); the cycle's last record-change ask 334, its end 406
+== 2026-02-01_2026-03-20_s0b
+   REF ASK   M15 frame from 2026-02-25 17:15 cycle 0: candle 347 (2026-03-03 08:00); the pick 80 (the ask before: 80); the cycle's last record-change ask 99, its end 350
+   REF ASK   M15 frame from 2026-02-25 17:15 cycle 1: candle 347 (2026-03-03 08:00); the pick 232 (the ask before: 232); the cycle's last record-change ask 283, its end 350
+
+=== TOTAL
+   frames: 31
+   cycles: 75
+   asks: 1524
+   reference asks: 8
+   reference asks after the cycle's last record-change ask: 8
+   reference asks that move the pick: 0
+   records: 83
+   frames whose records differ: 0
+   ended cycles' final records: 64
+   final reference differs from the cycle's last candle's: 1
+   [poi_picks] WARNING / several-records lines in the run's log: 0

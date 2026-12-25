@@ -48,8 +48,8 @@ def _current(ic):
     return ICRecordSelection(fib_state="fs@final", cts_established_idx=10, selection=_sel(ic))
 
 
-def _records(asks, current, *, live_from=10, live_to=None):
-    return _cycle_pick_records(asks, current, 10, live_from, live_to, "sid=0 cycle=1")
+def _records(asks, current, *, live_from=10, live_to=None, closing_idx=None):
+    return _cycle_pick_records(asks, current, 10, live_from, live_to, "sid=0 cycle=1", closing_idx=closing_idx)
 
 
 def test_one_pick_over_consecutive_asks_is_one_record_picked_at_the_first():
@@ -124,12 +124,47 @@ def test_a_collapsed_cycles_current_record_gets_no_picked_idx():
     assert current.picked_idx is None and current.not_picked == ()
 
 
-def test_a_final_pick_that_no_ask_saw_is_logged_never_silent(capsys):
+# The final selection is tied to the cycle's last ask (the landing review, 2026-12-25): when they disagree the history
+# is closed on the final selection at the cycle's last candle and a WARNING names both - never two current picks,
+# never a live pick the final selection does not have, never a final pick left marked dropped.
+
+def test_a_final_pick_that_is_another_candle_than_the_last_asks_closes_the_history_on_it(capsys):
+    earlier, current = _records(_asks((10, 7), (11, 7)), _current(9), live_to=20, closing_idx=19)
+    assert capsys.readouterr().out == (
+        "[poi_picks] WARNING sid=0 cycle=1: the final selection's pick (IC 9) is not the pick as of the cycle's last "
+        "ask (t=11: IC 7) - the history is closed on the final selection at candle 19; the candle of the change is "
+        "not known\n")
+    assert [(r.selection.pick.ic_idx, r.picked_idx, r.replaced_idx, r.not_picked) for r in earlier] == [(7, 10, 19, ())]
+    assert (current.picked_idx, current.not_picked, current.fib_state) == (19, (), "fs@final")
+
+
+def test_a_final_selection_with_no_pick_after_a_last_ask_with_one_drops_that_pick(capsys):
+    """Silent before the review: IC 7 stayed live to the cycle's end, a proximity rung, with no line in the log."""
+    earlier, current = _records(_asks((10, 7), (11, 7)), _current(None), live_to=20, closing_idx=19)
+    assert "the final selection's pick (none) is not the pick as of the cycle's last ask (t=11: IC 7)" in capsys.readouterr().out
+    assert [(r.selection.pick.ic_idx, r.picked_idx, r.replaced_idx, r.not_picked) for r in earlier] == [(7, 10, None, ((19, None),))]
+    assert current.picked_idx is None
+    earlier, current = _records(_asks((10, 7), (11, 7)), None, live_to=20, closing_idx=19)      # no final record at all
+    assert [(r.picked_idx, r.replaced_idx, r.not_picked) for r in earlier] == [(10, None, ((19, None),))] and current is None
+    assert "WARNING" in capsys.readouterr().out
+
+
+def test_a_final_pick_after_a_last_ask_with_none_is_picked_again_not_left_dropped(capsys):
+    """Silent before the review: the final pick was marked without a pick and left the proximity ladders."""
+    earlier, current = _records(_asks((10, 7), (12, None)), _current(7), live_to=20, closing_idx=19)
+    assert "the final selection's pick (IC 7) is not the pick as of the cycle's last ask (t=12: none)" in capsys.readouterr().out
+    assert earlier == [] and (current.picked_idx, current.not_picked) == (10, ((12, 19),))
+    earlier, current = _records(_asks((10, None), (12, None)), _current(7), live_to=20, closing_idx=19)   # never asked with a pick
+    assert earlier == [] and (current.picked_idx, current.not_picked) == (19, ())
+    assert "WARNING" in capsys.readouterr().out
+
+
+def test_the_history_is_closed_at_the_last_asks_candle_when_no_closing_candle_is_given(capsys):
     earlier, current = _records(_asks((10, 7), (11, 7)), _current(9))
-    out = capsys.readouterr().out
-    assert "[poi_picks] WARNING sid=0 cycle=1: the final pick IC 9 is not the pick as of the cycle's last ask" in out
-    assert current.picked_idx is None                            # the current record is left as it was
-    assert [(r.selection.pick.ic_idx, r.replaced_idx) for r in earlier] == [(7, None)]
+    assert "at candle 11;" in capsys.readouterr().out
+    assert [(r.picked_idx, r.replaced_idx) for r in earlier] == [(10, 11)] and current.picked_idx == 11
+    earlier, current = _records(_asks((10, 7), (14, 7)), _current(9), closing_idx=12)           # never before the last ask
+    assert "at candle 14;" in capsys.readouterr().out and current.picked_idx == 14
 
 
 def test_no_warning_when_the_history_ends_on_the_final_pick(capsys):
@@ -450,6 +485,7 @@ class _LogTracker:
     def __init__(self, history):
         self._history = [(m, {(fs.structure_id, fs.cycle_id, n): fs for n, fs in enumerate(records)})
                          for m, records in history]
+        self.asked = []
 
     def record_history(self):
         return list(self._history)
@@ -457,10 +493,18 @@ class _LogTracker:
     def ic_reference(self, fs, df, *, evaluated_at):
         return ("reference", fs.name, evaluated_at)
 
+    # {record name: the candles its IC reference changes on}; `asked` = every (record, after, until) asked for
+    ref_changes: dict = {}
 
-def _ask(monkeypatch, history, *, est, life, n=30, formed=(3, 11, 13, 25)):
+    def ic_reference_changes(self, fs, df, *, after, until):
+        self.asked.append((fs.name, after, until))
+        return [t for t in self.ref_changes.get(fs.name, ()) if after < t <= until]
+
+
+def _ask(monkeypatch, history, *, est, life, n=30, formed=(3, 11, 13, 25), ref_changes=None, tracker_out=None):
     """`_pick_asks` on a scripted record log -> ({key: [(t, ic, record name)]}, the selections it ran: (record, t,
-    the frame's last candle, its imbalances' formed_at, the IC reference))."""
+    the frame's last candle, its imbalances' formed_at, the IC reference)). `ref_changes` = {record name: the
+    candles its IC reference changes on}; `tracker_out` (a list) receives the tracker."""
     import pandas as pd
     df = pd.DataFrame({"c": [1.0] * n})
     df.attrs.update(timeframe="H1", kl_zones=["a list, never copied onto an as-of frame"],
@@ -475,7 +519,11 @@ def _ask(monkeypatch, history, *, est, life, n=30, formed=(3, 11, 13, 25)):
 
     monkeypatch.setattr(poi_zones, "select_ic", select)
     monkeypatch.setattr(poi_zones, "_poi_record_gate", lambda fs: fs.gate)
-    out = poi_zones._pick_asks(df, _LogTracker(history), POIConfig(), est, life)
+    tracker = _LogTracker(history)
+    tracker.ref_changes = dict(ref_changes or {})
+    if tracker_out is not None:
+        tracker_out.append(tracker)
+    out = poi_zones._pick_asks(df, tracker, POIConfig(), est, life)
     return {k: [(t, ic, None if fs is None else fs.name) for t, ic, fs, _sel_ in v] for k, v in out.items()}, ran
 
 
@@ -491,6 +539,59 @@ def test_the_selection_is_asked_at_each_change_and_the_candle_after_inside_the_c
     assert ran == [("b", 10, 10, [3], ("reference", "b", 10)), ("b", 11, 11, [3, 11], ("reference", "b", 11)),
                    ("c", 12, 12, [3, 11], ("reference", "c", 12)), ("d", 13, 13, [3, 11, 13], ("reference", "d", 13)),
                    ("d", 14, 14, [3, 11, 13], ("reference", "d", 14)), ("e", 19, 19, [3, 11, 13], ("reference", "e", 19))]
+
+
+def test_the_selection_is_also_asked_where_the_ic_reference_changes(monkeypatch):
+    """The landing review, 2026-12-25: the IC reference moves on candles that change no fib record. Cycle (0,1):
+    established at 10, ends at 26; its record changes at 10 (a) and 16 (b). a's reference changes at 11 (asked
+    anyway: the candle after the change), 13 and 15; b's at 22 and at 26 (the cycle's end: not asked)."""
+    a, b = _fs("a"), _fs("b")
+    got = []
+    asks, ran = _ask(monkeypatch, [(10, [a]), (16, [b])], est={(0, 1): 10}, life={(0, 1): (10, 26, "next_cycle")},
+                     ref_changes={"a": [11, 13, 15, 16, 22], "b": [13, 22, 26]}, tracker_out=got)
+    assert asks == {(0, 1): [(10, 5, "a"), (11, 5, "a"), (13, 5, "a"), (15, 5, "a"),
+                             (16, 5, "b"), (17, 5, "b"), (22, 5, "b")]}
+    # each record's reference is followed over its own stretch only: a on (10, 15], b on (16, 25]
+    assert got[0].asked == [("a", 10, 15), ("b", 16, 25)]
+    assert [r[4] for r in ran][2:4] == [("reference", "a", 13), ("reference", "a", 15)]
+
+
+def test_an_open_cycles_reference_is_followed_to_the_frames_last_candle(monkeypatch):
+    got = []
+    asks, _ran = _ask(monkeypatch, [(20, [_fs("a")])], est={(0, 1): 20}, life={(0, 1): (20, None, None)},
+                      ref_changes={"a": [27, 29, 30]}, tracker_out=got)
+    assert asks == {(0, 1): [(20, 5, "a"), (21, 5, "a"), (27, 5, "a"), (29, 5, "a")]} and got[0].asked == [("a", 20, 29)]
+
+
+def test_the_reference_of_a_record_that_fails_the_gate_is_not_followed(monkeypatch):
+    got = []
+    dead, live = _fs("dead", gate=False), _fs("live")
+    asks, _ran = _ask(monkeypatch, [(10, [dead, live])], est={(0, 1): 10}, life={(0, 1): (10, 20, "next_cycle")},
+                      ref_changes={"dead": [14], "live": [17]}, tracker_out=got)
+    assert asks == {(0, 1): [(10, 5, "live"), (11, 5, "live"), (17, 5, "live")]} and got[0].asked == [("live", 10, 19)]
+
+
+def test_an_ask_falls_through_to_the_cycles_next_gated_record_when_the_first_has_no_pick(monkeypatch):
+    none, second = _fs("none", ic=None), _fs("second", ic=8)
+    asks, ran = _ask(monkeypatch, [(10, [none, second])], est={(0, 1): 10}, life={(0, 1): (10, 12, "next_cycle")})
+    assert asks == {(0, 1): [(10, 8, "second"), (11, 8, "second")]}
+    assert [r[0] for r in ran] == ["none", "second", "none", "second"]
+
+
+def test_a_logged_moment_that_changes_another_cycle_only_is_no_ask_of_this_one(monkeypatch):
+    """Every log entry holds every record: cycle 1's record is the SAME object at 14 (only cycle 2's changed)."""
+    a, z1, z2 = _fs("a"), _fs("z1", cycle=2), _fs("z2", cycle=2)
+    asks, _ran = _ask(monkeypatch, [(10, [a, z1]), (14, [a, z2])], est={(0, 1): 10, (0, 2): 10},
+                      life={(0, 1): (10, None, None), (0, 2): (10, None, None)})
+    assert asks == {(0, 1): [(10, 5, "a"), (11, 5, "a")],
+                    (0, 2): [(10, 5, "z1"), (11, 5, "z1"), (14, 5, "z2"), (15, 5, "z2")]}
+
+
+def test_record_changes_that_step_back_in_time_stop_the_run(monkeypatch):
+    with pytest.raises(AssertionError, match=r"sid=0 cycle=1: the fib record changes are not in time order \[12, 11\]"):
+        _ask(monkeypatch, [(12, [_fs("a")]), (11, [_fs("b")])], est={(0, 1): 10}, life={(0, 1): (10, None, None)})
+    asks, _ran = _ask(monkeypatch, [(12, [_fs("a")]), (12, [_fs("b")])], est={(0, 1): 10}, life={(0, 1): (10, None, None)})
+    assert asks == {(0, 1): [(12, 5, "b"), (13, 5, "b")]}                      # two changes on one candle: the last
 
 
 def test_a_change_at_the_established_moment_is_the_first_ask(monkeypatch):
@@ -610,6 +711,52 @@ def test_a_cycle_with_two_gated_records_is_left_without_a_history(multicycle, mo
         (2, 14, None, False, None, ()), (3, 19, 22, False, None, ())]
 
 
+def test_a_cycle_with_two_gated_records_says_so_in_the_log(multicycle, monkeypatch, capsys):
+    res, out = multicycle
+    tracker = out["fib_tracker"]
+    fibs = list(tracker.get_fibs_for_charting())
+    monkeypatch.setattr(type(tracker), "get_fibs_for_charting", lambda self: fibs[:3] + [fibs[2]] + fibs[3:])
+    monkeypatch.setattr(poi_zones, "_pick_asks", lambda *a, **k: {(0, 2): _asks((17, 14)), (0, 3): _asks((22, 19))})
+    poi_zones.select_ic_records(res.df, res.events, tracker, POIConfig())
+    assert capsys.readouterr().out == ("[poi_picks] sid=0 cycle=2: 2 gated fib records - no pick history (the history "
+                                       "is written for one current record per cycle)\n")
+
+
+def test_the_history_is_closed_at_the_cycles_last_candle(multicycle, monkeypatch, capsys):
+    """Cycle 2 lives 17..21 (cycle 3 starts at 22), cycle 3 to the frame's last candle (25): a final pick the last
+    ask did not have is picked on the cycle's LAST candle - the candle before its end, the frame's last while open."""
+    res, out = multicycle
+    records = _selected_with(monkeypatch, res, out, {(0, 2): _asks((17, 5), (18, 5)), (0, 3): _asks((22, 4))})
+    assert [_row(r) for r in records][2:] == [("fs@18", 5, 17, True, 21, ()), (2, 14, 21, False, None, ()),
+                                               ("fs@22", 4, 22, True, 25, ()), (3, 19, 25, False, None, ())]
+
+
+def test_the_cycles_lifecycle_floor_and_cap_reach_the_history(multicycle, monkeypatch):
+    """A sub's projection hands its lifecycle floor / cap: the cycles' lives the history is cut on are bounded by
+    them (a pick counts from the floor; an open cycle's last candle is the cap's)."""
+    res, out = multicycle
+    seen = []
+    real = poi_zones.compute_cycle_lifecycle
+    monkeypatch.setattr(poi_zones, "compute_cycle_lifecycle", lambda *a, **k: seen.append(a[2:]) or real(*a, **k))
+    monkeypatch.setattr(poi_zones, "_pick_asks", lambda df, tr, cfg, est, life: seen.append(life[(0, 2)]) or {})
+    poi_zones.select_ic_records(res.df, res.events, out["fib_tracker"], POIConfig(), lifecycle_floor=19,
+                                lifecycle_cap=24, cap_reason="parent_end")
+    assert seen == [(19, 24, "parent_end"), (19, 22, "next_cycle")]
+
+
+def test_the_poi_derivations_own_selection_gets_its_lifecycle_bounds(multicycle, monkeypatch):
+    """`derive_poi_zones` called without the records (its fallback) hands its floor / cap / reason to the selection -
+    the pick history is cut on the same cycle lives as the zones."""
+    res, out = multicycle
+    seen = []
+    real = poi_zones.select_ic_records
+    monkeypatch.setattr(poi_zones, "select_ic_records", lambda *a, **k: seen.append(k) or real(*a, **k))
+    with contextlib.redirect_stdout(io.StringIO()):
+        poi_zones.derive_poi_zones(res.df, res.events, out["fib_tracker"], POIConfig(), lifecycle_floor=19,
+                                   lifecycle_cap=24, cap_reason="parent_end")
+    assert seen == [dict(lifecycle_floor=19, lifecycle_cap=24, cap_reason="parent_end")]
+
+
 def test_an_earlier_picks_stretch_without_a_pick_that_holds_no_candle_is_dropped():
     """Lifecycle start 10: picked (asked at 5), no pick (6) and picked again (7) all land on candle 10 - the stretch
     without a pick is empty. Then another candle is picked at 12."""
@@ -652,3 +799,119 @@ def test_a_threshold_update_that_changes_a_record_is_logged_at_its_moment(multic
     history = t.record_history()
     assert len(history) == n + 1 and history[-1][0] == 25 and history[-1][1][key] is t._fibs[key]
     assert history[-2][1][key] is not t._fibs[key]
+
+
+# --------------------------------------------------------------------------- the candles an IC reference changes on
+
+def _ref_changes(step, *, moves=(), after, until, has_limit=True):
+    """`FibTracker.ic_reference_changes` on a scripted reference: `step(t)` = the reference as of t; `moves` = the
+    candles the structure's limit price moves on. -> (the change candles, how many candles were read)."""
+    from engine_v2.zones.fib_tracker import FibTracker
+    read = []
+
+    def ic_reference(fs, df, *, evaluated_at):
+        read.append(evaluated_at)
+        return step(evaluated_at)
+
+    limits = {0: SimpleNamespace(price_moves=tuple((m, 1.0) for m in moves))} if has_limit else {}
+    stub = SimpleNamespace(_limits=limits, ic_reference=ic_reference)
+    return FibTracker.ic_reference_changes(stub, SimpleNamespace(structure_id=0), None, after=after, until=until), len(set(read))
+
+
+def test_a_reference_that_never_changes_is_read_at_its_two_ends_only():
+    assert _ref_changes(lambda t: "A", after=10, until=500) == ([], 2)
+    assert _ref_changes(lambda t: "A", after=10, until=500, has_limit=False) == ([], 2)
+    assert _ref_changes(lambda t: "A", after=10, until=10) == ([], 0)
+    assert _ref_changes(lambda t: "A", after=10, until=9) == ([], 0)
+
+
+@pytest.mark.parametrize("known", [11, 12, 137, 499, 500])
+def test_a_break_becoming_known_is_found_by_halving(known):
+    """One limit price: the reference changes once, on the candle its break is confirmed."""
+    changes, read = _ref_changes(lambda t: "break" if t >= known else "none", after=10, until=500)
+    assert changes == [known] and read <= 12                      # 490 candles: at most 2 + 9 halvings
+
+
+def test_each_move_of_the_limit_price_is_compared_with_the_candle_before_it():
+    """The limit moves at 100 and 300 (the reference changes at both); between them its break becomes known at 180,
+    and the first price's at 40. A move that changes nothing (200) adds no candle."""
+    def step(t):
+        return ("p1", t >= 40) if t < 100 else ("p2", t >= 180) if t < 300 else ("p3", False)
+    assert _ref_changes(step, moves=(100, 200, 300), after=10, until=500)[0] == [40, 100, 180, 300]
+    assert _ref_changes(step, moves=(100, 200, 300), after=100, until=299)[0] == [180]          # (after, until] only
+    assert _ref_changes(step, moves=(100, 200, 300), after=99, until=100)[0] == [100]
+    # a reference back on its first value between two moves: found at the move, not skipped as "the same ends"
+    back = lambda t: "A" if t < 100 or t >= 300 else "B"
+    assert _ref_changes(back, moves=(100, 300), after=10, until=500)[0] == [100, 300]
+    # ... and a move on the LAST candle asked about, after a break became known at 150: both are found
+    last = lambda t: "A" if t < 150 or t >= 200 else "B"
+    assert _ref_changes(last, moves=(200,), after=10, until=200)[0] == [150, 200]
+
+
+def test_the_real_tracker_finds_no_reference_change_on_the_fixture(multicycle):
+    """The fixture has no cross limit: cycle 2's reference (cycle 1's CTS) is one value over its whole life."""
+    res, out = multicycle
+    tracker = out["fib_tracker"]
+    fs = next(f for f in tracker.get_fibs_for_charting() if f.cycle_id == 2)
+    assert tracker.ic_reference_changes(fs, res.df, after=17, until=21) == []
+    assert tracker.ic_reference(fs, res.df, evaluated_at=17) == tracker.ic_reference(fs, res.df, evaluated_at=21)
+
+
+# --------------------------------------------------------------------------- a REAL change of pick, end to end
+
+def _make_repick_data():
+    """The fixture's first 13 candles, then a cycle 2 whose selection really changes its pick (crafted + verified by
+    running the pipeline, 2026-12-25 - the landing review: every other test scripts the asks). Two down candles
+    stand before the breakout, each with its own unfilled gap: 14 (low, in the 61.8-80 band of the first fib) and
+    16 (high, out of it). Cycle 2 is established at 19 -> the pick is 14. The CTS update of 20 moves the fib up:
+    14 falls out of the band, 16 enters it -> the pick is 16 from candle 20."""
+    from engine_v2.tests.test_unified_probe import _R
+    return list(_make_ip_multicycle_data()[:13]) + [
+        _R(0.61150, 0.61370, 0.61140, 0.61350),            # 13 up
+        _R(0.61350, 0.61360, 0.61270, 0.61280),            # 14 down - the first pick
+        _R(0.61280, 0.61650, 0.61270, 0.61630),            # 15 up maru
+        _R(0.61630, 0.61640, 0.61560, 0.61570),            # 16 down - the second pick
+        _R(0.61570, 0.61660, 0.61560, 0.61650),            # 17 up, inside the range
+        _R(0.61650, 0.61990, 0.61640, 0.61970),            # 18 big bull maru above the range's high
+        _R(0.61970, 0.62190, 0.61950, 0.62170),            # 19 follow-through: CTS_ESTABLISHED (0, 2)
+        _R(0.62170, 0.62820, 0.62150, 0.62800),            # 20 CTS_UPDATED
+        _R(0.62800, 0.63000, 0.62780, 0.62980),            # 21 CTS_UPDATED
+    ]
+
+
+@pytest.fixture(scope="module")
+def repick():
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        res, out, _ = _pipeline(_make_repick_data)
+    return res, out, buf.getvalue()
+
+
+def test_a_real_change_of_pick_runs_through_the_whole_chain(repick):  # noqa: C901
+    """The real MS, tracker, selection and activation walk - nothing scripted."""
+    from engine_v2.zones.structure_lifecycle import compute_cycle_lifecycle, compute_reversal_idx_by_sid
+    res, out, log = repick
+    assert [(e.type, e.idx) for e in res.events if e.meta.get("cycle_id") == 2 and e.type.startswith("CTS")] == [
+        ("CTS_ESTABLISHED", 19), ("CTS_UPDATED", 20), ("CTS_UPDATED", 21)]
+    est = {(e.meta["structure_id"], e.meta["cycle_id"]): e.meta["confirmed_at"] for e in res.events if e.type == "CTS_ESTABLISHED"}
+    life = compute_cycle_lifecycle(res.events, compute_reversal_idx_by_sid(res.events), None, None, "lifecycle_end")
+    asks = poi_zones._pick_asks(res.df, out["fib_tracker"], POIConfig(), est, life)[(0, 2)]
+    assert [(t, ic) for t, ic, _fs_, _sel_ in asks] == [(19, 14), (20, 16), (21, 16)]
+    # why: at 19 candle 16 is out of the band and 14 in it; from 20 the other way round
+    by = lambda n: {c.ic_idx: (c.is_ic_candidate, c.touches_zone) for c in asks[n][3].checks}
+    assert (by(0)[14], by(0)[16]) == ((True, True), (False, False))
+    assert (by(1)[14], by(1)[16]) == ((False, False), (True, True))
+    pois = [(int(z.ic_idx), z.meta["picked_idx"], z.meta["not_picked_idx"], z.meta["end_idx"], z.meta["end_reason"],
+             [(a["idx"], a["active"], a["reason"]) for a in z.meta["activation_history"]], is_current_pick(z))
+            for z in out["poi_zones"] if z.meta["cycle_id"] == 2]
+    assert pois == [(14, 19, None, 20, "repicked", [(19, True, "initial")], False),
+                    (16, 20, None, None, None, [(20, True, "initial")], True)]
+    assert "WARNING" not in log
+
+
+def test_a_real_change_of_pick_ends_on_the_final_selections_pick_with_no_warning(repick, capsys):
+    res, out, _log = repick
+    records = poi_zones.select_ic_records(res.df, res.events, out["fib_tracker"], POIConfig())
+    assert [(r.selection.pick.ic_idx, r.picked_idx, r.earlier, r.replaced_idx) for r in records
+            if r.fib_state.cycle_id == 2] == [(14, 19, True, 20), (16, 20, False, None)]
+    assert capsys.readouterr().out == ""

@@ -1,0 +1,54 @@
+== 2025-11-15_2026-01-20_s2: 18 current picks with a picked candle
+   sid=1 cycle=2 IC 859 picked 902: selection ['ranking', 'checks', 'ic_candidates'], fib ['cts_idx', 'cts_price'] {'ranking': ("('exclude_pinbar', None, 2, None)", "('exclude_pinbar', None, 3, None)"), 'checks': (31, 33), 'ic_candidates': (2, 3)}
+   sid=0 cycle=2 IC 738 picked 820: selection ['checks', 'ic_candidates'], fib ['cts_idx', 'cts_price'] {'checks': (52, 61), 'ic_candidates': (2, 3)}
+   sid=0 cycle=4 IC 1374 picked 1389: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (12, 13)}
+   sid=0 cycle=2 IC 187 picked 193: selection =, fib ['cts_idx', 'cts_price'] 
+   sid=0 cycle=4 IC 573 picked 596: selection ['checks', 'ic_candidates'], fib ['cts_idx', 'cts_price'] {'checks': (32, 43), 'ic_candidates': (3, 2)}
+   sid=0 cycle=1 IC 260 picked 293: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (21, 22)}
+   sid=0 cycle=1 IC 232 picked 252: selection =, fib ['cts_idx', 'cts_price'] 
+   sid=0 cycle=2 IC 341 picked 438: selection ['checks', 'ic_candidates'], fib ['cts_idx', 'cts_price'] {'checks': (120, 130), 'ic_candidates': (1, 4)}
+   sid=0 cycle=0 IC 55 picked 103: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (18, 27)}
+   sid=0 cycle=0 IC 173 picked 237: selection ['checks', 'ic_candidates'], fib ['cts_idx', 'cts_price'] {'checks': (83, 152), 'ic_candidates': (2, 3)}
+   sid=0 cycle=0 IC 83 picked 172: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (24, 53)}
+   sid=0 cycle=0 IC 99 picked 109: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (19, 110)}
+   sid=0 cycle=0 IC 71 picked 166: selection ['checks', 'ic_candidates'], fib ['cts_idx', 'cts_price'] {'checks': (22, 30), 'ic_candidates': (1, 2)}
+   sid=0 cycle=2 IC 154 picked 202: selection ['ic_zone_band', 'checks', 'ic_candidates'], fib ['cts_idx', 'cts_price'] {'ic_zone_band': ("'61.8-80'", "'80-100'"), 'checks': (69, 90), 'ic_candidates': (1, 2)}
+== 2025-06-01_2025-07-20_s0b: 6 current picks with a picked candle
+   sid=0 cycle=0 IC 378 picked 393: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (5, 54)}
+   sid=0 cycle=3 IC 386 picked 418: selection =, fib ['cts_idx', 'cts_price'] 
+   sid=0 cycle=4 IC 386 picked 1021: selection ['checks', 'ic_candidates'], fib ['cts_idx', 'cts_price'] {'checks': (363, 364), 'ic_candidates': (3, 1)}
+   sid=0 cycle=5 IC 386 picked 1113: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (397, 398)}
+   sid=0 cycle=0 IC 50 picked 55: selection =, fib ['cts_idx', 'cts_price'] 
+== 2025-08-01_2025-09-20_s0b: 6 current picks with a picked candle
+   sid=0 cycle=0 IC 369 picked 375: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (2, 7)}
+   sid=0 cycle=0 IC 55 picked 121: selection ['pick', 'checks'], fib ['cts_idx', 'cts_price'] {'checks': (4, 34)}
+   sid=0 cycle=0 IC 52 picked 227: selection ['ic_zone_band', 'checks'], fib ['cts_idx', 'cts_price'] {'ic_zone_band': ("'61.8-80'", "'80-100'"), 'checks': (2, 18)}
+   sid=0 cycle=0 IC 127 picked 295: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (110, 123)}
+   sid=0 cycle=1 IC 718 picked 813: selection ['prior_imbalance_outranked', 'checks', 'ic_candidates'], fib ['cts_idx', 'cts_price'] {'prior_imbalance_outranked': ('None', "IPResult(ic_idx=772, rank='2B', shape='iv', pattern_anchor_idx=769, opp_leg_first_idx=772, pattern_end_idx=774, pattern_confirmed_idx=775, ip_leg_candle_counts='3-1-2', reason=None, detail={'initial_type': 'normal', 'ini
+== 2025-10-01_2025-11-15_s0b: 5 current picks with a picked candle
+   sid=0 cycle=1 IC 527 picked 596: selection ['ranking', 'checks', 'ic_candidates'], fib ['cts_idx', 'cts_price'] {'ranking': ("('ic_candle_type', 508, 2, None)", 'None'), 'checks': (203, 226), 'ic_candidates': (2, 1)}
+   sid=0 cycle=0 IC 137 picked 188: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (46, 57)}
+   sid=0 cycle=1 IC 279 picked 417: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (60, 136)}
+   sid=0 cycle=2 IC 1743 picked 2020: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (177, 178)}
+   sid=0 cycle=4 IC 127 picked 406: selection ['prior_imbalance_outranked', 'checks'], fib ['cts_idx', 'cts_price'] {'prior_imbalance_outranked': ('None', "IPResult(ic_idx=181, rank='1A', shape='iv', pattern_anchor_idx=179, opp_leg_first_idx=181, pattern_end_idx=184, pattern_confirmed_idx=184, ip_leg_candle_counts='2-1-3', reason=None, detail={'initial_type': 'maru', 'initi
+== 2026-02-01_2026-03-20_s0b: 8 current picks with a picked candle
+   sid=0 cycle=0 IC 209 picked 211: selection ['pick', 'ic_zone_band', 'checks'], fib ['cts_idx', 'cts_price'] {'ic_zone_band': ("'61.8-80'", "'80-100'"), 'checks': (3, 50)}
+   sid=0 cycle=0 IC 57 picked 121: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (4, 31)}
+   sid=0 cycle=2 IC 232 picked 350: selection ['checks'], fib ['cts_idx', 'cts_price'] {'checks': (73, 83)}
+   sid=0 cycle=3 IC 954 picked 1105: selection ['checks', 'ic_candidates'], fib ['cts_idx', 'cts_price'] {'checks': (108, 113), 'ic_candidates': (3, 5)}
+   sid=0 cycle=4 IC 1144 picked 1164: selection ['ic_zone_band', 'checks'], fib ['cts_idx', 'cts_price'] {'ic_zone_band': ("'61.8-80'", "'80-100'"), 'checks': (7, 8)}
+   sid=0 cycle=1 IC 60 picked 118: selection ['checks', 'ic_candidates'], fib ['cts_idx', 'cts_price'] {'checks': (22, 37), 'ic_candidates': (2, 1)}
+
+== TOTAL, 5 windows
+     43  picks
+     35  either differs
+     31  selection differs
+     35  fib anchors differ
+     31    field checks
+     35    field cts_idx
+     35    field cts_price
+     12    field ic_candidates
+      4    field ic_zone_band
+      2    field pick
+      2    field prior_imbalance_outranked
+      2    field ranking

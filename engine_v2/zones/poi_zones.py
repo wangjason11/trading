@@ -1007,12 +1007,23 @@ def _pick_asks(
     (`plans/plan_y_inputs/s3_poi_picks.py`): asked at EVERY candle, the pick changes on such a candle only (14 of
     14). The candle AFTER such a moment m is asked too: when the CTS anchor is the moment's own candle, the candle
     after it is the first that can complete a gap or a pattern on the new anchor (how often it answers otherwise:
-    `plans/plan_y_inputs/s3_landing_runs.txt`). A pick that changes on any other candle shows as a final pick that
-    is not the last ask's — logged by `_cycle_pick_records`. So the selection is asked at t = m and t = m + 1 for every
+    `plans/plan_y_inputs/s3_landing_runs.txt`). So the selection is asked at t = m and t = m + 1 for every
     `FibTracker.record_history` entry that changed a record of the cycle, from the cycle's CTS-established moment
-    (a record that stood before it: asked AT it) to its end — on the record AS IT WAS, the candles up to t, the imbalances formed by t and the IC reference as of
-    t. An IC-reference change between two such moments takes effect at the next one (MS's own read,
-    `poi_inner_for_fib`, refreshes on the same events)."""
+    (a record that stood before it: asked AT it) to its end — on the record AS IT WAS, the candles up to t, the
+    imbalances formed by t and the IC reference as of t.
+
+    The IC REFERENCE is the selection's other input, and it moves on candles that change no record (a cross
+    limit's break becoming known at its confirmation; a counter sub's limit moving with its parent's BOS threshold
+    — the landing review, 2026-12-25: 6 of 380 stretches on five windows, each after its cycle's last record
+    change, none moving a pick). So between two record changes, and from the last one to the cycle's last candle,
+    the selection is ALSO asked on every candle the reference of one of the cycle's gated records changes
+    (`FibTracker.ic_reference_changes`). A pick that still changes on any other candle shows as a final pick that
+    is not the last ask's — `_cycle_pick_records` logs it and closes the history on the final pick.
+
+    The reference's own watch (`find_cross_limit_break`) reads the WHOLE frame by MS's convention — a break counts
+    once its confirmation ≤ t (PLAN_K §11.2 LA1) — so `ic_reference` is handed `df`, not the frame cut at t: how a
+    pattern is read in real time is the pattern landings' subject (PLAN_Y §10.8, S4–S7), for this watch with every
+    other one (0 of 1,501 asks differ between the two frames on five windows, the landing review)."""
     history = fib_tracker.record_history()
     if not history:
         return {}
@@ -1059,12 +1070,22 @@ def _pick_asks(
         ahead = [c for c in lst if c[0] < est]
         lst = ([(int(est), ahead[-1][1])] if ahead and not any(c[0] == est for c in lst) else []) + \
             [c for c in lst if c[0] >= est]
+        # `record_history` is in feed order, stamped with the events' moments: a cycle's changes never step back
+        # (0 of 1,078 entries on five windows) — the stretches below are cut on that order.
+        assert all(a[0] <= b[0] for a, b in zip(lst, lst[1:])), (
+            f"[poi_picks] sid={key[0]} cycle={key[1]}: the fib record changes are not in time order "
+            f"{[c[0] for c in lst]}")
         for n, (moment, records) in enumerate(lst):
             nxt = lst[n + 1][0] if n + 1 < len(lst) else None
-            for t in (moment, moment + 1):
-                if t > last_idx or (end is not None and t >= end) or (nxt is not None and t >= nxt):
-                    continue
-                asks.append(ask(t, records))
+            # the last candle these records stand on, inside the cycle's life
+            stop = min(x for x in (last_idx, None if end is None else end - 1, None if nxt is None else nxt - 1)
+                       if x is not None)
+            moments = {t for t in (moment, moment + 1) if t <= stop}
+            if moment <= stop:
+                for fs in records:
+                    if _poi_record_gate(fs):
+                        moments.update(fib_tracker.ic_reference_changes(fs, df, after=moment, until=stop))
+            asks.extend(ask(t, records) for t in sorted(moments))
         if asks:
             out[key] = asks
     return out
@@ -1077,6 +1098,7 @@ def _cycle_pick_records(
     live_from: int,
     live_to: Optional[int],
     log_key: str,
+    closing_idx: Optional[int] = None,
 ) -> Tuple[List[ICRecordSelection], Optional[ICRecordSelection]]:
     """A cycle's pick history as records (PLAN_Y stage 2 S3; the user's rule, PLAN_Y §10.5: the CURRENT pick is the
     POI): `(earlier, current)` — the picks the cycle had before its current one, oldest first, and `current` with its
@@ -1088,9 +1110,26 @@ def _cycle_pick_records(
 
     Consecutive asks with one IC are ONE pick. When ANOTHER candle is picked the earlier pick's record ends there
     (`replaced_idx`). While the selection has NO pick the last pick stays the cycle's record, inactive
-    (`not_picked`), and resumes if it is picked again. The current record's selection is the final one, so a final
-    pick that differs from the last ask's is a change of pick on a candle that is no ask moment: logged, never
-    silent (0 on five windows)."""
+    (`not_picked`), and resumes if it is picked again.
+
+    The current record's selection is the FINAL one (the whole frame, the reference as of the run's cap) and the
+    history comes from the asks, so the two are tied here: when the final pick is not the last ask's — another
+    candle, a pick where the last ask had none, or none where it had one — the history is CLOSED on the final
+    selection at `closing_idx` (the cycle's last candle: the candle before its end, the frame's last while it is
+    open; None = the last ask's own candle) and a `[poi_picks] WARNING` names both. So a cycle never ends with two
+    current picks, a pick the final selection does not have never stays live, and a final pick is never left
+    marked dropped — all three were silent or half-recorded before the landing review (2026-12-25). The candle
+    the pick really changed on is NOT known then (the asks missed it, or the final selection read something
+    after the cycle's end): the line is the place to look — 0 on five windows."""
+    final_ic = None if current is None or current.selection.pick is None else int(current.selection.pick.ic_idx)
+    if asks and asks[-1][1] != final_ic:
+        closing = int(asks[-1][0]) if closing_idx is None else max(int(closing_idx), int(asks[-1][0]))
+        print(f"[poi_picks] WARNING {log_key}: the final selection's pick ({'none' if final_ic is None else f'IC {final_ic}'}) "
+              f"is not the pick as of the cycle's last ask (t={asks[-1][0]}: "
+              f"{'none' if asks[-1][1] is None else f'IC {asks[-1][1]}'}) - the history is closed on the final "
+              f"selection at candle {closing}; the candle of the change is not known")
+        asks = list(asks) + [(closing, final_ic, None if final_ic is None else current.fib_state,
+                              None if final_ic is None else current.selection)]
     earlier: List[ICRecordSelection] = []
     open_rec: Optional[dict] = None
     for t, ic, fs, sel in asks:
@@ -1109,18 +1148,17 @@ def _cycle_pick_records(
                 open_rec["gaps"][-1][1] = at                     # no pick up to the candle the other one is picked
             earlier.append(_earlier_record(open_rec, cts_established_idx, replaced_idx=at))
         open_rec = {"ic": ic, "picked": at, "gaps": [], "fs": fs, "sel": sel}
-    final_ic = None if current is None or current.selection.pick is None else int(current.selection.pick.ic_idx)
-    if open_rec is not None and open_rec["ic"] == final_ic:
+    if final_ic is not None and asks:
+        # the last ask's pick IS the final pick (above), so the open record is the current one, picked
+        assert open_rec is not None and open_rec["ic"] == final_ic and (
+            not open_rec["gaps"] or open_rec["gaps"][-1][1] is not None), (log_key, final_ic, open_rec)
         gaps = tuple((a, b) for a, b in open_rec["gaps"] if b is None or b > a)
         if _is_pick_on_a_candle(int(open_rec["picked"]), live_to, gaps):
             current = replace(current, picked_idx=int(open_rec["picked"]), not_picked=gaps)
         open_rec = None
-    elif final_ic is not None and asks:
-        print(f"[poi_picks] WARNING {log_key}: the final pick IC {final_ic} is not the pick as of the cycle's last "
-              f"ask (t={asks[-1][0]}: {asks[-1][1]}) - a change of pick on a candle that is no ask moment")
     if open_rec is not None:
-        # The cycle's last pick is not its current record's: dropped with no new pick (inactive to the cycle's
-        # end), or the logged case above.
+        # The cycle's last pick was dropped with no new pick: its record stays, inactive to the cycle's end.
+        assert open_rec["gaps"] and open_rec["gaps"][-1][1] is None, (log_key, open_rec)
         earlier.append(_earlier_record(open_rec, cts_established_idx, replaced_idx=None))
     earlier = [r for r in earlier if _is_pick_on_a_candle(
         r.picked_idx, live_to if r.replaced_idx is None else r.replaced_idx, r.not_picked)]
@@ -1240,13 +1278,17 @@ def select_ic_records(
     for key in sorted(asks_by_key):
         positions = current_by_key.get(key, [])
         if len(positions) > 1:
+            # never silent (the landing review, 2026-12-25; 0 on five windows)
+            print(f"[poi_picks] sid={key[0]} cycle={key[1]}: {len(positions)} gated fib records - no pick history "
+                  f"(the history is written for one current record per cycle)")
             continue
         life = cycle_life.get(key)
         live_from = int(life[0]) if life is not None else est_moment_by_key[key]
+        live_to = None if life is None or life[1] is None else int(life[1])
         current = out[positions[0]] if positions else None
         earlier, current = _cycle_pick_records(
-            asks_by_key[key], current, est_moment_by_key[key], live_from,
-            None if life is None or life[1] is None else int(life[1]), f"sid={key[0]} cycle={key[1]}")
+            asks_by_key[key], current, est_moment_by_key[key], live_from, live_to, f"sid={key[0]} cycle={key[1]}",
+            closing_idx=int(df.index.max()) if live_to is None else live_to - 1)
         if positions:
             out[positions[0]] = current
             before[positions[0]] = earlier

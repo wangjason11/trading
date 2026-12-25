@@ -4,7 +4,12 @@
 
 Expected (PLAN_Y sec. 10.8.3): every CSV but the three *_poi_zones.csv byte-equal; in those, every BASE row is
 there with every column equal and its meta equal once the two new keys (picked_idx, not_picked_idx) are removed;
-the added rows are listed with their lifecycle. Exit 1 on anything else.
+the ADDED rows are exactly `EXPECTED_ADDED` (the reference window against S_Y2: the three earlier picks). Exit 1 on
+anything else - a row added beyond those, or one of them missing, included (the landing review, 2026-12-25: the
+added rows were only listed, so any number of extra rows printed AS PREDICTED).
+
+Only ACROSS the boundary: BASE must be a save from before S3. Against a save that already holds the two keys the
+ordinary positional compare reads the POI tables again; this script says so and exits 2.
 """
 import ast
 import glob
@@ -16,6 +21,14 @@ import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8")
 NEW_KEYS = ("picked_idx", "not_picked_idx")
+# (ic_idx, structure_id, cycle_id, bottom, top, picked_idx, not_picked_idx, end_idx, end_reason) per table
+_SUB3 = [("2808", "0", "1", "0.58279", "0.58318", 2829, None, 2841, "repicked"),
+         ("2808", "0", "2", "0.58279", "0.58318", 2992, None, 3027, "repicked")]
+EXPECTED_ADDED = {
+    "poi_zones.csv": [("112", "0", "0", "0.55914", "0.56064", 115, 117, 652, "next_cycle")],
+    "M15_confluence_poi_zones.csv": _SUB3,
+    "M15_counter_poi_zones.csv": _SUB3,
+}
 
 
 def md5(p):
@@ -41,6 +54,15 @@ def main(base, cur):
         else:
             differ.append(n)
     print(f"{len(equal)} of {len(names)} CSVs byte-equal; differ: {len(differ)}")
+    for n in equal:                                   # a POI table that did not change at all
+        if n.endswith("_poi_zones.csv"):
+            b = pd.read_csv(os.path.join(base, n), dtype=str, keep_default_na=False)
+            if len(b) and all(NEW_KEYS[0] in meta_of(x) for x in b["meta"]):
+                print(f"  {n}: BASE already holds `picked_idx` - a save from S3 on: compare it positionally "
+                      f"(`cmp_save.py`), this script is for a save from before S3")
+                return 2
+            print(f"  {n}: byte-equal to a save from before S3 - the two new keys and the earlier picks are MISSING")
+            bad += 1
     for n in differ:
         tag = n.split("rk2-5_")[-1]
         if not n.endswith("_poi_zones.csv"):
@@ -50,6 +72,10 @@ def main(base, cur):
         b = pd.read_csv(os.path.join(base, n), dtype=str, keep_default_na=False)
         c = pd.read_csv(os.path.join(cur, n), dtype=str, keep_default_na=False)
         assert list(b.columns) == list(c.columns), (list(b.columns), list(c.columns))
+        if len(b) and all(NEW_KEYS[0] in meta_of(x) for x in b["meta"]):
+            print(f"  {tag}: BASE already holds `picked_idx` - a save from S3 on: compare it positionally "
+                  f"(`cmp_save.py`), this script is for a save from before S3")
+            return 2
         cols = [x for x in b.columns if x != "meta"]
         used = set()
         changed = 0
@@ -84,6 +110,15 @@ def main(base, cur):
                   f"parent=({cr['parent_sid']},{cr['parent_cycle_id']}) {cr['bottom']}-{cr['top']} status={cr['status']} "
                   f"picked={m['picked_idx']} not_picked_from={m['not_picked_idx']} end={m['end_idx']} "
                   f"({m['end_reason']}) history={hist}")
+        got = sorted(((c.iloc[j]["ic_idx"], c.iloc[j]["structure_id"], c.iloc[j]["cycle_id"], c.iloc[j]["bottom"],
+                       c.iloc[j]["top"]) + tuple(meta_of(c.iloc[j]["meta"])[k] for k in
+                                                 ("picked_idx", "not_picked_idx", "end_idx", "end_reason")))
+                     for j in added)
+        want = sorted(EXPECTED_ADDED.get(tag, []))
+        if got != want:
+            print(f"    ADDED ROWS NOT AS EXPECTED: not expected {[r for r in got if r not in want]}; "
+                  f"expected and missing {[r for r in want if r not in got]}")
+            bad += 1
         picked = [meta_of(x)["picked_idx"] for x in c["meta"]]
         print(f"    picked_idx set on {sum(p is not None for p in picked)} of {len(c)} rows")
     print("AS PREDICTED" if not bad else f"NOT AS PREDICTED: {bad}")

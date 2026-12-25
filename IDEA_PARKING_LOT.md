@@ -698,10 +698,19 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
 - **A POI pick's fields as of the candle it became the pick + an earlier pick's candidate block** (PLAN_Y stage 2
   S3, 2026-12-25 — two things the plan text asked for and the build left out, to keep every pre-S3 POI row
   byte-stable): (1) a current pick's record holds the FINAL selection's pattern / ranking fields, not the selection's
-  as of `picked_idx` (29 of 53 final picks' fields move after their first pick, five windows) — what the viewer's
+  as of `picked_idx` (35 of the 43 current picks with a picked candle end on another fib CTS anchor than the one they were picked on, 12 with another number of IC candidates, 4 in another band, 2 with another pattern result — five windows, `plan_y_inputs/s3_pick_fields.txt`) — what the viewer's
   hover shows at a past candle is S12's question (the tape from a run + hovers); (2) `*_ic_candidates.csv` exports the
   CURRENT selection's rows only — an earlier pick's candidate block is in no CSV (its POI row is). Detail:
   POI_ZONES_SPEC §4 "Pick history", PLAN_Y §10.8.3 "S3 as built". OPEN (with S12; (2) only if a question needs it).
+  **+ (3), measured in the S1–S3 landing review 2026-12-25:** the final selection reads the IC reference as of the
+  run's cap also for a cycle that ended before it — on 1 of 64 ended cycles (five windows) the reference then holds a
+  break confirmed on the candle the cycle ends (06–07 2025, the M15 frame from 07-16 02:00, cycle 0: break anchor
+  226, confirmed 227; as of the cycle's last candle 226 no break is known). The pick is the same; only the record's
+  check fields (`ic_ref_reason`, the hover) can differ. A final PICK this ever moves is loud (`[poi_picks] WARNING …
+  the history is closed on the final selection …`). `plan_y_inputs/s3_review_fix_check.txt`. OPEN with (1), S12.
+  **+ (4) the IC reference's watch read on a frame cut at the asked candle** (reviewer A): today the whole frame
+  with the confirmation ≤ t rule (PLAN_K §11.2 LA1), in the as-of asks and in MS's read alike; 0 of 1,501 asks
+  differ. It is a pattern read — it moves with PLAN_Y stage 2's pattern landings (S4–S7), not before.
 - **A same-direction sub's zone INSIDE the parent POI as the sd proximity reference** (the user 2026-12-24, on the counter
   trigger at H1 1035 that starts sub 8: "I'm wondering if we could have the triggers earlier and build the new sub earlier
   if say we changed ref zone to M15 sub7 c0 POI") — today the reference there is the parent's POI (0.57786). Two of the

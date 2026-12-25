@@ -622,7 +622,9 @@ def test_every_retrospective_reference_reads_to_the_lifecycle_cap(monkeypatch):
 
     Since PLAN_Y stage 2 S3 the selection is ALSO asked as of each moment the pick can change (the pick history,
     `poi_zones._pick_asks`): those reads are as of their own candle — a moment the tracker changed a record, or the
-    candle after it — never the cap."""
+    candle after it — never the cap. And (the S3 landing review, 2026-12-25) each record's reference is FOLLOWED
+    between those moments, to find the candles it changes on (`FibTracker.ic_reference_changes`): reads as of a
+    candle of the cycle's own life — before the cap, which ends every cycle."""
     from engine_v2.pipeline.orchestrator import _run_downstream_pipeline
     from engine_v2.tests._cross_fib_limits import main_limits
     from engine_v2.tests.test_unified_probe import _make_ip_multicycle_data, _prepare_df
@@ -652,14 +654,15 @@ def test_every_retrospective_reference_reads_to_the_lifecycle_cap(monkeypatch):
     final, asks = final_and_asks()
     n_records = len(t.get_fibs_for_charting())
     assert len(final) >= 2 * n_records                                              # the stamp + the drawn selection
-    assert asks and set(asks) <= ask_moments
+    in_life = set(range(cap))
+    assert asks and ask_moments <= set(asks) <= in_life
     _quiet(poi_zones.derive_poi_zones, res.df, res.events, t, POIConfig(), lifecycle_cap=cap)
     final, asks = final_and_asks()
-    assert final and asks and set(asks) <= ask_moments
+    assert final and asks and ask_moments <= set(asks) <= in_life
     _quiet(poi_zones.derive_ic_candidates, res.df, res.events, t, POIConfig(), structure_path_id="H1.main",
            lifecycle_cap=cap)
     final, asks = final_and_asks()
-    assert final and set(asks) <= ask_moments
+    assert final and set(asks) <= in_life
 
 
 def test_a_lens_chart_renders_a_reference_with_no_known_break(tmp_path, monkeypatch):

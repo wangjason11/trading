@@ -941,14 +941,28 @@ a pick replaced by another candle ends on that candle; both stay on the record. 
 once, on the fib's FINAL state, so a candle that had been the pick earlier in the cycle left no record (a cut run
 showed a POI the finished run never had).
 
-- **Where the pick can change.** The selection reads the fib record and the IC reference, and both change only when
-  the tracker handles an event of the cycle. `FibTracker.record_history()` keeps every record as it stood after each
+- **Where the pick can change.** The selection reads the fib record and the IC reference. The RECORD changes only
+  when the tracker handles an event of the cycle; the REFERENCE also moves on candles that change no record (below).
+  `FibTracker.record_history()` keeps every record as it stood after each
   handled event that changed one. `_pick_asks` asks the selection at each such moment m AND at m + 1 (when the CTS
   anchor is the moment's own candle, the next candle is the first that can complete a gap or a pattern on it), from
   the cycle's CTS-established moment (a record that stood before it: asked AT it) to the cycle's end — on the record
   as it was, the candles up to t (`iloc[:t + 1]`), the imbalances formed by t, the IC reference as of t. Measured on
   five windows (`plans/plan_y_inputs/s3_poi_picks.txt`): asked at EVERY candle, the pick changes on such a candle
   only (14 of 14); the m + 1 ask answered otherwise than m's 0 times of 508 (`s3_landing_runs.txt`).
+- **… and where the IC reference changes** (the S3 landing review, 2026-12-25). The reference (§3.2) read as of a
+  candle moves when a cross limit's break becomes known (its confirmation candle) and when a counter sub's limit
+  moves with its parent's BOS threshold — neither changes a fib record. `FibTracker.ic_reference_changes(record,
+  frame, after=, until=)` returns those candles (between two moves of the limit price the reference changes at most
+  once — found by halving; each move's own candle is compared with the candle before it), and `_pick_asks` asks on
+  each of them too, for every gated record of the cycle, over each stretch between two record changes and from the
+  last one to the cycle's last candle. Five windows (`plans/plan_y_inputs/s3_review_fix_check.txt`): 8 of 1,524
+  asks, all after their cycle's last record change, 0 move a pick. The reference's own watch reads the WHOLE frame
+  with the confirmation ≤ t rule (PLAN_K §11.2 LA1) — the asks hand it the frame, not the cut one; reading a
+  pattern in real time is PLAN_Y stage 2's pattern landings' subject, for every watch.
+- **A cycle's record changes are in time order** — asserted per cycle (`[poi_picks] … the fib record changes are
+  not in time order`): the stretches are cut on that order. A cycle with SEVERAL gated fib records has no history
+  and says so: `[poi_picks] sid=… cycle=…: N gated fib records - no pick history` (0 on five windows).
 - **The records** (`_cycle_pick_records`). Consecutive asks with one IC = ONE pick. Another IC → the earlier pick's
   record ends on that candle, `end_reason = "repicked"` (`POI_END_REPICKED`). No pick → the last pick stays the
   cycle's record and goes INACTIVE from that candle (an off flip `"not_picked"`; `not_picked_idx` while the stretch
@@ -961,11 +975,23 @@ showed a POI the finished run never had).
   at or before the lifecycle start; a collapsed cycle) gets no record.
 - **The current record is byte-stable.** Its fields come from the selection on the FINAL fib state, exactly as
   before S3 (every POI of a pre-S3 run keeps every value; + the two keys). So `picked_idx` says since when its IC is
-  the pick, but its pattern / ranking fields are the final selection's, not the selection's as of `picked_idx` (29 of
-  53 final picks' fields move after their first pick; the per-pick field history is deferred — register §D.3).
-  An EARLIER pick's record holds the selection of its last ask. A final pick that is not the last ask's pick = a
-  change on a candle that is no ask moment: `[poi_picks] WARNING … the final pick IC … is not the pick as of the
-  cycle's last ask` (0 on five windows).
+  the pick, but its pattern / ranking fields are the final selection's, not the selection's as of `picked_idx` (five
+  windows, `plans/plan_y_inputs/s3_pick_fields.txt`: of the 43 current picks with a picked candle 35 end on another
+  fib CTS anchor than the one they were picked on, 12 with another number of IC candidates, 4 in another band, 2
+  with another pattern result; the per-pick field history is deferred — register §D.3).
+  An EARLIER pick's record holds the selection of its last ask.
+- **The final selection is tied to the cycle's last ask** (the S3 landing review, 2026-12-25). The history comes
+  from the asks, the current record from the final selection (the whole frame, the reference as of the run's cap).
+  When the final pick is not the last ask's — another candle, a pick where the last ask had none, none where it had
+  one — the history is CLOSED on the final selection at the cycle's last candle (the candle before its end; the
+  frame's last while it is open) and the log names both: `[poi_picks] WARNING … the final selection's pick (…) is
+  not the pick as of the cycle's last ask (…) - the history is closed on the final selection at candle N; the
+  candle of the change is not known`. So a cycle never ends with two current picks, a pick the final selection does
+  not have never stays live (or a proximity rung), and a final pick is never left marked dropped — before the
+  review the first case logged and kept both, the other two were silent. 0 on five windows. A line = a change of
+  pick the asks did not see, or a final selection that read something after its cycle's end (measured: on 1 of 64
+  ended cycles the final REFERENCE holds a break confirmed on the candle the cycle ends — 06–07 2025, the M15 frame
+  from 07-16 02:00, cycle 0, confirmed at 227; the pick is the same).
 - **Readers.** By-location readers of "the cycle's POI" — the proximity ladders (`zone_proximity.build_cycle_proximity_scans`),
   the sub zone view (`proximity_overlay.build_sub_zone_view`), the orchestrator's overlay check — take
   `is_current_pick` zones only: a fib is locked from its cycle's CTS confirmation, so from there the current pick is
@@ -982,7 +1008,9 @@ showed a POI the finished run never had).
   derivation that has any (slice-local indices on a sub). Reference window: H1 cycle 0 IC 112 (picked 115, not
   picked from 117); sub 3 cycle 1 and cycle 2, IC M15 2808 (picked 2829 → repicked 2841; 2992 → 3027).
 - **Cost:** 604 asks in 10 derivations on the reference window: `multi_tf_dual` 13.7 → 15.8 s on the landing replay (+ 7 s
-  on 23 s measured back to back on a slow machine); the charts + ~1 s (PLAN_Y §10.8.3 "S3 as built").
+  on 23 s measured back to back on a slow machine); the charts + ~1 s (PLAN_Y §10.8.3 "S3 as built"). Following each
+  record's reference adds a few reference reads per stretch (17.5 s on the review-fix replay, in a run whose chart
+  stages were ~12 % slower too).
 
 ### Activation floor — cycle lifecycle-start clamp (REVISED 2026-05-26; floor terms REVISED by Plan C 2026-09-20; cycle term moved to the MOMENT by Plan D 2026-09-23)
 

@@ -525,6 +525,47 @@ class FibTracker:
             return ICReference(price, source)
         return ICReference(price, source, int(brk[0]), int(brk[1]))
 
+    def ic_reference_changes(self, fib_state: FibState, df: pd.DataFrame, *, after: int, until: int) -> List[int]:
+        """The candles t in `(after, until]` on which the record's IC reference AS OF t is not the one as of t − 1
+        (PLAN_Y stage 2 S3, the landing review 2026-12-25: `poi_zones._pick_asks` asks the selection there — the
+        reference moves on candles that change no fib record).
+
+        Read as of a candle, `ic_reference` is a step function with two movers: the structure's limit price `P`
+        (`CrossFibLimit.price_moves` — a counter sub's, known AT the move's candle: it moves the limit's reach and the
+        watched price) and, for one `P`, the break of that `P` becoming known at its confirmation (once: the earliest
+        confirmation wins, `find_cross_limit_break`). The cycle side (`prev_cycle_cts`) is fixed from the target's
+        establishment. So between two moves of `P` the reference changes at most once — found by halving — and each
+        move's own candle is compared with the candle before it."""
+        after, until = int(after), int(until)
+        if until <= after:
+            return []
+        seen: Dict[int, ICReference] = {}
+
+        def ref(t: int) -> ICReference:
+            if t not in seen:
+                seen[t] = self.ic_reference(fib_state, df, evaluated_at=t)
+            return seen[t]
+
+        lim = self._limits.get(int(fib_state.structure_id))
+        moves = sorted({int(k) for k, _price in (lim.price_moves if lim is not None else ()) if after < int(k) <= until})
+        out: List[int] = []
+        lo = after
+        for stop in moves + [until + 1]:
+            hi = stop - 1                                   # `P` is one price on [lo, hi]
+            if hi > lo and ref(lo) != ref(hi):
+                same, other = lo, hi
+                while other - same > 1:
+                    mid = (same + other) // 2
+                    if ref(mid) == ref(lo):
+                        same = mid
+                    else:
+                        other = mid
+                out.append(other)
+            if stop <= until and ref(stop - 1) != ref(stop):
+                out.append(stop)
+            lo = stop
+        return out
+
     def stamp_ic_references(self, df: pd.DataFrame, lifecycle_cap: Optional[int] = None) -> None:
         """Stamp every fib record's FINAL IC reference into its meta (PLAN_K A11 / §3.6) — `ic_ref_price`,
         `ic_ref_source` (absent = no reference), `ic_ref_break_pattern_anchor_idx`, `ic_ref_break_confirmed_idx`

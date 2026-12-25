@@ -1,0 +1,20 @@
+== 2025-11-15_2026-01-20_s0b
+   rows: 31
+   rows dropped (not_picked_idx): 1
+   rows repicked: 4
+   rows without picked_idx: 2
+== 2025-06-01_2025-07-20_s0b
+   rows: 11
+   rows repicked: 1
+   rows without picked_idx: 1
+== 2025-08-01_2025-09-20_s0b
+   rows: 12
+   rows repicked: 4
+== 2025-10-01_2025-11-15_s0b
+   rows: 10
+   rows dropped (not_picked_idx): 1
+   rows repicked: 1
+   rows without picked_idx: 3
+== 2026-02-01_2026-03-20_s0b
+   rows: 12
+   rows without picked_idx: 4

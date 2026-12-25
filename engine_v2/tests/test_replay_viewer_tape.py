@@ -217,6 +217,10 @@ def test_the_trigger_records_are_the_save_s_rows_known_from_their_lifecycle_star
     assert all(r["sub"] in lines and r["parent"] in lines for r in tape["records"])
 
 
+def test_the_default_tapes_records_have_no_creation_step_its_save_is_from_before_s1(tape):
+    assert {r["created_k"] for r in tape["records"]} == {None}
+
+
 def test_a_sub_with_a_record_but_no_structure_event_yet_has_no_line_and_is_listed(tape, tmp_path):
     """A run cut on the candle a sub is created on: the sub has its record, its probe ran to the last candle, no CTS
     yet — so no event, no zone, and no line can be drawn. The lines are still built; the sub is named in the skipped
