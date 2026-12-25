@@ -1,0 +1,86 @@
+
+================ window 2025-11-15_2026-01-20_s2
+-- H1 main (H1.main), life from its first candle .. the data edge; as-of candles H1 115 (11-21 17:00) .. H1 1057 (01-19 23:00)
+   s0 c0: today no POI
+      H1 115 (11-21 17:00) .. H1 116 (11-21 18:00): IC H1 112 (11-21 14:00)  [2 candles active]   on ['CTS_ESTABLISHED', 'BOS_CONFIRMED', 'STATE_CHANGED']
+      H1 117 (11-21 19:00) .. H1 1057 (01-19 23:00): no pick   on ['RANGE_STARTED', 'STATE_CHANGED', 'RANGE_UPDATED', 'CTS_UPDATED']
+-- M15_sub3_reversal (H1.main >> M15.confluence), life M15 2829 (12-29 09:15) .. M15 3491 (01-08 06:45); as-of candles M15 2829 (12-29 09:15) .. M15 3490 (01-08 06:30)
+   s0 c1: today IC M15 2821 (12-29 07:15) first active M15 2841 (12-29 12:15) end M15 2992 (12-31 02:00)
+      M15 2829 (12-29 09:15) .. M15 2840 (12-29 12:00): IC M15 2808 (12-29 04:00)  [12 candles active]   on ['RANGE_RESET(s0c0)', 'CTS_ESTABLISHED', 'BOS_CONFIRMED', 'STATE_CHANGED(s0c0)']
+      M15 2841 (12-29 12:15) .. M15 2991 (12-31 01:45): IC M15 2821 (12-29 07:15)  [151 candles active]   on ['CTS_UPDATED']
+      M15 2992 (12-31 02:00) .. M15 3490 (01-08 06:30): no pick   on ['RANGE_RESET(s0c0)', 'CTS_ESTABLISHED(s0c2)', 'BOS_CONFIRMED(s0c2)', 'STATE_CHANGED(s0c0)']
+   s0 c2: today IC M15 2930 (12-30 10:30) first active M15 3027 (12-31 10:45) end M15 3491 (01-08 06:45)
+      M15 2829 (12-29 09:15) .. M15 2991 (12-31 01:45): no pick   on ['RANGE_RESET(s0c0)', 'CTS_ESTABLISHED(s0c1)', 'BOS_CONFIRMED(s0c1)', 'STATE_CHANGED(s0c0)']
+      M15 2992 (12-31 02:00) .. M15 3026 (12-31 10:30): IC M15 2808 (12-29 04:00)  [35 candles active]   on ['RANGE_RESET(s0c0)', 'CTS_ESTABLISHED', 'BOS_CONFIRMED', 'STATE_CHANGED(s0c0)']
+      M15 3027 (12-31 10:45) .. M15 3490 (01-08 06:30): IC M15 2930 (12-30 10:30)  [464 candles active]   on ['RANGE_UPDATED(s0c0)', 'CTS_UPDATED']
+
+================ window 2025-06-01_2025-07-20_s0b
+-- H1 main (H1.main), life from its first candle .. the data edge; as-of candles H1 377 (06-23 14:00) .. H1 839 (07-18 20:00)
+   s0 c0: today IC H1 378 (06-23 15:00) first active H1 393 (06-24 06:00) end -
+      H1 377 (06-23 14:00) .. H1 392 (06-24 05:00): IC H1 375 (06-23 12:00)  [1 candles inactive, 15 candles active]   on ['CTS_ESTABLISHED', 'BOS_CONFIRMED', 'STATE_CHANGED']
+      H1 393 (06-24 06:00) .. H1 839 (07-18 20:00): IC H1 378 (06-23 15:00)  [447 candles active]   on ['RANGE_UPDATED', 'CTS_UPDATED']
+
+================ window 2025-08-01_2025-09-20_s0b
+-- M15_sub2_subsequent_confluence (H1.main >> M15.confluence), life M15 1795 (08-27 16:45) .. M15 3143 (09-16 17:45); as-of candles M15 1795 (08-27 16:45) .. M15 3142 (09-16 17:30)
+   s0 c0: today IC M15 1856 (08-28 08:00) first active M15 2024 (09-01 02:00) end M15 2525 (09-08 07:15)
+      M15 1795 (08-27 16:45) .. M15 2023 (09-01 01:45): IC M15 1785 (08-27 14:15)  [229 candles active]   on ['CTS_UPDATED']
+      M15 2024 (09-01 02:00) .. M15 2524 (09-08 07:00): IC M15 1856 (08-28 08:00)  [501 candles active]   on ['RANGE_UPDATED', 'CTS_UPDATED']
+      M15 2525 (09-08 07:15) .. M15 3142 (09-16 17:30): no pick   on ['RANGE_RESET', 'CTS_ESTABLISHED(s0c1)', 'BOS_CONFIRMED(s0c1)', 'STATE_CHANGED']
+   s0 c1: today IC M15 2447 (09-05 11:45) first active M15 2542 (09-08 11:30) end M15 3143 (09-16 17:45)
+      M15 1795 (08-27 16:45) .. M15 2524 (09-08 07:00): no pick   on ['CTS_UPDATED(s0c0)']
+      M15 2525 (09-08 07:15) .. M15 2541 (09-08 11:15): IC M15 2419 (09-05 04:45)  [17 candles active]   on ['RANGE_RESET(s0c0)', 'CTS_ESTABLISHED', 'BOS_CONFIRMED', 'STATE_CHANGED(s0c0)']
+      M15 2542 (09-08 11:30) .. M15 3142 (09-16 17:30): IC M15 2447 (09-05 11:45)  [601 candles active]   on ['CTS_UPDATED']
+
+================ window 2025-10-01_2025-11-15_s0b
+-- H1 main (H1.main), life from its first candle .. the data edge; as-of candles H1 97 (10-07 01:00) .. H1 788 (11-14 21:00)
+   s0 c0: today no POI
+      H1 97 (10-07 01:00) .. H1 100 (10-07 04:00): no pick   on ['CTS_ESTABLISHED', 'BOS_CONFIRMED', 'STATE_CHANGED']
+      H1 101 (10-07 05:00) .. H1 120 (10-08 00:00): IC H1 98 (10-07 02:00)  [20 candles active]   on ['CTS_UPDATED']
+      H1 121 (10-08 01:00) .. H1 788 (11-14 21:00): no pick   on ['CTS_UPDATED']
+   s0 c1: today IC H1 527 (10-30 23:00) first active H1 596 (11-04 21:00) end -
+      H1 97 (10-07 01:00) .. H1 583 (11-04 08:00): no pick   on ['CTS_ESTABLISHED(s0c0)', 'BOS_CONFIRMED(s0c0)', 'STATE_CHANGED(s0c0)']
+      H1 584 (11-04 09:00) .. H1 595 (11-04 20:00): IC H1 508 (10-30 04:00)  [12 candles active]   on ['RANGE_RESET(s0c0)', 'CTS_ESTABLISHED', 'BOS_CONFIRMED', 'STATE_CHANGED(s0c0)']
+      H1 596 (11-04 21:00) .. H1 788 (11-14 21:00): IC H1 527 (10-30 23:00)  [193 candles active]   on ['RANGE_UPDATED(s0c0)', 'CTS_UPDATED']
+
+================ window 2026-02-01_2026-03-20_s0b
+
+================ totals, the five windows
+     53    active on exactly the candles the as-of read says
+      3  change on: BOS_CONFIRMED+CTS_ESTABLISHED
+      6  change on: CTS_UPDATED
+      1  change on: CTS_UPDATED+RANGE_STARTED+RANGE_UPDATED+STATE_CHANGED
+      2  change on: CTS_UPDATED+RANGE_UPDATED
+      1  change on: RANGE_RESET+STATE_CHANGED
+      1  change on: other cycle: BOS_CONFIRMED+CTS_ESTABLISHED+RANGE_RESET+STATE_CHANGED
+      4  change: no pick -> pick
+      6  change: pick -> another pick
+      4  change: pick -> no pick
+     53  cycles with a POI today
+     55  cycles with a pick at some candle
+      6  cycles with more than one pick over time
+      0  cycles: POI today, never the as-of pick
+      2  cycles: a pick at some candle, no POI today
+     47  cycles: one pick, = today's
+      0  errors
+      6  extra picks (replaced ones)
+     31  structures
+     53  today's POIs compared candle by candle
+
+every change of pick on or after the structure's lifecycle start:
+  2025-11-15_2026-01-20_s2 H1 main s0 c0 H1 117 (11-21 19:00): pick -> no pick; events ['CTS_UPDATED', 'RANGE_STARTED', 'RANGE_UPDATED', 'STATE_CHANGED']
+  2025-11-15_2026-01-20_s2 M15_sub3_reversal s0 c1 M15 2841 (12-29 12:15): pick -> another pick; events ['CTS_UPDATED']
+  2025-11-15_2026-01-20_s2 M15_sub3_reversal s0 c1 M15 2992 (12-31 02:00): pick -> no pick; events ['BOS_CONFIRMED', 'CTS_ESTABLISHED', 'RANGE_RESET', 'STATE_CHANGED']
+  2025-11-15_2026-01-20_s2 M15_sub3_reversal s0 c2 M15 2992 (12-31 02:00): no pick -> pick; events ['BOS_CONFIRMED', 'CTS_ESTABLISHED']
+  2025-11-15_2026-01-20_s2 M15_sub3_reversal s0 c2 M15 3027 (12-31 10:45): pick -> another pick; events ['CTS_UPDATED']
+  2025-06-01_2025-07-20_s0b H1 main s0 c0 H1 393 (06-24 06:00): pick -> another pick; events ['CTS_UPDATED', 'RANGE_UPDATED']
+  2025-08-01_2025-09-20_s0b M15_sub2_subsequent_confluence s0 c0 M15 2024 (09-01 02:00): pick -> another pick; events ['CTS_UPDATED', 'RANGE_UPDATED']
+  2025-08-01_2025-09-20_s0b M15_sub2_subsequent_confluence s0 c0 M15 2525 (09-08 07:15): pick -> no pick; events ['RANGE_RESET', 'STATE_CHANGED']
+  2025-08-01_2025-09-20_s0b M15_sub2_subsequent_confluence s0 c1 M15 2525 (09-08 07:15): no pick -> pick; events ['BOS_CONFIRMED', 'CTS_ESTABLISHED']
+  2025-08-01_2025-09-20_s0b M15_sub2_subsequent_confluence s0 c1 M15 2542 (09-08 11:30): pick -> another pick; events ['CTS_UPDATED']
+  2025-10-01_2025-11-15_s0b H1 main s0 c0 H1 101 (10-07 05:00): no pick -> pick; events ['CTS_UPDATED']
+  2025-10-01_2025-11-15_s0b H1 main s0 c0 H1 121 (10-08 01:00): pick -> no pick; events ['CTS_UPDATED']
+  2025-10-01_2025-11-15_s0b H1 main s0 c1 H1 584 (11-04 09:00): no pick -> pick; events ['BOS_CONFIRMED', 'CTS_ESTABLISHED']
+  2025-10-01_2025-11-15_s0b H1 main s0 c1 H1 596 (11-04 21:00): pick -> another pick; events ['CTS_UPDATED']
+
+today's POIs whose active candles differ from the as-of read:
+  none

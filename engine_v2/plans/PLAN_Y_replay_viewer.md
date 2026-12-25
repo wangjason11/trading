@@ -2084,7 +2084,7 @@ stage 2 check, `/remember` Continuous mode.
 | S0 | The check as a tool + stable IDs + trigger records on the tape + the first-structure pick handed to a cut run | view-only | §10.7 | none | kind 1 (112 cuts) leaves; the yardstick re-measured, hourly, on all five windows |
 | S1 | `created_idx` on every trigger record; a trigger is processed at it | engine | §10.4 | zero change (one CSV column added) | – |
 | S2 | A duplicate first_confluence probe is recorded at its trigger | engine | §10.3, §10.4 | zero change (measured with the variant) | kind 2: H1 652–682, 902–934 (64) |
-| S3 | Every as-of POI pick kept; a replaced pick ends `repicked` | engine | §10.5 | + 2 POIs on the reference window (sub 3 c1, c2: IC 2808); what else moves is step 0's finding | kind 3: H1 707–709, 748–755 (11) |
+| S3 | Every as-of POI pick kept; a replaced pick ends `repicked` | engine | §10.5 | + 3 POI records on the reference window (sub 3 c1, c2: IC 2808 replaced; H1 c0: IC 112 dropped), + 8 on five windows; none of today's 53 changes (step 0, §10.8.3) | kind 3: H1 707–709, 748–755 (11) |
 | S4 | Patterns: the first success in real time wins (the one evaluator) | engine | §10.6c, §10.6d | 74 of 84,382 pattern reads on five windows | – |
 | S5 | Patterns: `continuous` on its own shape, failing on its 2nd candle | engine | §10.6d | 122 reads | – |
 | S6 | Patterns: shape 3 takes a maru (2nd candle as a must-have; 1st / 2nd condition) | engine | §10.6d, §10.6e | 91 reads | – |
@@ -2267,7 +2267,52 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
     trigger attribution (through the proximity triggers), the CSV exports, both Plotly charts, `export_tape`
     (`mark_collapsed_pois`), the scenario labels (`M15 sub 3 c2 POI` becomes two zones). The user's rule decides each:
     the CURRENT pick is the POI, so a reader as of a moment reads the pick live at that moment.
-  - The prediction "+ 2 POIs, no other" is the hourly cuts' finding only; step 0 replaces it before the build.
+  - The prediction "+ 2 POIs, no other" was the hourly cuts' finding only; step 0 replaced it (below).
+  - **Step 0 as measured 2026-12-25** (`plan_y_inputs/s3_poi_picks.py` → `s3_poi_picks.txt`; the two dropped picks in
+    detail: `s3_dropped_pick.py` → `.txt`). The run's own downstream derivation, called again on the candles up to k
+    with the events knowable at k, for EVERY candle k of the H1 main and of every unique sub's life, five windows
+    (31 structures, 0 errors):
+    - **(i) Where the pick changes: 14 changes, every one on a candle with an event of the cycle** — its
+      CTS_ESTABLISHED (4: the first pick), a CTS_UPDATED (8), the next cycle's start (2: the POI's normal end). **0 on a
+      candle without one.** The mechanism: the selection reads the fib record (its anchors; the fill horizon is the
+      fib's CTS anchor, `evaluated_at=None`) and the IC reference, and both change only on the cycle's events. So
+      the selection is asked at each event the fib tracker handles for the record — the moments the MS's own read
+      already refreshes on (`_refresh_poi_inners_for_cycle`) — never per candle.
+    - **6 picks are REPLACED by another candle** (the user's rule: they end `repicked`): reference sub 3 c1 IC M15
+      2808 (live 2829–2840), sub 3 c2 IC 2808 (2992–3026); 06–07 2025 H1 c0 IC 375 (377–392); 08–09 2025 sub 2 c0
+      IC 1785 (1795–2023, 229 candles), c1 IC 2419 (2525–2541); 10–11 2025 H1 c1 IC 508 (584–595). Every change
+      is on a CTS_UPDATED.
+    - **2 picks are DROPPED with no new pick, in cycles that have no POI today:** reference H1 c0 IC 112
+      (0.55914–0.56064, live H1 115–116; at 117 the CTS moves and the fib deactivates, `all_imbalances_filled`; it
+      reactivates at 172 with no IC — price was inside the zone on both live candles); 10–11 2025 H1 c0 IC 98
+      (0.58320–0.58383, live 101–120; at 121 a 56-pip candle moves the CTS, the candle no longer touches the band and
+      the only other candidate is a pinbar — `all_ic_candidates_pinbar`; the fib stays active). **How such a pick
+      ends = the open question, asked in the viewer: case `stage2-poi-pick-dropped`** — inactive like every POI
+      whose conditions stop holding (Claude's recommendation), or ended with a new reason.
+    - **(ii) = 0.** All 53 POIs of today's runs are active on exactly the candles the as-of read has them active
+      (compared candle by candle); none is active before it became the pick; none was never the as-of pick. S3 ADDS
+      records, it changes none of today's: + 8 POIs on five windows (3 / 1 / 2 / 2 / 0), 53 → 61.
+    - **The prediction, reference window:** + 3 POI records — sub 3 c1 IC 2808 and sub 3 c2 IC 2808 (each on both
+      lenses' tables), H1 c0 IC 112 (drawn on the H1 chart and both lenses' H1 overlay); today's 18 keep every
+      value except the new picked-at fields; no structure, KL, fib, trigger, sub or WVMI change (the reader table:
+      every reader as of a moment after its cycle's CTS confirmation still reads the one final pick). The hourly
+      check: the cuts 115–116, 707–709, 748–755 clear (13).
+    - **(iii) The reader table** (the rule for each: a reader as of a moment reads the pick LIVE at that moment):
+
+      | Reader | Assumes today | After S3 |
+      |---|---|---|
+      | `poi_zones.select_ic_records` / `derive_poi_zones` / `derive_ic_candidates` | one selection per fib record, on its final state, IC reference as of the structure's end; the record gate reads the FINAL `active OR locked` | one selection per event the tracker handled for the record (the record as of that event, the IC reference as of its moment); consecutive equal picks = one POI; the gate asked as of each event |
+      | `fib_tracker` | keeps each record's final state only | keeps each record's state after every handled event (the selection's input; `FibState` is immutable, so a list of references) |
+      | `market_structure._refresh_poi_inners_for_cycle` | the current pick's inner at each CTS event | unchanged — already the as-of pick; a tripwire: the drawn pick live at an event's moment == this read |
+      | `zone_proximity.build_cycle_proximity_scans` / `_parent_rungs` | every POI of the cycle is a rung at every candle of the scan; asserts its end is past the scan | the rung = the pick live at the scan start (the fib is locked from the cycle's CTS confirmation, so it is the final pick); a pick ended before the scan is skipped; the assertion stays for the live one |
+      | `multitf/proximity_overlay.build_sub_zone_view` (`assert len(pz) == 1`) | one POI per sub cycle in the as-of projection | the one pick live at the read's moment |
+      | `orchestrator` overlay check (`assert inners == [rung.inner]`) | one POI per sub cycle in the sub's projection | compares with the pick live at the rung's usable moment |
+      | WVMI's trigger attribution | through the proximity triggers | unchanged |
+      | `entity_df_mutation` mirror (`*_META_IDX_KEYS`) | the POI meta's index keys | + the new picked-at key (and the dropped pick's, per the answer) |
+      | `debug` exports (`*_poi_zones.csv`, `*_ic_candidates.csv`) | one row / one candidate block per record | one row per pick; the candidate block per selection, keyed by its moment (a save-format boundary) |
+      | `export_plotly`, `export_m15_chart` | one POI per cycle | every pick drawn over its own stretch (LONG-TERM PARKED items stay parked: only what keeps the charts correct) |
+      | `replay_viewer.export_tape` (`mark_collapsed_pois`, zone ids) | zone id `POI@<IC candle>` | `POI@<IC candle>@<picked-at candle>`; the scenario label `M15 sub 3 c2 POI` names the pick live at the cue's clock |
+      | tests, `check_tape` | — | the allowed-cuts list loses 115–116, 707–709, 748–755 |
 
 #### 10.8.4 S4–S7 — the patterns (`patterns/structure_patterns.py`)
 

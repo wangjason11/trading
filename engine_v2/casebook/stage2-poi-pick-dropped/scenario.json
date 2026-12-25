@@ -1,0 +1,63 @@
+{
+  "id": "stage2-poi-pick-dropped",
+  "title": "Stage 2, the POI picks: a pick that is dropped with nothing replacing it (H1 cycle 0, 11-21)",
+  "tape": {
+    "kind": "save",
+    "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+    "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+  },
+  "start": "2025-11-21 08:00",
+  "end": "2025-11-26 03:00",
+  "view": {
+    "tf": "H1",
+    "step": "tf",
+    "speed": 16,
+    "pause_on_notes": true,
+    "zoom": 120
+  },
+  "cues": [
+    {
+      "id": "pick-live",
+      "kind": "note",
+      "clock": "2025-11-21 17:00",
+      "pin": [
+        {
+          "price": 0.56064,
+          "label": "the pick: POI top"
+        },
+        {
+          "price": 0.55914,
+          "label": "the pick: POI bottom"
+        }
+      ],
+      "title": "The H1 structure's cycle 0 starts: the engine picks a POI",
+      "text": "Settings (already set): Chart TF **H1**, Speed **16 / s**. Press Space to go from note to note.\n\nCycle 0 of the H1 structure (buying) starts on this candle: BOS 0.55808, CTS 0.56126. **Run on the candles up to here, the engine has a live POI** at 0.55914–0.56064 (the two lines; its candle is 11-21 14:00, the only candidate that is not a pinbar).\n\nThis candle's own low, 0.56042, is already inside it. **The replay shows no POI for this cycle, now or ever.**"
+    },
+    {
+      "id": "pick-dropped",
+      "kind": "question",
+      "clock": "2025-11-21 19:00",
+      "pin": [
+        {
+          "price": 0.56064,
+          "label": "the dropped pick: top"
+        },
+        {
+          "price": 0.55914,
+          "label": "the dropped pick: bottom"
+        }
+      ],
+      "title": "Two hours later the engine has no POI",
+      "text": "The pick was live for two candles (17:00 and 18:00; the 18:00 low, 0.56014, is inside it too).\n\nOn this candle the CTS moves up to 0.56154 and the fib's last open imbalance is filled, so the fib switches off: the engine now has **no POI** for this cycle. The fib comes back on 11-26 02:00, but by then the 14:00 candle is outside the 61.8–80 band and no other candle qualifies (later the only candidate is a pinbar), so cycle 0 never gets a POI again (it ends 12-24). Keep playing after you answer: price trades through the old zone on 11-24 and 11-25.\n\nThis is different from your earlier answer (a pick **replaced by another** ends as re-picked): here **nothing replaces it**.\n\nOn the five windows this happens twice. The other one (October window, H1 selling): a POI at 0.58320–0.58383 live for 20 hours (10-07 05:00 to 10-08 00:00), price never closer than 4.9 pips; then one 56-pip candle moved the CTS, its candle fell out of the band and the only other candidate was a pinbar.\n\n**When the selection finds no candle any more, what happens to the pick that was live?**",
+      "options": [
+        "It goes inactive (not tradeable) on that candle, like any POI today whose conditions stop holding. It stays on the record, comes back only if the selection picks it again, and ends when another candle is picked (re-picked) or its cycle ends",
+        "It ends on that candle, with its own end reason (pick dropped). If the same candle is picked again later, that is a new POI",
+        "Something else (say what in the box)"
+      ],
+      "recommend": {
+        "option": "It goes inactive (not tradeable) on that candle, like any POI today whose conditions stop holding. It stays on the record, comes back only if the selection picks it again, and ends when another candle is picked (re-picked) or its cycle ends",
+        "why": "it is one rule for every POI: today a final pick whose candle stops qualifying already goes inactive and waits, and no second record is needed if it is picked again"
+      }
+    }
+  ]
+}
