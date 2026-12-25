@@ -89,18 +89,24 @@ PASS  stage2-watch-set #cue=watch-2-fails: clock k 1939, its card, 0 pinned zone
 PASS  stage2-watch-set #cue=watch-1-succeeds: clock k 1940, its card, 0 pinned zone(s)  -> {"k":1940,"cards":["④ 03:15 note · Watch 1 succeeds: the reversal ×"],"pinned":0,"leaders":0,"priceLines":0}
 PASS  no page errors  -> []
 
+== the cues of stage2-first-structure
+PASS  stage2-first-structure #cue=replay-draws-buy: clock k 463, its card, 1 pinned zone(s)  -> {"k":463,"cards":["① 18:00 note · The replay draws its first structure: a BUY ×"],"pinned":1,"leaders":1,"priceLines":3}
+PASS  stage2-first-structure #cue=new-window-high: clock k 691, its card, 1 pinned zone(s)  -> {"k":691,"cards":["② 03:00 note · A new high: only now is the BUY structure the engine's choice ×"],"pinned":1,"leaders":1,"priceLines":1}
+PASS  stage2-first-structure #cue=first-structure: clock k 695, its card, 1 pinned zone(s)  -> {"k":695,"cards":["③ 04:00 question · What should a backtest's first structure be? ×"],"pinned":1,"leaders":1,"priceLines":0}
+PASS  no page errors  -> []
+
 == answers, notes, refusals
 PASS  case (a) play stops at each note, the question, the end  -> [2992,3007,3027,3031]
 PASS  with Pause at each note OFF, the unanswered question still stops the replay  -> 3027
 PASS  typing a space in the answer box does not start the replay
-PASS  a point of the zone box not covered by a card  -> {"x":978.1733879539114,"y":303.17003367003315}
+PASS  a point of the zone box not covered by a card  -> {"x":978.1749116967056,"y":303.17003367003315}
 PASS  one line in the copy's feedback.jsonl  -> 1
 PASS  the entry: answer to drawn-back at 2025-12-31 11:00 (k 3027)  -> ["answer","drawn-back","2025-12-31 11:00",3027]
 PASS  choice + the 4 options copied  -> ["From its base candle, the part before the known moment shaded lighter"]
 PASS  the typed text, spaces included  -> "Shaded lighter please - e2e check"
 PASS  the attached zone with its as-of snapshot  -> {"zone":"M15 sub 3 c2 POI","base":"2025-12-30 10:30","as_of":{"known":"2025-12-31 11:00","active":true,"ended":false,"inner":0.58096,"outer":0.58118}}
 PASS  the question's two pinned zones snapshotted (from_cue)  -> ["M15 sub 3 c2 BOS","M15 sub 3 c2 POI"]
-PASS  server-set id + the tape source  -> ["20261225T021219Z-1",{"kind":"save","save":"artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223","m15":"engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"}]
+PASS  server-set id + the tape source  -> ["20261225T044121Z-1",{"kind":"save","save":"artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223","m15":"engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"}]
 PASS  the REAL casebook unchanged
 PASS  on reload the question card shows the saved answer
 PASS  the answered question no longer stops the replay (stops at the end)  -> 3031
@@ -129,4 +135,4 @@ PASS  at the end: the end card AND the note  -> ["16:00 End of the scenario ×",
 PASS  the note's candle marker is drawn, as ✎ (not a number)  -> [{"t":1767967200,"tf":"H1","n":0}]
 PASS  no page errors  -> []
 
-ALL 105 PASSED — screenshots in artifacts/replay/shots/
+ALL 109 PASSED — screenshots in artifacts/replay/shots/

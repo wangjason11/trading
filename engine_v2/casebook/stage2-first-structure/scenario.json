@@ -1,0 +1,82 @@
+{
+  "id": "stage2-first-structure",
+  "title": "Stage 2, design point 5: the window's first structure (H1 structure 0, 11-17 to 11-26)",
+  "tape": {
+    "kind": "save",
+    "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+    "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+  },
+  "start": "2025-11-20 12:00",
+  "end": "2025-11-26 08:00",
+  "view": {
+    "tf": "H1",
+    "step": "tf",
+    "speed": 16,
+    "pause_on_notes": true,
+    "zoom": 240
+  },
+  "cues": [
+    {
+      "id": "replay-draws-buy",
+      "kind": "note",
+      "clock": "2025-11-21 18:00",
+      "pin": [
+        {
+          "zone": "H1 s0 c0 BOS"
+        },
+        {
+          "price": 0.56892,
+          "label": "run up to this hour: a SELL structure from this high (11-17 08:00)"
+        },
+        {
+          "price": 0.56595,
+          "label": "its BOS"
+        },
+        {
+          "price": 0.559,
+          "label": "its confirmed CTS"
+        }
+      ],
+      "title": "The replay draws its first structure: a BUY",
+      "text": "Settings (already set): Chart TF **H1**, Speed **16 / s**. Press Space to go from note to note.\n\nOn this candle the replay draws the window's first structure: a **BUY** structure, its BOS at the 11-20 low 0.55808 (the zone).\n\n**No engine has this structure at this hour.** Run on the candles up to here, the engine has a **SELL** structure instead (the three lines): from the 11-17 08:00 high 0.56892, BOS 0.56595, CTS confirmed at 0.55900, with a selling sub of its own."
+    },
+    {
+      "id": "new-window-high",
+      "kind": "note",
+      "clock": "2025-11-26 03:00",
+      "pin": [
+        {
+          "zone": "H1 s0 c0 BOS"
+        },
+        {
+          "price": 0.56892,
+          "label": "the window's high until this candle"
+        }
+      ],
+      "title": "A new high: only now is the BUY structure the engine's choice",
+      "text": "This candle's high, 0.56920, passes 0.56892, the window's high so far.\n\nThe engine chooses the first structure from two candles: the window's highest high and its lowest low. It starts at whichever came FIRST. Until this hour the high (11-17) came before the low (11-20): a SELL structure. Now the high is this candle, so the low comes first: the BUY structure from 11-20.\n\nSo a run has the replay's BUY structure only from this hour, 57 hours after the replay first drew it. In those 57 hours its zones and its sub belonged to the SELL structure."
+    },
+    {
+      "id": "first-structure",
+      "kind": "question",
+      "clock": "2025-11-26 04:00",
+      "pin": [
+        {
+          "zone": "H1 s0 c0 BOS"
+        }
+      ],
+      "title": "What should a backtest's first structure be?",
+      "text": "**Today's choice uses the whole window.** The highest high and lowest low are read at the window's LAST candle. On this window the choice changes 3 times as candles arrive and is final from hour 172 of 1,058. On the other four windows it is final at hour 121 of 789, 490 of 819, 498 of 840 and 810 of 861. In that last one, the BUY structure the finished run starts on 08-22 is the engine's choice only in the window's last two days.\n\n**What an engine without hindsight has on this window.** Switched on once at the window's first candle, with earlier candles behind it, never choosing again (H1 only, measured):\n\n- **14 to 90 days behind it:** it arrives in a SELL structure and reverses it inside the window (on 12-03, 12-10 or 12-24, depending on the days). From that reversal on it logs the same events as today's run: 300 of today's 324.\n- **120 or 183 days** (the rule's own text says half a year): one SELL structure from 08-14 that never reverses in this window. None of today's 324 events.\n\nSo the first weeks of this window as drawn today could not be known live under any of them, and how far back the engine looks when it is switched on decides how big a structure it reads.\n\n**What should a backtest's first structure be?**",
+      "options": [
+        "Switched on once: the first structure is chosen at the window's first candle, from earlier candles only, and never chosen again. How many days of earlier candles is the next question, with each reading playable here",
+        "Today's choice, read at the window's end. Everything before the hour it becomes final is a warm-up: drawn greyed, nothing tradeable",
+        "Chosen again at every candle, as a run that ends there does: the first structure can flip (3 times here) and its history is rewritten each time",
+        "Something else (say what in the box)"
+      ],
+      "recommend": {
+        "option": "Switched on once: the first structure is chosen at the window's first candle, from earlier candles only, and never chosen again. How many days of earlier candles is the next question, with each reading playable here",
+        "why": "it is the only one that reads no candle from the future, and it is what a live engine does: started once, then it only follows its own events"
+      }
+    }
+  ]
+}

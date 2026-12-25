@@ -1139,8 +1139,8 @@ the engine's reading at that moment, or the record's stamp.
 | 1 | A live sub at its parent's end (subs 2 and 5): what the engine says until the new parent's first_confluence search can run | `stage2-sub-at-parent-end` | ANSWERED 2026-12-24 (§10.3): the user's rule — live without a break; a duplicate probe is known at its trigger |
 | 2 | A first_confluence probe that RUNS (sub 0): its two weeks of life are written after the fact; what the cycle's confluence sub is before the probe is final | `stage2-first-confluence-probe` | ANSWERED 2026-12-24 (§10.4): nothing to trade before the probe is final; known ≠ actionable; a record creation idx |
 | 3 | A POI picked, then replaced (sub 3, twice): what a cycle's POI is while its CTS is still extending | `stage2-poi-pick-replaced` | ANSWERED 2026-12-24 (§10.5): the current pick is live; a replaced pick ends as re-picked, both on the record |
-| 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch (and a breakout pattern on the CTS side) | `stage2-pattern-forming` (+ `stage2-failed-break`) | ANSWERED 2026-12-24 (§10.6): undecided while the pattern forms — the edge held, a watch mark, the outcome stamped where it is decided; + the user's real-time watch rule (§10.6b, case `stage2-watch-rule`) and their WATCH SETS (§10.6c, case `stage2-watch-set`: overlapping watches, each with its own lock, a tracker of the edge as if unlocked; the first success wins everywhere); three points open (§10.6c) |
-| 5 | The window's first structure (Scenario 1 reads the whole frame) | — | not asked yet |
+| 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch (and a breakout pattern on the CTS side) | `stage2-pattern-forming` (+ `stage2-failed-break`) | ANSWERED 2026-12-24 (§10.6): undecided while the pattern forms — the edge held, a watch mark, the outcome stamped where it is decided; + the user's real-time watch rule (§10.6b, case `stage2-watch-rule`) and their WATCH SETS (§10.6c, case `stage2-watch-set`: overlapping watches, each with its own lock, a tracker of the edge as if unlocked; the first success wins everywhere) and their FINAL real-time pattern rules (§10.6d: one evaluator for all four patterns, `continuous` on its own shape, shape 3 accepts a maru second candle, the tie order) — CLOSED |
+| 5 | The window's first structure (Scenario 1 reads the whole frame) | `stage2-first-structure` | ASKED 2026-12-24 (§10.7): today's pick is made with hindsight (final from H1 172 here; 810 of 861 on another window); switched on once with N days behind it, the engine arrives in a SELL structure — the same events as today's after its reversal for N ≤ 90, a different structure throughout for N ≥ 120 |
 | 6 | Hovers (lens names, the POI's fib band) | — | view-only, with the build |
 
 ### 10.3 Design point 1 answered — a duplicate probe is known at its trigger; the first_confluence checks (2026-12-24)
@@ -1673,9 +1673,214 @@ maru closing 0.58158 above both highs = shape 3 with 3 of 3; read as shape 1 wit
 up candle closing ≥ 0.58169 within 3 candles; 03:00–05:00 are pinbars → no pattern at all. 109 of 1,486 anchors on five
 windows (§10.6b).
 
-**Open, asked in the chat (2026-12-24):**
+**Open, asked in the chat (2026-12-24) — ANSWERED the same day, §10.6d (1: it can fail there; 2: all stand; 3: no order and no cross-shape scoring — each pattern read in real time on its own shape):**
 1. The three-candle pattern on its second candle: early (recommended — the first candle's rule applied to the second)
    or strict.
 2. The four within-candle / ending defaults above (stand unless the user objects).
 3. The `continuous` shapes: score the candles' own shape (recommended), or keep today's order.
 
+
+### 10.6d The user's final real-time pattern rules (2026-12-24, the chat) — design point 4 CLOSED
+
+**The user's message, verbatim** (their reply to §10.6c's three open points):
+
+```text
+Tracker: sounds good
+A later candle opens its own watch…: yes correct
+Order within one candle: sounds good.
+Two watches succeed on same candle: sounds good
+Breakout confirms a new BOS: sounds good. This would happen if there are false breaks, but no true reversal and then the price rebounds and makes a new high. In this case at some point the last watch ended, and afterwards no new ones are created since the price rebounded and did not go lower. So in most cases, it’s likely there would be no more active watch and / or new set anyways. But either way your logic makes sense and adds extra safeguard
+
+Your caution sounds good.
+
+Ok thanks for the explanation on the continuous and 3 shapes.
+
+Question 1
+Yes it can fail by the second candle. In your example if c0 is normal and c1 is maru, and in the current logic that’s impossible to form any of the valid continuous patterns so it fails at the 2nd candle and is no longer pending. To be extra safe, when we are on c1, we should recheck c0 along with c1 as well, and only assume c2 would not cause any fails. If c1 does not break a must have, then status remains pending until we evaluate c2, the next candle. With regards to the logic though, I think I want to replace c1.candle_type == "normal" with c1.candle_type in ["normal", "maru"] instead inside valid_pattern3. After this change, then your example’s 2nd candle would not fail a must, and you would remain in pending.
+
+Question 2
+I think rather than implementing some ordering and scoring, when we evaluate in realtime, at each candle we need to simultaneously evaluate for all 3 shapes. I think my stated logic of, i.e. at candle after watch (2nd candle) checking c0 and c1 do not fail any must conditions, is able to achieve this. This way, for continuous, failing one of the valid shapes does not disqualify from the other 2 shapes, as long as the (valid_pattern1 or valid_pattern2 or valid_pattern3) statement does not break due to c0 and c1. In most cases, at candle 1 only 2 shapes at max are possible simultaneously, and by candle 2 if there were 2 shapes possible, only 1 can still remain possible and the other must fail. When we evaluate in realtime, we’ll get to the final shape we should be evaluating by the 2nd candle. From there, only this shape is possible and so we only need to evaluate this shape’s 3 conditions. By evaluating sequentially and in realtime, we don’t need the ordering and scoring.
+
+This should be unified along with 2 candle patterns as well. Basically at each candle, we evaluate simultaneously for all patterns still possible. Each pattern still possible will have either pending or wait for confirm end status. Patterns with these 2 ending statuses will move on to be evaluated simultaneously again at the next candle, and so on until we get a success or all remaining patterns end in fail status (or equivalent of no wait for confirms OR pendings to move forward). On watch candle, all patterns where c0 passes become pending and possible patterns for the next candle (all patterns where c0 fails fail and are no longer possible). So at the end of candle 1 only pending & fail are possible. At watch candle+1, all pending 2 candle patterns can be evaluated and can no longer end in pending status (eval outcomes: fail, wait for confirm, success). Continuous pattern can either fail or remain pending (already went into detail in Question 1). If at this point the watch does not end (end via >0 success OR all previously pending patterns now fail), then there must at least be 1 pattern in wait for confirm or pending status at the end of candle 2. All remaining pending & wait for confirm patterns would move on as potential patterns for candle 3 evaluation. At candle 3, we start with either 2 candle patterns waiting for confirmation, or continuous pattern (one of its shapes) still pending to see if c2 meets the must conditions along with c0 and c1. At end of candle 3, pending status is no longer possible for the remaining continuous pattern. All pattern status must now end in fail, wait for confirm, or success.
+
+The first pattern to succeed in realtime will always be the winning pattern. If more than 1 pattern succeeds at the exact same time, the winning pattern should be the one with the earliest anchor. The earliest anchor would mean this pattern succeeded from the earliest watch & earliest lock. If both success happen on the same idx and both anchors are also on the same idx, then we use this priority:
+
+1. continuous
+2. one maru opposite
+3. one maru continuous
+4. double maru
+5. confirmations (within confirmations, use the same above order)
+
+Really only overlap possibilities are:
+1. double maru and one maru continuous can overlap as successful 2 candle patterns
+2. continuous, double maru, and one maru continuous can overlap in any combination, with or without confirmation, so long as the total pattern candle count is the same (fulfills requirement for same anchor and same success)
+    Ex 1. continuous, double maru & one maru continuous each with confirm candle at +1
+    Ex 2. continuous confirmed at +2, double maru & one maru continuous confirmed at +3
+
+In this case the above order would always produce the right order:
+Ex 1. continuous > one maru continuous + 1 > double maru + 1
+Ex 2. continuous confirmed at + 2 > one maru continuous confirmed at + 3 > double maru confirmed at +3 (all 5. confirmations, but ranked by the base pattern).
+```
+
+**What it decides.**
+
+1. **The watch-set details of §10.6c all stand** (the tracker; a later candle's own watch; the order within one
+   candle; two watches succeeding on one candle → the earliest-started; a breakout that confirms a new BOS ends the
+   whole set — the user: it "adds extra safeguard", since by then the last watch has usually ended). The caution too:
+   the tracker is logged and drawn beside the held edge.
+2. **The three-candle pattern on its second candle can fail** ("early", §10.6c). On the second candle the first is
+   re-checked WITH it; only the third candle is assumed not to fail. No must-have broken → still pending.
+3. **A pattern-definition change (the user's):** in `continuous`, `valid_pattern3` accepts a maru second candle —
+   `c1.candle_type in ["normal", "maru"]` instead of `== "normal"`.
+4. **`continuous` has no variant order and no cross-shape scoring.** Read in real time, its shape is fixed by its first
+   two candles, and from there only that shape's three conditions are read:
+
+   | 1st candle | 2nd candle (in the direction) | The only shape left |
+   |---|---|---|
+   | a pinbar | any | 2 |
+   | normal or maru | a pinbar | 1 |
+   | normal or maru | normal or maru (maru: the change of item 3) | 3 |
+
+   So after item 3, `continuous` fails on its second candle only when that candle is against the direction.
+5. **One real-time evaluator for all four patterns**, the two-candle ones included. Per candle, every pattern still
+   possible is read at once:
+
+   | Candle | Two-candle patterns | `continuous` |
+   |---|---|---|
+   | The watch candle | pending (the first candle's must-haves hold) or fail | pending or fail |
+   | +1 | success, wait-for-confirm or fail — never pending again | pending or fail |
+   | +2 | (waiting) a confirming candle → success | success, wait-for-confirm or fail — never pending again |
+   | +3 … +5 | (waiting) a confirming candle → success; no confirmation by +5 → fail | the same |
+
+   Patterns in pending or wait-for-confirm move on to the next candle; the watch ends at the first success, or when
+   every pattern has failed.
+6. **Ties, in this order:** the first success in real time; on the same candle, the pattern with the EARLIEST first
+   candle (the earliest watch and lock); from the same first candle: `continuous`, `one_maru_opposite`,
+   `one_maru_continuous`, `double_maru`, then the confirmations in that same order. Claude's check: this is the same
+   as ranking by the base pattern alone — an outright two-candle success falls on candle +1, where no confirmation and
+   no `continuous` result can fall, and an outright `continuous` success (candle +2) is the top rank. The user's two
+   examples follow from it: `continuous` > `one_maru_continuous` confirmed at +1 > `double_maru` confirmed at +1;
+   `continuous` confirmed at +2 > `one_maru_continuous` confirmed at +3 > `double_maru` confirmed at +3.
+
+**Measured (`plan_y_inputs/watch_final_rules.py` → `watch_final_rules.txt`, the same five windows).** Four rule sets,
+each adding one thing: `today` = today's pattern functions read in real time (§10.6b / §10.6c "early"); `own` = +
+`continuous` read on its own shape (item 4); `final` = + the maru second candle of item 3 — the rules as the user
+wrote them; `final_m` = a reading the user did NOT ask for, where a big maru also counts in shape 3's first / second
+condition (see "Flagged" below).
+
+*The watch sets (§10.6c)* are the same under all four: 26 sets, 32 watches, 5 sets with more than one watch, at most 2
+open at once, the longest 6 candles; 13 end in a reversal — each today's (same first candle, pattern, candle) — and 13
+fail, each on today's edge at that candle. The one thing that moves under `final`: on 2 candles a first watch stays
+open one candle longer, so the knowable edge is its lock there (H1 822 on 2025-09-18 06:00: 0.59108 instead of 0.59054;
+M15 3288 the same day: 0.59081 instead of 0.59054) — the watch's `continuous` is pending on a maru second candle
+instead of failing.
+
+*Every pattern detection of the run* (`detect_best_for_anchor` — breakouts, pullbacks, reversals; 84,382 detections,
+3,894 of them with a pattern today): today's pick against the rule set's first success in real time.
+
+| | `today` | `own` | `final` | `final_m` |
+|---|---|---|---|---|
+| Same result (same pattern on the same candle, or none in both) | 84,308 | 84,186 | 84,156 | 84,095 |
+| A two-candle pattern one candle EARLIER than today's `continuous` success (the first success wins) | 74 | 74 | 74 | 74 |
+| `continuous` succeeds on its third candle where today it is confirmed later | – | 54 | 54 | 54 |
+| A `continuous` where today has no pattern | – | 55 | 85 | 122 |
+| No pattern where today has a confirmed `continuous` | – | 13 | 13 | 13 |
+| `continuous` on the same candle as today's confirmed two-candle pattern | – | – | – | 24 |
+| Detections with a pattern | 3,894 | 3,936 | 3,966 | 4,003 |
+
+*`continuous` alone*, at the 5,783 detection anchors with three candles in the direction and a first candle closing
+beyond: by shape 1,409 / 2,836 / 1,538 (shape 3: 595 with a normal second candle + 943 with a maru one, which have no
+shape today). Under `final` 5,559 keep today's result; 54 confirmed-later → success on the third candle; 55 waited,
+never confirmed → success on the third candle; 17 confirmed-later → nothing and 39 waited → nothing (item 4, below);
+30 nothing → confirmed later and 29 nothing → waited, never confirmed (item 3).
+
+These are counts of pattern READS at the anchors the engine asked about today; what a change does to the structures
+is seen only in its `/compare`.
+
+**Flagged to the user in the chat (Claude builds as written unless they say otherwise):**
+- **A maru in shape 3 passes the must-haves but does not count toward a condition.** Item 3 changes the gate only;
+  shape 3's second condition stays "a big normal candle" (and its first "a big normal candle": a maru FIRST candle
+  already passes the gate without counting, today). So a shape-3 pattern with a maru in its first or second place can
+  at best wait for a confirmation, and with marus in both it has at most 1 of 3 (two marus are `double_maru`'s
+  ground anyway). Of the 943 anchors with a maru second candle: 884 no pattern, 30 confirmed later, 29 waited without
+  a confirmation. Example, M15 2025-11-19 11:15 (up): a big normal (close 0.56273, high 0.56286), a small maru (close
+  0.56288, high 0.56294), a big maru closing 0.56314 above both highs (high 0.56322) → 2 of 3, waits for a normal /
+  maru up candle closing ≥ 0.56322; 12:00 (normal up, close 0.56328) confirms. If a big maru should also COUNT
+  (`final_m`): 152 of the 943 succeed outright on the third candle.
+- **Reading a pattern on its own shape also removes some.** Today a pinbar-first pattern can be scored as shape 1
+  ("the second candle is a pinbar" + the third candle = 2 of 3) although shape 1 needs a normal / maru first candle.
+  On its own shape (2) it has 1 of 3 → no pattern. 13 detections lose today's confirmed `continuous` this way.
+  Example, M15 2025-11-25 21:45 (up): a small pinbar, a second pinbar closing 0.56180 — 2.5 pips from the first one's
+  high 0.56205 — and a big maru closing 0.56210 above both; today: confirmed at 23:00 (a maru closing 0.56258 ≥
+  0.56223); own shape: first candle not big, second close not within 1.5 pips → 1 of 3 → no pattern.
+
+**For the plan — the engine changes design point 4 now holds, one cause per `/compare`:** (a) the watch sets (the
+tracker, overlapping watches with their own locks, the earliest active lock = the knowable edge, the marks, the
+outcome stamped where it is decided); (b) the one real-time evaluator with the first success winning everywhere —
+breakouts and pullbacks have the same detect-then-stamp-back shape as reversals; (c) `continuous` read on its own
+shape; (d) shape 3's maru second candle. Whether (b) and (c) can be one landing (the evaluator replaces
+`detect_best_for_anchor`'s order and `continuous`'s variant order together) is the plan's call; each must stay
+attributable. Design point 4 is closed; nothing is open on it.
+
+### 10.7 Design point 5 asked — the window's first structure (2026-12-24)
+
+**How structure 0 is chosen today.** `structure_engine` calls `identify_start_scenario_1(df, input_idx=df.index.max(),
+lookback_days=183)`: from the frame's LAST candle, 183 days back, the highest high and the lowest low; the structure
+starts at the one further back (the low first → a BUY structure from the low; the high first → a SELL structure from
+the high). A replay frame starts at the window's first day and is shorter than 183 days
+(`fetch_history_with_auto_extend` only steps 4 days earlier when the pick lands inside the frame's first 50 candles),
+so the pick reads the WHOLE window, its end included.
+
+**Measured (`plan_y_inputs/first_structure_pick.py` → `first_structure_pick.txt`).**
+
+*1. The pick of a run that ends at each H1 candle (the frame's candles only):*
+
+| Window | The picks, in order | Final from | The finished run's structure 0 |
+|---|---|---|---|
+| 2025-06-01 → 07-20 (840 H1) | BUY H1 0 · SELL H1 257 · BUY H1 374 | H1 498 (06-30 15:00) | BUY from the 06-23 low |
+| 2025-08-01 → 09-20 (861) | SELL H1 0 · SELL H1 12 · BUY H1 12 · SELL H1 201 · BUY H1 366 | H1 810 (09-17 18:00), 51 candles before the end | BUY from the 08-22 low |
+| 2025-10-01 → 11-15 (789) | SELL H1 0 · BUY H1 1 · SELL H1 91 | H1 121 (10-08 01:00) | SELL from the 10-06 high |
+| 2025-11-15 → 2026-01-20 (1,058, the reference) | SELL H1 1 · BUY H1 5 · SELL H1 10 (H1 21–171) · BUY H1 96 | H1 172 (11-26 02:00) | BUY from the 11-20 22:00 low 0.55808 |
+| 2026-02-01 → 03-20 (819) | 7 picks | H1 490 (03-02 08:00) | SELL from the 02-12 high |
+
+On the reference window this is §10.1's kind 1: the replay draws the BUY structure from step 463 (H1 115, its first
+event), while every run ending at H1 21–171 has a SELL structure from the 11-17 08:00 high 0.56892 (BOS zone
+0.56586–0.56595 known from step 207, CTS confirmed 0.55900 at step 295, a selling sub from M15 200). H1 172's high
+0.56920 passes 0.56892 and the pick becomes the BUY one, dated back.
+
+*2. The same pick with the half-year before the frame* (the rule as its docstring states it, 183 days back from each
+candle): one pick over the whole window on three windows; on the reference window a SELL from the 2025-07-01 high
+0.61204 until 12-31, then it drifts as that high leaves the 183 days (12 picks); 19 picks on 10-01 → 11-15. A rolling
+lookback is a rule for ONE moment, not one to re-read.
+
+*3. The engine switched on ONCE at the reference frame's first candle (2025-11-16 22:00), with N days of candles
+behind it, never choosing again* (one H1-only run per N; `today` = the frame only, 324 distinct H1 events; the candle
+types inside the frame are the same in every run):
+
+| N days behind | Its pick | What it carries into the window | H1 events inside the frame shared with today's |
+|---|---|---|---|
+| 14 | SELL from the 11-03 06:00 high | that SELL structure (BOS 0.57302, CTS 0.56062 confirmed 11-10), reversed at H1 306 (12-03 16:00) | 300 of 324; none differs after H1 306 |
+| 30 | SELL from 10-29 15:00 | SELL (BOS 0.58015), reversed at H1 430 (12-10 20:00) | 300; none differs after H1 430 |
+| 60 | SELL from 09-17 22:00 | SELL (BOS 0.58450 confirmed 11-04), reversed at H1 652 (12-24 02:00) | 300; none differs after H1 652 |
+| 90 | SELL from 09-17 18:00 | the same structure as with 60 days | 300; none differs after H1 652 |
+| 120 | SELL from 07-24 03:00 | two reversals before the window (08-07, 08-20), then a SELL structure from 08-14 that is still open at the frame's end (102 events inside the frame) | 0 |
+| 183 | SELL from 07-01 10:00 | the same structure from 08-14 as with 120 days | 0 |
+
+With 14–90 days the reversal creates a BUY structure whose first event is H1 172 (BOS_CONFIRMED 0.56158; today's has
+H1 115, BOS 0.55808 — a reversal's start comes from the probe, not from Scenario 1); it is KNOWN only at the reversal
+(H1 306 / 430 / 652) and dated back, and after the reversal the run logs exactly today's events (its BUY structure =
+today's structure 0 from there, then today's structure 1). With 120 / 183 days the window is read inside one bigger
+SELL structure and none of today's events exists.
+
+**What it means.** (a) Today's first structure is chosen with hindsight: no run could have it before the hour in the
+table's third column. (b) Without hindsight the engine arrives in the window with whatever structure the earlier
+candles gave it, and the first weeks read differently from today's replay under every N. (c) How far back the engine
+looks when it is switched on sets the size of the structure it reads; the readings do not converge within this window
+once N ≥ 120.
+
+**Asked** — the case `casebook/stage2-first-structure` (two notes, one question): what a backtest's first structure
+should be — (1) the engine switched on once at the window's first candle, from earlier candles only, never choosing
+again (recommended: the only reading with no candle from the future, and what a live engine does); (2) today's pick
+with a warm-up until the hour it is final; (3) re-picked at every candle; (4) something else. How many days behind
+the switch-on candle is the NEXT question, to be asked with each reading playable in the viewer (a variant tape per
+reading). Nothing is changed in the engine or the tape.

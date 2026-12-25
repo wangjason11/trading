@@ -1,0 +1,1103 @@
+window 2025-06-01 -> 2025-07-20: 12884 detections on 7 frame(s)
+
+A  the watch sets under each rule set, against today's run
+
+  == tally [today]
+    watch sets: 3
+    watches: 3
+    sets with more than one watch: 0
+    most watches open at once: 1
+    longest set (candles): 6
+    candles on which the edge is held: 7
+    sets ending: fail: 1
+      failed set ends on today's edge at that candle: 1
+    sets ending: success: 2
+      reversal = today's (same first candle, pattern, candle): 2
+      a tie on the winning candle (two watches or two patterns): 0
+
+  == tally [own]
+    watch sets: 3
+    watches: 3
+    sets with more than one watch: 0
+    most watches open at once: 1
+    longest set (candles): 6
+    candles on which the edge is held: 7
+    sets ending: fail: 1
+      failed set ends on today's edge at that candle: 1
+    candles of a set where the knowable edge is not the one under today's patterns: 0
+    sets ending: success: 2
+      reversal = today's (same first candle, pattern, candle): 2
+      a tie on the winning candle (two watches or two patterns): 0
+
+  == tally [final]
+    watch sets: 3
+    watches: 3
+    sets with more than one watch: 0
+    most watches open at once: 1
+    longest set (candles): 6
+    candles on which the edge is held: 7
+    sets ending: fail: 1
+      failed set ends on today's edge at that candle: 1
+    candles of a set where the knowable edge is not the one under today's patterns: 0
+    sets ending: success: 2
+      reversal = today's (same first candle, pattern, candle): 2
+      a tie on the winning candle (two watches or two patterns): 0
+
+  == tally [final_m]
+    watch sets: 3
+    watches: 3
+    sets with more than one watch: 0
+    most watches open at once: 1
+    longest set (candles): 6
+    candles on which the edge is held: 7
+    sets ending: fail: 1
+      failed set ends on today's edge at that candle: 1
+    candles of a set where the knowable edge is not the one under today's patterns: 0
+    sets ending: success: 2
+      reversal = today's (same first candle, pattern, candle): 2
+      a tie on the winning candle (two watches or two patterns): 0
+
+B  every pattern detection of the run: today's pick vs the first SUCCESS in real time, per rule set
+    [own] today NONE -> the rule finds a pattern: frame of 840 candles, first candle 8 (2025-06-02 05:00), direction +1, threshold None: today None; the rule (10, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 840 candles, first candle 8 (2025-06-02 05:00), direction +1, threshold None: today None; the rule (10, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 840 candles, first candle 8 (2025-06-02 05:00), direction +1, threshold None: today None; the rule (10, 'continuous', 1)
+    [own] another candle, EARLIER: frame of 840 candles, first candle 203 (2025-06-12 08:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 205, None); the rule (204, 'one_maru_continuous', 1)
+    [final] another candle, EARLIER: frame of 840 candles, first candle 203 (2025-06-12 08:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 205, None); the rule (204, 'one_maru_continuous', 1)
+    [final_m] another candle, EARLIER: frame of 840 candles, first candle 203 (2025-06-12 08:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 205, None); the rule (204, 'one_maru_continuous', 1)
+    [final_m] same candle, another pattern: frame of 840 candles, first candle 411 (2025-06-25 00:00), direction +1, threshold None: today ('double_maru', 'CONFIRMED', 412, 413); the rule (413, 'continuous', 2)
+    [own] today a pattern -> the rule NONE: frame of 840 candles, first candle 431 (2025-06-25 20:00), direction +1, threshold None: today ('continuous', 'CONFIRMED', 433, 434); the rule None
+    [final] today a pattern -> the rule NONE: frame of 840 candles, first candle 431 (2025-06-25 20:00), direction +1, threshold None: today ('continuous', 'CONFIRMED', 433, 434); the rule None
+    [final_m] today a pattern -> the rule NONE: frame of 840 candles, first candle 431 (2025-06-25 20:00), direction +1, threshold None: today ('continuous', 'CONFIRMED', 433, 434); the rule None
+    [own] today NONE -> the rule finds a pattern: frame of 840 candles, first candle 441 (2025-06-26 06:00), direction +1, threshold None: today None; the rule (443, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 840 candles, first candle 441 (2025-06-26 06:00), direction +1, threshold None: today None; the rule (443, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 840 candles, first candle 441 (2025-06-26 06:00), direction +1, threshold None: today None; the rule (443, 'continuous', 1)
+    [final_m] same candle, another pattern: frame of 840 candles, first candle 603 (2025-07-07 00:00), direction -1, threshold None: today ('one_maru_continuous', 'CONFIRMED', 604, 605); the rule (605, 'continuous', 3)
+    [own] another candle, EARLIER: frame of 840 candles, first candle 817 (2025-07-17 22:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 819, None); the rule (818, 'one_maru_continuous', 1)
+    [final] another candle, EARLIER: frame of 840 candles, first candle 817 (2025-07-17 22:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 819, None); the rule (818, 'one_maru_continuous', 1)
+    [final_m] another candle, EARLIER: frame of 840 candles, first candle 817 (2025-07-17 22:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 819, None); the rule (818, 'one_maru_continuous', 1)
+    [final_m] same candle, another pattern: frame of 1330 candles, first candle 143 (2025-07-02 11:15), direction -1, threshold 0.60707: today ('one_maru_continuous', 'CONFIRMED', 144, 145); the rule (145, 'continuous', 2)
+    [final_m] today NONE -> the rule finds a pattern: frame of 1330 candles, first candle 1117 (2025-07-16 14:45), direction +1, threshold None: today None; the rule (1119, 'continuous', 1)
+    [own] another candle, EARLIER: frame of 1904 candles, first candle 56 (2025-06-23 14:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 58, None); the rule (57, 'one_maru_continuous', 1)
+    [final] another candle, EARLIER: frame of 1904 candles, first candle 56 (2025-06-23 14:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 58, None); the rule (57, 'one_maru_continuous', 1)
+    [final_m] another candle, EARLIER: frame of 1904 candles, first candle 56 (2025-06-23 14:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 58, None); the rule (57, 'one_maru_continuous', 1)
+    [final_m] same candle, another pattern: frame of 1904 candles, first candle 717 (2025-07-02 11:15), direction -1, threshold 0.60707: today ('one_maru_continuous', 'CONFIRMED', 718, 719); the rule (719, 'continuous', 2)
+    [final_m] today NONE -> the rule finds a pattern: frame of 3356 candles, first candle 15 (2025-06-02 00:45), direction +1, threshold None: today None; the rule (17, 'continuous', 1)
+    [own] another candle, EARLIER: frame of 3356 candles, first candle 104 (2025-06-02 23:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 106, None); the rule (105, 'one_maru_continuous', 1)
+    [final] another candle, EARLIER: frame of 3356 candles, first candle 104 (2025-06-02 23:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 106, None); the rule (105, 'one_maru_continuous', 1)
+    [final_m] another candle, EARLIER: frame of 3356 candles, first candle 104 (2025-06-02 23:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 106, None); the rule (105, 'one_maru_continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 3356 candles, first candle 111 (2025-06-03 00:45), direction -1, threshold None: today None; the rule (116, 'continuous', 1)
+    [own] today NONE -> the rule finds a pattern: frame of 3356 candles, first candle 158 (2025-06-03 12:30), direction +1, threshold None: today None; the rule (160, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 3356 candles, first candle 158 (2025-06-03 12:30), direction +1, threshold None: today None; the rule (160, 'continuous', 1)
+    [own] today a pattern -> the rule NONE: frame of 3356 candles, first candle 358 (2025-06-05 14:30), direction -1, threshold None: today ('continuous', 'CONFIRMED', 360, 362); the rule None
+    [final] today a pattern -> the rule NONE: frame of 3356 candles, first candle 358 (2025-06-05 14:30), direction -1, threshold None: today ('continuous', 'CONFIRMED', 360, 362); the rule None
+    [final_m] today a pattern -> the rule NONE: frame of 3356 candles, first candle 358 (2025-06-05 14:30), direction -1, threshold None: today ('continuous', 'CONFIRMED', 360, 362); the rule None
+    [own] today NONE -> the rule finds a pattern: frame of 3356 candles, first candle 995 (2025-06-16 05:45), direction -1, threshold None: today None; the rule (997, 'continuous', 1)
+    [own] today a pattern -> the rule NONE: frame of 3356 candles, first candle 1582 (2025-06-24 08:30), direction +1, threshold None: today ('continuous', 'CONFIRMED', 1584, 1586); the rule None
+    [final] today a pattern -> the rule NONE: frame of 3356 candles, first candle 1582 (2025-06-24 08:30), direction +1, threshold None: today ('continuous', 'CONFIRMED', 1584, 1586); the rule None
+    [final_m] today a pattern -> the rule NONE: frame of 3356 candles, first candle 1582 (2025-06-24 08:30), direction +1, threshold None: today ('continuous', 'CONFIRMED', 1584, 1586); the rule None
+    [own] today a pattern -> the rule NONE: frame of 3356 candles, first candle 2894 (2025-07-14 00:30), direction -1, threshold None: today ('continuous', 'CONFIRMED', 2896, 2897); the rule None
+    [final] today a pattern -> the rule NONE: frame of 3356 candles, first candle 2894 (2025-07-14 00:30), direction -1, threshold None: today ('continuous', 'CONFIRMED', 2896, 2897); the rule None
+    [final_m] today a pattern -> the rule NONE: frame of 3356 candles, first candle 2894 (2025-07-14 00:30), direction -1, threshold None: today ('continuous', 'CONFIRMED', 2896, 2897); the rule None
+
+  == tally [today]
+    detections: 12884
+    today: a pattern: 647
+    the rule: a pattern: 647
+    two patterns succeed on the rule's winning candle (the priority order decides): 134
+    same result (same pattern, same candle - or none in both): 12872
+    DIFFERS, another candle, EARLIER: 12
+        today continuous SUCCESS -> one_maru_continuous: 12
+
+  == tally [own]
+    detections: 12884
+    today: a pattern: 647
+    the rule: a pattern: 651
+    two patterns succeed on the rule's winning candle (the priority order decides): 134
+    same result (same pattern, same candle - or none in both): 12849
+    DIFFERS, another candle, EARLIER: 21
+        today continuous CONFIRMED -> continuous: 9
+        today continuous SUCCESS -> one_maru_continuous: 12
+    DIFFERS, today NONE -> the rule finds a pattern: 9
+        today None -> continuous: 9
+    DIFFERS, today a pattern -> the rule NONE: 5
+        today continuous CONFIRMED -> None: 5
+
+  == tally [final]
+    detections: 12884
+    today: a pattern: 647
+    the rule: a pattern: 654
+    two patterns succeed on the rule's winning candle (the priority order decides): 134
+    same result (same pattern, same candle - or none in both): 12846
+    DIFFERS, another candle, EARLIER: 21
+        today continuous CONFIRMED -> continuous: 9
+        today continuous SUCCESS -> one_maru_continuous: 12
+    DIFFERS, today NONE -> the rule finds a pattern: 12
+        today None -> continuous: 12
+    DIFFERS, today a pattern -> the rule NONE: 5
+        today continuous CONFIRMED -> None: 5
+
+  == tally [final_m]
+    detections: 12884
+    today: a pattern: 647
+    the rule: a pattern: 662
+    two patterns succeed on the rule's winning candle (the priority order decides): 139
+    same result (same pattern, same candle - or none in both): 12832
+    DIFFERS, another candle, EARLIER: 21
+        today continuous CONFIRMED -> continuous: 9
+        today continuous SUCCESS -> one_maru_continuous: 12
+    DIFFERS, same candle, another pattern: 6
+        today double_maru CONFIRMED -> continuous: 1
+        today one_maru_continuous CONFIRMED -> continuous: 5
+    DIFFERS, today NONE -> the rule finds a pattern: 20
+        today None -> continuous: 20
+    DIFFERS, today a pattern -> the rule NONE: 5
+        today continuous CONFIRMED -> None: 5
+
+C  `continuous` alone at the detection anchors: today's result vs each rule set's
+    [own] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 840 candles, first candle 8 (2025-06-02 05:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 840 candles, first candle 8 (2025-06-02 05:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 840 candles, first candle 8 (2025-06-02 05:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] confirmed later -> SUCCESS on the 3rd candle: frame of 840 candles, first candle 254 (2025-06-16 11:00), direction +1, candles maru / normal / maru, shape 3, conditions (True, True, True)
+    [own] waited, never confirmed -> none: frame of 840 candles, first candle 293 (2025-06-18 02:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final] waited, never confirmed -> none: frame of 840 candles, first candle 293 (2025-06-18 02:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final_m] waited, never confirmed -> none: frame of 840 candles, first candle 293 (2025-06-18 02:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [own] waited, never confirmed -> none: frame of 840 candles, first candle 383 (2025-06-23 20:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final] waited, never confirmed -> none: frame of 840 candles, first candle 383 (2025-06-23 20:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final_m] waited, never confirmed -> none: frame of 840 candles, first candle 383 (2025-06-23 20:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final_m] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 840 candles, first candle 411 (2025-06-25 00:00), direction +1, candles maru / normal / maru, shape 3, conditions (True, True, True)
+    [own] confirmed later -> none: frame of 840 candles, first candle 431 (2025-06-25 20:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final] confirmed later -> none: frame of 840 candles, first candle 431 (2025-06-25 20:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final_m] confirmed later -> none: frame of 840 candles, first candle 431 (2025-06-25 20:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [own] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 840 candles, first candle 441 (2025-06-26 06:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 840 candles, first candle 441 (2025-06-26 06:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] none -> SUCCESS on the 3rd candle: frame of 840 candles, first candle 536 (2025-07-02 05:00), direction -1, candles maru / maru / maru, shape 3, conditions (True, True, True)
+    [final_m] none -> waited, never confirmed: frame of 840 candles, first candle 556 (2025-07-03 01:00), direction -1, candles maru / maru / maru, shape 3, conditions (False, True, True)
+    [final_m] confirmed later -> SUCCESS on the 3rd candle: frame of 840 candles, first candle 603 (2025-07-07 00:00), direction -1, candles maru / normal / maru, shape 3, conditions (True, True, True)
+    [final] none -> waited, never confirmed: frame of 1330 candles, first candle 1117 (2025-07-16 14:45), direction +1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final_m] none -> SUCCESS on the 3rd candle: frame of 1330 candles, first candle 1117 (2025-07-16 14:45), direction +1, candles normal / maru / maru, shape 3, conditions (True, True, True)
+    [final] none -> waited, never confirmed: frame of 3356 candles, first candle 15 (2025-06-02 00:45), direction +1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final] none -> confirmed later: frame of 3356 candles, first candle 111 (2025-06-03 00:45), direction -1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [own] confirmed later -> none: frame of 3356 candles, first candle 358 (2025-06-05 14:30), direction -1, candles pinbar / normal / maru, shape 2, conditions (False, False, True)
+    [final] confirmed later -> none: frame of 3356 candles, first candle 358 (2025-06-05 14:30), direction -1, candles pinbar / normal / maru, shape 2, conditions (False, False, True)
+    [final_m] confirmed later -> none: frame of 3356 candles, first candle 358 (2025-06-05 14:30), direction -1, candles pinbar / normal / maru, shape 2, conditions (False, False, True)
+    [own] confirmed later -> SUCCESS on the 3rd candle: frame of 3356 candles, first candle 402 (2025-06-06 01:30), direction -1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final] confirmed later -> SUCCESS on the 3rd candle: frame of 3356 candles, first candle 402 (2025-06-06 01:30), direction -1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [own] confirmed later -> SUCCESS on the 3rd candle: frame of 3356 candles, first candle 536 (2025-06-09 11:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] confirmed later -> SUCCESS on the 3rd candle: frame of 3356 candles, first candle 536 (2025-06-09 11:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] none -> confirmed later: frame of 3356 candles, first candle 755 (2025-06-11 17:45), direction -1, candles normal / maru / maru, shape 3, conditions (False, True, True)
+    [final_m] none -> confirmed later: frame of 3356 candles, first candle 1345 (2025-06-19 21:15), direction +1, candles maru / normal / maru, shape 3, conditions (True, True, False)
+    [final_m] none -> waited, never confirmed: frame of 3356 candles, first candle 1420 (2025-06-20 16:00), direction +1, candles normal / maru / maru, shape 3, conditions (True, True, False)
+    [final] none -> confirmed later: frame of 3356 candles, first candle 3090 (2025-07-16 01:30), direction -1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+
+  == tally [own]
+    anchors: three candles in the direction, the first closes beyond: 1088
+    candles of no shape: 177
+    candles of shape 1: 281
+    candles of shape 2: 521
+    candles of shape 3: 109
+    same result as today: 1058
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 9
+    CHANGES: confirmed later -> none: 6
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 9
+    CHANGES: waited, never confirmed -> none: 6
+
+  == tally [final]
+    anchors: three candles in the direction, the first closes beyond: 1088
+    candles of shape 1: 281
+    candles of shape 2: 521
+    candles of shape 3: 286
+    shape 3 with a maru 2nd candle: 177
+        -> confirmed later: 3
+        -> none: 167
+        -> waited, never confirmed: 7
+    same result as today: 1048
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 9
+    CHANGES: confirmed later -> none: 6
+    CHANGES: none -> confirmed later: 3
+    CHANGES: none -> waited, never confirmed: 7
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 9
+    CHANGES: waited, never confirmed -> none: 6
+
+  == tally [final_m]
+    anchors: three candles in the direction, the first closes beyond: 1088
+    candles of shape 1: 281
+    candles of shape 2: 521
+    candles of shape 3: 286
+    shape 3 with a maru 2nd candle: 177
+        -> SUCCESS on the 3rd candle: 18
+        -> confirmed later: 5
+        -> none: 148
+        -> waited, never confirmed: 6
+    same result as today: 1014
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 19
+    CHANGES: confirmed later -> none: 5
+    CHANGES: none -> SUCCESS on the 3rd candle: 18
+    CHANGES: none -> confirmed later: 7
+    CHANGES: none -> waited, never confirmed: 6
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 13
+    CHANGES: waited, never confirmed -> none: 6
+window 2025-08-01 -> 2025-09-20: 18298 detections on 8 frame(s)
+
+A  the watch sets under each rule set, against today's run
+
+  [final] H1 structure 0: set 821..823 (first candle opens 2025-09-18 05:00), reversal direction -1, 2 watch(es), fail   [under today's patterns: ('fail', 823, 0.5894)]
+     821 normal -1 h 0.59148 l 0.59054 c 0.59076  tracker 0.59054  knowable 0.59108  OPENS w821
+          w821 lock 0.59108: cont pending omo fail omc fail dm fail
+     822 maru   -1 h 0.59080 l 0.58954 c 0.58956  tracker 0.58954  knowable 0.59108  OPENS w822
+          w821 lock 0.59108: cont pending omo fail omc fail dm fail | w822 lock 0.59054: cont pending omo pending omc pending dm pending
+     823 maru   +1 h 0.59168 l 0.58940 c 0.59109  tracker 0.58940  knowable 0.58940  FAILS ['w821', 'w822']
+          w821 lock 0.59108: cont fail omo fail omc fail dm fail | w822 lock 0.59054: cont fail omo fail omc fail dm fail
+
+  [final] M15 sub 3: set 3287..3291 (first candle opens 2025-09-18 05:45), reversal direction -1, 2 watch(es), success by one_maru_opposite of the watch opened at 3288   [under today's patterns: ('success', 3291, 3288, 'one_maru_opposite', False)]
+     3287 normal -1 h 0.59095 l 0.59054 c 0.59076  tracker 0.59054  knowable 0.59081  OPENS w3287
+          w3287 lock 0.59081: cont pending omo fail omc fail dm fail
+     3288 maru   -1 h 0.59080 l 0.58973 c 0.58982  tracker 0.58973  knowable 0.59081  OPENS w3288
+          w3287 lock 0.59081: cont pending omo fail omc fail dm fail | w3288 lock 0.59054: cont pending omo pending omc pending dm pending
+     3289 normal +1 h 0.59052 l 0.58982 c 0.59026  tracker 0.58973  knowable 0.59054  FAILS ['w3287']
+          w3287 lock 0.59081: cont fail omo fail omc fail dm fail | w3288 lock 0.59054: cont fail omo wait omc fail dm fail
+     3290 pinbar -1 h 0.59048 l 0.58990 c 0.59011  tracker 0.58973  knowable 0.59054
+          w3288 lock 0.59054: cont fail omo wait omc fail dm fail
+     3291 maru   -1 h 0.59046 l 0.58954 c 0.58956  tracker 0.58954  knowable 0.59054
+          w3288 lock 0.59054: cont fail omo SUCCESS omc fail dm fail
+
+  == tally [today]
+    watch sets: 9
+    watches: 14
+    sets with more than one watch: 4
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 19
+    sets ending: fail: 7
+      failed set ends on today's edge at that candle: 7
+    sets ending: success: 2
+      reversal = today's (same first candle, pattern, candle): 2
+      a tie on the winning candle (two watches or two patterns): 0
+
+  == tally [own]
+    watch sets: 9
+    watches: 14
+    sets with more than one watch: 4
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 19
+    sets ending: fail: 7
+      failed set ends on today's edge at that candle: 7
+    candles of a set where the knowable edge is not the one under today's patterns: 0
+    sets ending: success: 2
+      reversal = today's (same first candle, pattern, candle): 2
+      a tie on the winning candle (two watches or two patterns): 0
+
+  == tally [final]
+    watch sets: 9
+    watches: 14
+    sets with more than one watch: 4
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 19
+    sets ending: fail: 7
+      failed set ends on today's edge at that candle: 7
+    candles of a set where the knowable edge is not the one under today's patterns: 2
+    sets ending: success: 2
+      reversal = today's (same first candle, pattern, candle): 2
+      a tie on the winning candle (two watches or two patterns): 0
+
+  == tally [final_m]
+    watch sets: 9
+    watches: 14
+    sets with more than one watch: 4
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 19
+    sets ending: fail: 7
+      failed set ends on today's edge at that candle: 7
+    candles of a set where the knowable edge is not the one under today's patterns: 2
+    sets ending: success: 2
+      reversal = today's (same first candle, pattern, candle): 2
+      a tie on the winning candle (two watches or two patterns): 0
+
+B  every pattern detection of the run: today's pick vs the first SUCCESS in real time, per rule set
+    [own] another candle, EARLIER: frame of 861 candles, first candle 222 (2025-08-14 06:00), direction -1, threshold None: today ('continuous', 'SUCCESS', 224, None); the rule (223, 'one_maru_continuous', 1)
+    [final] another candle, EARLIER: frame of 861 candles, first candle 222 (2025-08-14 06:00), direction -1, threshold None: today ('continuous', 'SUCCESS', 224, None); the rule (223, 'one_maru_continuous', 1)
+    [final_m] another candle, EARLIER: frame of 861 candles, first candle 222 (2025-08-14 06:00), direction -1, threshold None: today ('continuous', 'SUCCESS', 224, None); the rule (223, 'one_maru_continuous', 1)
+    [own] another candle, EARLIER: frame of 861 candles, first candle 275 (2025-08-18 11:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 277, 278); the rule (277, 'continuous', 1)
+    [final] another candle, EARLIER: frame of 861 candles, first candle 275 (2025-08-18 11:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 277, 278); the rule (277, 'continuous', 1)
+    [final_m] another candle, EARLIER: frame of 861 candles, first candle 275 (2025-08-18 11:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 277, 278); the rule (277, 'continuous', 1)
+    [own] another candle, EARLIER: frame of 861 candles, first candle 444 (2025-08-27 12:00), direction +1, threshold None: today ('continuous', 'CONFIRMED', 446, 447); the rule (446, 'continuous', 1)
+    [final] another candle, EARLIER: frame of 861 candles, first candle 444 (2025-08-27 12:00), direction +1, threshold None: today ('continuous', 'CONFIRMED', 446, 447); the rule (446, 'continuous', 1)
+    [final_m] another candle, EARLIER: frame of 861 candles, first candle 444 (2025-08-27 12:00), direction +1, threshold None: today ('continuous', 'CONFIRMED', 446, 447); the rule (446, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 861 candles, first candle 445 (2025-08-27 13:00), direction +1, threshold None: today None; the rule (448, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 861 candles, first candle 445 (2025-08-27 13:00), direction +1, threshold None: today None; the rule (447, 'continuous', 1)
+    [own] another candle, EARLIER: frame of 861 candles, first candle 529 (2025-09-02 01:00), direction -1, threshold None: today ('continuous', 'SUCCESS', 531, None); the rule (530, 'one_maru_continuous', 1)
+    [final] another candle, EARLIER: frame of 861 candles, first candle 529 (2025-09-02 01:00), direction -1, threshold None: today ('continuous', 'SUCCESS', 531, None); the rule (530, 'one_maru_continuous', 1)
+    [final_m] another candle, EARLIER: frame of 861 candles, first candle 529 (2025-09-02 01:00), direction -1, threshold None: today ('continuous', 'SUCCESS', 531, None); the rule (530, 'one_maru_continuous', 1)
+    [own] today a pattern -> the rule NONE: frame of 861 candles, first candle 628 (2025-09-08 04:00), direction +1, threshold None: today ('continuous', 'CONFIRMED', 630, 631); the rule None
+    [final] today a pattern -> the rule NONE: frame of 861 candles, first candle 628 (2025-09-08 04:00), direction +1, threshold None: today ('continuous', 'CONFIRMED', 630, 631); the rule None
+    [final_m] today a pattern -> the rule NONE: frame of 861 candles, first candle 628 (2025-09-08 04:00), direction +1, threshold None: today ('continuous', 'CONFIRMED', 630, 631); the rule None
+    [final_m] today NONE -> the rule finds a pattern: frame of 861 candles, first candle 814 (2025-09-17 22:00), direction -1, threshold None: today None; the rule (816, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 1711 candles, first candle 721 (2025-09-05 12:30), direction +1, threshold 0.58775: today None; the rule (725, 'continuous', 1)
+    [own] today NONE -> the rule finds a pattern: frame of 1711 candles, first candle 1059 (2025-09-11 01:00), direction +1, threshold 0.58775: today None; the rule (1061, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 1711 candles, first candle 1059 (2025-09-11 01:00), direction +1, threshold 0.58775: today None; the rule (1061, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 1711 candles, first candle 1059 (2025-09-11 01:00), direction +1, threshold 0.58775: today None; the rule (1061, 'continuous', 1)
+    [own] today NONE -> the rule finds a pattern: frame of 3440 candles, first candle 279 (2025-08-05 21:45), direction -1, threshold None: today None; the rule (281, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 3440 candles, first candle 279 (2025-08-05 21:45), direction -1, threshold None: today None; the rule (281, 'continuous', 1)
+    [own] today a pattern -> the rule NONE: frame of 3440 candles, first candle 295 (2025-08-06 01:45), direction +1, threshold None: today ('continuous', 'CONFIRMED', 297, 300); the rule None
+    [final] today a pattern -> the rule NONE: frame of 3440 candles, first candle 295 (2025-08-06 01:45), direction +1, threshold None: today ('continuous', 'CONFIRMED', 297, 300); the rule None
+    [final_m] today a pattern -> the rule NONE: frame of 3440 candles, first candle 295 (2025-08-06 01:45), direction +1, threshold None: today ('continuous', 'CONFIRMED', 297, 300); the rule None
+    [own] today NONE -> the rule finds a pattern: frame of 3440 candles, first candle 555 (2025-08-08 18:45), direction -1, threshold None: today None; the rule (557, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 3440 candles, first candle 555 (2025-08-08 18:45), direction -1, threshold None: today None; the rule (557, 'continuous', 1)
+    [own] today a pattern -> the rule NONE: frame of 3440 candles, first candle 1305 (2025-08-20 14:15), direction +1, threshold None: today ('continuous', 'CONFIRMED', 1307, 1309); the rule None
+    [final] today a pattern -> the rule NONE: frame of 3440 candles, first candle 1305 (2025-08-20 14:15), direction +1, threshold None: today ('continuous', 'CONFIRMED', 1307, 1309); the rule None
+    [final_m] today a pattern -> the rule NONE: frame of 3440 candles, first candle 1305 (2025-08-20 14:15), direction +1, threshold None: today ('continuous', 'CONFIRMED', 1307, 1309); the rule None
+    [own] today NONE -> the rule finds a pattern: frame of 3440 candles, first candle 1389 (2025-08-21 11:15), direction -1, threshold None: today None; the rule (1391, 'continuous', 1)
+    [own] today a pattern -> the rule NONE: frame of 3440 candles, first candle 1636 (2025-08-26 01:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 1638, 1639); the rule None
+    [final] today a pattern -> the rule NONE: frame of 3440 candles, first candle 1636 (2025-08-26 01:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 1638, 1639); the rule None
+    [final_m] today a pattern -> the rule NONE: frame of 3440 candles, first candle 1636 (2025-08-26 01:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 1638, 1639); the rule None
+
+  == tally [today]
+    detections: 18298
+    today: a pattern: 872
+    the rule: a pattern: 872
+    two patterns succeed on the rule's winning candle (the priority order decides): 166
+    same result (same pattern, same candle - or none in both): 18283
+    DIFFERS, another candle, EARLIER: 15
+        today continuous SUCCESS -> one_maru_continuous: 15
+
+  == tally [own]
+    detections: 18298
+    today: a pattern: 872
+    the rule: a pattern: 875
+    two patterns succeed on the rule's winning candle (the priority order decides): 166
+    same result (same pattern, same candle - or none in both): 18263
+    DIFFERS, another candle, EARLIER: 24
+        today continuous CONFIRMED -> continuous: 9
+        today continuous SUCCESS -> one_maru_continuous: 15
+    DIFFERS, today NONE -> the rule finds a pattern: 7
+        today None -> continuous: 7
+    DIFFERS, today a pattern -> the rule NONE: 4
+        today continuous CONFIRMED -> None: 4
+
+  == tally [final]
+    detections: 18298
+    today: a pattern: 872
+    the rule: a pattern: 879
+    two patterns succeed on the rule's winning candle (the priority order decides): 166
+    same result (same pattern, same candle - or none in both): 18259
+    DIFFERS, another candle, EARLIER: 24
+        today continuous CONFIRMED -> continuous: 9
+        today continuous SUCCESS -> one_maru_continuous: 15
+    DIFFERS, today NONE -> the rule finds a pattern: 11
+        today None -> continuous: 11
+    DIFFERS, today a pattern -> the rule NONE: 4
+        today continuous CONFIRMED -> None: 4
+
+  == tally [final_m]
+    detections: 18298
+    today: a pattern: 872
+    the rule: a pattern: 887
+    two patterns succeed on the rule's winning candle (the priority order decides): 166
+    same result (same pattern, same candle - or none in both): 18251
+    DIFFERS, another candle, EARLIER: 24
+        today continuous CONFIRMED -> continuous: 9
+        today continuous SUCCESS -> one_maru_continuous: 15
+    DIFFERS, today NONE -> the rule finds a pattern: 19
+        today None -> continuous: 19
+    DIFFERS, today a pattern -> the rule NONE: 4
+        today continuous CONFIRMED -> None: 4
+
+C  `continuous` alone at the detection anchors: today's result vs each rule set's
+    [final_m] none -> SUCCESS on the 3rd candle: frame of 245 candles, first candle 97 (2025-09-18 07:00), direction +1, candles maru / maru / maru, shape 3, conditions (True, True, True)
+    [own] waited, never confirmed -> none: frame of 245 candles, first candle 121 (2025-09-18 13:00), direction -1, candles normal / normal / maru, shape 3, conditions (False, False, True)
+    [final] waited, never confirmed -> none: frame of 245 candles, first candle 121 (2025-09-18 13:00), direction -1, candles normal / normal / maru, shape 3, conditions (False, False, True)
+    [final_m] waited, never confirmed -> none: frame of 245 candles, first candle 121 (2025-09-18 13:00), direction -1, candles normal / normal / maru, shape 3, conditions (False, False, True)
+    [own] waited, never confirmed -> none: frame of 245 candles, first candle 121 (2025-09-18 13:00), direction -1, candles normal / normal / maru, shape 3, conditions (False, False, True)
+    [final] waited, never confirmed -> none: frame of 245 candles, first candle 121 (2025-09-18 13:00), direction -1, candles normal / normal / maru, shape 3, conditions (False, False, True)
+    [final_m] waited, never confirmed -> none: frame of 245 candles, first candle 121 (2025-09-18 13:00), direction -1, candles normal / normal / maru, shape 3, conditions (False, False, True)
+    [final_m] none -> waited, never confirmed: frame of 861 candles, first candle 49 (2025-08-05 01:00), direction -1, candles normal / maru / maru, shape 3, conditions (True, True, False)
+    [own] confirmed later -> SUCCESS on the 3rd candle: frame of 861 candles, first candle 275 (2025-08-18 11:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] confirmed later -> SUCCESS on the 3rd candle: frame of 861 candles, first candle 275 (2025-08-18 11:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] confirmed later -> SUCCESS on the 3rd candle: frame of 861 candles, first candle 275 (2025-08-18 11:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] none -> SUCCESS on the 3rd candle: frame of 861 candles, first candle 363 (2025-08-22 03:00), direction -1, candles maru / maru / maru, shape 3, conditions (True, True, True)
+    [own] confirmed later -> SUCCESS on the 3rd candle: frame of 861 candles, first candle 444 (2025-08-27 12:00), direction +1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final] confirmed later -> SUCCESS on the 3rd candle: frame of 861 candles, first candle 444 (2025-08-27 12:00), direction +1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final_m] confirmed later -> SUCCESS on the 3rd candle: frame of 861 candles, first candle 444 (2025-08-27 12:00), direction +1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final] none -> confirmed later: frame of 861 candles, first candle 445 (2025-08-27 13:00), direction +1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final_m] none -> waited, never confirmed: frame of 861 candles, first candle 578 (2025-09-04 02:00), direction -1, candles maru / maru / maru, shape 3, conditions (True, False, True)
+    [own] confirmed later -> none: frame of 861 candles, first candle 628 (2025-09-08 04:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final] confirmed later -> none: frame of 861 candles, first candle 628 (2025-09-08 04:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final_m] confirmed later -> none: frame of 861 candles, first candle 628 (2025-09-08 04:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final] none -> waited, never confirmed: frame of 861 candles, first candle 814 (2025-09-17 22:00), direction -1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final_m] none -> confirmed later: frame of 1711 candles, first candle 317 (2025-09-01 07:30), direction +1, candles maru / maru / maru, shape 3, conditions (True, True, False)
+    [final_m] none -> confirmed later: frame of 1711 candles, first candle 721 (2025-09-05 12:30), direction +1, candles normal / maru / maru, shape 3, conditions (True, True, False)
+    [own] confirmed later -> none: frame of 1711 candles, first candle 807 (2025-09-08 10:00), direction +1, candles maru / normal / maru, shape 3, conditions (False, False, True)
+    [final] confirmed later -> none: frame of 1711 candles, first candle 807 (2025-09-08 10:00), direction +1, candles maru / normal / maru, shape 3, conditions (False, False, True)
+    [own] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 1711 candles, first candle 1059 (2025-09-11 01:00), direction +1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 1711 candles, first candle 1059 (2025-09-11 01:00), direction +1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final_m] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 1711 candles, first candle 1059 (2025-09-11 01:00), direction +1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [own] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 3440 candles, first candle 279 (2025-08-05 21:45), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 3440 candles, first candle 279 (2025-08-05 21:45), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 3440 candles, first candle 279 (2025-08-05 21:45), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] confirmed later -> none: frame of 3440 candles, first candle 295 (2025-08-06 01:45), direction +1, candles pinbar / normal / maru, shape 2, conditions (False, False, True)
+    [final] none -> confirmed later: frame of 3440 candles, first candle 601 (2025-08-11 06:15), direction -1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final] none -> waited, never confirmed: frame of 3440 candles, first candle 1528 (2025-08-24 22:00), direction -1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+
+  == tally [own]
+    anchors: three candles in the direction, the first closes beyond: 1199
+    candles of no shape: 186
+    candles of shape 1: 296
+    candles of shape 2: 595
+    candles of shape 3: 122
+    same result as today: 1156
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 9
+    CHANGES: confirmed later -> none: 7
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 7
+    CHANGES: waited, never confirmed -> none: 20
+
+  == tally [final]
+    anchors: three candles in the direction, the first closes beyond: 1199
+    candles of shape 1: 296
+    candles of shape 2: 595
+    candles of shape 3: 308
+    shape 3 with a maru 2nd candle: 186
+        -> confirmed later: 4
+        -> none: 178
+        -> waited, never confirmed: 4
+    same result as today: 1148
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 9
+    CHANGES: confirmed later -> none: 7
+    CHANGES: none -> confirmed later: 4
+    CHANGES: none -> waited, never confirmed: 4
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 7
+    CHANGES: waited, never confirmed -> none: 20
+
+  == tally [final_m]
+    anchors: three candles in the direction, the first closes beyond: 1199
+    candles of shape 1: 296
+    candles of shape 2: 595
+    candles of shape 3: 308
+    shape 3 with a maru 2nd candle: 186
+        -> SUCCESS on the 3rd candle: 29
+        -> confirmed later: 8
+        -> none: 142
+        -> waited, never confirmed: 7
+    same result as today: 1111
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 11
+    CHANGES: confirmed later -> none: 4
+    CHANGES: none -> SUCCESS on the 3rd candle: 29
+    CHANGES: none -> confirmed later: 8
+    CHANGES: none -> waited, never confirmed: 9
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 9
+    CHANGES: waited, never confirmed -> none: 18
+window 2025-10-01 -> 2025-11-15: 14817 detections on 5 frame(s)
+
+A  the watch sets under each rule set, against today's run
+
+  == tally [today]
+
+  == tally [own]
+
+  == tally [final]
+
+  == tally [final_m]
+
+B  every pattern detection of the run: today's pick vs the first SUCCESS in real time, per rule set
+    [final] today NONE -> the rule finds a pattern: frame of 789 candles, first candle 71 (2025-10-05 23:00), direction +1, threshold None: today None; the rule (74, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 789 candles, first candle 71 (2025-10-05 23:00), direction +1, threshold None: today None; the rule (73, 'continuous', 1)
+    [final_m] same candle, another pattern: frame of 789 candles, first candle 101 (2025-10-07 05:00), direction -1, threshold 0.58241: today ('one_maru_continuous', 'CONFIRMED', 102, 103); the rule (103, 'continuous', 2)
+    [final_m] same candle, another pattern: frame of 789 candles, first candle 101 (2025-10-07 05:00), direction -1, threshold None: today ('one_maru_continuous', 'CONFIRMED', 102, 103); the rule (103, 'continuous', 2)
+    [own] another candle, EARLIER: frame of 789 candles, first candle 144 (2025-10-09 00:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 146, None); the rule (145, 'one_maru_continuous', 1)
+    [final] another candle, EARLIER: frame of 789 candles, first candle 144 (2025-10-09 00:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 146, None); the rule (145, 'one_maru_continuous', 1)
+    [final_m] another candle, EARLIER: frame of 789 candles, first candle 144 (2025-10-09 00:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 146, None); the rule (145, 'one_maru_continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 789 candles, first candle 228 (2025-10-14 12:00), direction +1, threshold None: today None; the rule (231, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 789 candles, first candle 228 (2025-10-14 12:00), direction +1, threshold None: today None; the rule (230, 'continuous', 1)
+    [own] another candle, EARLIER: frame of 789 candles, first candle 339 (2025-10-21 03:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 341, 343); the rule (341, 'continuous', 1)
+    [final] another candle, EARLIER: frame of 789 candles, first candle 339 (2025-10-21 03:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 341, 343); the rule (341, 'continuous', 1)
+    [final_m] another candle, EARLIER: frame of 789 candles, first candle 339 (2025-10-21 03:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 341, 343); the rule (341, 'continuous', 1)
+    [own] another candle, EARLIER: frame of 789 candles, first candle 385 (2025-10-23 01:00), direction -1, threshold None: today ('continuous', 'SUCCESS', 387, None); the rule (386, 'one_maru_continuous', 1)
+    [final] another candle, EARLIER: frame of 789 candles, first candle 385 (2025-10-23 01:00), direction -1, threshold None: today ('continuous', 'SUCCESS', 387, None); the rule (386, 'one_maru_continuous', 1)
+    [final_m] another candle, EARLIER: frame of 789 candles, first candle 385 (2025-10-23 01:00), direction -1, threshold None: today ('continuous', 'SUCCESS', 387, None); the rule (386, 'one_maru_continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 789 candles, first candle 389 (2025-10-23 05:00), direction +1, threshold None: today None; the rule (393, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 789 candles, first candle 389 (2025-10-23 05:00), direction +1, threshold None: today None; the rule (391, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 789 candles, first candle 678 (2025-11-10 07:00), direction +1, threshold None: today None; the rule (680, 'continuous', 1)
+    [own] today NONE -> the rule finds a pattern: frame of 789 candles, first candle 684 (2025-11-10 13:00), direction -1, threshold None: today None; the rule (686, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 789 candles, first candle 684 (2025-11-10 13:00), direction -1, threshold None: today None; the rule (686, 'continuous', 1)
+    [own] today NONE -> the rule finds a pattern: frame of 789 candles, first candle 735 (2025-11-12 16:00), direction +1, threshold None: today None; the rule (737, 'continuous', 1)
+    [own] another candle, EARLIER: frame of 1219 candles, first candle 435 (2025-11-04 17:00), direction -1, threshold 0.56828: today ('continuous', 'SUCCESS', 437, None); the rule (436, 'one_maru_continuous', 1)
+    [final] another candle, EARLIER: frame of 1219 candles, first candle 435 (2025-11-04 17:00), direction -1, threshold 0.56828: today ('continuous', 'SUCCESS', 437, None); the rule (436, 'one_maru_continuous', 1)
+    [final_m] another candle, EARLIER: frame of 1219 candles, first candle 435 (2025-11-04 17:00), direction -1, threshold 0.56828: today ('continuous', 'SUCCESS', 437, None); the rule (436, 'one_maru_continuous', 1)
+    [final_m] same candle, another pattern: frame of 1219 candles, first candle 614 (2025-11-06 13:45), direction -1, threshold 0.56828: today ('one_maru_continuous', 'CONFIRMED', 615, 616); the rule (616, 'continuous', 2)
+    [final_m] same candle, another pattern: frame of 2620 candles, first candle 2547 (2025-11-06 13:45), direction -1, threshold 0.56828: today ('one_maru_continuous', 'CONFIRMED', 2548, 2549); the rule (2549, 'continuous', 2)
+    [own] today NONE -> the rule finds a pattern: frame of 3152 candles, first candle 435 (2025-10-07 12:45), direction +1, threshold None: today None; the rule (437, 'continuous', 1)
+    [own] today NONE -> the rule finds a pattern: frame of 3152 candles, first candle 738 (2025-10-10 16:30), direction -1, threshold None: today None; the rule (740, 'continuous', 1)
+
+  == tally [today]
+    detections: 14817
+    today: a pattern: 770
+    the rule: a pattern: 770
+    two patterns succeed on the rule's winning candle (the priority order decides): 149
+    same result (same pattern, same candle - or none in both): 14800
+    DIFFERS, another candle, EARLIER: 17
+        today continuous SUCCESS -> one_maru_continuous: 17
+
+  == tally [own]
+    detections: 14817
+    today: a pattern: 770
+    the rule: a pattern: 783
+    two patterns succeed on the rule's winning candle (the priority order decides): 149
+    same result (same pattern, same candle - or none in both): 14780
+    DIFFERS, another candle, EARLIER: 24
+        today continuous CONFIRMED -> continuous: 7
+        today continuous SUCCESS -> one_maru_continuous: 17
+    DIFFERS, today NONE -> the rule finds a pattern: 13
+        today None -> continuous: 13
+
+  == tally [final]
+    detections: 14817
+    today: a pattern: 770
+    the rule: a pattern: 797
+    two patterns succeed on the rule's winning candle (the priority order decides): 149
+    same result (same pattern, same candle - or none in both): 14766
+    DIFFERS, another candle, EARLIER: 24
+        today continuous CONFIRMED -> continuous: 7
+        today continuous SUCCESS -> one_maru_continuous: 17
+    DIFFERS, today NONE -> the rule finds a pattern: 27
+        today None -> continuous: 27
+
+  == tally [final_m]
+    detections: 14817
+    today: a pattern: 770
+    the rule: a pattern: 804
+    two patterns succeed on the rule's winning candle (the priority order decides): 156
+    same result (same pattern, same candle - or none in both): 14750
+    DIFFERS, another candle, EARLIER: 24
+        today continuous CONFIRMED -> continuous: 7
+        today continuous SUCCESS -> one_maru_continuous: 17
+    DIFFERS, same candle, another pattern: 9
+        today one_maru_continuous CONFIRMED -> continuous: 9
+    DIFFERS, today NONE -> the rule finds a pattern: 34
+        today None -> continuous: 34
+
+C  `continuous` alone at the detection anchors: today's result vs each rule set's
+    [final] none -> confirmed later: frame of 789 candles, first candle 71 (2025-10-05 23:00), direction +1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final_m] none -> SUCCESS on the 3rd candle: frame of 789 candles, first candle 71 (2025-10-05 23:00), direction +1, candles normal / maru / maru, shape 3, conditions (True, True, True)
+    [final_m] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 789 candles, first candle 101 (2025-10-07 05:00), direction -1, candles maru / normal / maru, shape 3, conditions (True, True, True)
+    [final_m] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 789 candles, first candle 101 (2025-10-07 05:00), direction -1, candles maru / normal / maru, shape 3, conditions (True, True, True)
+    [final] none -> confirmed later: frame of 789 candles, first candle 228 (2025-10-14 12:00), direction +1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final_m] none -> SUCCESS on the 3rd candle: frame of 789 candles, first candle 228 (2025-10-14 12:00), direction +1, candles normal / maru / maru, shape 3, conditions (True, True, True)
+    [own] confirmed later -> SUCCESS on the 3rd candle: frame of 789 candles, first candle 339 (2025-10-21 03:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] confirmed later -> SUCCESS on the 3rd candle: frame of 789 candles, first candle 339 (2025-10-21 03:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] confirmed later -> SUCCESS on the 3rd candle: frame of 789 candles, first candle 339 (2025-10-21 03:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] none -> waited, never confirmed: frame of 789 candles, first candle 678 (2025-11-10 07:00), direction +1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [own] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 789 candles, first candle 684 (2025-11-10 13:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 789 candles, first candle 684 (2025-11-10 13:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [own] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 789 candles, first candle 735 (2025-11-12 16:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 789 candles, first candle 735 (2025-11-12 16:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] confirmed later -> SUCCESS on the 3rd candle: frame of 1219 candles, first candle 614 (2025-11-06 13:45), direction -1, candles maru / normal / maru, shape 3, conditions (True, True, True)
+    [final] none -> waited, never confirmed: frame of 1219 candles, first candle 1111 (2025-11-13 18:00), direction -1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [own] confirmed later -> SUCCESS on the 3rd candle: frame of 3152 candles, first candle 75 (2025-10-01 18:45), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] confirmed later -> SUCCESS on the 3rd candle: frame of 3152 candles, first candle 75 (2025-10-01 18:45), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] none -> confirmed later: frame of 3152 candles, first candle 632 (2025-10-09 14:00), direction -1, candles maru / maru / maru, shape 3, conditions (True, True, False)
+    [own] waited, never confirmed -> none: frame of 3152 candles, first candle 1250 (2025-10-20 00:30), direction +1, candles maru / normal / maru, shape 3, conditions (False, False, True)
+    [final] waited, never confirmed -> none: frame of 3152 candles, first candle 1250 (2025-10-20 00:30), direction +1, candles maru / normal / maru, shape 3, conditions (False, False, True)
+    [final_m] none -> confirmed later: frame of 3152 candles, first candle 1364 (2025-10-21 05:00), direction -1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final_m] none -> waited, never confirmed: frame of 3152 candles, first candle 1657 (2025-10-24 06:15), direction +1, candles maru / maru / maru, shape 3, conditions (True, False, True)
+    [final_m] none -> waited, never confirmed: frame of 3152 candles, first candle 1807 (2025-10-27 19:45), direction +1, candles maru / maru / maru, shape 3, conditions (False, True, True)
+
+  == tally [own]
+    anchors: three candles in the direction, the first closes beyond: 1051
+    candles of no shape: 209
+    candles of shape 1: 223
+    candles of shape 2: 502
+    candles of shape 3: 117
+    same result as today: 1030
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 7
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 13
+    CHANGES: waited, never confirmed -> none: 1
+
+  == tally [final]
+    anchors: three candles in the direction, the first closes beyond: 1051
+    candles of shape 1: 223
+    candles of shape 2: 502
+    candles of shape 3: 326
+    shape 3 with a maru 2nd candle: 209
+        -> confirmed later: 14
+        -> none: 189
+        -> waited, never confirmed: 6
+    same result as today: 1010
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 7
+    CHANGES: none -> confirmed later: 14
+    CHANGES: none -> waited, never confirmed: 6
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 13
+    CHANGES: waited, never confirmed -> none: 1
+
+  == tally [final_m]
+    anchors: three candles in the direction, the first closes beyond: 1051
+    candles of shape 1: 223
+    candles of shape 2: 502
+    candles of shape 3: 326
+    shape 3 with a maru 2nd candle: 209
+        -> SUCCESS on the 3rd candle: 52
+        -> confirmed later: 5
+        -> none: 149
+        -> waited, never confirmed: 3
+    same result as today: 951
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 16
+    CHANGES: none -> SUCCESS on the 3rd candle: 52
+    CHANGES: none -> confirmed later: 5
+    CHANGES: none -> waited, never confirmed: 3
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 24
+window 2025-11-15 -> 2026-01-20: 22156 detections on 11 frame(s)
+
+A  the watch sets under each rule set, against today's run
+
+  == tally [today]
+    watch sets: 9
+    watches: 10
+    sets with more than one watch: 1
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 27
+    sets ending: success: 6
+      reversal = today's (same first candle, pattern, candle): 6
+      a tie on the winning candle (two watches or two patterns): 0
+    sets ending: fail: 3
+      failed set ends on today's edge at that candle: 3
+
+  == tally [own]
+    watch sets: 9
+    watches: 10
+    sets with more than one watch: 1
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 27
+    sets ending: success: 6
+      reversal = today's (same first candle, pattern, candle): 6
+      a tie on the winning candle (two watches or two patterns): 0
+    candles of a set where the knowable edge is not the one under today's patterns: 0
+    sets ending: fail: 3
+      failed set ends on today's edge at that candle: 3
+
+  == tally [final]
+    watch sets: 9
+    watches: 10
+    sets with more than one watch: 1
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 27
+    sets ending: success: 6
+      reversal = today's (same first candle, pattern, candle): 6
+      a tie on the winning candle (two watches or two patterns): 0
+    candles of a set where the knowable edge is not the one under today's patterns: 0
+    sets ending: fail: 3
+      failed set ends on today's edge at that candle: 3
+
+  == tally [final_m]
+    watch sets: 9
+    watches: 10
+    sets with more than one watch: 1
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 27
+    sets ending: success: 6
+      reversal = today's (same first candle, pattern, candle): 6
+      a tie on the winning candle (two watches or two patterns): 0
+    candles of a set where the knowable edge is not the one under today's patterns: 0
+    sets ending: fail: 3
+      failed set ends on today's edge at that candle: 3
+
+B  every pattern detection of the run: today's pick vs the first SUCCESS in real time, per rule set
+    [own] another candle, EARLIER: frame of 1058 candles, first candle 231 (2025-11-28 13:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 233, None); the rule (232, 'one_maru_continuous', 1)
+    [final] another candle, EARLIER: frame of 1058 candles, first candle 231 (2025-11-28 13:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 233, None); the rule (232, 'one_maru_continuous', 1)
+    [final_m] another candle, EARLIER: frame of 1058 candles, first candle 231 (2025-11-28 13:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 233, None); the rule (232, 'one_maru_continuous', 1)
+    [own] another candle, EARLIER: frame of 1058 candles, first candle 333 (2025-12-04 19:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 335, 337); the rule (335, 'continuous', 1)
+    [final] another candle, EARLIER: frame of 1058 candles, first candle 333 (2025-12-04 19:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 335, 337); the rule (335, 'continuous', 1)
+    [final_m] another candle, EARLIER: frame of 1058 candles, first candle 333 (2025-12-04 19:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 335, 337); the rule (335, 'continuous', 1)
+    [own] today NONE -> the rule finds a pattern: frame of 1058 candles, first candle 626 (2025-12-23 00:00), direction +1, threshold None: today None; the rule (628, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 1058 candles, first candle 626 (2025-12-23 00:00), direction +1, threshold None: today None; the rule (628, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 1058 candles, first candle 626 (2025-12-23 00:00), direction +1, threshold None: today None; the rule (628, 'continuous', 1)
+    [own] another candle, EARLIER: frame of 1058 candles, first candle 707 (2025-12-29 09:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 709, 710); the rule (709, 'continuous', 1)
+    [final] another candle, EARLIER: frame of 1058 candles, first candle 707 (2025-12-29 09:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 709, 710); the rule (709, 'continuous', 1)
+    [final_m] another candle, EARLIER: frame of 1058 candles, first candle 707 (2025-12-29 09:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 709, 710); the rule (709, 'continuous', 1)
+    [final_m] same candle, another pattern: frame of 4228 candles, first candle 36 (2025-11-17 07:00), direction +1, threshold None: today ('one_maru_continuous', 'CONFIRMED', 37, 38); the rule (38, 'continuous', 3)
+    [own] another candle, EARLIER: frame of 4228 candles, first candle 198 (2025-11-18 23:30), direction -1, threshold None: today ('continuous', 'SUCCESS', 200, None); the rule (199, 'one_maru_continuous', 1)
+    [final] another candle, EARLIER: frame of 4228 candles, first candle 198 (2025-11-18 23:30), direction -1, threshold None: today ('continuous', 'SUCCESS', 200, None); the rule (199, 'one_maru_continuous', 1)
+    [final_m] another candle, EARLIER: frame of 4228 candles, first candle 198 (2025-11-18 23:30), direction -1, threshold None: today ('continuous', 'SUCCESS', 200, None); the rule (199, 'one_maru_continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 4228 candles, first candle 245 (2025-11-19 11:15), direction +1, threshold None: today None; the rule (248, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 4228 candles, first candle 245 (2025-11-19 11:15), direction +1, threshold None: today None; the rule (248, 'continuous', 1)
+    [final_m] same candle, another pattern: frame of 4228 candles, first candle 376 (2025-11-20 20:00), direction -1, threshold None: today ('one_maru_continuous', 'CONFIRMED', 377, 378); the rule (378, 'continuous', 2)
+    [final_m] today NONE -> the rule finds a pattern: frame of 4228 candles, first candle 430 (2025-11-21 09:30), direction -1, threshold None: today None; the rule (433, 'continuous', 1)
+    [own] today a pattern -> the rule NONE: frame of 4228 candles, first candle 671 (2025-11-25 21:45), direction +1, threshold None: today ('continuous', 'CONFIRMED', 673, 676); the rule None
+    [final] today a pattern -> the rule NONE: frame of 4228 candles, first candle 671 (2025-11-25 21:45), direction +1, threshold None: today ('continuous', 'CONFIRMED', 673, 676); the rule None
+    [final_m] today a pattern -> the rule NONE: frame of 4228 candles, first candle 671 (2025-11-25 21:45), direction +1, threshold None: today ('continuous', 'CONFIRMED', 673, 676); the rule None
+    [final] today NONE -> the rule finds a pattern: frame of 4228 candles, first candle 683 (2025-11-26 00:45), direction +1, threshold None: today None; the rule (688, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 4228 candles, first candle 683 (2025-11-26 00:45), direction +1, threshold None: today None; the rule (685, 'continuous', 1)
+    [own] today NONE -> the rule finds a pattern: frame of 4228 candles, first candle 933 (2025-11-28 15:15), direction +1, threshold None: today None; the rule (935, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 4228 candles, first candle 933 (2025-11-28 15:15), direction +1, threshold None: today None; the rule (935, 'continuous', 1)
+    [final_m] same candle, another pattern: frame of 4228 candles, first candle 1044 (2025-12-01 19:00), direction -1, threshold None: today ('one_maru_continuous', 'CONFIRMED', 1045, 1046); the rule (1046, 'continuous', 2)
+    [own] today NONE -> the rule finds a pattern: frame of 4228 candles, first candle 1166 (2025-12-03 01:30), direction +1, threshold None: today None; the rule (1168, 'continuous', 1)
+    [own] today NONE -> the rule finds a pattern: frame of 4228 candles, first candle 1840 (2025-12-12 02:00), direction +1, threshold None: today None; the rule (1842, 'continuous', 1)
+    [final_m] same candle, another pattern: frame of 4228 candles, first candle 1900 (2025-12-12 17:00), direction +1, threshold None: today ('one_maru_continuous', 'CONFIRMED', 1901, 1902); the rule (1902, 'continuous', 2)
+
+  == tally [today]
+    detections: 22156
+    today: a pattern: 784
+    the rule: a pattern: 784
+    two patterns succeed on the rule's winning candle (the priority order decides): 149
+    same result (same pattern, same candle - or none in both): 22142
+    DIFFERS, another candle, EARLIER: 14
+        today continuous SUCCESS -> one_maru_continuous: 14
+
+  == tally [own]
+    detections: 22156
+    today: a pattern: 784
+    the rule: a pattern: 795
+    two patterns succeed on the rule's winning candle (the priority order decides): 149
+    same result (same pattern, same candle - or none in both): 22123
+    DIFFERS, another candle, EARLIER: 20
+        today continuous CONFIRMED -> continuous: 6
+        today continuous SUCCESS -> one_maru_continuous: 14
+    DIFFERS, today NONE -> the rule finds a pattern: 12
+        today None -> continuous: 12
+    DIFFERS, today a pattern -> the rule NONE: 1
+        today continuous CONFIRMED -> None: 1
+
+  == tally [final]
+    detections: 22156
+    today: a pattern: 784
+    the rule: a pattern: 799
+    two patterns succeed on the rule's winning candle (the priority order decides): 149
+    same result (same pattern, same candle - or none in both): 22119
+    DIFFERS, another candle, EARLIER: 20
+        today continuous CONFIRMED -> continuous: 6
+        today continuous SUCCESS -> one_maru_continuous: 14
+    DIFFERS, today NONE -> the rule finds a pattern: 16
+        today None -> continuous: 16
+    DIFFERS, today a pattern -> the rule NONE: 1
+        today continuous CONFIRMED -> None: 1
+
+  == tally [final_m]
+    detections: 22156
+    today: a pattern: 784
+    the rule: a pattern: 804
+    two patterns succeed on the rule's winning candle (the priority order decides): 152
+    same result (same pattern, same candle - or none in both): 22110
+    DIFFERS, another candle, EARLIER: 20
+        today continuous CONFIRMED -> continuous: 6
+        today continuous SUCCESS -> one_maru_continuous: 14
+    DIFFERS, same candle, another pattern: 4
+        today one_maru_continuous CONFIRMED -> continuous: 4
+    DIFFERS, today NONE -> the rule finds a pattern: 21
+        today None -> continuous: 21
+    DIFFERS, today a pattern -> the rule NONE: 1
+        today continuous CONFIRMED -> None: 1
+
+C  `continuous` alone at the detection anchors: today's result vs each rule set's
+    [final_m] none -> waited, never confirmed: frame of 1058 candles, first candle 10 (2025-11-17 08:00), direction -1, candles maru / maru / maru, shape 3, conditions (True, False, True)
+    [final_m] none -> waited, never confirmed: frame of 1058 candles, first candle 19 (2025-11-17 17:00), direction -1, candles normal / maru / maru, shape 3, conditions (False, True, True)
+    [final_m] confirmed later -> SUCCESS on the 3rd candle: frame of 1058 candles, first candle 305 (2025-12-03 15:00), direction +1, candles maru / normal / maru, shape 3, conditions (True, True, True)
+    [final_m] confirmed later -> SUCCESS on the 3rd candle: frame of 1058 candles, first candle 305 (2025-12-03 15:00), direction +1, candles maru / normal / maru, shape 3, conditions (True, True, True)
+    [own] confirmed later -> SUCCESS on the 3rd candle: frame of 1058 candles, first candle 333 (2025-12-04 19:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] confirmed later -> SUCCESS on the 3rd candle: frame of 1058 candles, first candle 333 (2025-12-04 19:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [own] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 1058 candles, first candle 626 (2025-12-23 00:00), direction +1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 1058 candles, first candle 626 (2025-12-23 00:00), direction +1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final_m] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 1058 candles, first candle 626 (2025-12-23 00:00), direction +1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final_m] none -> SUCCESS on the 3rd candle: frame of 1058 candles, first candle 633 (2025-12-23 07:00), direction +1, candles maru / maru / maru, shape 3, conditions (True, True, True)
+    [own] confirmed later -> SUCCESS on the 3rd candle: frame of 1058 candles, first candle 707 (2025-12-29 09:00), direction -1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final] confirmed later -> SUCCESS on the 3rd candle: frame of 1058 candles, first candle 707 (2025-12-29 09:00), direction -1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final_m] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 1058 candles, first candle 740 (2025-12-30 18:00), direction -1, candles maru / normal / maru, shape 3, conditions (True, True, True)
+    [final_m] none -> SUCCESS on the 3rd candle: frame of 1058 candles, first candle 808 (2026-01-05 14:00), direction +1, candles maru / maru / maru, shape 3, conditions (True, True, True)
+    [own] waited, never confirmed -> none: frame of 1058 candles, first candle 993 (2026-01-15 07:00), direction +1, candles pinbar / normal / maru, shape 2, conditions (False, False, True)
+    [final] waited, never confirmed -> none: frame of 1058 candles, first candle 993 (2026-01-15 07:00), direction +1, candles pinbar / normal / maru, shape 2, conditions (False, False, True)
+    [final_m] waited, never confirmed -> none: frame of 1058 candles, first candle 993 (2026-01-15 07:00), direction +1, candles pinbar / normal / maru, shape 2, conditions (False, False, True)
+    [final] none -> confirmed later: frame of 4228 candles, first candle 245 (2025-11-19 11:15), direction +1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final_m] none -> confirmed later: frame of 4228 candles, first candle 245 (2025-11-19 11:15), direction +1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final_m] none -> confirmed later: frame of 4228 candles, first candle 430 (2025-11-21 09:30), direction -1, candles normal / maru / maru, shape 3, conditions (False, True, True)
+    [own] confirmed later -> none: frame of 4228 candles, first candle 671 (2025-11-25 21:45), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final] confirmed later -> none: frame of 4228 candles, first candle 671 (2025-11-25 21:45), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final_m] confirmed later -> none: frame of 4228 candles, first candle 671 (2025-11-25 21:45), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final] none -> confirmed later: frame of 4228 candles, first candle 683 (2025-11-26 00:45), direction +1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [own] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 4228 candles, first candle 933 (2025-11-28 15:15), direction +1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 4228 candles, first candle 933 (2025-11-28 15:15), direction +1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final] none -> waited, never confirmed: frame of 4228 candles, first candle 1448 (2025-12-08 00:00), direction +1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final] none -> waited, never confirmed: frame of 4228 candles, first candle 4052 (2026-01-16 03:00), direction +1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+
+  == tally [own]
+    anchors: three candles in the direction, the first closes beyond: 1202
+    candles of no shape: 179
+    candles of shape 1: 304
+    candles of shape 2: 592
+    candles of shape 3: 127
+    same result as today: 1182
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 6
+    CHANGES: confirmed later -> none: 1
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 12
+    CHANGES: waited, never confirmed -> none: 1
+
+  == tally [final]
+    anchors: three candles in the direction, the first closes beyond: 1202
+    candles of shape 1: 304
+    candles of shape 2: 592
+    candles of shape 3: 306
+    shape 3 with a maru 2nd candle: 179
+        -> confirmed later: 4
+        -> none: 172
+        -> waited, never confirmed: 3
+    same result as today: 1175
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 6
+    CHANGES: confirmed later -> none: 1
+    CHANGES: none -> confirmed later: 4
+    CHANGES: none -> waited, never confirmed: 3
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 12
+    CHANGES: waited, never confirmed -> none: 1
+
+  == tally [final_m]
+    anchors: three candles in the direction, the first closes beyond: 1202
+    candles of shape 1: 304
+    candles of shape 2: 592
+    candles of shape 3: 306
+    shape 3 with a maru 2nd candle: 179
+        -> SUCCESS on the 3rd candle: 21
+        -> confirmed later: 5
+        -> none: 145
+        -> waited, never confirmed: 8
+    same result as today: 1138
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 11
+    CHANGES: confirmed later -> none: 1
+    CHANGES: none -> SUCCESS on the 3rd candle: 21
+    CHANGES: none -> confirmed later: 5
+    CHANGES: none -> waited, never confirmed: 9
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 16
+    CHANGES: waited, never confirmed -> none: 1
+window 2026-02-01 -> 2026-03-20: 16227 detections on 8 frame(s)
+
+A  the watch sets under each rule set, against today's run
+
+  == tally [today]
+    watch sets: 5
+    watches: 5
+    sets with more than one watch: 0
+    most watches open at once: 1
+    longest set (candles): 2
+    candles on which the edge is held: 5
+    sets ending: fail: 2
+      failed set ends on today's edge at that candle: 2
+    sets ending: success: 3
+      reversal = today's (same first candle, pattern, candle): 3
+      a tie on the winning candle (two watches or two patterns): 1
+
+  == tally [own]
+    watch sets: 5
+    watches: 5
+    sets with more than one watch: 0
+    most watches open at once: 1
+    longest set (candles): 2
+    candles on which the edge is held: 5
+    sets ending: fail: 2
+      failed set ends on today's edge at that candle: 2
+    candles of a set where the knowable edge is not the one under today's patterns: 0
+    sets ending: success: 3
+      reversal = today's (same first candle, pattern, candle): 3
+      a tie on the winning candle (two watches or two patterns): 1
+
+  == tally [final]
+    watch sets: 5
+    watches: 5
+    sets with more than one watch: 0
+    most watches open at once: 1
+    longest set (candles): 2
+    candles on which the edge is held: 5
+    sets ending: fail: 2
+      failed set ends on today's edge at that candle: 2
+    candles of a set where the knowable edge is not the one under today's patterns: 0
+    sets ending: success: 3
+      reversal = today's (same first candle, pattern, candle): 3
+      a tie on the winning candle (two watches or two patterns): 1
+
+  == tally [final_m]
+    watch sets: 5
+    watches: 5
+    sets with more than one watch: 0
+    most watches open at once: 1
+    longest set (candles): 2
+    candles on which the edge is held: 5
+    sets ending: fail: 2
+      failed set ends on today's edge at that candle: 2
+    candles of a set where the knowable edge is not the one under today's patterns: 0
+    sets ending: success: 3
+      reversal = today's (same first candle, pattern, candle): 3
+      a tie on the winning candle (two watches or two patterns): 1
+
+B  every pattern detection of the run: today's pick vs the first SUCCESS in real time, per rule set
+    [final_m] same candle, another pattern: frame of 198 candles, first candle 59 (2026-03-18 12:15), direction -1, threshold None: today ('one_maru_continuous', 'CONFIRMED', 60, 61); the rule (61, 'continuous', 3)
+    [own] another candle, EARLIER: frame of 443 candles, first candle 101 (2026-03-16 09:30), direction +1, threshold 0.58212: today ('continuous', 'CONFIRMED', 103, 104); the rule (103, 'continuous', 1)
+    [final] another candle, EARLIER: frame of 443 candles, first candle 101 (2026-03-16 09:30), direction +1, threshold 0.58212: today ('continuous', 'CONFIRMED', 103, 104); the rule (103, 'continuous', 1)
+    [final_m] another candle, EARLIER: frame of 443 candles, first candle 101 (2026-03-16 09:30), direction +1, threshold 0.58212: today ('continuous', 'CONFIRMED', 103, 104); the rule (103, 'continuous', 1)
+    [own] today NONE -> the rule finds a pattern: frame of 819 candles, first candle 268 (2026-02-17 02:00), direction +1, threshold None: today None; the rule (270, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 819 candles, first candle 268 (2026-02-17 02:00), direction +1, threshold None: today None; the rule (270, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 819 candles, first candle 268 (2026-02-17 02:00), direction +1, threshold None: today None; the rule (270, 'continuous', 1)
+    [own] today NONE -> the rule finds a pattern: frame of 819 candles, first candle 278 (2026-02-17 12:00), direction -1, threshold None: today None; the rule (280, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 819 candles, first candle 278 (2026-02-17 12:00), direction -1, threshold None: today None; the rule (280, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 819 candles, first candle 278 (2026-02-17 12:00), direction -1, threshold None: today None; the rule (280, 'continuous', 1)
+    [own] another candle, EARLIER: frame of 819 candles, first candle 282 (2026-02-17 16:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 284, None); the rule (283, 'one_maru_continuous', 1)
+    [final] another candle, EARLIER: frame of 819 candles, first candle 282 (2026-02-17 16:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 284, None); the rule (283, 'one_maru_continuous', 1)
+    [final_m] another candle, EARLIER: frame of 819 candles, first candle 282 (2026-02-17 16:00), direction +1, threshold None: today ('continuous', 'SUCCESS', 284, None); the rule (283, 'one_maru_continuous', 1)
+    [own] another candle, EARLIER: frame of 819 candles, first candle 306 (2026-02-18 16:00), direction -1, threshold None: today ('continuous', 'SUCCESS', 308, None); the rule (307, 'one_maru_continuous', 1)
+    [final] another candle, EARLIER: frame of 819 candles, first candle 306 (2026-02-18 16:00), direction -1, threshold None: today ('continuous', 'SUCCESS', 308, None); the rule (307, 'one_maru_continuous', 1)
+    [final_m] another candle, EARLIER: frame of 819 candles, first candle 306 (2026-02-18 16:00), direction -1, threshold None: today ('continuous', 'SUCCESS', 308, None); the rule (307, 'one_maru_continuous', 1)
+    [own] today a pattern -> the rule NONE: frame of 819 candles, first candle 484 (2026-03-02 02:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 486, 487); the rule None
+    [final] today a pattern -> the rule NONE: frame of 819 candles, first candle 484 (2026-03-02 02:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 486, 487); the rule None
+    [final_m] today a pattern -> the rule NONE: frame of 819 candles, first candle 484 (2026-03-02 02:00), direction -1, threshold None: today ('continuous', 'CONFIRMED', 486, 487); the rule None
+    [final_m] same candle, another pattern: frame of 819 candles, first candle 731 (2026-03-16 08:00), direction +1, threshold 0.58152: today ('one_maru_continuous', 'CONFIRMED', 732, 733); the rule (733, 'continuous', 2)
+    [own] today NONE -> the rule finds a pattern: frame of 819 candles, first candle 750 (2026-03-17 03:00), direction -1, threshold None: today None; the rule (752, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 819 candles, first candle 750 (2026-03-17 03:00), direction -1, threshold None: today None; the rule (752, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 819 candles, first candle 750 (2026-03-17 03:00), direction -1, threshold None: today None; the rule (752, 'continuous', 1)
+    [own] another candle, EARLIER: frame of 1563 candles, first candle 634 (2026-03-06 07:45), direction -1, threshold 0.59162: today ('continuous', 'CONFIRMED', 636, 639); the rule (636, 'continuous', 1)
+    [final] another candle, EARLIER: frame of 1563 candles, first candle 634 (2026-03-06 07:45), direction -1, threshold 0.59162: today ('continuous', 'CONFIRMED', 636, 639); the rule (636, 'continuous', 1)
+    [final_m] another candle, EARLIER: frame of 1563 candles, first candle 634 (2026-03-06 07:45), direction -1, threshold 0.59162: today ('continuous', 'CONFIRMED', 636, 639); the rule (636, 'continuous', 1)
+    [own] today NONE -> the rule finds a pattern: frame of 1563 candles, first candle 987 (2026-03-11 23:00), direction -1, threshold 0.59162: today None; the rule (989, 'continuous', 1)
+    [final] today NONE -> the rule finds a pattern: frame of 1563 candles, first candle 987 (2026-03-11 23:00), direction -1, threshold 0.59162: today None; the rule (989, 'continuous', 1)
+    [final_m] today NONE -> the rule finds a pattern: frame of 1563 candles, first candle 987 (2026-03-11 23:00), direction -1, threshold 0.59162: today None; the rule (989, 'continuous', 1)
+    [final_m] same candle, another pattern: frame of 1563 candles, first candle 1424 (2026-03-18 12:15), direction -1, threshold 0.59162: today ('one_maru_continuous', 'CONFIRMED', 1425, 1426); the rule (1426, 'continuous', 3)
+    [own] today a pattern -> the rule NONE: frame of 3272 candles, first candle 111 (2026-02-03 01:45), direction -1, threshold None: today ('continuous', 'CONFIRMED', 113, 114); the rule None
+    [final] today a pattern -> the rule NONE: frame of 3272 candles, first candle 111 (2026-02-03 01:45), direction -1, threshold None: today ('continuous', 'CONFIRMED', 113, 114); the rule None
+    [final_m] today a pattern -> the rule NONE: frame of 3272 candles, first candle 111 (2026-02-03 01:45), direction -1, threshold None: today ('continuous', 'CONFIRMED', 113, 114); the rule None
+    [final_m] same candle, another pattern: frame of 3272 candles, first candle 1091 (2026-02-17 06:45), direction -1, threshold None: today ('one_maru_continuous', 'CONFIRMED', 1092, 1093); the rule (1093, 'continuous', 3)
+    [own] today a pattern -> the rule NONE: frame of 3272 candles, first candle 1970 (2026-03-02 10:30), direction -1, threshold None: today ('continuous', 'CONFIRMED', 1972, 1973); the rule None
+    [final] today a pattern -> the rule NONE: frame of 3272 candles, first candle 1970 (2026-03-02 10:30), direction -1, threshold None: today ('continuous', 'CONFIRMED', 1972, 1973); the rule None
+    [final_m] today a pattern -> the rule NONE: frame of 3272 candles, first candle 1970 (2026-03-02 10:30), direction -1, threshold None: today ('continuous', 'CONFIRMED', 1972, 1973); the rule None
+
+  == tally [today]
+    detections: 16227
+    today: a pattern: 821
+    the rule: a pattern: 821
+    two patterns succeed on the rule's winning candle (the priority order decides): 172
+    same result (same pattern, same candle - or none in both): 16211
+    DIFFERS, another candle, EARLIER: 16
+        today continuous SUCCESS -> one_maru_continuous: 16
+
+  == tally [own]
+    detections: 16227
+    today: a pattern: 821
+    the rule: a pattern: 832
+    two patterns succeed on the rule's winning candle (the priority order decides): 172
+    same result (same pattern, same candle - or none in both): 16171
+    DIFFERS, another candle, EARLIER: 39
+        today continuous CONFIRMED -> continuous: 23
+        today continuous SUCCESS -> one_maru_continuous: 16
+    DIFFERS, today NONE -> the rule finds a pattern: 14
+        today None -> continuous: 14
+    DIFFERS, today a pattern -> the rule NONE: 3
+        today continuous CONFIRMED -> None: 3
+
+  == tally [final]
+    detections: 16227
+    today: a pattern: 821
+    the rule: a pattern: 837
+    two patterns succeed on the rule's winning candle (the priority order decides): 172
+    same result (same pattern, same candle - or none in both): 16166
+    DIFFERS, another candle, EARLIER: 39
+        today continuous CONFIRMED -> continuous: 23
+        today continuous SUCCESS -> one_maru_continuous: 16
+    DIFFERS, today NONE -> the rule finds a pattern: 19
+        today None -> continuous: 19
+    DIFFERS, today a pattern -> the rule NONE: 3
+        today continuous CONFIRMED -> None: 3
+
+  == tally [final_m]
+    detections: 16227
+    today: a pattern: 821
+    the rule: a pattern: 846
+    two patterns succeed on the rule's winning candle (the priority order decides): 173
+    same result (same pattern, same candle - or none in both): 16152
+    DIFFERS, another candle, EARLIER: 39
+        today continuous CONFIRMED -> continuous: 23
+        today continuous SUCCESS -> one_maru_continuous: 16
+    DIFFERS, same candle, another pattern: 5
+        today one_maru_continuous CONFIRMED -> continuous: 5
+    DIFFERS, today NONE -> the rule finds a pattern: 28
+        today None -> continuous: 28
+    DIFFERS, today a pattern -> the rule NONE: 3
+        today continuous CONFIRMED -> None: 3
+
+C  `continuous` alone at the detection anchors: today's result vs each rule set's
+    [final_m] confirmed later -> SUCCESS on the 3rd candle: frame of 198 candles, first candle 59 (2026-03-18 12:15), direction -1, candles maru / normal / maru, shape 3, conditions (True, True, True)
+    [own] confirmed later -> SUCCESS on the 3rd candle: frame of 443 candles, first candle 101 (2026-03-16 09:30), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] confirmed later -> SUCCESS on the 3rd candle: frame of 443 candles, first candle 101 (2026-03-16 09:30), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] confirmed later -> SUCCESS on the 3rd candle: frame of 443 candles, first candle 101 (2026-03-16 09:30), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [own] waited, never confirmed -> none: frame of 819 candles, first candle 201 (2026-02-12 07:00), direction +1, candles maru / normal / maru, shape 3, conditions (False, False, True)
+    [final] waited, never confirmed -> none: frame of 819 candles, first candle 201 (2026-02-12 07:00), direction +1, candles maru / normal / maru, shape 3, conditions (False, False, True)
+    [own] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 819 candles, first candle 268 (2026-02-17 02:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 819 candles, first candle 268 (2026-02-17 02:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 819 candles, first candle 268 (2026-02-17 02:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [own] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 819 candles, first candle 278 (2026-02-17 12:00), direction -1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 819 candles, first candle 278 (2026-02-17 12:00), direction -1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final_m] waited, never confirmed -> SUCCESS on the 3rd candle: frame of 819 candles, first candle 278 (2026-02-17 12:00), direction -1, candles normal / normal / maru, shape 3, conditions (True, True, True)
+    [final_m] none -> SUCCESS on the 3rd candle: frame of 819 candles, first candle 290 (2026-02-18 00:00), direction -1, candles maru / maru / maru, shape 3, conditions (True, True, True)
+    [final_m] none -> SUCCESS on the 3rd candle: frame of 819 candles, first candle 440 (2026-02-26 06:00), direction -1, candles maru / maru / maru, shape 3, conditions (True, True, True)
+    [own] confirmed later -> none: frame of 819 candles, first candle 484 (2026-03-02 02:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final] confirmed later -> none: frame of 819 candles, first candle 484 (2026-03-02 02:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final_m] confirmed later -> none: frame of 819 candles, first candle 484 (2026-03-02 02:00), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [own] waited, never confirmed -> none: frame of 819 candles, first candle 543 (2026-03-04 13:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final] waited, never confirmed -> none: frame of 819 candles, first candle 543 (2026-03-04 13:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final_m] waited, never confirmed -> none: frame of 819 candles, first candle 543 (2026-03-04 13:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [final_m] none -> waited, never confirmed: frame of 819 candles, first candle 592 (2026-03-06 14:00), direction +1, candles normal / maru / maru, shape 3, conditions (False, True, True)
+    [final_m] waited, never confirmed -> none: frame of 819 candles, first candle 734 (2026-03-16 11:00), direction +1, candles pinbar / pinbar / maru, shape 2, conditions (False, False, True)
+    [own] confirmed later -> SUCCESS on the 3rd candle: frame of 1563 candles, first candle 634 (2026-03-06 07:45), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final] confirmed later -> SUCCESS on the 3rd candle: frame of 1563 candles, first candle 634 (2026-03-06 07:45), direction -1, candles pinbar / pinbar / maru, shape 2, conditions (True, True, True)
+    [final_m] none -> waited, never confirmed: frame of 1563 candles, first candle 1104 (2026-03-13 04:15), direction -1, candles maru / normal / maru, shape 3, conditions (True, True, False)
+    [final] none -> waited, never confirmed: frame of 1563 candles, first candle 1425 (2026-03-18 12:30), direction -1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final] none -> confirmed later: frame of 1563 candles, first candle 1448 (2026-03-18 18:15), direction -1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [own] confirmed later -> none: frame of 3272 candles, first candle 111 (2026-02-03 01:45), direction -1, candles pinbar / normal / maru, shape 2, conditions (False, False, True)
+    [final] confirmed later -> none: frame of 3272 candles, first candle 111 (2026-02-03 01:45), direction -1, candles pinbar / normal / maru, shape 2, conditions (False, False, True)
+    [final_m] confirmed later -> none: frame of 3272 candles, first candle 111 (2026-02-03 01:45), direction -1, candles pinbar / normal / maru, shape 2, conditions (False, False, True)
+    [final] none -> waited, never confirmed: frame of 3272 candles, first candle 112 (2026-02-03 02:00), direction -1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final_m] none -> confirmed later: frame of 3272 candles, first candle 139 (2026-02-03 08:45), direction -1, candles maru / maru / maru, shape 3, conditions (False, True, True)
+    [final] none -> confirmed later: frame of 3272 candles, first candle 533 (2026-02-09 11:15), direction +1, candles normal / maru / maru, shape 3, conditions (True, False, True)
+    [final_m] none -> confirmed later: frame of 3272 candles, first candle 1213 (2026-02-18 13:15), direction -1, candles maru / normal / maru, shape 3, conditions (True, True, False)
+
+  == tally [own]
+    anchors: three candles in the direction, the first closes beyond: 1243
+    candles of no shape: 192
+    candles of shape 1: 305
+    candles of shape 2: 626
+    candles of shape 3: 120
+    same result as today: 1192
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 23
+    CHANGES: confirmed later -> none: 3
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 14
+    CHANGES: waited, never confirmed -> none: 11
+
+  == tally [final]
+    anchors: three candles in the direction, the first closes beyond: 1243
+    candles of shape 1: 305
+    candles of shape 2: 626
+    candles of shape 3: 312
+    shape 3 with a maru 2nd candle: 192
+        -> confirmed later: 5
+        -> none: 178
+        -> waited, never confirmed: 9
+    same result as today: 1178
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 23
+    CHANGES: confirmed later -> none: 3
+    CHANGES: none -> confirmed later: 5
+    CHANGES: none -> waited, never confirmed: 9
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 14
+    CHANGES: waited, never confirmed -> none: 11
+
+  == tally [final_m]
+    anchors: three candles in the direction, the first closes beyond: 1243
+    candles of shape 1: 305
+    candles of shape 2: 626
+    candles of shape 3: 312
+    shape 3 with a maru 2nd candle: 192
+        -> SUCCESS on the 3rd candle: 32
+        -> confirmed later: 3
+        -> none: 153
+        -> waited, never confirmed: 4
+    same result as today: 1141
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 30
+    CHANGES: confirmed later -> none: 3
+    CHANGES: none -> SUCCESS on the 3rd candle: 32
+    CHANGES: none -> confirmed later: 4
+    CHANGES: none -> waited, never confirmed: 9
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 17
+    CHANGES: waited, never confirmed -> none: 7
