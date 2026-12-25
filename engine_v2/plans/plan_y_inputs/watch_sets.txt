@@ -1,0 +1,438 @@
+window 2025-06-01 -> 2025-07-20
+
+[early] M15 sub 0: set 2174..2179 (first candle opens 2025-07-02 12:30), reversal direction -1, 1 watch(es), fail
+   2174 maru   -1 h 0.60708 l 0.60500 c 0.60540  tracker 0.60500  knowable 0.60559  OPENS w2174
+        w2174 lock 0.60559: cont pending omo pending omc pending dm pending
+   2175 pinbar +1 h 0.60588 l 0.60526 c 0.60548  tracker 0.60500  knowable 0.60559
+        w2174 lock 0.60559: cont fail omo wait omc fail dm fail
+   2176 maru   +1 h 0.60691 l 0.60544 c 0.60661  tracker 0.60500  knowable 0.60559
+        w2174 lock 0.60559: cont fail omo wait omc fail dm fail
+   2177 maru   -1 h 0.60660 l 0.60536 c 0.60560  tracker 0.60500  knowable 0.60559
+        w2174 lock 0.60559: cont fail omo wait omc fail dm fail
+   2178 normal +1 h 0.60618 l 0.60519 c 0.60609  tracker 0.60500  knowable 0.60559
+        w2174 lock 0.60559: cont fail omo wait omc fail dm fail
+   2179 maru   -1 h 0.60613 l 0.60516 c 0.60542  tracker 0.60500  knowable 0.60500  FAILS ['w2174']
+        w2174 lock 0.60559: cont fail omo fail omc fail dm fail
+
+[early] M15 sub 0: set 2270..2271 (first candle opens 2025-07-03 12:30), reversal direction -1, 1 watch(es), success by one_maru_opposite of the watch opened at 2270
+   2270 maru   -1 h 0.60688 l 0.60302 c 0.60372  tracker 0.60302  knowable 0.60500  OPENS w2270
+        w2270 lock 0.60500: cont pending omo pending omc pending dm pending
+   2271 pinbar +1 h 0.60440 l 0.60316 c 0.60414  tracker 0.60302  knowable 0.60500
+        w2270 lock 0.60500: cont fail omo SUCCESS omc fail dm fail
+
+[early] M15 sub 3: set 3270..3271 (first candle opens 2025-07-17 22:30), reversal direction +1, 1 watch(es), success by one_maru_continuous of the watch opened at 3270
+   3270 maru   +1 h 0.59396 l 0.59334 c 0.59392  tracker 0.59396  knowable 0.59360  OPENS w3270
+        w3270 lock 0.59360: cont pending omo pending omc pending dm pending
+   3271 normal +1 h 0.59422 l 0.59384 c 0.59412  tracker 0.59422  knowable 0.59360
+        w3270 lock 0.59360: cont pending omo fail omc SUCCESS dm fail
+
+== tally, the 3-candle pattern on its 2nd candle: EARLY (may fail there)
+  candles where the knowable edge is held (not today's): 7
+  failed set: the edge it ends on = today's edge at that candle: 1
+  most watches active at once: 1
+  reversal = today's (same first candle, pattern, candle): 2
+  set length 2 candle(s): 2
+  set length 6 candle(s): 1
+  set outcome: fail: 1
+  set outcome: success: 2
+  sets with 1 watch(es): 3
+  two watches succeed on the same candle: 0
+  watch sets: 3
+  watches: 3
+
+== tally, the 3-candle pattern on its 2nd candle: STRICT (always pending)
+  candles where the knowable edge is held (not today's): 7
+  failed set: the edge it ends on = today's edge at that candle: 1
+  most watches active at once: 1
+  reversal = today's (same first candle, pattern, candle): 2
+  set length 2 candle(s): 2
+  set length 6 candle(s): 1
+  set outcome: fail: 1
+  set outcome: success: 2
+  sets with 1 watch(es): 3
+  two watches succeed on the same candle: 0
+  watch sets: 3
+  watches: 3
+window 2025-08-01 -> 2025-09-20
+
+[early] H1 structure 0: set 821..823 (first candle opens 2025-09-18 05:00), reversal direction -1, 2 watch(es), fail
+   821 normal -1 h 0.59148 l 0.59054 c 0.59076  tracker 0.59054  knowable 0.59108  OPENS w821
+        w821 lock 0.59108: cont pending omo fail omc fail dm fail
+   822 maru   -1 h 0.59080 l 0.58954 c 0.58956  tracker 0.58954  knowable 0.59054  OPENS w822  FAILS ['w821']
+        w821 lock 0.59108: cont fail omo fail omc fail dm fail | w822 lock 0.59054: cont pending omo pending omc pending dm pending
+   823 maru   +1 h 0.59168 l 0.58940 c 0.59109  tracker 0.58940  knowable 0.58940  FAILS ['w822']
+        w822 lock 0.59054: cont fail omo fail omc fail dm fail
+
+[early] H1 structure 0: set 824..825 (first candle opens 2025-09-18 08:00), reversal direction -1, 1 watch(es), fail
+   824 maru   -1 h 0.59111 l 0.58929 c 0.58930  tracker 0.58929  knowable 0.58940  OPENS w824
+        w824 lock 0.58940: cont pending omo pending omc pending dm pending
+   825 maru   +1 h 0.59110 l 0.58918 c 0.59067  tracker 0.58918  knowable 0.58918  FAILS ['w824']
+        w824 lock 0.58940: cont fail omo fail omc fail dm fail
+
+[early] H1 structure 0: set 829..830 (first candle opens 2025-09-18 13:00), reversal direction -1, 1 watch(es), fail
+   829 normal -1 h 0.58922 l 0.58723 c 0.58821  tracker 0.58723  knowable 0.58918  OPENS w829
+        w829 lock 0.58918: cont pending omo fail omc fail dm fail
+   830 pinbar +1 h 0.58886 l 0.58744 c 0.58824  tracker 0.58723  knowable 0.58723  FAILS ['w829']
+        w829 lock 0.58918: cont fail omo fail omc fail dm fail
+
+[early] H1 structure 0: set 844..847 (first candle opens 2025-09-19 04:00), reversal direction -1, 2 watch(es), fail
+   844 normal -1 h 0.58834 l 0.58680 c 0.58710  tracker 0.58680  knowable 0.58723  OPENS w844
+        w844 lock 0.58723: cont pending omo fail omc fail dm fail
+   845 pinbar -1 h 0.58738 l 0.58670 c 0.58693  tracker 0.58670  knowable 0.58723
+        w844 lock 0.58723: cont pending omo fail omc fail dm fail
+   846 normal -1 h 0.58690 l 0.58546 c 0.58622  tracker 0.58546  knowable 0.58670  OPENS w846  FAILS ['w844']
+        w844 lock 0.58723: cont fail omo fail omc fail dm fail | w846 lock 0.58670: cont pending omo fail omc fail dm fail
+   847 normal +1 h 0.58804 l 0.58614 c 0.58717  tracker 0.58546  knowable 0.58546  FAILS ['w846']
+        w846 lock 0.58670: cont fail omo fail omc fail dm fail
+
+[strict] H1 structure 0: set 821..826 (first candle opens 2025-09-18 05:00), reversal direction -1, 3 watch(es), fail
+   821 normal -1 h 0.59148 l 0.59054 c 0.59076  tracker 0.59054  knowable 0.59108  OPENS w821
+        w821 lock 0.59108: cont pending omo fail omc fail dm fail
+   822 maru   -1 h 0.59080 l 0.58954 c 0.58956  tracker 0.58954  knowable 0.59108  OPENS w822
+        w821 lock 0.59108: cont pending omo fail omc fail dm fail | w822 lock 0.59054: cont pending omo pending omc pending dm pending
+   823 maru   +1 h 0.59168 l 0.58940 c 0.59109  tracker 0.58940  knowable 0.59054  FAILS ['w821']
+        w821 lock 0.59108: cont fail omo fail omc fail dm fail | w822 lock 0.59054: cont pending omo fail omc fail dm fail
+   824 maru   -1 h 0.59111 l 0.58929 c 0.58930  tracker 0.58929  knowable 0.58940  OPENS w824  FAILS ['w822']
+        w822 lock 0.59054: cont fail omo fail omc fail dm fail | w824 lock 0.58940: cont pending omo pending omc pending dm pending
+   825 maru   +1 h 0.59110 l 0.58918 c 0.59067  tracker 0.58918  knowable 0.58940
+        w824 lock 0.58940: cont pending omo fail omc fail dm fail
+   826 pinbar -1 h 0.59071 l 0.58992 c 0.59053  tracker 0.58918  knowable 0.58918  FAILS ['w824']
+        w824 lock 0.58940: cont fail omo fail omc fail dm fail
+
+[strict] H1 structure 0: set 844..848 (first candle opens 2025-09-19 04:00), reversal direction -1, 2 watch(es), fail
+   844 normal -1 h 0.58834 l 0.58680 c 0.58710  tracker 0.58680  knowable 0.58723  OPENS w844
+        w844 lock 0.58723: cont pending omo fail omc fail dm fail
+   845 pinbar -1 h 0.58738 l 0.58670 c 0.58693  tracker 0.58670  knowable 0.58723
+        w844 lock 0.58723: cont pending omo fail omc fail dm fail
+   846 normal -1 h 0.58690 l 0.58546 c 0.58622  tracker 0.58546  knowable 0.58670  OPENS w846  FAILS ['w844']
+        w844 lock 0.58723: cont fail omo fail omc fail dm fail | w846 lock 0.58670: cont pending omo fail omc fail dm fail
+   847 normal +1 h 0.58804 l 0.58614 c 0.58717  tracker 0.58546  knowable 0.58670
+        w846 lock 0.58670: cont pending omo fail omc fail dm fail
+   848 normal +1 h 0.58770 l 0.58663 c 0.58768  tracker 0.58546  knowable 0.58546  FAILS ['w846']
+        w846 lock 0.58670: cont fail omo fail omc fail dm fail
+
+[early] M15 sub 3: set 3260..3261 (first candle opens 2025-09-17 23:00), reversal direction -1, 1 watch(es), fail
+   3260 maru   -1 h 0.59496 l 0.59356 c 0.59360  tracker 0.59356  knowable 0.59400  OPENS w3260
+        w3260 lock 0.59400: cont pending omo pending omc pending dm pending
+   3261 pinbar +1 h 0.59393 l 0.59336 c 0.59374  tracker 0.59336  knowable 0.59336  FAILS ['w3260']
+        w3260 lock 0.59400: cont fail omo fail omc fail dm fail
+
+[early] M15 sub 3: set 3264..3269 (first candle opens 2025-09-18 00:00), reversal direction -1, 3 watch(es), fail
+   3264 maru   -1 h 0.59354 l 0.59272 c 0.59272  tracker 0.59272  knowable 0.59322  OPENS w3264
+        w3264 lock 0.59322: cont pending omo pending omc pending dm pending
+   3265 maru   -1 h 0.59274 l 0.59212 c 0.59224  tracker 0.59212  knowable 0.59322  OPENS w3265
+        w3264 lock 0.59322: cont fail omo fail omc wait dm wait | w3265 lock 0.59272: cont pending omo pending omc pending dm pending
+   3266 maru   +1 h 0.59297 l 0.59216 c 0.59295  tracker 0.59212  knowable 0.59322  FAILS ['w3265']
+        w3264 lock 0.59322: cont fail omo fail omc wait dm wait | w3265 lock 0.59272: cont fail omo fail omc fail dm fail
+   3267 maru   -1 h 0.59302 l 0.59211 c 0.59215  tracker 0.59211  knowable 0.59322
+        w3264 lock 0.59322: cont fail omo fail omc wait dm wait
+   3268 pinbar -1 h 0.59266 l 0.59120 c 0.59170  tracker 0.59120  knowable 0.59322  OPENS w3268
+        w3264 lock 0.59322: cont fail omo fail omc wait dm wait | w3268 lock 0.59211: cont pending omo fail omc fail dm fail
+   3269 maru   +1 h 0.59290 l 0.59114 c 0.59276  tracker 0.59114  knowable 0.59114  FAILS ['w3264', 'w3268']
+        w3264 lock 0.59322: cont fail omo fail omc fail dm fail | w3268 lock 0.59211: cont fail omo fail omc fail dm fail
+
+[early] M15 sub 3: set 3284..3285 (first candle opens 2025-09-18 05:00), reversal direction -1, 1 watch(es), fail
+   3284 maru   -1 h 0.59148 l 0.59087 c 0.59087  tracker 0.59087  knowable 0.59108  OPENS w3284
+        w3284 lock 0.59108: cont pending omo pending omc pending dm pending
+   3285 maru   +1 h 0.59122 l 0.59081 c 0.59118  tracker 0.59081  knowable 0.59081  FAILS ['w3284']
+        w3284 lock 0.59108: cont fail omo fail omc fail dm fail
+
+[early] M15 sub 3: set 3287..3291 (first candle opens 2025-09-18 05:45), reversal direction -1, 2 watch(es), success by one_maru_opposite of the watch opened at 3288
+   3287 normal -1 h 0.59095 l 0.59054 c 0.59076  tracker 0.59054  knowable 0.59081  OPENS w3287
+        w3287 lock 0.59081: cont pending omo fail omc fail dm fail
+   3288 maru   -1 h 0.59080 l 0.58973 c 0.58982  tracker 0.58973  knowable 0.59054  OPENS w3288  FAILS ['w3287']
+        w3287 lock 0.59081: cont fail omo fail omc fail dm fail | w3288 lock 0.59054: cont pending omo pending omc pending dm pending
+   3289 normal +1 h 0.59052 l 0.58982 c 0.59026  tracker 0.58973  knowable 0.59054
+        w3288 lock 0.59054: cont fail omo wait omc fail dm fail
+   3290 pinbar -1 h 0.59048 l 0.58990 c 0.59011  tracker 0.58973  knowable 0.59054
+        w3288 lock 0.59054: cont fail omo wait omc fail dm fail
+   3291 maru   -1 h 0.59046 l 0.58954 c 0.58956  tracker 0.58954  knowable 0.59054
+        w3288 lock 0.59054: cont fail omo SUCCESS omc fail dm fail
+
+[strict] M15 sub 3: set 3264..3270 (first candle opens 2025-09-18 00:00), reversal direction -1, 3 watch(es), fail
+   3264 maru   -1 h 0.59354 l 0.59272 c 0.59272  tracker 0.59272  knowable 0.59322  OPENS w3264
+        w3264 lock 0.59322: cont pending omo pending omc pending dm pending
+   3265 maru   -1 h 0.59274 l 0.59212 c 0.59224  tracker 0.59212  knowable 0.59322  OPENS w3265
+        w3264 lock 0.59322: cont pending omo fail omc wait dm wait | w3265 lock 0.59272: cont pending omo pending omc pending dm pending
+   3266 maru   +1 h 0.59297 l 0.59216 c 0.59295  tracker 0.59212  knowable 0.59322
+        w3264 lock 0.59322: cont fail omo fail omc wait dm wait | w3265 lock 0.59272: cont pending omo fail omc fail dm fail
+   3267 maru   -1 h 0.59302 l 0.59211 c 0.59215  tracker 0.59211  knowable 0.59322  FAILS ['w3265']
+        w3264 lock 0.59322: cont fail omo fail omc wait dm wait | w3265 lock 0.59272: cont fail omo fail omc fail dm fail
+   3268 pinbar -1 h 0.59266 l 0.59120 c 0.59170  tracker 0.59120  knowable 0.59322  OPENS w3268
+        w3264 lock 0.59322: cont fail omo fail omc wait dm wait | w3268 lock 0.59211: cont pending omo fail omc fail dm fail
+   3269 maru   +1 h 0.59290 l 0.59114 c 0.59276  tracker 0.59114  knowable 0.59211  FAILS ['w3264']
+        w3264 lock 0.59322: cont fail omo fail omc fail dm fail | w3268 lock 0.59211: cont pending omo fail omc fail dm fail
+   3270 maru   -1 h 0.59275 l 0.59110 c 0.59166  tracker 0.59110  knowable 0.59110  FAILS ['w3268']
+        w3268 lock 0.59211: cont fail omo fail omc fail dm fail
+
+[strict] M15 sub 3: set 3287..3291 (first candle opens 2025-09-18 05:45), reversal direction -1, 2 watch(es), success by one_maru_opposite of the watch opened at 3288
+   3287 normal -1 h 0.59095 l 0.59054 c 0.59076  tracker 0.59054  knowable 0.59081  OPENS w3287
+        w3287 lock 0.59081: cont pending omo fail omc fail dm fail
+   3288 maru   -1 h 0.59080 l 0.58973 c 0.58982  tracker 0.58973  knowable 0.59081  OPENS w3288
+        w3287 lock 0.59081: cont pending omo fail omc fail dm fail | w3288 lock 0.59054: cont pending omo pending omc pending dm pending
+   3289 normal +1 h 0.59052 l 0.58982 c 0.59026  tracker 0.58973  knowable 0.59054  FAILS ['w3287']
+        w3287 lock 0.59081: cont fail omo fail omc fail dm fail | w3288 lock 0.59054: cont pending omo wait omc fail dm fail
+   3290 pinbar -1 h 0.59048 l 0.58990 c 0.59011  tracker 0.58973  knowable 0.59054
+        w3288 lock 0.59054: cont fail omo wait omc fail dm fail
+   3291 maru   -1 h 0.59046 l 0.58954 c 0.58956  tracker 0.58954  knowable 0.59054
+        w3288 lock 0.59054: cont fail omo SUCCESS omc fail dm fail
+
+[early] M15 sub 1: set 1881..1882 (first candle opens 2025-08-28 14:15), reversal direction +1, 1 watch(es), success by one_maru_continuous of the watch opened at 1881
+   1881 maru   +1 h 0.58811 l 0.58735 c 0.58800  tracker 0.58811  knowable 0.58783  OPENS w1881
+        w1881 lock 0.58783: cont pending omo pending omc pending dm pending
+   1882 pinbar +1 h 0.58854 l 0.58790 c 0.58822  tracker 0.58854  knowable 0.58783
+        w1881 lock 0.58783: cont pending omo fail omc SUCCESS dm fail
+
+== tally, the 3-candle pattern on its 2nd candle: EARLY (may fail there)
+  candles where the knowable edge is held (not today's): 19
+  failed set: the edge it ends on = today's edge at that candle: 7
+  most watches active at once: 2
+  reversal = today's (same first candle, pattern, candle): 2
+  set length 2 candle(s): 5
+  set length 3 candle(s): 1
+  set length 4 candle(s): 1
+  set length 5 candle(s): 1
+  set length 6 candle(s): 1
+  set outcome: fail: 7
+  set outcome: success: 2
+  sets with 1 watch(es): 5
+  sets with 2 watch(es): 3
+  sets with 3 watch(es): 1
+  two watches succeed on the same candle: 0
+  watch sets: 9
+  watches: 14
+
+== tally, the 3-candle pattern on its 2nd candle: STRICT (always pending)
+  candles where the knowable edge is held (not today's): 26
+  failed set: the edge it ends on = today's edge at that candle: 6
+  most watches active at once: 2
+  reversal = today's (same first candle, pattern, candle): 2
+  set length 2 candle(s): 1
+  set length 3 candle(s): 3
+  set length 5 candle(s): 2
+  set length 6 candle(s): 1
+  set length 7 candle(s): 1
+  set outcome: fail: 6
+  set outcome: success: 2
+  sets with 1 watch(es): 4
+  sets with 2 watch(es): 2
+  sets with 3 watch(es): 2
+  two watches succeed on the same candle: 0
+  watch sets: 8
+  watches: 14
+window 2025-10-01 -> 2025-11-15
+
+== tally, the 3-candle pattern on its 2nd candle: EARLY (may fail there)
+
+== tally, the 3-candle pattern on its 2nd candle: STRICT (always pending)
+window 2025-11-15 -> 2026-01-20
+
+[early] H1 structure 0: set 897..902 (first candle opens 2026-01-09 07:00), reversal direction -1, 1 watch(es), success by continuous of the watch opened at 897
+   897 normal -1 h 0.57392 l 0.57305 c 0.57334  tracker 0.57305  knowable 0.57360  OPENS w897
+        w897 lock 0.57360: cont pending omo fail omc fail dm fail
+   898 pinbar -1 h 0.57345 l 0.57272 c 0.57320  tracker 0.57272  knowable 0.57360
+        w897 lock 0.57360: cont pending omo fail omc fail dm fail
+   899 maru   -1 h 0.57347 l 0.57277 c 0.57283  tracker 0.57272  knowable 0.57360
+        w897 lock 0.57360: cont wait omo fail omc fail dm fail
+   900 pinbar -1 h 0.57308 l 0.57264 c 0.57280  tracker 0.57264  knowable 0.57360
+        w897 lock 0.57360: cont wait omo fail omc fail dm fail
+   901 pinbar -1 h 0.57312 l 0.57263 c 0.57276  tracker 0.57263  knowable 0.57360
+        w897 lock 0.57360: cont wait omo fail omc fail dm fail
+   902 normal -1 h 0.57291 l 0.57228 c 0.57242  tracker 0.57228  knowable 0.57360
+        w897 lock 0.57360: cont SUCCESS omo fail omc fail dm fail
+
+[early] M15 sub 0: set 1936..1940 (first candle opens 2025-12-15 02:00), reversal direction -1, 2 watch(es), success by one_maru_continuous of the watch opened at 1936
+   1936 maru   -1 h 0.58080 l 0.57828 c 0.57856  tracker 0.57828  knowable 0.57877  OPENS w1936
+        w1936 lock 0.57877: cont pending omo pending omc pending dm pending
+   1937 pinbar -1 h 0.57856 l 0.57767 c 0.57826  tracker 0.57767  knowable 0.57877  OPENS w1937
+        w1936 lock 0.57877: cont pending omo fail omc wait dm fail | w1937 lock 0.57828: cont pending omo fail omc fail dm fail
+   1938 pinbar -1 h 0.57828 l 0.57746 c 0.57804  tracker 0.57746  knowable 0.57877
+        w1936 lock 0.57877: cont fail omo fail omc wait dm fail | w1937 lock 0.57828: cont pending omo fail omc fail dm fail
+   1939 pinbar +1 h 0.57861 l 0.57806 c 0.57810  tracker 0.57746  knowable 0.57877  FAILS ['w1937']
+        w1936 lock 0.57877: cont fail omo fail omc wait dm fail | w1937 lock 0.57828: cont fail omo fail omc fail dm fail
+   1940 normal -1 h 0.57845 l 0.57728 c 0.57752  tracker 0.57728  knowable 0.57877
+        w1936 lock 0.57877: cont fail omo fail omc SUCCESS dm fail
+   ** opens a watch at [1937] where today has no close-break
+
+[strict] M15 sub 0: set 1936..1940 (first candle opens 2025-12-15 02:00), reversal direction -1, 2 watch(es), success by one_maru_continuous of the watch opened at 1936
+   1936 maru   -1 h 0.58080 l 0.57828 c 0.57856  tracker 0.57828  knowable 0.57877  OPENS w1936
+        w1936 lock 0.57877: cont pending omo pending omc pending dm pending
+   1937 pinbar -1 h 0.57856 l 0.57767 c 0.57826  tracker 0.57767  knowable 0.57877  OPENS w1937
+        w1936 lock 0.57877: cont pending omo fail omc wait dm fail | w1937 lock 0.57828: cont pending omo fail omc fail dm fail
+   1938 pinbar -1 h 0.57828 l 0.57746 c 0.57804  tracker 0.57746  knowable 0.57877
+        w1936 lock 0.57877: cont fail omo fail omc wait dm fail | w1937 lock 0.57828: cont pending omo fail omc fail dm fail
+   1939 pinbar +1 h 0.57861 l 0.57806 c 0.57810  tracker 0.57746  knowable 0.57877  FAILS ['w1937']
+        w1936 lock 0.57877: cont fail omo fail omc wait dm fail | w1937 lock 0.57828: cont fail omo fail omc fail dm fail
+   1940 normal -1 h 0.57845 l 0.57728 c 0.57752  tracker 0.57728  knowable 0.57877
+        w1936 lock 0.57877: cont fail omo fail omc SUCCESS dm fail
+   ** opens a watch at [1937] where today has no close-break
+
+[early] M15 sub 1: set 2455..2456 (first candle opens 2025-12-22 11:45), reversal direction +1, 1 watch(es), fail
+   2455 maru   +1 h 0.57886 l 0.57866 c 0.57885  tracker 0.57886  knowable 0.57884  OPENS w2455
+        w2455 lock 0.57884: cont pending omo pending omc pending dm pending
+   2456 maru   -1 h 0.57897 l 0.57858 c 0.57861  tracker 0.57897  knowable 0.57897  FAILS ['w2455']
+        w2455 lock 0.57884: cont fail omo fail omc fail dm fail
+
+[early] M15 sub 1: set 2460..2461 (first candle opens 2025-12-22 13:00), reversal direction +1, 1 watch(es), fail
+   2460 maru   +1 h 0.57926 l 0.57890 c 0.57918  tracker 0.57926  knowable 0.57897  OPENS w2460
+        w2460 lock 0.57897: cont pending omo pending omc pending dm pending
+   2461 maru   -1 h 0.57924 l 0.57896 c 0.57900  tracker 0.57926  knowable 0.57926  FAILS ['w2460']
+        w2460 lock 0.57897: cont fail omo fail omc fail dm fail
+
+[early] M15 sub 1: set 2465..2470 (first candle opens 2025-12-22 14:15), reversal direction +1, 1 watch(es), success by continuous of the watch opened at 2465
+   2465 normal +1 h 0.57950 l 0.57896 c 0.57936  tracker 0.57950  knowable 0.57926  OPENS w2465
+        w2465 lock 0.57926: cont pending omo fail omc fail dm fail
+   2466 pinbar +1 h 0.57982 l 0.57925 c 0.57945  tracker 0.57982  knowable 0.57926
+        w2465 lock 0.57926: cont pending omo fail omc fail dm fail
+   2467 maru   +1 h 0.57972 l 0.57929 c 0.57968  tracker 0.57982  knowable 0.57926
+        w2465 lock 0.57926: cont wait omo fail omc fail dm fail
+   2468 pinbar +1 h 0.58000 l 0.57964 c 0.57974  tracker 0.58000  knowable 0.57926
+        w2465 lock 0.57926: cont wait omo fail omc fail dm fail
+   2469 pinbar +1 h 0.57997 l 0.57960 c 0.57976  tracker 0.58000  knowable 0.57926
+        w2465 lock 0.57926: cont wait omo fail omc fail dm fail
+   2470 normal +1 h 0.57996 l 0.57966 c 0.57990  tracker 0.58000  knowable 0.57926
+        w2465 lock 0.57926: cont SUCCESS omo fail omc fail dm fail
+
+[early] M15 sub 2: set 2816..2817 (first candle opens 2025-12-29 06:00), reversal direction -1, 1 watch(es), fail
+   2816 normal -1 h 0.58221 l 0.58178 c 0.58179  tracker 0.58178  knowable 0.58180  OPENS w2816
+        w2816 lock 0.58180: cont pending omo fail omc fail dm fail
+   2817 normal +1 h 0.58215 l 0.58166 c 0.58202  tracker 0.58166  knowable 0.58166  FAILS ['w2816']
+        w2816 lock 0.58180: cont fail omo fail omc fail dm fail
+
+[early] M15 sub 2: set 2824..2829 (first candle opens 2025-12-29 08:00), reversal direction -1, 1 watch(es), success by one_maru_opposite of the watch opened at 2824
+   2824 maru   -1 h 0.58186 l 0.58078 c 0.58095  tracker 0.58078  knowable 0.58156  OPENS w2824
+        w2824 lock 0.58156: cont pending omo pending omc pending dm pending
+   2825 normal +1 h 0.58148 l 0.58094 c 0.58128  tracker 0.58078  knowable 0.58156
+        w2824 lock 0.58156: cont fail omo wait omc fail dm fail
+   2826 normal +1 h 0.58177 l 0.58130 c 0.58150  tracker 0.58078  knowable 0.58156
+        w2824 lock 0.58156: cont fail omo wait omc fail dm fail
+   2827 pinbar -1 h 0.58180 l 0.58134 c 0.58136  tracker 0.58078  knowable 0.58156
+        w2824 lock 0.58156: cont fail omo wait omc fail dm fail
+   2828 normal -1 h 0.58144 l 0.58030 c 0.58080  tracker 0.58030  knowable 0.58156
+        w2824 lock 0.58156: cont fail omo wait omc fail dm fail
+   2829 normal -1 h 0.58086 l 0.58048 c 0.58062  tracker 0.58030  knowable 0.58156
+        w2824 lock 0.58156: cont fail omo SUCCESS omc fail dm fail
+
+[early] M15 sub 4: set 3588..3589 (first candle opens 2026-01-09 07:00), reversal direction -1, 1 watch(es), success by one_maru_continuous of the watch opened at 3588
+   3588 maru   -1 h 0.57392 l 0.57352 c 0.57354  tracker 0.57352  knowable 0.57376  OPENS w3588
+        w3588 lock 0.57376: cont pending omo pending omc pending dm pending
+   3589 normal -1 h 0.57354 l 0.57318 c 0.57336  tracker 0.57318  knowable 0.57376
+        w3588 lock 0.57376: cont pending omo fail omc SUCCESS dm fail
+
+[early] M15 sub 7: set 4196..4200 (first candle opens 2026-01-19 15:00), reversal direction +1, 1 watch(es), success by one_maru_opposite of the watch opened at 4196
+   4196 maru   +1 h 0.57940 l 0.57874 c 0.57938  tracker 0.57940  knowable 0.57898  OPENS w4196
+        w4196 lock 0.57898: cont pending omo pending omc pending dm pending
+   4197 maru   -1 h 0.57939 l 0.57906 c 0.57910  tracker 0.57940  knowable 0.57898
+        w4196 lock 0.57898: cont fail omo wait omc fail dm fail
+   4198 normal -1 h 0.57910 l 0.57876 c 0.57890  tracker 0.57940  knowable 0.57898
+        w4196 lock 0.57898: cont fail omo wait omc fail dm fail
+   4199 pinbar +1 h 0.57927 l 0.57872 c 0.57904  tracker 0.57940  knowable 0.57898
+        w4196 lock 0.57898: cont fail omo wait omc fail dm fail
+   4200 maru   +1 h 0.57954 l 0.57892 c 0.57952  tracker 0.57954  knowable 0.57898
+        w4196 lock 0.57898: cont fail omo SUCCESS omc fail dm fail
+
+== tally, the 3-candle pattern on its 2nd candle: EARLY (may fail there)
+  candles where the knowable edge is held (not today's): 27
+  failed set: the edge it ends on = today's edge at that candle: 3
+  most watches active at once: 2
+  reversal = today's (same first candle, pattern, candle): 6
+  set length 2 candle(s): 4
+  set length 5 candle(s): 2
+  set length 6 candle(s): 3
+  set outcome: fail: 3
+  set outcome: success: 6
+  sets with 1 watch(es): 8
+  sets with 2 watch(es): 1
+  two watches succeed on the same candle: 0
+  watch sets: 9
+  watch starts that are not a close-break today: 1
+  watches: 10
+
+== tally, the 3-candle pattern on its 2nd candle: STRICT (always pending)
+  candles where the knowable edge is held (not today's): 30
+  failed set: the edge it ends on = today's edge at that candle: 3
+  most watches active at once: 2
+  reversal = today's (same first candle, pattern, candle): 6
+  set length 2 candle(s): 1
+  set length 3 candle(s): 3
+  set length 5 candle(s): 2
+  set length 6 candle(s): 3
+  set outcome: fail: 3
+  set outcome: success: 6
+  sets with 1 watch(es): 8
+  sets with 2 watch(es): 1
+  two watches succeed on the same candle: 0
+  watch sets: 9
+  watch starts that are not a close-break today: 1
+  watches: 10
+window 2026-02-01 -> 2026-03-20
+
+[early] M15 sub 1: set 2938..2939 (first candle opens 2026-03-16 11:30), reversal direction +1, 1 watch(es), fail
+   2938 normal +1 h 0.58442 l 0.58387 c 0.58430  tracker 0.58442  knowable 0.58426  OPENS w2938
+        w2938 lock 0.58426: cont pending omo fail omc fail dm fail
+   2939 normal -1 h 0.58444 l 0.58386 c 0.58406  tracker 0.58444  knowable 0.58444  FAILS ['w2938']
+        w2938 lock 0.58426: cont fail omo fail omc fail dm fail
+
+[early] M15 sub 1: set 2940..2941 (first candle opens 2026-03-16 12:00), reversal direction +1, 1 watch(es), fail
+   2940 maru   +1 h 0.58458 l 0.58402 c 0.58446  tracker 0.58458  knowable 0.58444  OPENS w2940
+        w2940 lock 0.58444: cont pending omo pending omc pending dm pending
+   2941 pinbar -1 h 0.58456 l 0.58430 c 0.58444  tracker 0.58458  knowable 0.58458  FAILS ['w2940']
+        w2940 lock 0.58444: cont fail omo fail omc fail dm fail
+
+[early] M15 sub 1: set 2946..2947 (first candle opens 2026-03-16 13:30), reversal direction +1, 1 watch(es), success by one_maru_continuous of the watch opened at 2946
+   2946 maru   +1 h 0.58522 l 0.58428 c 0.58520  tracker 0.58522  knowable 0.58486  OPENS w2946
+        w2946 lock 0.58486: cont pending omo pending omc pending dm pending
+   2947 normal +1 h 0.58576 l 0.58496 c 0.58562  tracker 0.58576  knowable 0.58486
+        w2946 lock 0.58486: cont pending omo fail omc SUCCESS dm fail
+
+[strict] M15 sub 1: set 2938..2942 (first candle opens 2026-03-16 11:30), reversal direction +1, 2 watch(es), fail
+   2938 normal +1 h 0.58442 l 0.58387 c 0.58430  tracker 0.58442  knowable 0.58426  OPENS w2938
+        w2938 lock 0.58426: cont pending omo fail omc fail dm fail
+   2939 normal -1 h 0.58444 l 0.58386 c 0.58406  tracker 0.58444  knowable 0.58426
+        w2938 lock 0.58426: cont pending omo fail omc fail dm fail
+   2940 maru   +1 h 0.58458 l 0.58402 c 0.58446  tracker 0.58458  knowable 0.58444  OPENS w2940  FAILS ['w2938']
+        w2938 lock 0.58426: cont fail omo fail omc fail dm fail | w2940 lock 0.58444: cont pending omo pending omc pending dm pending
+   2941 pinbar -1 h 0.58456 l 0.58430 c 0.58444  tracker 0.58458  knowable 0.58444
+        w2940 lock 0.58444: cont pending omo fail omc fail dm fail
+   2942 pinbar +1 h 0.58486 l 0.58434 c 0.58448  tracker 0.58486  knowable 0.58486  FAILS ['w2940']
+        w2940 lock 0.58444: cont fail omo fail omc fail dm fail
+
+[early] M15 sub 2: set 3165..3166 (first candle opens 2026-03-18 20:15), reversal direction -1, 1 watch(es), success by one_maru_opposite of the watch opened at 3165
+   3165 maru   -1 h 0.58004 l 0.57888 c 0.57909  tracker 0.57888  knowable 0.57948  OPENS w3165
+        w3165 lock 0.57948: cont pending omo pending omc pending dm pending
+   3166 maru   +1 h 0.57934 l 0.57906 c 0.57934  tracker 0.57888  knowable 0.57948
+        w3165 lock 0.57948: cont fail omo SUCCESS omc fail dm fail
+
+[early] M15 sub 3: set 3255..3256 (first candle opens 2026-03-19 18:45), reversal direction +1, 1 watch(es), success by one_maru_continuous of the watch opened at 3255
+   3255 maru   +1 h 0.58629 l 0.58460 c 0.58622  tracker 0.58629  knowable 0.58528  OPENS w3255
+        w3255 lock 0.58528: cont pending omo pending omc pending dm pending
+   3256 maru   +1 h 0.58926 l 0.58625 c 0.58882  tracker 0.58926  knowable 0.58528
+        w3255 lock 0.58528: cont fail omo fail omc SUCCESS dm SUCCESS
+
+== tally, the 3-candle pattern on its 2nd candle: EARLY (may fail there)
+  candles where the knowable edge is held (not today's): 5
+  failed set: the edge it ends on = today's edge at that candle: 2
+  most watches active at once: 1
+  reversal = today's (same first candle, pattern, candle): 3
+  set length 2 candle(s): 5
+  set outcome: fail: 2
+  set outcome: success: 3
+  sets with 1 watch(es): 5
+  two watches succeed on the same candle: 0
+  watch sets: 5
+  watches: 5
+
+== tally, the 3-candle pattern on its 2nd candle: STRICT (always pending)
+  candles where the knowable edge is held (not today's): 7
+  failed set: the edge it ends on = today's edge at that candle: 1
+  most watches active at once: 2
+  reversal = today's (same first candle, pattern, candle): 3
+  set length 2 candle(s): 3
+  set length 5 candle(s): 1
+  set outcome: fail: 1
+  set outcome: success: 3
+  sets with 1 watch(es): 3
+  sets with 2 watch(es): 1
+  two watches succeed on the same candle: 0
+  watch sets: 4
+  watches: 5

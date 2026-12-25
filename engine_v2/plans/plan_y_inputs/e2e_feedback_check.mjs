@@ -10,11 +10,11 @@ import path from "node:path";
 import { PYENV, REAL, report, run, sleep } from "./e2e_browser.mjs";
 
 const A = "viewer-demo-m15-zones-known-late", B = "viewer-demo-h1-reversal", C = "viewer-demo-ms-lines", F = "viewer-zone-filters-parent-sub",
-  G = "stage2-replay-vs-rerun", H = "stage2-sub-at-parent-end", I = "stage2-first-confluence-probe", J = "stage2-poi-pick-replaced", K = "stage2-pattern-forming", L = "stage2-failed-break", M = "stage2-watch-rule";
+  G = "stage2-replay-vs-rerun", H = "stage2-sub-at-parent-end", I = "stage2-first-confluence-probe", J = "stage2-poi-pick-replaced", K = "stage2-pattern-forming", L = "stage2-failed-break", M = "stage2-watch-rule", N = "stage2-watch-set";
 function listJsonl(dir) { const out = {}; for (const d of fs.readdirSync(dir)) { const p = path.join(dir, d, "feedback.jsonl"); if (fs.existsSync(p)) out[d] = fs.readFileSync(p, "utf8"); } return out; }
 const realBefore = listJsonl(REAL);
 
-// ---- 1. every cue of the eleven cases renders (screenshot + state)
+// ---- 1. every cue of the twelve cases renders (screenshot + state)
 // expected: [cue id, its clock step k, its title, zones it pins, candle pins] (PLAN_Y §7.9's moments)
 const CUES = { [A]: [["intro", 2975, "About this replay", 0], ["bos-known", 2992, "Watch sub 3", 1], ["h1-poi-touch", 3007, "The H1 zones", 1],
                      ["poi-known", 3027, "Sub 3 again", 2], ["drawn-back", 3027, "How the viewer draws zones", 2]],
@@ -41,7 +41,9 @@ const CUES = { [A]: [["intro", 2975, "About this replay", 0], ["bos-known", 2992
                [L]: [["break-that-fails", 2460, "A close beyond the zone that will fail", 1], ["next-break-succeeds", 2465, "Five candles later: another close beyond, and this one completes", 0]],
                [M]: [["watch-1-opens", 2455, "Watch 1 opens (no mark on the replay yet)", 1], ["watch-1-fails", 2456, "Watch 1 fails after one more candle", 0],
                      ["watch-2-opens", 2460, "Watch 2 opens (no mark on the replay)", 0], ["watch-2-fails", 2461, "Watch 2 fails after one more candle", 0],
-                     ["watch-3-opens", 2465, "Watch 3 opens (the first mark the replay shows)", 0], ["watch-3-succeeds", 2470, "Watch 3 succeeds: the reversal", 0]] };
+                     ["watch-3-opens", 2465, "Watch 3 opens (the first mark the replay shows)", 0], ["watch-3-succeeds", 2470, "Watch 3 succeeds: the reversal", 0]],
+               [N]: [["watch-1-opens", 1936, "Watch 1 opens: the set begins", 1], ["watch-2-opens", 1937, "Watch 2 opens inside watch 1", 0],
+                     ["watch-2-fails", 1939, "Watch 2 fails: nothing changes", 0], ["watch-1-succeeds", 1940, "Watch 1 succeeds: the reversal", 0]] };
 // ---- the parts share nothing (each its own server, copy and browser): side by side
 const cues = cid => run("the cues of " + cid, async ({ BASE, check, open, shot, state }) => {
   for (const [c, kk, title, zones] of CUES[cid]) {
@@ -192,4 +194,4 @@ check(s11.cards.some(c => c.includes("End of the scenario")) && s11.cards.some(c
 check(JSON.stringify(await ev(`pinMarkers.filter(p => viewTimeOf(p.t, p.tf) in pinAt).map(p => p.n)`)) === "[null]" || (await ev(`pinMarkers.length === 1 && !pinMarkers[0].n && Object.keys(pinAt).length === 1`)), "the note's candle marker is drawn, as ✎ (not a number)", await ev(`pinMarkers`));
 await shot(`${B}__note-at-end`);
 });
-report(await Promise.all([cues(A), cues(B), cues(C), cues(F), cues(G), cues(H), cues(I), cues(J), cues(K), cues(L), cues(M), flow]));
+report(await Promise.all([cues(A), cues(B), cues(C), cues(F), cues(G), cues(H), cues(I), cues(J), cues(K), cues(L), cues(M), cues(N), flow]));

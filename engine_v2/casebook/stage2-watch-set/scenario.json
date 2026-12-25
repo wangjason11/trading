@@ -1,0 +1,86 @@
+{
+  "id": "stage2-watch-set",
+  "title": "Stage 2, design point 4: a watch set with two watches (your Set 2), sub 0, 12-15",
+  "tape": {
+    "kind": "save",
+    "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+    "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+  },
+  "start": "2025-12-15 01:00",
+  "end": "2025-12-15 04:00",
+  "view": {
+    "tf": "M15",
+    "step": "tf",
+    "speed": 16,
+    "pause_on_notes": true,
+    "zoom": 120
+  },
+  "cues": [
+    {
+      "id": "watch-1-opens",
+      "kind": "note",
+      "clock": "2025-12-15 02:15",
+      "pin": [
+        {
+          "zone": "M15 sub 0 c4 BOS"
+        },
+        {
+          "price": 0.57877,
+          "label": "knowable edge = watch 1's lock 0.57877"
+        },
+        {
+          "price": 0.57828,
+          "label": "tracker starts at 0.57828"
+        }
+      ],
+      "title": "Watch 1 opens: the set begins",
+      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go on.\n\n**What you see is still today's engine.** The lines are what your watch-set design holds at each candle.\n\nA maru down closes at 0.57856, below the zone's bottom 0.57877. Watch 1 opens and locks 0.57877; all four patterns are pending. The tracker starts at this candle's low, 0.57828: where the bottom would be if nothing were locked."
+    },
+    {
+      "id": "watch-2-opens",
+      "kind": "note",
+      "clock": "2025-12-15 02:30",
+      "pin": [
+        {
+          "price": 0.57877,
+          "label": "knowable edge = watch 1's lock 0.57877"
+        },
+        {
+          "price": 0.57828,
+          "label": "watch 2's own lock 0.57828 (not in use)"
+        },
+        {
+          "price": 0.57767,
+          "label": "tracker now 0.57767"
+        }
+      ],
+      "title": "Watch 2 opens inside watch 1",
+      "text": "A pinbar down closes at 0.57826, below the tracker's 0.57828. So watch 2 opens with its own lock, 0.57828 (the tracker's value before this candle); only continuous can start from a pinbar. The tracker moves to this candle's low, 0.57767.\n\nWatch 1 on its second candle: one maru continuous is complete and waits for a confirming candle (a normal or maru down candle closing at or below 0.57767); continuous is still pending; the other two failed.\n\nTwo watches are open. The knowable edge is the earliest watch's lock: 0.57877.\n\nToday's engine opens no watch here (it already knows watch 1 will succeed), so this is one more watch mark under your design."
+    },
+    {
+      "id": "watch-2-fails",
+      "kind": "note",
+      "clock": "2025-12-15 03:00",
+      "pin": [
+        {
+          "price": 0.57877,
+          "label": "knowable edge still 0.57877"
+        },
+        {
+          "price": 0.57746,
+          "label": "tracker 0.57746"
+        }
+      ],
+      "title": "Watch 2 fails: nothing changes",
+      "text": "A pinbar UP. Watch 2's only pattern, continuous, needs three down candles, so watch 2 fails and its lock 0.57828 is dropped. It was never the knowable edge, and nothing moves.\n\nWatch 1 is still open: its continuous failed one candle ago (the third candle was not a maru), one maru continuous still waits."
+    },
+    {
+      "id": "watch-1-succeeds",
+      "kind": "note",
+      "clock": "2025-12-15 03:15",
+      "pin": [],
+      "title": "Watch 1 succeeds: the reversal",
+      "text": "A normal candle down closes at 0.57752, below 0.57767: one maru continuous is confirmed. The sub reverses here, on the same candle and with the same pattern as today. The zone ends on watch 1's lock, 0.57877.\n\nThis is your **Set 2: watch 1 starts, watch 2 starts, watch 2 fails, watch 1 succeeds.**\n\nA set where the first watch fails and a later one carries on (your Set 1) exists only in a window the viewer cannot play yet; it is in the chat as a candle table."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # PLAN_Y — The live-style replay viewer (Week 9 Part 2a)
 
-**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first two ANSWERED 2026-12-24, §10.3 / §10.4; the third ANSWERED, §10.5; the fourth ANSWERED, §10.6 + the user's real-time watch rule §10.6b, three points asked; next: the fifth, the window's first structure), then the plan.
+**Status:** stage 1 (the prototype) BUILT and REVIEWED 2026-12-19 (the user: "exactly what I'm looking for"); §6 — the guided replay and the case library — AGREED 2026-12-20 with two additions; **stage 1b (guided scenarios + feedback) BUILT 2026-12-20** (§7) and ACCEPTED 2026-12-23 (§8.1); **stage 1c** (the user's feedback, §8) BUILT 2026-12-24 (§9; as built + results: §9.10), played by the user the same day; the zone filters split parent / sub (the user, §9.4b) BUILT 2026-12-24; **stage 2 ⇧ OPEN** (§10): step 1, the measurement, DONE 2026-12-24 (§10.1: 503 of 998 hourly re-runs differ from the replay, five kinds; shown in the case `stage2-replay-vs-rerun`); NEXT: the design points one kind at a time (§10.2; the first two ANSWERED 2026-12-24, §10.3 / §10.4; the third ANSWERED, §10.5; the fourth ANSWERED, §10.6 + the user's real-time watch rule §10.6b + their watch sets §10.6c, three points asked there; next: the fifth, the window's first structure), then the plan.
 
 ## 1. Why (the user, 2026-12-19)
 
@@ -1139,7 +1139,7 @@ the engine's reading at that moment, or the record's stamp.
 | 1 | A live sub at its parent's end (subs 2 and 5): what the engine says until the new parent's first_confluence search can run | `stage2-sub-at-parent-end` | ANSWERED 2026-12-24 (§10.3): the user's rule — live without a break; a duplicate probe is known at its trigger |
 | 2 | A first_confluence probe that RUNS (sub 0): its two weeks of life are written after the fact; what the cycle's confluence sub is before the probe is final | `stage2-first-confluence-probe` | ANSWERED 2026-12-24 (§10.4): nothing to trade before the probe is final; known ≠ actionable; a record creation idx |
 | 3 | A POI picked, then replaced (sub 3, twice): what a cycle's POI is while its CTS is still extending | `stage2-poi-pick-replaced` | ANSWERED 2026-12-24 (§10.5): the current pick is live; a replaced pick ends as re-picked, both on the record |
-| 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch (and a breakout pattern on the CTS side) | `stage2-pattern-forming` (+ `stage2-failed-break`) | ANSWERED 2026-12-24 (§10.6): undecided while the pattern forms — the edge held, a watch mark, the outcome stamped where it is decided; + the user's real-time watch rule (§10.6b, case `stage2-watch-rule`), three points open |
+| 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch (and a breakout pattern on the CTS side) | `stage2-pattern-forming` (+ `stage2-failed-break`) | ANSWERED 2026-12-24 (§10.6): undecided while the pattern forms — the edge held, a watch mark, the outcome stamped where it is decided; + the user's real-time watch rule (§10.6b, case `stage2-watch-rule`) and their WATCH SETS (§10.6c, case `stage2-watch-set`: overlapping watches, each with its own lock, a tracker of the edge as if unlocked; the first success wins everywhere); three points open (§10.6c) |
 | 5 | The window's first structure (Scenario 1 reads the whole frame) | — | not asked yet |
 | 6 | Hovers (lens names, the POI's fib band) | — | view-only, with the build |
 
@@ -1535,7 +1535,7 @@ with 2 of 3, confirmed at 2470 = today's reversal). Against today: two more mark
 - The whole anchor step of MS reads later candles the same way (`_step_anchor`: detect → back-fill → apply; breakouts,
   pullbacks, range labels) — the plan lists which of those show something before its candle.
 
-**Open, asked in the chat (2026-12-24):**
+**Open, asked in the chat (2026-12-24) — ANSWERED the same day, §10.6c (1: the user's watch sets; 2: yes, everywhere; 3: explained, still open):**
 1. *A candle inside a failed watch.* Example (M15, 2025-09-18, edge 0.59054 after the first failure): 3287 (normal)
    closes below 0.59081 → watch; 3288 (maru, closes 0.58982) fails it — and today 3288 is itself the first candle of the
    reversal applied at 3291. Options: (A, recommended) when a watch fails, its candles are read in order as today's
@@ -1546,3 +1546,136 @@ with 2 of 3, confirmed at 2470 = today's reversal). Against today: two more mark
    lost.
 2. *The first SUCCESS wins, for breakouts and pullbacks too?* It changes 74 of 3,894 detections (above).
 3. *The `continuous` variant order* (109 anchors): intended, or should the candles' own variant be scored? Its own cause.
+
+### 10.6c The user's watch sets + their answers on the three points (2026-12-24, the chat)
+
+**The user's message, verbatim** (their first line quotes Claude's sentence from the chat):
+
+```text
+How I will read "pending": a pattern fails at the first candle where it can no longer succeed.
+Sorry where are you getting this definition. What I intend to use pending for is for a specific pattern, we do not have the minimum number of candles yet. So for the 2 candle patterns, we only have pending on the watch candidate. Effectively, at the watch candidate, the only statuses possible are pending and fail (either c0 must conditions are all met, resulting in pending, or they are not met resulting in fail). All the pending patterns can move forward while all fails are discarded. However, once the minimum candles are met for a pattern, it can no longer have the pending status, and only success, fail, and wait for confirm are possible. Thus 2 candle patterns can no longer be pending 1 candle after the watch candle, while 3 candle patterns can no longer be pending 2 candles after the watch candle.
+
+1. I’d like to try something a bit more advanced. It won’t be re-reading candles or overlapping watches but something that will allow multiple overlapping active watches that have separate & independent locked windows & values.
+
+First I want to create an active watch BOS threshold tracker. This basically serves as a temp tracker of BOS threshold during active watches when the knowable value would be locked. We will only use this temp tracker anytime locks and watches are active. Whenever a watch starts and bos locks, the tracker will start with the idx and threshold of the watch candle. Then it will keep track of each new extreme threshold and threshold idx after each candle in realtime as if no lock was in place. When watches end and locks are removed, the tracker will no longer update. When the next watch starts and bos locks, the tracker will clear existing data and start again with the idx and threshold as of the new watch candle.
+
+What this then enables us to do is run simultaneous watches after the initial watch, as long as the subsequent watch candidates qualifies and closes beyond the most recent threshold logged by the new temp tracker. This effectively allows us to track “what would have been additional watch starts assuming bos was not locked”. Now we would not need to re-read candles, but instead do it live in realtime. After adding simultaneous watches, that would also create what I would call watch sets. A watch set is one where multiple watches run simultaneously, and it starts by the first watch starting when no other watches are active. The watch set ends when either one of the watches in the set succeeds or all active watches fail. If a new watch starts after every previous one has failed (or ended) with no overlap, then this creates a new watch set. A watch set may often only have 1 watch in it if no other watches overlapped with it. Applying what I have above regarding the temp BOS tracker: the tracker would stop updating once the watch set ends. It would then clear & reset when the next watch set begins. While a watch set is active, it will keep updating in realtime.
+
+The key with running simultaneous watches is that each will keep track of their own isolated threshold lock. When multiple watches and locks actively overlap, we always respect the bos lock value of the active watch that started the earliest as the knowable value. When a particular watch ends, it does not retroactively change / update anything. Instead, it simply removes its bos lock from contention going forward. This ensures the overlapping locking mechanism works in realtime and represent accurate historical information. I will explain further with 2 specific watch set examples
+
+Set 1: watch1 start, watch2 start, watch1 end, watch2 end
+Set 2: watch1 start, watch2 start, watch2 end, watch1 end
+
+The end (or final status) of a watch can be either success (confirmed reversal) or fail (no valid pattern).
+
+The logic for fail is more complicated so I will start with that first. For the 2 sets above, imagine every end is actually a fail.
+
+Set 1:
+When watch1 starts, it locks its threshold bos and we begin tracking bos changes using the temp tracker. Between watch1 start and watch2 start, since watch1 is the only active watch, the knowable threshold will use watch1’s locked value. When watch2 starts, it’ll lock it’s own bos based on the most recent threshold from the temp BOS tracker. But when watch2 & watch1 are active simultaneously, the knowable threshold will always prioritize the lock of the watch that started the earliest, in this case watch1. When watch1 fails, it removes its lock from contention, and going forward watch2 becomes the active watch with the earliest start and so its locked bos becomes the knowable threshold. Now normally without simultaneous watches, when watch1 fails, it completely unlocks the bos threshold (allow it to be update after) and gets to update the knowable threshold. In this case, as long as there are active watches remaining after one fails, the threshold remains locked, and the watch that just failed cannot update the bos_threshold. When watch2 fails, all locks are then removed, updated bos_threshold is known, and and going forward bos_threshold can be updated. Thus, only the last active watch failing can totally unlock the bos and resume threshold updates (also equivalent to the watch set ending). This also simultaneously pauses the update of the temp tracker since bos is no longer locked and can update itself.
+
+Set 2
+Watch1 start begins the bos threshold lock and clears and resets the temp tracker. Watch1’s lock is the only 1 in contention at this point so it is the knowable threshold. When watch2 starts, it tracks its own lock based on most recent threshold from the temp tracker, but due to watch1 being active (the earliest), we still default to watch1 as the knowable lock. When watch2 fails, effectively nothing happens: bos remains locked via watch1 and watch2 lock is discarded from future contention. When watch 1 fails, the bos is fully unlocked, and bos_threshold updates along with temp tracker stopping.
+
+
+The logic for success will be simpler because regardless when a watch in a watch set started, the watch that succeeds first in realtime will always get to confirm the reversal since it is the earliest point the reversal is known. Any other active watches in the set can be stopped and no longer matter. The prev BOS will end at the most recent pre-reversal locked value (which would have used the prioritizing earliest watch logic). Again, no retroactively changing anything and keeping everything live. Any historical locked values are respected since they are what was known at the time; the update in knowable happens at the success candle and afterwards.
+
+Set 1:
+watch1 start, watch2 start, watch1 fail, watch2 success: here everything stays the same up until watch2 success. At this point only remaining lock ends and reversal is confirmed. Most recent locked bos prior to reversal should be from watch2
+
+watch1 start, watch2 start, watch1 success, watch2 fail: here when watch1 success happens, we can stop all other watches (and locks), and reversal is confirmed. Most recent locked bos prior to reversal should be from watch1
+
+Set 2:
+watch1 start, watch2 start, watch2 fail, watch1 success: here everything stays the same up until watch1 success. At this point only remaining lock ends and reversal is confirmed. Most recent locked bos prior to reversal should be from watch1
+
+watch1 start, watch2 start, watch2 success, watch1 fail: here when watch2 success happens, we can stop all other watches (and locks), and reversal is confirmed. Most recent locked bos prior to reversal should be from watch1
+
+
+Again, a watch set can end when any watch succeeds or when all watches fail. When a watch set ends in failure, the bos_threshold becomes unlocked from the watch set failure/end until the start of the next watch set. During that time period we also stop updating the temp bos tracker since bos_threshold is unlocked and live. When the new set starts, we restart the temp tracker and subsequent locking mechanisms, both of which persist until the end of this set. We keep creating new watch sets like this until we reach a success. When a watch set succeeds, the structure ends entirely and no more watch sets are needed.
+
+Let me know if this makes sense and if you have any questions or feedback on it. Is it a good logic to build?
+
+
+2. First success wins: yes in all instances where candle patterns are being used, we should apply all this to mimic live scenario.
+
+
+3. Hmm I’m not quite sure what you mean by scoring order. What do you mean code tries shape 1 first, finds 2 of 3, and waits for confirmation? So which pattern is it waiting confirmation for? What are the other 2? I would need more details here.
+```
+
+**"Pending" — the user's definition stands.** A pattern is PENDING only while its minimum number of candles does not
+exist yet; then the only statuses are pending and fail (the must-have conditions of the candles that exist are met →
+pending; not met → fail). Once its candles exist (two-candle patterns: one candle after the watch candle; the
+three-candle pattern: two candles after) it is success, fail or wait-for-confirm, never pending. Claude's sentence ("a
+pattern fails at the first candle where it can no longer succeed") was a loose wording of ONE sub-case, not another
+definition: the three-candle pattern on its SECOND candle — still pending by the definition — may it already FAIL there
+when the second candle breaks a must-have (a candle against the direction; a maru after a normal / maru first candle),
+as the first candle's check does, or does it stay pending until the third candle exists? Asked (below); both readings
+replayed.
+
+**Their answers.** Point 1 (a candle inside a failed watch): none of A / B / C — the WATCH SETS above. Point 2: yes,
+"in all instances where candle patterns are being used" the first success in real time wins. Point 3: they asked what
+"scoring order" means → explained in the chat (below), still open.
+
+**Claude's reading of the watch sets, stated to the user:**
+- The tracker starts on the watch candle's wick (the high for a reversal up, the low for a reversal down — where
+  today's engine moves the edge when a close-break fails) and moves to every further wick. A later candle opens its own
+  watch when it closes beyond the tracker's value BEFORE that candle and can start a pattern; its lock = that value.
+- Within one candle: (1) the watches already open are read; a success ends the set there and no watch opens on that
+  candle; (2) otherwise the candle may open a watch; (3) failed watches drop their locks. A watch failing on the candle
+  where another opens stays ONE set (the values are the same either way: M15 3288 below).
+- Two watches succeeding on one candle: the earliest-started one gets the reversal (0 cases on five windows).
+- A breakout in the structure's direction that confirms a new BOS ends an open watch today; it ends the whole set (0
+  sets with one inside on five windows).
+
+**Measured (`plan_y_inputs/watch_sets.py` → `watch_sets.txt`; the same five windows; each set starts on one of today's
+`REVERSAL_WATCH_START` candles with today's frozen edge and is compared with today's run):**
+
+| What | The 3-candle pattern may fail on its 2nd candle ("early") | … stays pending until its 3rd candle ("strict") |
+|---|---|---|
+| Watch sets | 26 (3 / 9 / 0 / 9 / 5) | 24 |
+| Watches | 32 = today's 31 close-breaks + 1 (M15 1937, inside a watch that succeeds) | 32 |
+| Sets with more than one watch | 5 (four of them 08–09 2025; one with 3 watches) | 6 |
+| Most watches open at once | 2 | 2 |
+| Sets ending in a reversal | 13 — each = today's reversal (same first candle, pattern, candle) | 13, the same |
+| … of them from a watch that is not the set's first | 1 (M15 3288, 2025-09-18) | 1 |
+| Sets that fail | 13 — each ends on the edge today's run has at that candle | 11, the same |
+| Longest set | 6 candles | 7 candles |
+| Candles on which the edge is held where today's has moved | 58 | 70 |
+| Two watches succeed on one candle / another structure event inside a set | 0 / 0 | 0 / 0 |
+
+So on these windows the design changes WHEN an edge moves and adds watch marks; the finished run's reversals and edges
+are today's. Examples: a real "Set 2" (watch 1, watch 2, watch 2 fails, watch 1 succeeds) = M15 sub 0, 2025-12-15,
+1936 / 1937 / 1939 / 1940 — the case `stage2-watch-set`; a real "Set 1" = H1 2025-09-18 05:00, 821 (lock 0.59108) →
+822 opens (lock 0.59054 = 821's low) as 821 fails → 823 fails, the edge := 0.58940; the stale-edge example = M15
+2025-09-18 00:00, 3264..3269: the edge held at 0.59322 through five closes while the low reaches 0.59120 (20 pips beyond), then := 0.59114 on the sixth; the inner locks
+(0.59272, 0.59211) never knowable.
+
+**Claude's feedback, given in the chat:** good logic to build — real-time, no re-read, and it reproduces today's
+finished run on five windows; overlapping is rare but needed (1 of 13 reversals). One caution: the knowable edge can
+trail the price for a whole set (the earliest lock always wins) — log the tracker and draw it in the viewer next to the
+held edge, and decide at the entry logic which one a trade reads. Build order: three engine changes, one cause per
+`/compare` — the watch sets; the first success wins everywhere (74 detections); the `continuous` shapes if changed.
+
+**`continuous`, explained to the user (point 3).** One pattern, three accepted candle shapes, each scored on three
+conditions (3 of 3 = SUCCESS on the third candle; 2 of 3 = wait for a confirming candle: a normal / maru candle in the
+direction closing at or beyond the three candles' extreme, within 3 candles):
+
+| Shape | 1st candle | 2nd candle | 3rd candle |
+|---|---|---|---|
+| 1 | normal or maru, big | a pinbar | a big maru closing beyond the first two candles |
+| 2 | a pinbar, big | closes within 1.5 pips of the 1st candle's extreme | the same |
+| 3 | normal, big | normal, big | the same |
+
+The code computes all three scores for any three candles that pass the shape gate, then takes shape 1 if it has ≥ 2,
+else shape 2 if ≥ 2, else shape 3 — whatever the candles' own shape. Consequence: shape 3 can NEVER succeed outright
+(whenever it has 3 of 3, shape 1 has exactly 2 of 3 — its 1st and 3rd conditions are shape 3's — and is taken first),
+and shape 2 with a pinbar second candle cannot either. Example H1 626 (2025-12-23 00:00): normal big, normal big, big
+maru closing 0.58158 above both highs = shape 3 with 3 of 3; read as shape 1 with 2 of 3, it waits for a normal / maru
+up candle closing ≥ 0.58169 within 3 candles; 03:00–05:00 are pinbars → no pattern at all. 109 of 1,486 anchors on five
+windows (§10.6b).
+
+**Open, asked in the chat (2026-12-24):**
+1. The three-candle pattern on its second candle: early (recommended — the first candle's rule applied to the second)
+   or strict.
+2. The four within-candle / ending defaults above (stand unless the user objects).
+3. The `continuous` shapes: score the candles' own shape (recommended), or keep today's order.
+
