@@ -2245,7 +2245,12 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
       `probe_failed` row.
   - **The user, 2026-12-25, on S1 + S2:** "yes save now, review after the POI-pick change" — S1 and S2 are saved
     together (one save, the new `/compare` baseline: it holds the `created_idx` column), and the landing review
-    (two read-only reviewers) runs ONCE after S3, covering S1–S3.
+    (two read-only reviewers) runs ONCE after S3, covering S1–S3. **The save: S_Y2 `20261225_054500_b3ac5ec`**
+    (source `b3ac5ec`, save `47d4a39`, trunk `07c0f93`; run mode, gate PASS, skip grep 33; against S_X1: 28 / 30
+    CSVs byte-equal, the two `*_triggers.csv` = S_X1 + `created_idx`, figures + PNGs equal; its commit message says
+    "S_S2" — not PLAN_S step 2's save). **From S3 on, "`/compare` against S_X1" in this plan reads "against S_Y2".**
+    The viewer's default tape (`serve.DEFAULT_REPLAY_TAPE`) and the casebook's scenarios stay on S_X1 — the tape
+    built from either save is the same (the trigger table's new column is not on the tape).
 - **S3 the POI picks.** Today each cycle's POI is derived once, on the final fib and with the IC reference read as of
   the structure's END (`poi_zones`: `evaluated_at=lifecycle_cap`), then its activation is walked candle by candle.
   The MS's own read refreshes at each CTS establishment / update. New: the selection is asked as of every moment the

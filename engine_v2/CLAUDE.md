@@ -77,7 +77,7 @@ CLOSED 2026-10-28**. **Week 9 Part 2 OPENED 2026-11-09** (`SYLLABUS.md` Week 9 2
 questions OQ-1…4 provisional since 2026-12-19); **Part 2a = the replay viewer** (`plans/PLAN_Y_replay_viewer.md`, the
 user's "show, don't tell"): stage 1 built 2026-12-19, stage 1b (guided scenarios + feedback, the casebook) built
 2026-12-20 and ACCEPTED 2026-12-23; stage 1c (the user's feedback, PLAN_Y §8 / §9: the MS lines, zone
-shading only while active, collapsed zones) BUILT + played by the user 2026-12-24 — stage 2 (the full tape + the no-look-ahead check) OPEN: step 1 measured 2026-12-24 (PLAN_Y §10.1 — 503 of 998 hourly re-runs on cut data differ from the replay, five kinds; the case `stage2-replay-vs-rerun`), NEXT its design points, then OQ-19 and OQ-1…6 asked in the viewer. Still
+shading only while active, collapsed zones) BUILT + played by the user 2026-12-24 — stage 2 (the full tape + the no-look-ahead check) OPEN: step 1 measured 2026-12-24 (PLAN_Y §10.1 — 503 of 998 hourly re-runs on cut data differ from the replay, five kinds; the case `stage2-replay-vs-rerun`); its design points answered by the user (§10.3–§10.7, §10.8.10); the plan = §10.8 (landings S0–S13); built 2026-12-25: S0 the check tool (`python -m engine_v2.replay_viewer.check_tape` — 393 of 998 hourly cuts differ), S1 `created_idx` on every trigger record, S2 a duplicate first_confluence probe known at its trigger (393 → 329), saved as S_Y2 `20261225_054500_b3ac5ec` (the `/compare` baseline); NEXT S3 (every as-of POI pick kept) … S13, then OQ-19 and OQ-1…6 asked in the viewer. Still
 ahead in Part 2: the entry decisions (+ the entry confirmation candle patterns, zone size at entry / stop, the
 candle-direction confirmation, zone strength, M5 — register §D.3); Part 3 other decisions.
 

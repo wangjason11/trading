@@ -966,7 +966,22 @@ candidate` trace's customdata (its one point, 897: `?` → `continuous`) — `cm
 hovers), `qa_chart_edits_inputs/fig_named_diff.py` the trace, `plans/plan_x_inputs/x1_landing_check.py BASE_SAVE
 CUR_CHARTS` the point. run.log: the 6 `[RV_SCHEDULE]` lines name the pattern. Skip grep 33. Suite 2176; mutants 4 / 4.
 S_X1 `20261028_195331_ebbf223` (source `ebbf223` = the code of `6764bde` + docs, save `b5c61de`, trunk `96def92`;
-= `LATEST_<branch>` from 2026-10-28; run mode, gate PASS, the save = the X1 landing replay byte for byte).
+= `LATEST_<branch>` until S_Y2, below; run mode, gate PASS, the save = the X1 landing replay byte for byte).
+**PLAN_Y stage 2, landings S1 + S2 (2026-12-25; `plans/PLAN_Y_replay_viewer.md` §10.8.3) — two landings, one save (the
+user: "yes save now, review after the POI-pick change"); a SAVE-FORMAT BOUNDARY for the two lens `*_triggers.csv`,
+nothing else:** S1 `ebe8477` — every trigger record's `created_idx` = max(trigger candle, parent cycle's floor), a
+trigger is processed at it, + the LAST column of both `*_triggers.csv` (zero behaviour change); S2 `9ed31f7` — a
+first_confluence trigger whose probe is already known (a probe-cache hit) is recorded at its trigger although its own
+bound cannot be had yet (the finished run unchanged: on the window both duplicates' parent CTS is confirmed by the
+window's end; what changes is a run CUT before that confirmation — `replay_viewer.check_tape`, hourly cuts differing
+393 → 329 of 998). Vs S_X1: 28 / 30 CSVs md5-equal; the two `*_triggers.csv` = S_X1's cell for cell + `created_idx`
+(= `trigger_idx` on all 14 rows; 463 vs `start_idx` 1020 on the one record whose probe ran) — positional `cmp_save.py`
+/ `cmp_fig_full.py` flag both files across the boundary: compare them by column name; the three figures' full JSON
+and the PNGs equal; chart counts 79 / 232, 192 / 154, 424 / 372; the gate lines + skip grep 33 unchanged
+(`plan_y_inputs/s1_compare.txt`, `s2_compare.txt`). Suite 2299; mutants 11 / 11 + 16 / 16. S_Y2
+`20261225_054500_b3ac5ec` (source `b3ac5ec`, save `47d4a39`, trunk `07c0f93`; = `LATEST_<branch>` from 2026-12-25;
+run mode, gate PASS, the save = the S2 landing replay: the 30 CSVs + figures + PNGs checked against S_X1 again. Its
+commit message calls it "S_S2" — NOT PLAN_S step 2's save `20261021_081421_cbaed31`; the docs say S_Y2).
 
 **M15.counter** and **M15.confluence** (9 files each — 7 per-lens debug CSVs
 with the same filename suffixes prefixed `*_M15_counter_` /
@@ -982,7 +997,7 @@ with the same filename suffixes prefixed `*_M15_counter_` /
 | `*_M15_{lens}_wvmi.csv` | chart loop |
 | `*_M15_{lens}_wvmi_lps.csv` — the per-LP WVMI rows (step 4, 2026-10-26; `relative_dir` from this lens's `attrs["sids"]`) | chart loop |
 | `*_M15_{lens}_subs.csv` — one row per unique sub on this lens | `debug/export_sub_tables.py`, BEFORE the chart loop |
-| `*_M15_{lens}_triggers.csv` — one row per `TriggerRecord` on this lens (incl. zero-length); + the LAST column `created_idx` since PLAN_Y stage 2 S1 (2026-12-25, zero behaviour change — no save holds it yet: against S_X1 both files differ by that column alone, compare them by column name; `plans/plan_y_inputs/s1_compare.txt`) | `debug/export_sub_tables.py`, BEFORE the chart loop |
+| `*_M15_{lens}_triggers.csv` — one row per `TriggerRecord` on this lens (incl. zero-length); + the LAST column `created_idx` since PLAN_Y stage 2 S1 (2026-12-25, zero behaviour change — S_Y2 `20261225_054500_b3ac5ec` is the first save with it: against S_X1 or older both files differ by that column alone, compare them by column name; `plans/plan_y_inputs/s1_compare.txt`) | `debug/export_sub_tables.py`, BEFORE the chart loop |
 
 **Pool-wide** (1 file): `*_M15_unresolved_triggers.csv` — one row per
 `UnresolvedTrigger` (`debug/export_sub_tables.py`, written once).
