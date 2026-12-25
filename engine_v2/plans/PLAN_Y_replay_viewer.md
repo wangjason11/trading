@@ -1140,7 +1140,7 @@ the engine's reading at that moment, or the record's stamp.
 | 2 | A first_confluence probe that RUNS (sub 0): its two weeks of life are written after the fact; what the cycle's confluence sub is before the probe is final | `stage2-first-confluence-probe` | ANSWERED 2026-12-24 (§10.4): nothing to trade before the probe is final; known ≠ actionable; a record creation idx |
 | 3 | A POI picked, then replaced (sub 3, twice): what a cycle's POI is while its CTS is still extending | `stage2-poi-pick-replaced` | ANSWERED 2026-12-24 (§10.5): the current pick is live; a replaced pick ends as re-picked, both on the record |
 | 4 | A pattern still forming: the Rev cand mark and the zone edge during an open reversal watch (and a breakout pattern on the CTS side) | `stage2-pattern-forming` (+ `stage2-failed-break`) | ANSWERED 2026-12-24 (§10.6): undecided while the pattern forms — the edge held, a watch mark, the outcome stamped where it is decided; + the user's real-time watch rule (§10.6b, case `stage2-watch-rule`) and their WATCH SETS (§10.6c, case `stage2-watch-set`: overlapping watches, each with its own lock, a tracker of the edge as if unlocked; the first success wins everywhere) and their FINAL real-time pattern rules (§10.6d: one evaluator for all four patterns, `continuous` on its own shape, shape 3 accepts a maru second candle, the tie order) — CLOSED |
-| 5 | The window's first structure (Scenario 1 reads the whole frame) | `stage2-first-structure` | ASKED 2026-12-24 (§10.7): today's pick is made with hindsight (final from H1 172 here; 810 of 861 on another window); switched on once with N days behind it, the engine arrives in a SELL structure — the same events as today's after its reversal for N ≤ 90, a different structure throughout for N ≥ 120 |
+| 5 | The window's first structure (Scenario 1 reads the whole frame) | `stage2-first-structure` | ANSWERED 2026-12-25 (§10.7): the rule stays (the input candle, half a year back, the earlier of the two extremes); the input candle = the last knowable candle, everything up to it is history; today's replay window is all history, knowingly; the backtest mode (pull = the backtest window + half a year before it) comes later (register §F). In the stage 2 check a cut re-run is given the finished run's pick |
 | 6 | Hovers (lens names, the POI's fib band) | — | view-only, with the build |
 
 ### 10.3 Design point 1 answered — a duplicate probe is known at its trigger; the first_confluence checks (2026-12-24)
@@ -1797,7 +1797,8 @@ never confirmed → success on the third candle; 17 confirmed-later → nothing 
 These are counts of pattern READS at the anchors the engine asked about today; what a change does to the structures
 is seen only in its `/compare`.
 
-**Flagged to the user in the chat (Claude builds as written unless they say otherwise):**
+**Flagged to the user in the chat — ANSWERED 2026-12-25, §10.6e (a big maru now counts in shape 3's conditions; the
+own-shape reading is confirmed; + the direction rule):**
 - **A maru in shape 3 passes the must-haves but does not count toward a condition.** Item 3 changes the gate only;
   shape 3's second condition stays "a big normal candle" (and its first "a big normal candle": a maru FIRST candle
   already passes the gate without counting, today). So a shape-3 pattern with a maru in its first or second place can
@@ -1822,7 +1823,116 @@ shape; (d) shape 3's maru second candle. Whether (b) and (c) can be one landing 
 `detect_best_for_anchor`'s order and `continuous`'s variant order together) is the plan's call; each must stay
 attributable. Design point 4 is closed; nothing is open on it.
 
-### 10.7 Design point 5 asked — the window's first structure (2026-12-24)
+### 10.6e The user's update — shape 3 counts a maru, own-shape reading confirmed, the direction rule (2026-12-25, the chat)
+
+**The user's message, verbatim (its part on the patterns; the part on the first structure is their case answer, §10.7):**
+
+> "The callout on the shape 3 of continuous is a good one. I'll also need to update the other conditions logic.
+> v3_c0 = (c0.candle_type == "normal") and (int(getattr(c0, "is_big_normal_as0", 0)) == 1)
+> Should be replaced with:
+> v3_c0 = (c0.candle_type in ["normal", "maru"]) and (int(getattr(c0, "is_big_normal_as0", 0)) == 1)
+>
+> v3_c1 = (c1.candle_type == "normal") and (int(getattr(c1, "is_big_normal_as1", 0)) == 1)
+> Should be replaced with:
+> v3_c1 = (c1.candle_type  in ["normal", "maru"]) and (int(getattr(c1, "is_big_normal_as1", 0)) == 1)
+>
+> Now there's a path for shape 3 to be successful without needing confirmation. If only 2 of the conditions are true,
+> then pattern is allowed to wait for confirmation.
+>
+> On your second point of reading each pattern on its own shape:
+> Today's behavior is definitely not correct. It should not be scored as shape 1 since it does not pass the must
+> conditions as shape 1. If it can only pass must haves as shape 2, then evaluation must be done as shape 2. If
+> multiple shapes are possible, they are all simultaneously evaluated based on sequential candle order and in
+> realtime. Only patterns that meet the must conditions are eligible for evaluation. Evaluation then assigns success,
+> wait for confirm, and fail statuses. So patterns that do not meet must conditions fail before evaluation, which
+> means they are not even eligible to be assigned wait for confirm. Patterns that return wait for confirm must meet
+> all the must have conditions & meet the wait for confirm conditions. In your example, no patterns are eligible to
+> wait for confirm. Either the must haves are not met which removes wait for confirm eligibility from the start, or
+> must haves are met but wait for confirm conditions are not met (2 of 3 conditions need to be true).
+>
+> Separately based on this example though, it also reminds me that we need to make an update to our direction logic
+> in patterns that is similar to the update we've made elsewhere. Whenever we reference a candle direction required
+> to equal a specific reference direction, to meet the condition, both the candle direction & volume direction must
+> both equal the reference direction and each other. I believe the volume direction rules are currently missing. If
+> the volume direction logic was included, then the pattern would fail before we even consider the shape. Here the
+> 2nd pinbar although is in the same candle direction as the anchor, it is not in the same volume direction. Thus, it
+> does not pass the must have condition that all 3 candles must be in the same direction and matching the required
+> direction. This change will need to be updated across all our breakout pattern logic (and potentially need to also
+> do this for anywhere else that references candle directions; just a note to make we don't need to tackle now).
+> Anywhere where we only reference the candle direction to be used to check for direction conditions must now be
+> replaced with using both candle direction and volume direction to satisfy the direction conditions."
+
+**What is decided.**
+
+1. **Shape 3's first and second condition take a maru.** Both read "normal or maru, and big". The big flag
+   (`is_big_normal_as0` / `_as1`) is ratio-only — the candle's range against the largest range of the prior marus
+   (`candles_v2.classify_big_flags`) — so a maru can carry it. With §10.6d's item 3 (the maru second candle as a
+   must-have) shape 3 is now: first candle normal / maru and big; second candle normal / maru and big; third candle
+   the big maru closing beyond the first two. 3 of 3 = success on the third candle; 2 of 3 = waits for a confirmation.
+2. **Reading `continuous` on its own shape is confirmed**, with the rule stated in full: must-haves first; only a
+   pattern that meets its must-haves is evaluated; evaluation gives success / wait for confirm / fail; a pattern that
+   fails a must-have is never eligible to wait. Several shapes still possible are all evaluated, candle by candle.
+3. **NEW — the direction rule.** Wherever a pattern requires a candle to be in a given direction, the candle
+   direction (close against open) AND the volume direction (close against the previous close, `vol_dir`) must both
+   be that direction. Scope now: all the breakout pattern logic (`BreakoutPatterns`: the candles of the four patterns
+   and their confirming candles). Every other place that reads a candle direction: a note only ("we don't need to
+   tackle now") — register `IDEA_PARKING_LOT.md` §D.3.
+
+**The two examples re-read under these rules.**
+- M15 2025-11-25 21:45 (the user's): the second pinbar (22:00) opens 0.56176 and closes 0.56180 — an up candle — but
+  the previous close is 0.56199, so its volume direction is down. It fails the must-have "all three candles in the
+  direction" on the second candle, before any shape is considered.
+- M15 2025-11-19 11:15: big normal, SMALL maru (its big flag is 0), big maru. Under item 1 the second condition still
+  fails (not big) → 2 of 3 → waits, and 12:00 confirms it: unchanged. The new path is for a BIG maru.
+
+**How the direction rule is read where one of the two directions is 0 (flagged to the user, asked in the chat).** The
+text says both must equal the reference direction; the engine's existing rule for "the update we've made elsewhere"
+is the AGREED DIRECTION (`candles_v2.agreed_direction`, GLOSSARY "agreed direction"; the user, PLAN_H §1 item 2:
+"When one of them is 0, we can simply take the direction of the other"): candle d with volume d or 0 → d; a doji with
+volume d → d; candle d with volume −d → a split candle, no direction. The two readings differ only on:
+
+| Candle | Example (reference window) | Agreed direction (the engine's rule elsewhere) | Strict (both equal d) |
+|---|---|---|---|
+| Closes exactly on the previous close (volume direction 0) | M15 2026-01-05 05:45: opens 0.57546, closes 0.57547 = the 05:30 maru's close | an up candle → `one_maru_continuous` from 05:30, as today | no direction → no pattern |
+| A doji (open = close) that closed beyond the previous close | H1 2026-01-05 13:00: opens and closes 0.57566, previous close 0.57563 | an up candle → with the three marus after it, a `continuous` from 13:00 (confirmed by 16:00); today: none | no direction → no pattern |
+
+Claude's default for the plan, until the user says otherwise: **the agreed direction** — one direction rule across
+the engine, through the one existing helper. `one_maru_opposite`'s second candle ("not in the direction", today
+`c1.direction != direction`) is not an equality read: it keeps today's test, and additionally must not be in the
+direction under the rule (so a doji that closed beyond the previous close in the direction is a continuation candle,
+not an opposite one).
+
+**Measured — the rules replayed on the five windows** (`plan_y_inputs/watch_final_rules.py`, rule sets `final_m`,
+`final_v`, `final_vs`, `final_vo` added; output `watch_final_rules.txt`, sums `watch_final_rules_totals.txt` by
+`watch_final_rules_totals.py`; 84,382 detections, 3,894 with a pattern today):
+
+- **The watch sets do not change** under any of the rule sets: 26 sets, 32 watches, 13 reversals each = today's (same
+  first candle, pattern, candle), 13 failed sets each on today's edge, the same 2 candles of §10.6d where the knowable
+  edge is held one candle longer.
+- **Each step alone, at the detections:**
+
+| Step | Detections that change | What changes |
+|---|---|---|
+| Shape 3's conditions take a maru (`final` → `final_m`) | 87 | 37 a `continuous` where there was none; 26 a `continuous` succeeds on its third candle instead of being confirmed later; 24 a `continuous` succeeds on the same candle as a two-candle pattern from the same first candle and wins the tie |
+| The direction rule, agreed reading (`final_m` → `final_v`) | 67 | 43 lose their pattern (23 `one_maru_continuous`, 12 `continuous`, 5 `one_maru_opposite`, 3 `double_maru`); 15 gain one through a doji that takes its volume direction (12 `continuous`, 3 `one_maru_continuous`); 9 `one_maru_opposite` → `one_maru_continuous` (a doji second candle is now in the direction; 5 of them one candle earlier) |
+| The strict reading instead (`final_v` → `final_vs`) | 69 | 60 more lose their pattern (38 `continuous`, 22 `one_maru_continuous`); 9 `one_maru_continuous` → `one_maru_opposite` (5 one candle later) |
+| `one_maru_opposite`'s second candle must be opposite under the rule (`final_v` → `final_vo`; not proposed) | 15 | 15 `one_maru_opposite` → no pattern |
+
+- **Against today's pick:** `final_m` 84,095 the same (287 differ), `final_v` 84,036 (346 differ), `final_vs` 84,025
+  (357 differ); detections with a pattern 3,894 → 4,003 / 3,975 / 3,915.
+- **`continuous` with a maru second candle** (943 anchors under today's direction test): under `final_m` 152 succeed on
+  the third candle, 26 are confirmed later, 28 wait without a confirmation, 737 no pattern (§10.6d's `final`: 0 / 30 /
+  29 / 884).
+
+As in §10.6d these are counts of pattern READS at the anchors the engine asked about today; what a change does to the
+structures is seen only in its `/compare`.
+
+**For the plan.** Item 1 joins §10.6d's engine change (d) (shape 3: the maru second candle as a must-have AND in the
+conditions — one cause). The direction rule is its own engine change (e): `vol_dir` joins the pattern row
+(`_ROW_FIELDS`), one helper reads "in direction d", every `== direction` read of `BreakoutPatterns` goes through it;
+its own `/compare`.
+
+### 10.7 Design point 5 — the window's first structure (asked 2026-12-24, ANSWERED 2026-12-25)
 
 **How structure 0 is chosen today.** `structure_engine` calls `identify_start_scenario_1(df, input_idx=df.index.max(),
 lookback_days=183)`: from the frame's LAST candle, 183 days back, the highest high and the lowest low; the structure
@@ -1884,3 +1994,56 @@ again (recommended: the only reading with no candle from the future, and what a 
 with a warm-up until the hour it is final; (3) re-picked at every candle; (4) something else. How many days behind
 the switch-on candle is the NEXT question, to be asked with each reading playable in the viewer (a variant tape per
 reading). Nothing is changed in the engine or the tape.
+
+**ANSWERED 2026-12-25 — the case entry `20261225T072806Z-1` (the fourth option, "something else"). The user:**
+
+> "What is the rule's own text says half a year? Is this rule I previously created? I need a refresher on what it
+> exactly is, but my hunch is that I selected this for a reason. I think I want to keep what we have today.
+>
+> What I originally had in mind in terms of how we would backtest would be I provide a specific time / dt / idx input.
+> We assume this input is the last available / active / knowable candle & price. From that point, we would look back
+> half a year, then use the max & min logic to understand the big picture historical shape up to the input candle,
+> which is where we are ready to start trading. We would then trigger the start trading trigger / probe which then
+> creates the first structure, but everything after is also pretty much done instantaneously because everything is
+> historical. By the input idx, we should have moved away from the first structure & cycles enough that we wouldn't be
+> making decisions on those anyways. The live backtesting will then begin after the input index with a half year of
+> historical pretext and existing structures for reference. That's my end thinking, which is not currently reflected
+> in the replay build because currently the data pull is the full data without distinction between what's historical
+> and what's going to be used for backtest, so yes technically everything is just warm-up. But that sufficed for my
+> purpose of helping visualize the build where I can simultaneously consider everything as historical, but also mimic
+> live elements. This also helps to keep each replay build lean by using way less data.
+>
+> In the future, as we get ready to backtest the data pull start & end parameters will likely instead mean the start &
+> end of the backtest window. The engine will then reference the start to get the last knowable candle. From then it
+> would pull half a year of data prior to that candle to build the historical structures. This full combined data will
+> then naturally have the delineation between historical & backtest. The data pull end parameter can be set to
+> whenever after the start depending on how long we want to backtest."
+
+**The refresher they asked for.** The rule is theirs, from Week 6 (`structure/identify_start.py`, commits `ac15b37` /
+`4659cc0`, 2026-01-26 / 27). Its text: "Scenario 1 (HTF): from input_idx (input candle), go back ~half-year, find
+extremes in the window: high extreme: max(h), low extreme: min(l) … Regardless of shape: start candle is ALWAYS the
+furthest-back extreme — low before high ⇒ start at low extreme, direction +1; high before low ⇒ start at high extreme,
+direction −1." The engine calls it with 183 days. It is exactly what they describe: an INPUT candle, half a year
+behind it, the highest high and the lowest low, the structure starts at whichever came first.
+
+**What is decided.**
+1. **The first-structure rule stays as it is** — the input candle, half a year back, the two extremes, the earlier one.
+2. **The input candle is the last knowable candle, where trading starts.** Everything up to it is history, built at
+   once; the live backtest runs on the candles after it, with half a year of structures behind it.
+3. **Today's replay build has no such split, knowingly:** the pull is the window alone and the input candle is its
+   last candle, so the whole window is history ("technically everything is just warm-up"). Kept as it is for the
+   build: it visualizes the engine, mimics the live elements, and stays lean.
+4. **Later, when backtesting is prepared:** the pull's start / end become the BACKTEST window; the engine takes the
+   start as the last knowable candle, pulls half a year before it for the historical structures, and the combined data
+   carries the history / backtest line. Not built now — register `IDEA_PARKING_LOT.md` §F.
+
+**What it means for stage 2 (Claude).**
+- No engine change for the first structure. In the no-look-ahead check, a re-run on cut data is GIVEN the finished
+  run's first-structure pick (its start candle and direction) instead of picking again: under the user's model the
+  pick belongs to the history before the input candle, not to the candles being replayed. A cut that ends before the
+  pick's start candle has no structure. The kind "the first structure differs" of §10.1
+  thereby leaves the check; every other kind is still measured from the first candle on.
+- To carry into the backtest-mode item: with 183 days behind this window's first candle the engine arrives in one SELL
+  structure from 2025-08-14 that stays open through the whole window (102 H1 events inside it, none of today's 324 —
+  the third table above). A backtest of this window under the user's end model will not read like today's replay of
+  it; the user saw this figure on the question card and kept the rule.

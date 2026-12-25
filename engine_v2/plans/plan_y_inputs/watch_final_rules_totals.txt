@@ -1,0 +1,366 @@
+TOTALS over 5 windows
+
+A  == tally [today]
+    watch sets: 26
+    watches: 32
+    sets with more than one watch: 5
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 58
+    sets ending: fail: 13
+        failed set ends on today's edge at that candle: 13
+    sets ending: success: 13
+        reversal = today's (same first candle, pattern, candle): 13
+        a tie on the winning candle (two watches or two patterns): 1
+
+A  == tally [own]
+    watch sets: 26
+    watches: 32
+    sets with more than one watch: 5
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 58
+    sets ending: fail: 13
+        failed set ends on today's edge at that candle: 13
+    candles of a set where the knowable edge is not the one under today's patterns: 0
+    sets ending: success: 13
+        reversal = today's (same first candle, pattern, candle): 13
+        a tie on the winning candle (two watches or two patterns): 1
+
+A  == tally [final]
+    watch sets: 26
+    watches: 32
+    sets with more than one watch: 5
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 58
+    sets ending: fail: 13
+        failed set ends on today's edge at that candle: 13
+    candles of a set where the knowable edge is not the one under today's patterns: 2
+    sets ending: success: 13
+        reversal = today's (same first candle, pattern, candle): 13
+        a tie on the winning candle (two watches or two patterns): 1
+
+A  == tally [final_m]
+    watch sets: 26
+    watches: 32
+    sets with more than one watch: 5
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 58
+    sets ending: fail: 13
+        failed set ends on today's edge at that candle: 13
+    candles of a set where the knowable edge is not the one under today's patterns: 2
+    sets ending: success: 13
+        reversal = today's (same first candle, pattern, candle): 13
+        a tie on the winning candle (two watches or two patterns): 1
+
+A  == tally [final_v]
+    watch sets: 26
+    watches: 32
+    sets with more than one watch: 5
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 58
+    sets ending: fail: 13
+        failed set ends on today's edge at that candle: 13
+    candles of a set where the knowable edge is not the one under today's patterns: 2
+    sets ending: success: 13
+        reversal = today's (same first candle, pattern, candle): 13
+        a tie on the winning candle (two watches or two patterns): 1
+
+A  == tally [final_vs]
+    watch sets: 26
+    watches: 32
+    sets with more than one watch: 5
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 58
+    sets ending: fail: 13
+        failed set ends on today's edge at that candle: 13
+    candles of a set where the knowable edge is not the one under today's patterns: 2
+    sets ending: success: 13
+        reversal = today's (same first candle, pattern, candle): 13
+        a tie on the winning candle (two watches or two patterns): 1
+
+A  == tally [final_vo]
+    watch sets: 26
+    watches: 32
+    sets with more than one watch: 5
+    most watches open at once: 2
+    longest set (candles): 6
+    candles on which the edge is held: 58
+    sets ending: fail: 13
+        failed set ends on today's edge at that candle: 13
+    candles of a set where the knowable edge is not the one under today's patterns: 2
+    sets ending: success: 13
+        reversal = today's (same first candle, pattern, candle): 13
+        a tie on the winning candle (two watches or two patterns): 1
+
+B  == tally [today]
+    detections: 84382
+    today: a pattern: 3894
+    the rule: a pattern: 3894
+    two patterns succeed on the rule's winning candle (the priority order decides): 770
+    same result (same pattern, same candle - or none in both): 84308
+    DIFFERS, another candle, EARLIER: 74
+        today continuous SUCCESS -> one_maru_continuous: 74
+
+B  == tally [own]
+    detections: 84382
+    today: a pattern: 3894
+    the rule: a pattern: 3936
+    two patterns succeed on the rule's winning candle (the priority order decides): 770
+    same result (same pattern, same candle - or none in both): 84186
+    DIFFERS, another candle, EARLIER: 128
+        today continuous CONFIRMED -> continuous: 54
+        today continuous SUCCESS -> one_maru_continuous: 74
+    DIFFERS, today NONE -> the rule finds a pattern: 55
+        today None -> continuous: 55
+    DIFFERS, today a pattern -> the rule NONE: 13
+        today continuous CONFIRMED -> None: 13
+
+B  == tally [final]
+    detections: 84382
+    today: a pattern: 3894
+    the rule: a pattern: 3966
+    two patterns succeed on the rule's winning candle (the priority order decides): 770
+    same result (same pattern, same candle - or none in both): 84156
+    DIFFERS, another candle, EARLIER: 128
+        today continuous CONFIRMED -> continuous: 54
+        today continuous SUCCESS -> one_maru_continuous: 74
+    DIFFERS, today NONE -> the rule finds a pattern: 85
+        today None -> continuous: 85
+    DIFFERS, today a pattern -> the rule NONE: 13
+        today continuous CONFIRMED -> None: 13
+
+B  == tally [final_m]
+    detections: 84382
+    today: a pattern: 3894
+    the rule: a pattern: 4003
+    two patterns succeed on the rule's winning candle (the priority order decides): 786
+    same result (same pattern, same candle - or none in both): 84095
+    DIFFERS, another candle, EARLIER: 128
+        today continuous CONFIRMED -> continuous: 54
+        today continuous SUCCESS -> one_maru_continuous: 74
+    DIFFERS, same candle, another pattern: 24
+        today double_maru CONFIRMED -> continuous: 1
+        today one_maru_continuous CONFIRMED -> continuous: 23
+    DIFFERS, today NONE -> the rule finds a pattern: 122
+        today None -> continuous: 122
+    DIFFERS, today a pattern -> the rule NONE: 13
+        today continuous CONFIRMED -> None: 13
+
+B  == tally [final_v]
+    detections: 84382
+    today: a pattern: 3894
+    the rule: a pattern: 3975
+    two patterns succeed on the rule's winning candle (the priority order decides): 783
+    same result (same pattern, same candle - or none in both): 84036
+    DIFFERS, another candle, EARLIER: 129
+        today continuous CONFIRMED -> continuous: 51
+        today continuous SUCCESS -> one_maru_continuous: 73
+        today one_maru_opposite CONFIRMED -> one_maru_continuous: 5
+    DIFFERS, same candle, another pattern: 28
+        today double_maru CONFIRMED -> continuous: 1
+        today one_maru_continuous CONFIRMED -> continuous: 23
+        today one_maru_opposite CONFIRMED -> one_maru_continuous: 1
+        today one_maru_opposite SUCCESS -> one_maru_continuous: 3
+    DIFFERS, today NONE -> the rule finds a pattern: 135
+        today None -> continuous: 132
+        today None -> one_maru_continuous: 3
+    DIFFERS, today a pattern -> the rule NONE: 54
+        today continuous CONFIRMED -> None: 21
+        today continuous SUCCESS -> None: 3
+        today double_maru SUCCESS -> None: 1
+        today one_maru_continuous CONFIRMED -> None: 7
+        today one_maru_continuous SUCCESS -> None: 15
+        today double_maru CONFIRMED -> None: 2
+        today one_maru_opposite CONFIRMED -> None: 3
+        today one_maru_opposite SUCCESS -> None: 2
+
+B  == tally [final_vs]
+    detections: 84382
+    today: a pattern: 3894
+    the rule: a pattern: 3915
+    two patterns succeed on the rule's winning candle (the priority order decides): 782
+    same result (same pattern, same candle - or none in both): 84025
+    DIFFERS, another candle, EARLIER: 122
+        today continuous CONFIRMED -> continuous: 49
+        today continuous SUCCESS -> one_maru_continuous: 73
+    DIFFERS, same candle, another pattern: 24
+        today double_maru CONFIRMED -> continuous: 1
+        today one_maru_continuous CONFIRMED -> continuous: 23
+    DIFFERS, today NONE -> the rule finds a pattern: 116
+        today None -> continuous: 116
+    DIFFERS, today a pattern -> the rule NONE: 95
+        today continuous CONFIRMED -> None: 38
+        today continuous SUCCESS -> None: 8
+        today double_maru SUCCESS -> None: 1
+        today one_maru_continuous CONFIRMED -> None: 14
+        today one_maru_continuous SUCCESS -> None: 27
+        today double_maru CONFIRMED -> None: 2
+        today one_maru_opposite CONFIRMED -> None: 3
+        today one_maru_opposite SUCCESS -> None: 2
+
+B  == tally [final_vo]
+    detections: 84382
+    today: a pattern: 3894
+    the rule: a pattern: 3960
+    two patterns succeed on the rule's winning candle (the priority order decides): 783
+    same result (same pattern, same candle - or none in both): 84021
+    DIFFERS, another candle, EARLIER: 129
+        today continuous CONFIRMED -> continuous: 51
+        today continuous SUCCESS -> one_maru_continuous: 73
+        today one_maru_opposite CONFIRMED -> one_maru_continuous: 5
+    DIFFERS, same candle, another pattern: 28
+        today double_maru CONFIRMED -> continuous: 1
+        today one_maru_continuous CONFIRMED -> continuous: 23
+        today one_maru_opposite CONFIRMED -> one_maru_continuous: 1
+        today one_maru_opposite SUCCESS -> one_maru_continuous: 3
+    DIFFERS, today NONE -> the rule finds a pattern: 135
+        today None -> continuous: 132
+        today None -> one_maru_continuous: 3
+    DIFFERS, today a pattern -> the rule NONE: 69
+        today continuous CONFIRMED -> None: 21
+        today continuous SUCCESS -> None: 3
+        today double_maru SUCCESS -> None: 1
+        today one_maru_continuous CONFIRMED -> None: 7
+        today one_maru_continuous SUCCESS -> None: 15
+        today one_maru_opposite CONFIRMED -> None: 15
+        today one_maru_opposite SUCCESS -> None: 5
+        today double_maru CONFIRMED -> None: 2
+
+B  == one rule set against the one before it (what each step alone changes)
+    final -> final_m detections differ: 87
+        continuous -> continuous, EARLIER: 26
+        double_maru -> continuous, the same candle: 1
+        none -> continuous: 37
+        one_maru_continuous -> continuous, the same candle: 23
+    final_m -> final_v detections differ: 67
+        continuous -> none: 12
+        double_maru -> none: 3
+        none -> one_maru_continuous: 3
+        one_maru_continuous -> none: 23
+        one_maru_opposite -> none: 5
+        none -> continuous: 12
+        one_maru_opposite -> one_maru_continuous, EARLIER: 5
+        one_maru_opposite -> one_maru_continuous, the same candle: 4
+    final_v -> final_vs detections differ: 69
+        continuous -> none: 38
+        one_maru_continuous -> none: 22
+        one_maru_continuous -> one_maru_opposite, LATER: 5
+        one_maru_continuous -> one_maru_opposite, the same candle: 4
+    final_v -> final_vo detections differ: 15
+        one_maru_opposite -> none: 15
+
+C  == tally [own]
+    anchors: three candles in the direction, the first closes beyond: 5783
+    candles of no shape: 943
+    candles of shape 1: 1409
+    candles of shape 2: 2836
+    candles of shape 3: 595
+    same result as today: 5618
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 54
+    CHANGES: confirmed later -> none: 17
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 55
+    CHANGES: waited, never confirmed -> none: 39
+
+C  == tally [final]
+    anchors: three candles in the direction, the first closes beyond: 5783
+    candles of shape 1: 1409
+    candles of shape 2: 2836
+    candles of shape 3: 1538
+    shape 3 with a maru 2nd candle: 943
+        -> confirmed later: 30
+        -> none: 884
+        -> waited, never confirmed: 29
+    same result as today: 5559
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 54
+    CHANGES: confirmed later -> none: 17
+    CHANGES: none -> confirmed later: 30
+    CHANGES: none -> waited, never confirmed: 29
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 55
+    CHANGES: waited, never confirmed -> none: 39
+
+C  == tally [final_m]
+    anchors: three candles in the direction, the first closes beyond: 5783
+    candles of shape 1: 1409
+    candles of shape 2: 2836
+    candles of shape 3: 1538
+    shape 3 with a maru 2nd candle: 943
+        -> SUCCESS on the 3rd candle: 152
+        -> confirmed later: 26
+        -> none: 737
+        -> waited, never confirmed: 28
+    same result as today: 5355
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 87
+    CHANGES: confirmed later -> none: 13
+    CHANGES: none -> SUCCESS on the 3rd candle: 152
+    CHANGES: none -> confirmed later: 29
+    CHANGES: none -> waited, never confirmed: 36
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 79
+    CHANGES: waited, never confirmed -> none: 32
+
+C  == tally [final_v]
+    anchors: three candles in the direction, the first closes beyond: 5783
+    candles of no shape: 167
+    candles of shape 1: 1381
+    candles of shape 2: 2713
+    candles of shape 3: 1522
+    shape 3 with a maru 2nd candle: 931
+        -> SUCCESS on the 3rd candle: 152
+        -> confirmed later: 26
+        -> none: 725
+        -> waited, never confirmed: 28
+    same result as today: 5342
+    CHANGES: SUCCESS on the 3rd candle -> none: 3
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 84
+    CHANGES: confirmed later -> none: 21
+    CHANGES: none -> SUCCESS on the 3rd candle: 152
+    CHANGES: none -> confirmed later: 28
+    CHANGES: none -> waited, never confirmed: 36
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 77
+    CHANGES: waited, never confirmed -> none: 40
+
+C  == tally [final_vs]
+    anchors: three candles in the direction, the first closes beyond: 5783
+    candles of no shape: 345
+    candles of shape 1: 1337
+    candles of shape 2: 2579
+    candles of shape 3: 1522
+    shape 3 with a maru 2nd candle: 931
+        -> SUCCESS on the 3rd candle: 152
+        -> confirmed later: 26
+        -> none: 725
+        -> waited, never confirmed: 28
+    same result as today: 5313
+    CHANGES: SUCCESS on the 3rd candle -> none: 8
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 82
+    CHANGES: confirmed later -> none: 39
+    CHANGES: none -> SUCCESS on the 3rd candle: 152
+    CHANGES: none -> confirmed later: 28
+    CHANGES: none -> waited, never confirmed: 36
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 73
+    CHANGES: waited, never confirmed -> none: 52
+
+C  == tally [final_vo]
+    anchors: three candles in the direction, the first closes beyond: 5783
+    candles of no shape: 167
+    candles of shape 1: 1381
+    candles of shape 2: 2713
+    candles of shape 3: 1522
+    shape 3 with a maru 2nd candle: 931
+        -> SUCCESS on the 3rd candle: 152
+        -> confirmed later: 26
+        -> none: 725
+        -> waited, never confirmed: 28
+    same result as today: 5342
+    CHANGES: SUCCESS on the 3rd candle -> none: 3
+    CHANGES: confirmed later -> SUCCESS on the 3rd candle: 84
+    CHANGES: confirmed later -> none: 21
+    CHANGES: none -> SUCCESS on the 3rd candle: 152
+    CHANGES: none -> confirmed later: 28
+    CHANGES: none -> waited, never confirmed: 36
+    CHANGES: waited, never confirmed -> SUCCESS on the 3rd candle: 77
+    CHANGES: waited, never confirmed -> none: 40

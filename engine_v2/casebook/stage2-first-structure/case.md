@@ -20,6 +20,10 @@ the pick becomes the BUY structure, dated back (PLAN_Y §10.7).
 **The question it asks.** What a backtest's first structure should be: the engine switched on once at the window's first
 candle with earlier candles behind it / today's pick with a warm-up / re-picked at every candle.
 
-**Decisions it fed.** (none yet)
+**Decisions it fed.** Design point 5 (PLAN_Y §10.7): the first-structure rule stays as it is (from the input candle, half a
+year back, the earlier of the highest high / lowest low). The input candle is the last knowable candle; everything up to
+it is history. Today's replay window is all history, knowingly; the backtest mode (the pull = the backtest window + half a
+year before it) comes later. In the stage 2 check a re-run on cut data is given the finished run's pick.
 
 ## Filed
+- 20261225T072806Z-1 → PLAN_Y §10.7 (the fourth option: keep today's rule; the backtest mode later) (2026-12-25)

@@ -705,6 +705,14 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   example. An ENGINE change (`/compare`). Next: the same variants on the 5 windows of PLAN_X, then the options to the
   user. Detail: `engine_v2/plans/PLAN_R_opp_sd_zones_proximity.md` §9.9. OPEN (the user's rule decision; before the entry
   logic, with the POI question above).
+- **The candle + volume direction rule outside the breakout patterns** (the user 2026-12-25, with their breakout pattern
+  rule: "potentially need to also do this for anywhere else that references candle directions; just a note … we don't
+  need to tackle now") — in the breakout patterns a candle is "in a direction" only when its candle direction and its
+  volume direction agree (PLAN_Y §10.6e; built with stage 2). The same rule is already in force for the institutional
+  pattern's legs + IC and for wave candles + WVMI (`candles_v2.agreed_direction`). NOT audited: every other read of a
+  candle `direction` (market structure, the imbalance and zone code, the triggers). Next: a read-site table (each
+  `direction ==` read: needs the rule / already has it / not a direction condition), then the user picks. An ENGINE
+  change per site group (`/compare`). OPEN (a note; not before stage 2 lands).
 - **The replay viewer → the guided replay + the case library** (Part 2a; the user 2026-12-19: "show, don't tell", then
   the vision — `strategy/BUILD_REMINDERS.md` addenda) — `engine_v2/plans/PLAN_Y_replay_viewer.md`: stage 1 BUILT +
   reviewed 2026-12-19; §6 AGREED 2026-12-20 (+ two additions: a case records how it was chosen; the scenario's tape
@@ -812,6 +820,15 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   differ — `select_ic` asks its fill questions as of the fib's CTS anchor; a live-mode item for its cost only.
 - Phase 3 per-candle dual-lens driver (the sweep's step body is its loop body) and live-mode pool GC (evict when the
   parent ended + no live reference) — PART4 §17.12.
+- **Backtest mode: the data pull and the first structure** (the user 2026-12-25, PLAN_Y §10.7, verbatim there) — the
+  pull's start / end become the BACKTEST window; the start = the input candle = the last knowable candle; the engine
+  pulls half a year before it, picks the first structure ONCE there (`identify_start_scenario_1`, unchanged: the earlier
+  of the half-year's highest high / lowest low) and builds the historical structures at once; the live backtest runs on
+  the candles after it, and the combined data carries the history / backtest line. Today a replay window is all history
+  (the pull is the window alone, the input candle its last candle) — kept for the build. Measured on the reference
+  window (`plan_y_inputs/first_structure_pick.txt`): with 183 days behind its first candle the engine arrives in one
+  SELL structure from 2025-08-14, open through the whole window (102 H1 events, none of today's 324); OANDA caps one
+  request at 5,000 candles (the half year = its own request). OPEN (when backtesting is prepared).
 - Ad-hoc zone wait-for-candles (a zone whose neighbour candle is past the live edge) — memory
   `project_ad_hoc_zone_wait_for_candles.md`.
 - Moment-order event processing + live-mode pattern selection — PLAN_E Q3; memory

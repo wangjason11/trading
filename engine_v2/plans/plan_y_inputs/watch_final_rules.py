@@ -11,11 +11,21 @@ are read. Shape 3 accepts a MARU second candle (the user's change to `valid_patt
 time wins; on the same candle the earliest-started watch wins; from the same first candle: continuous,
 one_maru_opposite, one_maru_continuous, double_maru.
 
-Four rule sets are replayed side by side, each adding one thing:
-  today    today's pattern functions, read in real time (the code's variant order; shape 3 = normal second candle)
-  own      + `continuous` scored on its own shape
-  final    + shape 3 accepts a maru second candle as a must-have (its 2nd condition still wants a big normal)
-  final_m  the same, and a big maru also counts in shape 3's 1st / 2nd condition   (a reading the user did NOT ask for)
+The rule sets are replayed side by side, each adding one thing:
+  today     today's pattern functions, read in real time (the code's variant order; shape 3 = normal second candle)
+  own       + `continuous` scored on its own shape
+  final     + shape 3 accepts a maru second candle as a must-have (its 2nd condition still wants a big normal)
+  final_m   + a big maru also counts in shape 3's 1st / 2nd condition (the user, 2026-12-25, sec. 10.6e)
+  final_v   + THE DIRECTION RULE (the user, 2026-12-25, sec. 10.6e): a candle is "in direction d" only when its candle
+            direction AND its volume direction (close against the previous close) agree on d. Read as the engine's
+            existing AGREED DIRECTION (`candles_v2.agreed_direction`, the user's rule of the institutional pattern:
+            "When one of them is 0, we can simply take the direction of the other"): candle d with volume d or 0, or
+            a doji with volume d. Applied to every "== the direction" read of the breakout patterns (the pattern's
+            candles and the confirming candle). `one_maru_opposite`'s second candle keeps today's test (its candle
+            direction is not d) and must not be in direction d under the rule.
+Two other readings of the direction rule, each against final_v:
+  final_vs  STRICT: both must equal d; a 0 on either side never agrees (no doji, no close on the previous close)
+  final_vo  final_v, and `one_maru_opposite`'s second candle must be OPPOSITE under the rule (agreed direction -d)
 
 A  the watch sets (sec. 10.6c) under each rule set, against today's run
 B  every pattern detection of the run (`detect_best_for_anchor`: breakouts, pullbacks, reversals): today's pick vs
@@ -36,6 +46,7 @@ from contextlib import redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from engine_v2.patterns.structure_patterns import _ROW_FIELDS, BreakoutPatterns
@@ -43,7 +54,10 @@ from engine_v2.patterns.types import PatternStatus as PS
 
 ORDER = ("continuous", "one_maru_opposite", "one_maru_continuous", "double_maru")
 SHORT = {"continuous": "cont", "one_maru_opposite": "omo", "one_maru_continuous": "omc", "double_maru": "dm"}
-RULES = ("today", "own", "final", "final_m")
+RULES = ("today", "own", "final", "final_m", "final_v", "final_vs", "final_vo")
+MODE = {"final_v": "agreed", "final_vs": "strict", "final_vo": "agreed"}      # which direction column a rule set reads
+M_COND = ("final_m", "final_v", "final_vs", "final_vo")                       # a big maru counts in shape 3's conditions
+PAIRS = (("final", "final_m"), ("final_m", "final_v"), ("final_v", "final_vs"), ("final_v", "final_vo"))
 CAP = 5                                                    # a watch = its first candle + 5 more (the user's 6)
 
 
@@ -64,6 +78,7 @@ def load(start, end, cache):
             keep.append(self.df)                                   # held, so the id is never reused
             light = pd.DataFrame({n: self._cols[n] for n, _ in _ROW_FIELDS})
             light["time"] = self.df["time"].to_numpy()
+            light["vol_dir"] = self.df["vol_dir"].to_numpy()
             h = hashlib.md5(pd.util.hash_pandas_object(light, index=False).to_numpy().tobytes()).hexdigest()
             frames.setdefault(h, light)
             fid_of[id(self.df)] = h
@@ -95,6 +110,20 @@ def load(start, end, cache):
     return data
 
 
+def bundle(frame):
+    """The pattern reader on the frame as it is, and on the frame with `direction` replaced by the direction the
+    candle direction and the volume direction AGREE on (strict: both equal, else 0; agreed: `agreed_direction`)."""
+    from engine_v2.features.candles_v2 import agreed_direction
+    d, v = frame["direction"].to_numpy().astype(int), frame["vol_dir"].to_numpy().astype(int)
+    out = {None: BreakoutPatterns(frame)}
+    for mode, col in (("strict", np.where(d == v, d, 0)), ("agreed", agreed_direction(d, v))):
+        g = frame.copy()
+        g["direction"] = col
+        out[mode] = BreakoutPatterns(g)
+    out["dir"], out["vol"] = d, v
+    return out
+
+
 def shape_of(c0, c1, rule):
     """The one `continuous` shape the first two candles leave possible (None = no shape)."""
     if c0.candle_type == "pinbar":
@@ -103,11 +132,12 @@ def shape_of(c0, c1, rule):
         return None
     if c1.candle_type == "pinbar":
         return 1
-    return 3 if c1.candle_type == "normal" or (c1.candle_type == "maru" and rule in ("final", "final_m")) else None
+    return 3 if c1.candle_type == "normal" or (c1.candle_type == "maru" and rule.startswith("final")) else None
 
 
-def cont_status(bp, i, d, T, k, rule):
+def cont_status(bps, i, d, T, k, rule):
     """`continuous` anchored at i against the edge T, read with the candles up to k only -> (status, shape, conditions)."""
+    bp = bps[MODE.get(rule)]
     c0 = bp._row(i)
     if int(c0.direction) != d or not bp.check_break(c0, T, d):
         return "fail", None, None
@@ -143,7 +173,7 @@ def cont_status(bp, i, d, T, k, rule):
     elif shape == 2:
         conds = (big0, abs(float(c1.c) - float(c0.h if d == 1 else c0.l)) <= 0.00015, c2ok)
     else:
-        ok = ("normal", "maru") if rule == "final_m" else ("normal",)
+        ok = ("normal", "maru") if rule in M_COND else ("normal",)
         conds = (c0.candle_type in ok and big0, c1.candle_type in ok and int(c1.is_big_normal_as1) == 1, c2ok)
     n = sum(map(bool, conds))
     if n == 3:
@@ -158,10 +188,15 @@ def cont_status(bp, i, d, T, k, rule):
     return ("wait" if k < i + CAP else "fail"), shape, conds
 
 
-def status(bp, p, i, d, T, k, rule):
+def status(bps, p, i, d, T, k, rule):
     """Pattern p anchored at i against the edge T, read with the candles up to k only."""
     if p == "continuous":
-        return cont_status(bp, i, d, T, k, rule)[0]
+        return cont_status(bps, i, d, T, k, rule)[0]
+    bp = bps[MODE.get(rule)]
+    if p == "one_maru_opposite" and k > i and rule in MODE:        # its 2nd candle: "not in the direction"
+        d1, v1 = int(bps["dir"][i + 1]), int(bps["vol"][i + 1])
+        if d1 == d or (rule == "final_vo" and int(bp._row(i + 1).direction) != -d):
+            return "fail"
     keep, bp.n_visible = bp.n_visible, k + 1
     try:
         c0 = bp._row(i)
@@ -226,7 +261,7 @@ def part_a(run):
     print("\nA  the watch sets under each rule set, against today's run")
     tally, done = {r: Counter() for r in RULES}, set()
     for name, f, evs in run:
-        bp = BreakoutPatterns(f)
+        bp = bundle(f)
         by = defaultdict(list)
         for idx, typ, price, m in evs:
             by[m.get("sub_id", m.get("structure_id"))].append((idx, typ, price, m))
@@ -281,8 +316,8 @@ def part_a(run):
                         t["candles of a set where the knowable edge is not the one under today's patterns"] += sum(a != b for a, b in zip(base[i0][3], key[3]))
                     if base.get(i0) == key and not notes:
                         continue                                   # the same set as under today's patterns: not printed
-                    if rule == "final_m" and base.get(("final", i0)) == key:
-                        continue
+                    if any(base.get((r, i0)) == key for r in RULES):
+                        continue                                   # already printed under an earlier rule set
                     base[(rule, i0)] = key
                     print(f"\n  [{rule}] {who}: set {i0}..{out[1]} (first candle opens {pd.Timestamp(f.at[i0, 'time']):%Y-%m-%d %H:%M}), "
                           f"reversal direction {d:+d}, {len(watches)} watch(es), {out[0]}" + (f" by {out[3]} of the watch opened at {out[2]}" if out[0] == "success" else "")
@@ -290,7 +325,7 @@ def part_a(run):
                     for k, tr, states, know, opened, failed in rows:
                         c = f.iloc[k]
                         ws = " | ".join(f"w{s} lock {T:.5f}: " + " ".join(f"{SHORT[p]} {st[p]}" for p in ORDER) for s, T, st in states)
-                        print(f"     {k} {c['candle_type']:<6} {int(c['direction']):+d} h {c['h']:.5f} l {c['l']:.5f} c {c['c']:.5f}  tracker {tr:.5f}  knowable {know:.5f}"
+                        print(f"     {k} {c['candle_type']:<6} {int(c['direction']):+d} vol {int(c['vol_dir']):+d} h {c['h']:.5f} l {c['l']:.5f} c {c['c']:.5f}  tracker {tr:.5f}  knowable {know:.5f}"
                               + (f"  OPENS w{opened}" if opened is not None else "") + (f"  FAILS {['w%d' % s for s in failed]}" if failed else "") + f"\n          {ws}")
                     for n in notes:
                         print(f"     ** {n}")
@@ -302,16 +337,30 @@ def part_a(run):
 
 def part_b(data):
     print("\nB  every pattern detection of the run: today's pick vs the first SUCCESS in real time, per rule set")
-    bps = {h: BreakoutPatterns(fr) for h, fr in data["frames"].items()}
+    bps = {h: bundle(fr) for h, fr in data["frames"].items()}
     tally, shown = {r: Counter() for r in RULES}, Counter()
+    step, seen = {pr: Counter() for pr in PAIRS}, Counter()
     for fid, i, d, T, nvis, today in data["calls"]:
         bp = bps[fid]
         t_key = None if today is None else (today[3] if today[1] == "CONFIRMED" else today[2], today[0])
+        got = {}
         for rule in RULES:
             t = tally[rule]
             fs = first_success(bp, i, d, T, rule, nvis)
-            r_key = None if fs is None else (fs[0], fs[1])
+            r_key = got[rule] = None if fs is None else (fs[0], fs[1])
             t[(0, "detections")] += 1
+            for a, b in PAIRS:
+                if b == rule and got[a] != r_key:
+                    x, y = got[a], r_key
+                    kind = (f"none -> {y[1]}" if x is None else f"{x[1]} -> none" if y is None else
+                            f"{x[1]} -> {y[1]}, {'the same candle' if x[0] == y[0] else 'EARLIER' if y[0] < x[0] else 'LATER'}")
+                    step[(a, b)][kind] += 1
+                    if b != "final_m" and seen[(a, b, kind)] < 3:
+                        seen[(a, b, kind)] += 1
+                        fr = data["frames"][fid]
+                        print(f"    [{a} -> {b}] {kind}: frame of {len(fr)} candles, first candle {i} ({pd.Timestamp(fr.at[i, 'time']):%Y-%m-%d %H:%M}), direction {d:+d}, "
+                              f"threshold {T}: {x} -> {y}; candle / volume directions from the first candle: "
+                              + " ".join(f"{int(fr.at[j, 'direction']):+d}/{int(fr.at[j, 'vol_dir']):+d}" for j in range(i, min(i + 6, len(fr)))))
             t[(1, "today: a pattern")] += t_key is not None
             t[(2, "the rule: a pattern")] += r_key is not None
             t[(3, "two patterns succeed on the rule's winning candle (the priority order decides)")] += fs is not None and fs[2] > 1
@@ -331,14 +380,19 @@ def part_b(data):
         print(f"\n  == tally [{rule}]")
         for k, v in sorted(tally[rule].items()):
             print(f"    {k[1]}: {v}" if len(k) == 2 else f"    DIFFERS, {k[1]}: {v}" if not k[2] else f"        {k[2]}: {v}")
+    print("\n  == one rule set against the one before it (what each step alone changes)")
+    for a, b in PAIRS:
+        print(f"    {a} -> {b}: {sum(step[(a, b)].values())} detections differ")
+        for k, v in sorted(step[(a, b)].items()):
+            print(f"        {k}: {v}")
 
 
 def part_c(data):
     print("\nC  `continuous` alone at the detection anchors: today's result vs each rule set's")
-    bps = {h: BreakoutPatterns(fr) for h, fr in data["frames"].items()}
+    bps = {h: bundle(fr) for h, fr in data["frames"].items()}
     tally, shown = {r: Counter() for r in RULES[1:]}, Counter()
     for fid, i, d, T, nvis, today in data["calls"]:
-        bp = bps[fid]
+        bp = bps[fid][None]
         if i + 2 >= nvis:
             continue
         c0, c1, c2 = bp._row(i), bp._row(i + 1), bp._row(i + 2)
@@ -353,7 +407,7 @@ def part_c(data):
         for rule in RULES[1:]:
             now, shape, conds = "none", None, None
             for k in range(i + 2, min(i + CAP, nvis - 1) + 1):
-                st, shape, conds = cont_status(bp, i, d, T, k, rule)
+                st, shape, conds = cont_status(bps[fid], i, d, T, k, rule)
                 if st == "SUCCESS":
                     now = "SUCCESS on the 3rd candle" if k == i + 2 else "confirmed later"
                     break
