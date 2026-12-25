@@ -189,3 +189,28 @@ def test_the_pages_boxes_and_speeds_are_the_scenarios():
     speeds = re.search(r'<select id="speed".*?</select>', html, re.S).group(0)
     assert tuple(float(x) for x in re.findall(r"<option[^>]*>([\d.]+)</option>", speeds)) == sc.SPEEDS
     assert float(re.search(r"<option selected>([\d.]+)</option>", speeds).group(1)) == sc.VIEW_DEFAULTS["speed"] == 16
+
+
+# ------------------------------------------------------------------ stable keys + the trigger records (PLAN_Y §10.8.2, S0)
+def test_every_element_and_line_has_a_unique_stable_key_that_names_no_run_numbering(tape):
+    keys = [e["sid_key"] for e in tape["elements"]] + [s["sid_key"] for s in tape["ms"]] + [r["sid_key"] for r in tape["records"]]
+    assert len(keys) == len(set(keys)), sorted(k for k in set(keys) if keys.count(k) > 1)
+    import re
+    assert not [k for k in keys if re.search(r"sub \d|\bs\d", k)], "a key holds a structure / sub number of this run"
+    by_label = {e["label"]: e["sid_key"] for e in tape["elements"]}
+    assert by_label["H1 s0 c0 BOS"] == "H1|main:+1@2025-11-20T22:00|c0|BOS"
+    assert by_label["M15 sub 0 c1 POI"].startswith("M15|sub:+1@2025-11-21T15:30|c1|POI@")
+
+
+def test_the_trigger_records_are_the_save_s_rows_known_from_their_lifecycle_start(tape):
+    d = serve.DEFAULT_REPLAY_TAPE
+    from engine_v2.replay_viewer.export_tape import PRE
+    import pandas as pd
+    rows = pd.concat([pd.read_csv(Path(d["save"]) / f"{PRE}_M15_{lens}_triggers.csv") for lens in ("confluence", "counter")])
+    assert len(tape["records"]) == len(rows) > 0
+    assert sorted(r["known_k"] for r in tape["records"]) == sorted(int(x) for x in rows["start_idx"])
+    first = next(r for r in tape["records"] if r["trigger_type"] == "first_confluence" and r["sub"] == "M15 sub 0")
+    assert (first["trigger_k"], first["known_k"], first["end_k"], first["end_reason"]) == (463, 1020, 1940, "reversal")
+    assert first["sid_key"] == "rec|confluence|main:+1@2025-11-20T22:00|c0|first_confluence@2025-11-21T17:45|+1"
+    lines = {s["owner"] for s in tape["ms"]}
+    assert all(r["sub"] in lines and r["parent"] in lines for r in tape["records"])

@@ -38,6 +38,9 @@ ALLOWED = {
     ("replay_viewer/serve.py", "do_GET"): [("Exception",)],
     # ... and a POST that fails unexpectedly answers 500 with its reason (landing review 2026-12-23) — same reason
     ("replay_viewer/serve.py", "do_POST"): [("Exception",)],
+    # the no-look-ahead check (PLAN_Y §10.8.2, 2026-12-25): a cut whose run or tape cannot be built is a FINDING — its
+    # traceback is stored with the cut and the report prints it as a failed cut (the check then fails); never swallowed
+    ("replay_viewer/check_tape.py", "one"): [("Exception",)],
 }
 
 

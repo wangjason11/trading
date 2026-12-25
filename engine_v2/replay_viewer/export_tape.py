@@ -277,6 +277,55 @@ def ms_lines(save: Path, clock: Clock, exists: dict) -> list:
     return out + [subs[s] for s in sorted(subs)]
 
 
+def _stamp(epoch: int) -> str:
+    return pd.Timestamp(epoch, unit="s").strftime("%Y-%m-%dT%H:%M")
+
+
+def stable_keys(elements: list, lines: list, sub_first: dict) -> dict:
+    """A stable string key `sid_key` on every element and line (PLAN_Y §10.8.2): the same thing has the same key in
+    another run of the same window, whatever that run numbers its structures. -> {owner label: owner key}.
+      owner    `main:<±1>@<its first BOS anchor's H1 candle>` / `sub:<±1>@<its first M15 candle>` (the pool's own key)
+      a zone   `<TF>|<owner>|c<cycle>|BOS` / `CTS` / `POI@<its IC candle>`
+      an event `<TF>|<owner>|c<cycle>|<type>@<its candle>`;   a line `<TF>|<owner>|line`"""
+    owners = {}
+    for line in lines:
+        if line["layer"] == "H1":
+            owners[line["owner"]] = f"main:{line['sd']:+d}@{_stamp(line['cycles'][0]['bos'][1])}"
+        else:
+            owners[line["owner"]] = f"sub:{line['sd']:+d}@{_stamp(sub_first[line['owner']])}"
+        line["sid_key"] = f"{line['layer']}|{owners[line['owner']]}|line"
+    for e in elements:
+        if e["type"] == "zone":
+            owner, cycle = e["owner"].rsplit(" c", 1)
+            kind = e["kind"] if e["kind"] != "POI" else f"POI@{_stamp(e['left_time'])}"
+            e["sid_key"] = f"{e['layer']}|{owners[owner]}|c{cycle}|{kind}"
+        else:
+            e["sid_key"] = f"{e['layer']}|{owners[e['owner']]}|c{e['cycle']}|{e['ev']}@{_stamp(e['time'])}"
+    return owners
+
+
+def trigger_records(save: Path, clock: Clock, owners: dict) -> list:
+    """The sub trigger records as of the clock (PLAN_Y §10.8.2; compared by the check, not drawn yet): each is known
+    from its lifecycle start. `parent` = the H1 structure's label; `sid_key` holds lens + parent (structure, cycle) +
+    trigger type + trigger candle + direction."""
+    out = []
+    for lens in ("confluence", "counter"):
+        path = save / f"{PRE}_M15_{lens}_triggers.csv"
+        if not path.exists():
+            continue
+        for r in pd.read_csv(path).itertuples():
+            parent = f"H1 s{int(r.parent_sid)}"
+            end = None if pd.isna(r.end_idx) else int(r.end_idx)
+            out.append(dict(
+                lens=lens, parent=parent, parent_cycle=int(r.parent_cycle_id), trigger_type=r.trigger_type,
+                trigger_k=int(r.trigger_idx), dir=int(r.direction), sub=f"M15 sub {int(r.sub_id)}", seq=int(r.seq),
+                known_k=int(r.start_idx), end_k=end, end_reason=None if pd.isna(r.end_reason) else r.end_reason,
+                zero_length=bool(r.is_zero_length),
+                sid_key=(f"rec|{lens}|{owners.get(parent, parent)}|c{int(r.parent_cycle_id)}|{r.trigger_type}"
+                         f"@{_stamp(clock.m15_time(r.trigger_idx))}|{int(r.direction):+d}")))
+    return sorted(out, key=lambda r: (r["known_k"], r["lens"], r["seq"]))
+
+
 def build_tape(save: Path, m15_csv: Path, start_k: int | None):
     h1 = pd.read_csv(save / f"{RAW}_raw.csv")
     h1["time"] = pd.to_datetime(h1["time"], utc=True)
@@ -316,6 +365,12 @@ def build_tape(save: Path, m15_csv: Path, start_k: int | None):
         elements += events(pd.read_csv(save / f"{PRE}_M15_{lens}_structure_events.csv"), "M15", clock, seen_e, exists)
     for i, e in enumerate(elements):
         e["id"] = i
+    lines = ms_lines(save, clock, exists)
+    sub_first = {}
+    for lens in ("confluence", "counter"):
+        for r in pd.read_csv(save / f"{PRE}_M15_{lens}_subs.csv").itertuples():
+            sub_first[f"M15 sub {int(r.sub_id)}"] = clock.m15_time(r.starting_idx)
+    owners = stable_keys(elements, lines, sub_first)
 
     # the fills = the charts' colours; the border = the KL zones' line colour of the zone's SIDE, a POI's too (the user 2026-12-24)
     style = {}
@@ -336,7 +391,8 @@ def build_tape(save: Path, m15_csv: Path, start_k: int | None):
         m15=[[_epoch(t), o, h, l, c] for t, o, h, l, c in m15[["time", "o", "h", "l", "c"]].itertuples(index=False)],
         h1=[[_epoch(t), o, h, l, c] for t, o, h, l, c in h1[["time", "o", "h", "l", "c"]].itertuples(index=False)],
         hour_of=hour_of.tolist(), closes_hour=closes_hour.astype(int).tolist(),
-        elements=elements, ms=ms_lines(save, clock, exists), roles=ROLES, style=style, view_style=VIEW_STYLE,
+        elements=elements, ms=lines, records=trigger_records(save, clock, owners), roles=ROLES, style=style,
+        view_style=VIEW_STYLE,
     )
     return tape
 

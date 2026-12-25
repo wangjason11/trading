@@ -1,0 +1,76 @@
+{
+ "id": "stage2-probe-final",
+ "title": "Stage 2: when is a first_confluence probe's answer final? (sub 0: 11-27 or 12-01)",
+ "tape": {
+  "kind": "save",
+  "save": "artifacts/commits/week9-entries-decisions/20261028_195331_ebbf223",
+  "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+ },
+ "start": "2025-11-21 17:00",
+ "end": "2025-12-01 15:00",
+ "view": {
+  "tf": "M15",
+  "step": "tf",
+  "speed": 16,
+  "pause_on_notes": true,
+  "zoom": 300
+ },
+ "cues": [
+  {
+   "id": "the-trigger",
+   "kind": "note",
+   "clock": "2025-11-21 18:00",
+   "pin": [
+    {
+     "price": 0.55942,
+     "label": "the probe's cycle 0 BOS zone top"
+    },
+    {
+     "price": 0.55874,
+     "label": "the probe's cycle 0 BOS zone bottom"
+    }
+   ],
+   "title": "The trigger: the probe starts (your rule)",
+   "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\nThis is sub 0 again, the one first_confluence probe that runs on this window. H1 structure 0's first cycle is confirmed on this candle, so by your rule the probe starts here and runs as the candles arrive.\n\nRun on the candles up to here, the probe already gives a buy sub that starts on the 11-21 15:30 candle, with its cycle 0 CTS at 0.56126 and still moving up. The start is not final yet: until the sub's cycle 0 CTS is confirmed, a deep enough pullback can move the start to a later candle. None does here."
+  },
+  {
+   "id": "own-cts-confirmed",
+   "kind": "note",
+   "clock": "2025-11-27 06:45",
+   "pin": [
+    {
+     "price": 0.5732,
+     "label": "the sub's cycle 0 CTS, confirmed on this candle"
+    }
+   ],
+   "title": "The sub's own cycle 0 CTS is confirmed",
+   "text": "A pullback pattern completes on this candle and confirms the sub's cycle 0 CTS at 0.57320 (the line).\n\n**From this candle the probe's start cannot move any more.** The only thing that can move it is a pullback between the CTS being established and the CTS being confirmed, and that stretch is now closed. I ran the probe on the candles up to every candle from here to 12-01: each time it reports final at THIS candle, start 11-21 15:30 (its reason: cycle 0 confirmed with no qualifying pullback). Run on fewer candles than this, its \"final\" candle is just the last candle it was given.\n\nThe replay shows nothing here, because the engine stamps this sub later (next note)."
+  },
+  {
+   "id": "second-cts",
+   "kind": "note",
+   "clock": "2025-12-01 13:15",
+   "pin": {
+    "zone": "M15 sub 0 c1 POI"
+   },
+   "title": "The sub's second CTS: where the engine stamps the sub today",
+   "text": "A breakout establishes the sub's second CTS (cycle 1) on this candle. The engine's finished run stamps the probe as final HERE, because when a second CTS exists it labels the result \"two CTS reached\" and takes that candle. The start is the same one (11-21 15:30).\n\nSo the same probe has two possible final candles: 11-27 06:45 and this one, 218 M15 candles later (two trading days and a weekend).\n\n**What the difference is in this stretch:** with 11-27, sub 0 is live through it with its cycle 0. Its with-trend zones (BOS 0.55874–0.55942, POI 0.56075–0.56110) are far below and not touched (the low is 0.57038). Its cycle 0 CTS zone (0.57263–0.57320 on 11-27, widened to 0.57444 by 12-01), the against-trend zone, is in play: price trades in it and breaks it on this candle."
+  },
+  {
+   "id": "which-final",
+   "kind": "question",
+   "clock": "2025-12-01 14:00",
+   "title": "Which candle is \"final\" for this probe?",
+   "text": "Your words (2026-12-24): the probe \"would have to wait for either 2 CTS or CTS confirmed to finalize\".\n\nA correction first: in the earlier case on this sub I read \"CTS confirmed\" as the PARENT's CTS and told you the probe is final on 12-01. Read as the sub's OWN cycle 0 CTS, your sentence gives the earlier of the two candles, 11-27 06:45, and that is also the candle from which the probe's start can no longer change.\n\n**When is sub 0's probe final, and the sub actionable?**",
+   "options": [
+    "On 11-27 06:45: the sub's own cycle 0 CTS is confirmed, and from that candle nothing can move the sub's start. Sub 0 is live and actionable from there",
+    "On 12-01 13:15: the sub's second CTS, as the engine stamps it today and the replay shows",
+    "Something else (say what in the box)"
+   ],
+   "recommend": {
+    "option": "On 11-27 06:45: the sub's own cycle 0 CTS is confirmed, and from that candle nothing can move the sub's start. Sub 0 is live and actionable from there",
+    "why": "it is the first candle at which the start is certain, and waiting for the second CTS adds 218 candles in which nothing about the start can change. The rule would read: final at the sub's cycle 0 CTS confirmation, or at its second CTS if that comes first"
+   }
+  }
+ ]
+}
