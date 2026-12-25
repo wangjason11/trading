@@ -232,10 +232,20 @@ B  == tally [final_vo]
         today double_maru CONFIRMED -> None: 2
 
 B  == one rule set against the one before it (what each step alone changes)
+    today -> own detections differ: 122
+        continuous -> continuous, EARLIER: 54
+        continuous -> none: 13
+        none -> continuous: 55
+    own -> final detections differ: 30
+        none -> continuous: 30
     final -> final_m detections differ: 87
         continuous -> continuous, EARLIER: 26
         double_maru -> continuous, the same candle: 1
         none -> continuous: 37
+        one_maru_continuous -> continuous, the same candle: 23
+    own -> final_m detections differ: 91
+        double_maru -> continuous, the same candle: 1
+        none -> continuous: 67
         one_maru_continuous -> continuous, the same candle: 23
     final_m -> final_v detections differ: 67
         continuous -> none: 12

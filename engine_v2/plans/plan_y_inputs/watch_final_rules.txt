@@ -327,10 +327,20 @@ B  every pattern detection of the run: today's pick vs the first SUCCESS in real
         today one_maru_opposite SUCCESS -> None: 1
 
   == one rule set against the one before it (what each step alone changes)
+    today -> own: 23 detections differ
+        continuous -> continuous, EARLIER: 9
+        continuous -> none: 5
+        none -> continuous: 9
+    own -> final: 3 detections differ
+        none -> continuous: 3
     final -> final_m: 15 detections differ
         continuous -> continuous, EARLIER: 1
         double_maru -> continuous, the same candle: 1
         none -> continuous: 8
+        one_maru_continuous -> continuous, the same candle: 5
+    own -> final_m: 17 detections differ
+        double_maru -> continuous, the same candle: 1
+        none -> continuous: 11
         one_maru_continuous -> continuous, the same candle: 5
     final_m -> final_v: 9 detections differ
         continuous -> none: 2
@@ -859,9 +869,17 @@ B  every pattern detection of the run: today's pick vs the first SUCCESS in real
         today one_maru_opposite SUCCESS -> None: 2
 
   == one rule set against the one before it (what each step alone changes)
+    today -> own: 20 detections differ
+        continuous -> continuous, EARLIER: 9
+        continuous -> none: 4
+        none -> continuous: 7
+    own -> final: 4 detections differ
+        none -> continuous: 4
     final -> final_m: 12 detections differ
         continuous -> continuous, EARLIER: 4
         none -> continuous: 8
+    own -> final_m: 12 detections differ
+        none -> continuous: 12
     final_m -> final_v: 20 detections differ
         continuous -> none: 2
         double_maru -> none: 2
@@ -1280,9 +1298,17 @@ B  every pattern detection of the run: today's pick vs the first SUCCESS in real
         today one_maru_opposite CONFIRMED -> None: 2
 
   == one rule set against the one before it (what each step alone changes)
+    today -> own: 20 detections differ
+        continuous -> continuous, EARLIER: 7
+        none -> continuous: 13
+    own -> final: 14 detections differ
+        none -> continuous: 14
     final -> final_m: 29 detections differ
         continuous -> continuous, EARLIER: 13
         none -> continuous: 7
+        one_maru_continuous -> continuous, the same candle: 9
+    own -> final_m: 30 detections differ
+        none -> continuous: 21
         one_maru_continuous -> continuous, the same candle: 9
     final_m -> final_v: 12 detections differ
         none -> continuous: 2
@@ -1776,9 +1802,18 @@ B  every pattern detection of the run: today's pick vs the first SUCCESS in real
         today one_maru_opposite CONFIRMED -> None: 6
 
   == one rule set against the one before it (what each step alone changes)
+    today -> own: 19 detections differ
+        continuous -> continuous, EARLIER: 6
+        continuous -> none: 1
+        none -> continuous: 12
+    own -> final: 4 detections differ
+        none -> continuous: 4
     final -> final_m: 12 detections differ
         continuous -> continuous, EARLIER: 3
         none -> continuous: 5
+        one_maru_continuous -> continuous, the same candle: 4
+    own -> final_m: 13 detections differ
+        none -> continuous: 9
         one_maru_continuous -> continuous, the same candle: 4
     final_m -> final_v: 19 detections differ
         continuous -> none: 5
@@ -2295,9 +2330,18 @@ B  every pattern detection of the run: today's pick vs the first SUCCESS in real
         today one_maru_opposite SUCCESS -> None: 2
 
   == one rule set against the one before it (what each step alone changes)
+    today -> own: 40 detections differ
+        continuous -> continuous, EARLIER: 23
+        continuous -> none: 3
+        none -> continuous: 14
+    own -> final: 5 detections differ
+        none -> continuous: 5
     final -> final_m: 19 detections differ
         continuous -> continuous, EARLIER: 5
         none -> continuous: 9
+        one_maru_continuous -> continuous, the same candle: 5
+    own -> final_m: 19 detections differ
+        none -> continuous: 14
         one_maru_continuous -> continuous, the same candle: 5
     final_m -> final_v: 7 detections differ
         continuous -> none: 3

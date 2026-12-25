@@ -57,7 +57,7 @@ SHORT = {"continuous": "cont", "one_maru_opposite": "omo", "one_maru_continuous"
 RULES = ("today", "own", "final", "final_m", "final_v", "final_vs", "final_vo")
 MODE = {"final_v": "agreed", "final_vs": "strict", "final_vo": "agreed"}      # which direction column a rule set reads
 M_COND = ("final_m", "final_v", "final_vs", "final_vo")                       # a big maru counts in shape 3's conditions
-PAIRS = (("final", "final_m"), ("final_m", "final_v"), ("final_v", "final_vs"), ("final_v", "final_vo"))
+PAIRS = (("today", "own"), ("own", "final"), ("final", "final_m"), ("own", "final_m"), ("final_m", "final_v"), ("final_v", "final_vs"), ("final_v", "final_vo"))
 CAP = 5                                                    # a watch = its first candle + 5 more (the user's 6)
 
 
@@ -355,7 +355,7 @@ def part_b(data):
                     kind = (f"none -> {y[1]}" if x is None else f"{x[1]} -> none" if y is None else
                             f"{x[1]} -> {y[1]}, {'the same candle' if x[0] == y[0] else 'EARLIER' if y[0] < x[0] else 'LATER'}")
                     step[(a, b)][kind] += 1
-                    if b != "final_m" and seen[(a, b, kind)] < 3:
+                    if a in ("final_m", "final_v") and seen[(a, b, kind)] < 3:
                         seen[(a, b, kind)] += 1
                         fr = data["frames"][fid]
                         print(f"    [{a} -> {b}] {kind}: frame of {len(fr)} candles, first candle {i} ({pd.Timestamp(fr.at[i, 'time']):%Y-%m-%d %H:%M}), direction {d:+d}, "

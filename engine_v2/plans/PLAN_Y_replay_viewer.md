@@ -1057,7 +1057,7 @@ above caught every rule broken on purpose.
 **Played by the user 2026-12-24** and its question answered (entry `20261224T073236Z-1`): the ended zones' look changed and
 built the same day (§9.4). Next: stage 2 ⇧.
 
-## 10. Stage 2 — where it starts (written 2026-12-24 for the next session; the plan itself is not written yet)
+## 10. Stage 2 — where it starts (written 2026-12-24); the design points §10.2–§10.7; THE PLAN §10.8 (2026-12-25)
 
 **The question:** are the tape's stamps right? Stage 1c showed only that the page draws nothing stamped later than its
 clock. Scope: §7.1 D6 (what changes when we can / cannot act, and anything with a lifecycle; Claude's notes exempt).
@@ -2047,3 +2047,226 @@ behind it, the highest high and the lowest low, the structure starts at whicheve
   structure from 2025-08-14 that stays open through the whole window (102 H1 events inside it, none of today's 324 —
   the third table above). A backtest of this window under the user's end model will not read like today's replay of
   it; the user saw this figure on the question card and kept the rule.
+
+### 10.8 The stage 2 plan (written 2026-12-25; revision 1, before its cold review)
+
+**What stage 2 delivers.** (1) The engine follows the user's real-time rules of §10.3–§10.7: nothing is stamped on a
+candle before that candle could have decided it. (2) The tape is written from a run (`tape.kind` = `"run"`) and its
+elements carry stable IDs. (3) A check that re-runs the engine on data cut at sampled moments and must find the
+played tape identical at each of them; it is the gate on trust (a case loses `provisional` when it passes).
+
+**Not in stage 2** (each has its register line): the backtest-mode data pull (§10.7; register §F); the direction rule
+outside the breakout patterns (§10.6e; register §D.3); the range label's look-ahead and a per-candle live driver
+(register §F); M5; the H1 1035 reference-zone question and the "any later imbalance revives a POI" question (register
+§D.3, before the entry logic); every Plotly chart / hover item (long-term parked — the Plotly charts draw whatever
+the exports hold).
+
+**Rules that bind every landing.** An engine landing = its own commit, `/compare` against the save before it (the
+first against S_X1), the user's review in the viewer, then the next; one cause per `/compare`. A view-only landing
+needs no `/compare`. Event contracts: types and meta keys are only ADDED. A new mutable attribute the per-candle MS
+step writes joins `_snapshot_state` / `_restore_state` (LANDMINES "A Range Back-fill's Look-ahead Is Undone"). Every
+landing states its numbers before it is built and re-measures them on the landed code; its pins are mutation-tested
+(`mutants_1c.py`'s way, the full suite). After every landing: `python engine_v2/tests/run_suite_parallel.py`, both
+browser checks, the stage 2 check (10.8.2), `/remember` Continuous mode.
+
+#### 10.8.1 The landings, in order
+
+| # | Landing | Kind | The user's rule | Expected on the finished run | The check's cuts it must clear (§10.1) |
+|---|---|---|---|---|---|
+| L0 | The check as a tool + stable IDs + the first-structure pick handed to a cut run | view-only | §10.7 | none | kind 1 (112 cuts) leaves; the yardstick is re-measured |
+| L1 | `created_idx` on every trigger record | engine | §10.4 | zero change (one CSV column added) | – |
+| L2 | A duplicate first_confluence probe is recorded at its trigger | engine | §10.3, §10.4 | zero change (measured with the variant) | kind 2: H1 652–682, 902–934 (64) |
+| L3 | A first_confluence probe that runs: from its trigger, final means final | engine | §10.4 | 0 expected on the reference window (sub 0's answer never changed with k) | kind 2: H1 255–484 (230) |
+| L4 | Every as-of POI pick kept; a replaced pick ends `repicked` | engine | §10.5 | + 2 POIs on the reference window (sub 3 c1, c2: IC 2808), no other | kind 3: H1 707–709, 748–755 (11) |
+| L5 | Patterns: the first success in real time wins (the one evaluator) | engine | §10.6c, §10.6d | 74 of 84,382 pattern reads on five windows | – |
+| L6 | Patterns: `continuous` on its own shape, failing on its 2nd candle | engine | §10.6d | 122 reads | – |
+| L7 | Patterns: shape 3 takes a maru (2nd candle as a must-have; 1st / 2nd condition) | engine | §10.6d, §10.6e | 91 reads | – |
+| L8 | Patterns: the direction rule (candle + volume direction) | engine | §10.6e | 67 reads (agreed reading) | – |
+| L9 | The reversal watch sets | engine | §10.6, §10.6b, §10.6c | 13 of 13 reversals unchanged, 13 of 13 failed sets end on today's edge (five windows); stamps inside 26 sets move | kind 4: H1 897–901 + cuts 616, 706, 1049 |
+| L10 | A pattern from a later candle that succeeds first | engine | §10.6d ("the first pattern to succeed in realtime") | 3 of 242 applied patterns on five windows, each 1–2 M15 candles earlier | – |
+| L11 | The trend-side edge while a breakout forms (the CTS side) | engine | §10.6 | measured first, shown to the user, then built | kind 4: cuts 651, 747, 1038 |
+| L12 | The tape from a run; the watch marks, the tracker, `repicked`, as-of hovers | view-only | §10.6, §10.6c, design point 6 | – | kind 5 (81 + 2) |
+| L13 | The full check passes; cases lose `provisional`; docs | view-only | §6 | – | all |
+
+The figures in "expected" are pattern READS at the anchors today's run asks about (`watch_final_rules_totals.txt`) or
+replayed outcomes (`watch_sets.txt`, `anchor_overlap.txt`); what a landing does to structures, zones and subs is seen
+in its `/compare`. L1–L4 do not depend on L5–L11 and go first because they are small and clear most of the check.
+L5–L8 come before L9 because the watch sets read the evaluator's per-candle statuses.
+
+#### 10.8.2 L0 — the check (`engine_v2/replay_viewer/check_tape.py`)
+
+- **From** `plan_y_inputs/cut_rerun.py` (kept as §10.1's record). `python -m engine_v2.replay_viewer.check_tape
+  [--cuts hourly | sample | H1,H1,…] [--jobs N]`: one base run of the configured window + one process per cut (H1
+  candles 0..T, the M15 candles up to that hour's last one, the same history before the frame); cached under
+  `artifacts/replay/check/`. Per cut it compares, as of step k, every zone (bounds, active stretches, end, end reason,
+  hover), event mark, MS line and trigger record of the cut run with the base run's tape. Output: a report (the
+  differing cuts by kind, each difference with both values) and exit code 0 only when no cut differs.
+- **The first-structure pick is handed over** (§10.7): the cut run starts from the base run's pick (start candle and
+  direction) instead of picking again — patched inside the check's process, as its M15 fetch already is; no engine file
+  changes. A cut that ends before the pick's start candle has no structure. (An engine parameter for the pick comes
+  with the backtest mode.)
+- **Stable IDs** (written by `export_tape`, used by the check and by scenario pins): a zone =
+  `<TF>|<owner>|c<cycle>|<kind>`, owner = `main:<±1>@<the structure's start candle time>` or `sub:<±1>@<the sub's
+  first candle time>` (subs are matched by direction + first candle, never by `sub_id` — §10.1), kind = `BOS`, `CTS`
+  or `POI@<the IC candle's time>` (a cycle can hold several POIs after L4). An event mark = type + owner + candle
+  time; an MS line = its owner; a trigger record = lens + trigger type + trigger candle time + direction. The label
+  (`H1 s0 c0 BOS`) stays the display name; scenario pins accept either, so the 13 cases keep working.
+- **Sampling.** `hourly` = every H1 candle from 60 on (998 on the reference window, ≈ 10 minutes at 16 at a time):
+  the audit, run at L0 and after every engine landing. `sample` = every 24th hour + the hour of, before and after
+  every watch set, record creation, POI pick change and structure start (the fast gate: its own command, not part of the unit suite).
+- **What it still cannot see, and what covers it.** (a) Moments inside an hour: a set on M15 lasts at most 6 candles;
+  L0 probes whether `run_pipeline` accepts a cut that ends inside an hour (the H1 frame to the last closed hour, the
+  M15 frame up to candle k). If it does, `--m15` cuts are added around every sub watch set; if not, the per-candle
+  property rests on the evaluator's unit pins (a status at k reads no candle after k) and on the hourly cuts that
+  fall inside sets. Recorded in the report either way. (b) §10.1's "the cut run assumes the same outcome" is removed
+  by L9 (a failed watch is stamped where it fails). (c) "the cut run processes a dated-back trigger at its dated-back
+  moment" is removed by L2 / L3; the trigger records are in the comparison from L1.
+- **Yardstick.** L0 re-measures §10.1 with the pick handed over and records the number of differing cuts per kind;
+  every later landing states the cuts it clears and is held to it.
+- **Tests:** the comparison on a small synthetic tape pair (one difference per kind found, an identical pair passes);
+  stable IDs unique on the S_X1 tape and equal between the base run and an uncut re-run.
+
+#### 10.8.3 L1–L4 — records, probes, POI picks
+
+- **L1 `created_idx`.** `TriggerRecord.created_idx = max(trigger_idx, parent_floor_idx)`, set where the sweep creates
+  the record (`lifecycle_sweep`, beside `seq`), exported as a new column of `*_triggers.csv`; `seq` stays the
+  within-candle order. Pins (measured 35 of 35 on five windows, `record_created_idx_check.py`): `start_idx ==
+  max(created_idx, probe_finalize_idx)`; `created_idx` never decreases in `seq` order. An assertion in the sweep: a
+  record takes part in nothing (no incumbent test, no reference ladder, no zone) before its `start_idx`.
+- **L2 the duplicate at its trigger.** In the first_confluence path the `pending` test comes before the probe-cache
+  lookup (`detect_first_confluence_triggers`, `_Sweep._phase0_fire`); the lookup moves first — a hit writes the record
+  at the trigger, a miss stays pending until L3. Measured (`CUT_VARIANT=fc_dup_at_trigger`): the full run unchanged,
+  H1 652–690 and 902–940 0 differences.
+- **L3 the probe that runs.** Definition (the user's): the probe is read as the candles arrive; it is final at the
+  first candle k at which the probe bounded at k reports its 2nd CTS, or at the cap (the parent's CTS confirmation);
+  nothing after that candle moves its start (Phase 1's retrace window ends there). The `pending` gate goes. The
+  ORACLE for the build is that definition run literally — `fc_probe_live.py`, the probe bounded at every k — on the
+  five running probes of the five windows (2 `second_cts_reached`, 3 `no_retrace`); the landed code must give the
+  oracle's start and finalize candle for each. Step 0 of the build: read `unified_probe` Phase 1 / Phase 2 and write
+  the read-site table (what each phase reads after the finalize candle). Known trap: a bounded MS run is not the
+  prefix of a longer one (LANDMINES "Bounded MS Runs…") — hence the oracle, not an argument.
+- **L4 the POI picks.** Today each cycle's POI is derived once on the final fib (`poi_zones`), then its activation is
+  walked candle by candle. New: the selection is asked at every moment the cycle's CTS anchor moves, as of that
+  moment; when the picked IC changes, the old POI ends on that candle (`end_reason = "repicked"`, a new value) and the
+  new one starts there; the last pick keeps today's fields. Step 0: (i) the count of pick changes at EVERY CTS move on
+  five windows (the hourly cuts saw 2 on the reference window; a pick that changes and changes back inside an hour is
+  invisible to them); (ii) the reader table — everything keyed "one POI per (structure, cycle)": the MS's POI inners
+  (`_refresh_poi_inners_for_cycle`), zone proximity and the reference ladders, WVMI's trigger attribution (through the proximity triggers), the CSV exports, both
+  Plotly charts, `export_tape` (`mark_collapsed_pois`). The user's rule decides each: the CURRENT pick is the POI, so
+  a reader as of a moment reads the pick live at that moment.
+
+#### 10.8.4 L5–L8 — the patterns (`patterns/structure_patterns.py`)
+
+One real-time evaluator, built in L5 and extended by L6–L8:
+
+- `status_at(pattern, i, d, T, k)` → `pending` / `wait` / `success` / `fail` for the pattern whose first candle is i,
+  against the edge T, read with the candles up to k only. `pending` = its candles do not all exist and the ones that do
+  break no must-have (all re-checked from the first); `wait` = complete, 2 of its conditions hold, a confirming candle
+  is awaited; the cap is the first candle + 5 (today's confirmation reach: i+5 for every pattern).
+- `detect_best_for_anchor(i, d, T)` keeps its name and callers and returns the FIRST success in real time: k = i, i+1,
+  … ; the first k on which a pattern succeeds wins; on one candle: `continuous`, `one_maru_opposite`,
+  `one_maru_continuous`, `double_maru` (the user's order; with one first candle it is the whole tie rule). The
+  returned event: `SUCCESS` when the winning candle is the pattern's last candle, else `CONFIRMED` with
+  `confirmation_idx` = that candle — `_apply_idx` and every caller unchanged.
+
+| Landing | The change | Reads that change (five windows) |
+|---|---|---|
+| L5 | the selection above replaces "continuous first, then the two-candle successes, then confirmations" | 74: a two-candle pattern one candle before today's `continuous` success |
+| L6 | `continuous`: the shape is fixed by its first two candles (a pinbar first = shape 2; else a pinbar second = shape 1; else shape 3), only that shape's three conditions are read; a second candle that breaks a must-have fails it there | 122: 54 succeed on the third candle instead of being confirmed later, 55 new, 13 lost |
+| L7 | shape 3: a maru second candle passes the must-haves; its first and second condition read "normal or maru, and big" | 91: 67 new, 24 win the same candle as a two-candle pattern |
+| L8 | `vol_dir` joins the pattern row; one helper `in_direction(candle, d)` = the agreed direction is d (`candles_v2.agreed_direction`); every `direction == d` read goes through it: the candles of the four patterns and both confirmation loops. `one_maru_opposite`'s second candle: today's test and not in direction d | 67: 43 lost, 15 new through a doji, 9 `one_maru_opposite` → `one_maru_continuous` |
+
+- **Callers** (all read through the same functions, so each landing reaches all of them): `market_structure.py` — the
+  reversal anchor (793), the breakout (996), the pullback (1008), the reversal inside a watch (1029), the re-read at a
+  breakout's apply (1357); `patterns/pattern_engine.py` (the `pat` columns); `patterns/cross_limit_watch.py`;
+  `structure/true_first_breakout.py` (calls the four pattern functions itself, earliest effect first — already "first
+  success" — with its OWN tie order `continuous` > `double_maru` > `one_maru_continuous` > `one_maru_opposite`);
+  `structure/unified_probe.py` (through the two above). `detect_first_success` has no live caller (legacy only).
+- **Open with the user:** (i) the direction rule where one of the two directions is 0 — the default is the agreed
+  direction (§10.6e; the strict reading loses 60 more reads); (ii) the first-breakout routine's own tie order against
+  the user's — step 0 of L5 counts how often a tie decides there on five windows; asked only if it ever does.
+- **Each landing's step 0:** the shadow count inside the run itself (the spy of `watch_final_rules.py`) — the reads
+  that change AND which of them reach an event. **Pins:** the status table of §10.6d candle by candle; the user's two
+  overlap examples; the three shapes' gates; the two examples of §10.6e; a status at k reads no candle after k
+  (the frame truncated at k gives the same status).
+
+#### 10.8.5 L9 — the reversal watch sets (`structure/market_structure.py`)
+
+- **Today:** a close beyond the BOS edge at candle i opens a watch and LOOKS AHEAD (`_schedule_reversal_from_anchor`):
+  a pattern that will complete → `REVERSAL_CANDIDATE` and a pending reversal applied at its candle; none → the edge
+  moves to candle i's wick on candle i itself (`rv_anchor_failed`) and the watch closes. While a watch is open the
+  barrier step is skipped; a later candle is read as a reversal anchor against the first frozen value (1029).
+- **New (§10.6c, the user's design, all within-candle defaults confirmed):** a SET with a tracker and one lock per
+  watch, stepped in real time in the barrier step:
+  1. the watches already open are read with the evaluator at this candle; a success ends the set: the reversal applies
+     on this candle from the earliest-started succeeding watch (then the pattern order), and no watch opens here;
+  2. else this candle opens a watch if it closes beyond the tracker's value before it and a pattern from it is not
+     already failed; its lock = that value;
+  3. the tracker moves to this candle's wick (the first watch candle: it starts there);
+  4. failed watches drop their locks; with none left the set ends: the edge moves to the tracker ON THIS CANDLE
+     (`BOS_THRESHOLD_UPDATED`, reason `watch_set_failed`).
+  The knowable edge during a set = the earliest active lock. A breakout that confirms a new BOS ends the set.
+- **Events (additions only):** `REVERSAL_WATCH_START` per watch, as today, + meta `lock`, `set_start_idx`; a new
+  `REVERSAL_WATCH_END` per watch (`outcome` = `failed` / `reversed` / `superseded`, `decided_idx`); a per-candle
+  `watch_tracker` column. `REVERSAL_CANDIDATE` is still emitted, when the reversal is decided (its `idx` stays the
+  first candle, its `apply_idx` the deciding candle) — a reader of "known from" takes `apply_idx`.
+- **Removed:** the look-ahead scheduling (`pending_reversal_*`), the reversal as a step winner
+  (`_best_bopb_pattern_at_anchor`'s third candidate). The tie "a reversal and a breakout on one candle → the reversal"
+  is kept by reading the set before a winner is applied on its apply candle.
+- **The known gap in the measurement, closed in step 0.** `watch_sets.py` replayed reversal patterns only. Today a
+  reversal chosen at candle i steps the candles up to its apply without reading breakouts or pullbacks from them; in
+  real time one of those can succeed first (and a breakout that confirms a new BOS ends the set). Step 0 = a shadow of
+  the set logic INSIDE the run (the engine's own state and thresholds), on five windows, reporting for each of the
+  26 sets: the same outcome as today or not, and every breakout / pullback that takes effect inside it.
+- **Also step 0 — the read-site table of `bos_threshold` and the BOS zone's outer bound** during a set (58 held
+  candles on five windows): the KL zone's expansion steps (`expanded_idx` moves to the set's last candle), zone
+  proximity and the reference ladders, the POI gate, the subs' parent floors, the tape (candidates — the table
+  settles each). Each row: reads the held edge
+  / reads the tracker / not affected.
+- **Pins:** the two-watch set of `stage2-watch-set` (M15 1936–1940) candle by candle; the three close-breaks of
+  `stage2-watch-rule`; the tie on a winning candle (window 02–03 2026); a set ended by a breakout (synthetic); the
+  snapshot round-trip of the set's state.
+
+#### 10.8.6 L10, L11 — outside a reversal watch
+
+- **L10 a pattern from a later candle that succeeds first.** Today a pattern chosen at candle i (taking effect at a)
+  hides every pattern that starts on i+1 … a−1. Measured (`anchor_overlap.py`, five windows): of 242 applied patterns
+  (161 breakouts, 67 pullbacks, 14 reversals), 96 take effect two or more candles after their first candle; 15 hide a
+  pattern from a later candle — 12 that would take effect on the same candle (the earliest first candle wins: today's
+  result) and **3 that would take effect earlier**, always the same kind as the one that hid it (M15 2025-12-22: a
+  breakout from 14:45 at 15:00, hidden by the breakout from 14:15 at 15:30; M15 2025-12-26: a pullback at 13:45
+  before 14:00; M15 2026-03-13: a breakout at 20:15 before 20:45). New: the step takes the earliest effect over the
+  first candles i … a−1 (ties: the earliest first candle). **Open with the user:** what becomes of the earlier
+  pattern still forming — the default is the watch set's rule, a success closes the others.
+- **L11 the trend-side edge while a breakout forms.** The user's rule (§10.6): undecided while the pattern forms, the
+  edge held, the outcome stamped where it is decided. Not designed yet — the reversal side had `watch_realtime.py` /
+  `watch_sets.py`; this side has three hourly cuts (651, 747, 1038: the cut run widens a CTS zone the finished run
+  leaves alone). Step 0: the same instruments on the trend side (what opens a watch, what the finished run and a cut
+  run each do, on five windows), then a case for the user BEFORE any code. If the measured design is the mirror of
+  the watch sets, it is built as L11; if it needs more than that (the run scanning candle by candle instead of one
+  first candle at a time), it is the per-candle live driver of register §F and is reported as such.
+
+#### 10.8.7 L12, L13 — the tape and the close
+
+- **L12.** `tape.kind` = `"run"`: the scenario names the run (pair, TF, window, variant) and the server builds and
+  caches its tape through the path the check uses; `"save"` keeps working. The viewer: a `rev watch` mark per watch
+  from `REVERSAL_WATCH_START` (not from the candidate), its outcome mark on the deciding candle, the tracker as a
+  thin line beside the held edge, a `repicked` POI drawn to its end, `created_idx` and the per-candle pattern
+  statuses in the hovers; hovers as of the step (a sub's lens names, the POI's fib band — kind 5).
+- **L13.** The hourly check is clean on the reference window and the `sample` check on PLAN_X's other four; the 13
+  cases are re-built on a run tape, their text re-checked against it (an answered question's text is never edited —
+  a changed fact is filed in `case.md`), `provisional` lifted; specs updated with each landing (MARKET_STRUCTURE_SPEC
+  the watch sets, POI_ZONES_SPEC §4 `repicked`, PART4 §17 `created_idx` / the probe, GLOSSARY, CHARTING_SPEC
+  untouched); the session handoff.
+
+#### 10.8.8 Risks
+
+1. **L9 is a rewrite of the reversal path inside a step scheme that back-fills and undoes look-aheads** (PLAN_J). The
+   shadow-in-the-run of step 0 is the guard: the set logic must reproduce today's reversals before any code is
+   switched, and every difference is shown to the user first.
+2. **Pattern reads are not structure changes.** A changed read can move a CTS / BOS and everything derived from it;
+   L5–L8 are four `/compare`s, each attributable. The save after L8 becomes the baseline for L9.
+3. **The check is hourly.** M15-level moments are covered only if the L0 probe succeeds (10.8.2 (a)).
+4. **L11 may not fit stage 2.** It is measured and shown before it is promised.
+5. **Cost.** 9–10 engine landings, each with the user's review. The four pattern landings can share ONE review round in
+   the viewer (their `/compare`s stay separate) if the user prefers.

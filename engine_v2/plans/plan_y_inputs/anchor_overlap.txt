@@ -1,0 +1,104 @@
+window 2025-06-01 -> 2025-07-20
+  H1    as a breakout: 3
+  H1    as a pullback: 1
+  H1    taking effect 2 or more candles after their first candle (candles in between are not read): 1
+  H1    the first breakout of a structure (its own routine; not read here): 1
+  H1  patterns that took effect (distinct): 4
+  M15    as a breakout: 24
+  M15    as a pullback: 12
+  M15    as a reversal: 3
+  M15    taking effect 2 or more candles after their first candle (candles in between are not read): 15
+  M15    the first breakout of a structure (its own routine; not read here): 5
+  M15  HIDDEN: a pullback from a later candle, in effect same candle the pullback that hid it: 1
+  M15  patterns that took effect (distinct): 39
+  M15  winners that hide at least one pattern: 1
+
+every hidden pattern (TF, structure direction | winner: first candle -> takes effect, kind, pattern | hidden: first candle -> would take effect, kind, pattern, when | state, threshold):
+  M15 +1 | 2025-07-18 16:45 -> 2025-07-18 17:30 pullback one_maru_continuous | 2025-07-18 17:00 -> 2025-07-18 17:30 pullback one_maru_continuous (same candle) | range, 0.59669
+window 2025-08-01 -> 2025-09-20
+  H1    as a breakout: 4
+  H1    as a pullback: 3
+  H1    taking effect 2 or more candles after their first candle (candles in between are not read): 1
+  H1    the first breakout of a structure (its own routine; not read here): 1
+  H1  patterns that took effect (distinct): 7
+  M15    as a breakout: 17
+  M15    as a pullback: 6
+  M15    as a reversal: 2
+  M15    taking effect 2 or more candles after their first candle (candles in between are not read): 11
+  M15    the first breakout of a structure (its own routine; not read here): 5
+  M15  HIDDEN: a breakout from a later candle, in effect same candle the breakout that hid it: 1
+  M15  patterns that took effect (distinct): 25
+  M15  winners that hide at least one pattern: 1
+
+every hidden pattern (TF, structure direction | winner: first candle -> takes effect, kind, pattern | hidden: first candle -> would take effect, kind, pattern, when | state, threshold):
+  M15 -1 | 2025-09-18 05:30 -> 2025-09-18 06:45 breakout continuous | 2025-09-18 06:00 -> 2025-09-18 06:45 breakout one_maru_opposite (same candle) | breakout, None
+window 2025-10-01 -> 2025-11-15
+  H1    as a breakout: 5
+  H1    as a pullback: 2
+  H1    taking effect 2 or more candles after their first candle (candles in between are not read): 5
+  H1    the first breakout of a structure (its own routine; not read here): 1
+  H1  HIDDEN: a breakout from a later candle, in effect same candle the breakout that hid it: 2
+  H1  patterns that took effect (distinct): 7
+  H1  winners that hide at least one pattern: 2
+  M15    as a breakout: 19
+  M15    as a pullback: 7
+  M15    taking effect 2 or more candles after their first candle (candles in between are not read): 10
+  M15    the first breakout of a structure (its own routine; not read here): 2
+  M15  HIDDEN: a breakout from a later candle, in effect same candle the breakout that hid it: 2
+  M15  patterns that took effect (distinct): 26
+  M15  winners that hide at least one pattern: 2
+
+every hidden pattern (TF, structure direction | winner: first candle -> takes effect, kind, pattern | hidden: first candle -> would take effect, kind, pattern, when | state, threshold):
+  H1 -1 | 2025-11-04 05:00 -> 2025-11-04 09:00 breakout one_maru_opposite | 2025-11-04 08:00 -> 2025-11-04 09:00 breakout one_maru_continuous (same candle) | pullback_range, 0.56828
+  H1 -1 | 2025-11-07 02:00 -> 2025-11-07 06:00 breakout one_maru_continuous | 2025-11-07 03:00 -> 2025-11-07 06:00 breakout one_maru_continuous (same candle) | range, 0.56254
+  M15 -1 | 2025-10-07 06:45 -> 2025-10-07 07:30 breakout one_maru_continuous | 2025-10-07 07:00 -> 2025-10-07 07:30 breakout continuous (same candle) | breakout, None
+  M15 -1 | 2025-11-07 06:45 -> 2025-11-07 07:30 breakout one_maru_opposite | 2025-11-07 07:15 -> 2025-11-07 07:30 breakout one_maru_continuous (same candle) | range, 0.56143
+window 2025-11-15 -> 2026-01-20
+  H1    as a breakout: 12
+  H1    as a pullback: 4
+  H1    as a reversal: 1
+  H1    taking effect 2 or more candles after their first candle (candles in between are not read): 6
+  H1    the first breakout of a structure (its own routine; not read here): 2
+  H1  HIDDEN: a breakout from a later candle, in effect same candle the breakout that hid it: 1
+  H1  patterns that took effect (distinct): 17
+  H1  winners that hide at least one pattern: 1
+  M15    as a breakout: 48
+  M15    as a pullback: 21
+  M15    as a reversal: 5
+  M15    taking effect 2 or more candles after their first candle (candles in between are not read): 28
+  M15    the first breakout of a structure (its own routine; not read here): 9
+  M15  HIDDEN: a breakout from a later candle, in effect before the breakout that hid it: 1
+  M15  HIDDEN: a breakout from a later candle, in effect same candle the breakout that hid it: 2
+  M15  HIDDEN: a pullback from a later candle, in effect before the pullback that hid it: 1
+  M15  patterns that took effect (distinct): 74
+  M15  winners that hide at least one pattern: 4
+
+every hidden pattern (TF, structure direction | winner: first candle -> takes effect, kind, pattern | hidden: first candle -> would take effect, kind, pattern, when | state, threshold):
+  H1 -1 | 2026-01-09 07:00 -> 2026-01-09 12:00 breakout continuous | 2026-01-09 09:00 -> 2026-01-09 12:00 breakout one_maru_continuous (same candle) | pullback_range, 0.57376
+  M15 +1 | 2025-11-27 00:45 -> 2025-11-27 01:45 breakout one_maru_continuous | 2025-11-27 01:00 -> 2025-11-27 01:45 breakout one_maru_continuous (same candle) | breakout, None
+  M15 +1 | 2025-12-22 14:15 -> 2025-12-22 15:30 breakout continuous | 2025-12-22 14:45 -> 2025-12-22 15:00 breakout one_maru_continuous (before) | range, 0.57926
+  M15 +1 | 2025-12-23 08:30 -> 2025-12-23 09:45 breakout continuous | 2025-12-23 09:00 -> 2025-12-23 09:45 breakout one_maru_opposite (same candle) | breakout, None
+  M15 -1 | 2025-12-26 13:15 -> 2025-12-26 14:00 pullback one_maru_continuous | 2025-12-26 13:30 -> 2025-12-26 13:45 pullback one_maru_opposite (before) | range, 0.5827
+window 2026-02-01 -> 2026-03-20
+  H1    as a breakout: 5
+  H1    as a pullback: 2
+  H1    taking effect 2 or more candles after their first candle (candles in between are not read): 5
+  H1    the first breakout of a structure (its own routine; not read here): 1
+  H1  HIDDEN: a breakout from a later candle, in effect same candle the breakout that hid it: 1
+  H1  patterns that took effect (distinct): 7
+  H1  winners that hide at least one pattern: 1
+  M15    as a breakout: 24
+  M15    as a pullback: 9
+  M15    as a reversal: 3
+  M15    taking effect 2 or more candles after their first candle (candles in between are not read): 14
+  M15    the first breakout of a structure (its own routine; not read here): 5
+  M15  HIDDEN: a breakout from a later candle, in effect before the breakout that hid it: 1
+  M15  HIDDEN: a breakout from a later candle, in effect same candle the breakout that hid it: 2
+  M15  patterns that took effect (distinct): 36
+  M15  winners that hide at least one pattern: 3
+
+every hidden pattern (TF, structure direction | winner: first candle -> takes effect, kind, pattern | hidden: first candle -> would take effect, kind, pattern, when | state, threshold):
+  H1 -1 | 2026-02-18 13:00 -> 2026-02-18 18:00 breakout one_maru_continuous | 2026-02-18 16:00 -> 2026-02-18 18:00 breakout continuous (same candle) | range, 0.59894
+  M15 -1 | 2026-03-13 07:00 -> 2026-03-13 08:15 breakout one_maru_opposite | 2026-03-13 07:30 -> 2026-03-13 08:15 breakout one_maru_opposite (same candle) | breakout, None
+  M15 -1 | 2026-03-13 19:45 -> 2026-03-13 20:45 breakout one_maru_continuous | 2026-03-13 20:00 -> 2026-03-13 20:15 breakout one_maru_continuous (before) | breakout, None
+  M15 +1 | 2026-03-16 09:30 -> 2026-03-16 10:15 breakout continuous | 2026-03-16 10:00 -> 2026-03-16 10:15 breakout one_maru_continuous (same candle) | range, 0.58212
