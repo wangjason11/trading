@@ -224,6 +224,8 @@ def ms_line(evs: list, layer: str, owner: str, clock: Clock, known_k: int, end_k
                     float(price), how]
         last = clock.h1_to_k(i)      # the hour's M15 candles: the canonical price-extreme mapper picks one of them
         j = map_candle_to_lower_tf(clock.h1["time"].iloc[i], 1 if high else -1, clock.m15.iloc[max(last - 3, 0):last + 1])
+        if j is None:                # an H1 candle with no M15 candle in its hour (a gap in the M15 data): the last M15 candle
+            j = last                 # before the hour's end stands in for it on the M15 view
         return [k, clock.h1_time(i), clock.m15_time(j), float(price), how]
 
     cycles = {}

@@ -1,0 +1,40 @@
+the base run: 3152 M15 / 789 H1 candles (2025-10-01 00:00 .. 2025-11-14 21:00), 53 elements, 3 lines, 2 trigger records
+the first structure, handed to every cut run: SELL from H1 91 (2025-10-06 19:00); 31 cuts end before it
+
+=== every difference, with the cuts (H1 candles) it shows at — 729 cuts, 127 with a difference
+  only in the cut   zone | H1 s0 c0 | POI
+      at cuts 101–120 (20 cuts)
+      first: known from step 407; base / IC candle 2025-10-07 02:00; top, bottom now [0.58383, 0.5832]
+  only on the tape  record | confluence lens, parent H1 s0 c0 | first_confluence -1 at step 391
+      at cuts 126–133 (8 cuts)
+      first: known from step 505; its sub "M15 sub[-1 from M15 367]"
+  only on the tape  structure | M15 sub[-1 from M15 367] | all of it
+      at cuts 126–133 (8 cuts)
+      first: known from step 505; 2 zones, 2 event marks, its line
+  differs           zone | H1 s0 c0 | CTS | bound steps so far
+      at cuts 580–583 (4 cuts)
+      first: 14 entries the same; tape only []  |  cut only [[2323, 0.57492, 0.56792, "CTS_THRESHOLD_UPDATED"]]
+      last:  14 entries the same; tape only []  |  cut only [[2323, 0.57492, 0.56792, "CTS_THRESHOLD_UPDATED"], [2327, 0.57492, 0.5673, "CTS_THRESHOLD_UPDATED"]]
+  differs           zone | H1 s0 c0 | CTS | top, bottom now
+      at cuts 580–583 (4 cuts)
+      first: tape [0.57492, 0.56828]  |  cut [0.57492, 0.56792]
+      last:  tape [0.57492, 0.56828]  |  cut [0.57492, 0.5673]
+  only in the cut   zone | H1 s0 c1 | POI
+      at cuts 584–595 (12 cuts)
+      first: known from step 2339; base / IC candle 2025-10-30 04:00; top, bottom now [0.57885, 0.57693]
+  only on the tape  record | confluence lens, parent H1 s0 c1 | first_confluence -1 at step 2339
+      at cuts 584–678 (95 cuts)
+      first: known from step 2339; its sub "M15 sub[-1 from M15 1983]"
+  only on the tape  structure | M15 sub[-1 from M15 1983] | all of it
+      at cuts 584–678 (95 cuts)
+      first: known from step 2339; 10 zones, 14 event marks, its line
+      last:  known from step 2339; 11 zones, 15 event marks, its line
+
+=== per cut
+  H1 60–100, 121–125, 134–579, 679–788: 0 differences  
+  H1 101–120: 1 differences  1 x only in the cut zone
+  H1 126–133, 596–678: 2 differences  1 x only on the tape record; 1 x only on the tape structure
+  H1 580–583: 2 differences  1 x differs zone bound steps so far; 1 x differs zone top, bottom now
+  H1 584–595: 3 differences  1 x only in the cut zone; 1 x only on the tape record; 1 x only on the tape structure
+
+=== RESULT: FAIL — 729 cuts, 127 differ; not allowed: H1 101–120, 126–133, 580–678

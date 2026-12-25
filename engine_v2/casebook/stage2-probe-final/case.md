@@ -23,6 +23,12 @@ candles (218 M15 candles) the sub's with-trend cycle 0 zones are not touched (lo
 **The question it asks.** Which candle is "final" for the probe, and so the first candle the sub is actionable: the
 sub's cycle 0 CTS confirmation (802) or its second CTS (1020, today's stamp).
 
-**Decisions it fed.** (open)
+**Decisions it fed.** PLAN_Y §10.8.10 / §10.8.7 (S11): a first_confluence probe is final at the sub's OWN cycle 0 CTS
+confirmation - that candle ends the probe and starts the live sub; the parent's CTS confirmation is the cap; the "two CTS"
+condition is replaced (a second CTS can never come before the first cycle's CTS confirmation).
 
 ## Filed
+- 20261225T090858Z-1 → PLAN_Y §10.8.10 (the first option; re-answered three times within ten minutes, the last entry counts) (2026-12-25)
+- 20261225T091223Z-2 → PLAN_Y §10.8.10 (an earlier wording of the last entry) (2026-12-25)
+- 20261225T091401Z-3 → PLAN_Y §10.8.10 (an earlier wording of the last entry) (2026-12-25)
+- 20261225T091933Z-4 → PLAN_Y §10.8.10 (the answer that counts: 11-27; the sub's cycle 0 CTS confirmation replaces the two-CTS condition) (2026-12-25)

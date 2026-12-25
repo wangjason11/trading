@@ -2088,11 +2088,11 @@ stage 2 check, `/remember` Continuous mode.
 | S4 | Patterns: the first success in real time wins (the one evaluator) | engine | §10.6c, §10.6d | 74 of 84,382 pattern reads on five windows | – |
 | S5 | Patterns: `continuous` on its own shape, failing on its 2nd candle | engine | §10.6d | 122 reads | – |
 | S6 | Patterns: shape 3 takes a maru (2nd candle as a must-have; 1st / 2nd condition) | engine | §10.6d, §10.6e | 91 reads | – |
-| S7 | Patterns: the direction rule (candle + volume direction) — WAITS for the user's answer on the 0 cases | engine | §10.6e | 67 reads (agreed reading); under the strict reading 69 more differ (60 of them lose their pattern) | – |
+| S7 | Patterns: the direction rule (candle + volume direction), the agreed direction where one of the two is 0 (the user 2026-12-25, §10.8.10) | engine | §10.6e | 67 reads | – |
 | S8 | The reversal watch sets, with their marks on the tape | engine + view | §10.6, §10.6b, §10.6c | 13 of 13 reversals and 13 of 13 failed sets end as today (five windows); the events INSIDE the 26 sets change (step 0 lists them) | kind 4: H1 897–901 + cuts 616, 706, 1049 |
 | S9 | The trend-side edge while a breakout forms | engine | §10.6 | measured first, shown to the user, then built | kind 4: cuts 651, 747, 1038 |
 | S10 | A pattern from a later candle that succeeds first | engine | §10.6d | re-measured after S9 (first count: 3 of 242 applied patterns, without the trend-side tracker) | – |
-| S11 | A first_confluence probe that runs: from its trigger, final means final — WAITS for the user's answer on WHEN it is final | engine | §10.4 | depends on the answer (sub 0: actionable from M15 802 or from 1020) | kind 2: H1 255–484 (230) |
+| S11 | A first_confluence probe that runs: from its trigger, final at the sub's own cycle 0 CTS confirmation (the user 2026-12-25, §10.8.10) | engine | §10.4 | sub 0 actionable from M15 802 (11-27 06:45), 218 M15 candles before today's stamp | kind 2: H1 255–484 (230) |
 | S12 | The tape from a run; the tracker line, `repicked`, as-of hovers | view-only | §10.6c, design point 6 | – | kind 5 (81 + 2) |
 | S13 | The full check passes; cases; docs | view-only | §6 | – | all |
 
@@ -2234,7 +2234,7 @@ the same rules:
   `one_maru_opposite` / `one_maru_continuous` / `double_maru`. Its own order was a deliberate cycle-0 rule; the change
   and its count (ties on five windows, by a spy on `_anchor_candidates` — the routine is outside
   `watch_final_rules.py`'s counts) are shown to the user with S4.
-- **Open with the user (S7 waits):** the direction rule where one of the two directions is 0. The user's words are the
+- **ANSWERED 2026-12-25 (§10.8.10): the agreed reading; `one_maru_opposite`'s second candle as below.** Was open: the direction rule where one of the two directions is 0. The user's words are the
   strict reading ("both … must both equal the reference direction and each other"); their rule for the institutional
   pattern is the agreed reading ("When one of them is 0, we can simply take the direction of the other"). Claude's
   recommendation: the agreed reading. Also theirs to confirm: `one_maru_opposite`'s second candle keeps today's test
@@ -2327,7 +2327,7 @@ the same rules:
 
 - **The user's rule:** the probe runs from its trigger as the candles arrive; the parent's CTS confirmation is only a
   cap; final means final (nothing after the finalize candle moves its start).
-- **What "final" is must be asked first.** The probe finalizes on four conditions (`unified_probe`): its 2nd CTS
+- **What "final" is — ANSWERED 2026-12-25 (§10.8.10): the sub's own cycle 0 CTS confirmation; it replaces the two-CTS condition.** As asked: The probe finalizes on four conditions (`unified_probe`): its 2nd CTS
   (`second_cts_reached`); its own cycle 0's CTS confirmed with no qualifying retrace (`no_retrace`); a reversal inside
   the probe; the bound reached. A probe bounded at candle k always reports "finalized", and which condition depends on
   how much it sees: sub 0's probe, with the data up to any k in M15 802..1019, says `no_retrace`, final at 802; with
@@ -2395,3 +2395,73 @@ blockers and the two assertions against the code before folding anything in. Wha
 | Stable IDs could collide (events without the cycle, a pick returning to a candle, records without the parent) | S0's ID definitions |
 | The nine `stage2-*` cases cannot move to a run tape; the loader accepts only a save | S12, S13 |
 | Smaller: "wait" worded for `continuous` only; `vol_dir` could default silently; the pending-reversal columns; the tests a landing invalidates; the tracker's candle; 13 reversals (`watch_sets.py`, lens events) vs 14 (`anchor_overlap.py`, incl. the probes' runs) | in place |
+
+#### 10.8.10 The user's answers on the plan's open points (2026-12-25)
+
+**In the viewer, case `stage2-probe-final`** (four entries; the last one counts, `20261225T091933Z-4`):
+
+> Your recommendation on 11-27 is good. In fact the cycle 0 CTS confirmed can replace the 2 sub CTS condition. Now the
+> parent CTS confirmed will serve as the max cap the probe can run, and the sub's cycle 0 CTS confirmed will also end
+> the probe and star the live sub
+
+**In the chat** (the numbers are Claude's questions of the two replies before it):
+
+> Can you help me understand how earlier you mentioned the 9 switched from one maru opposite to one maru continuous?
+>
+> The three things you need from me for before
+>
+> 1. Yes agree use the earlier rule so it’s unified
+>
+> 2. Yes 15:00 should win. Other still forming patterns are automatically closed. When each watch is tracked separately
+> but simultaneously, we would not have anything “hidden”. In some ways this is like Schrodinger's cat, we can preview
+> every possible breakout pattern at once. But none of them is knowable before a success and each one could be the
+> final winner. Once we get the first success, it’s equivalent to opening the box. All other possible patterns are
+> closed and no longer possible.
+>
+> 3. Ok on review of the four pattern changes.
+>
+> Now the most recent Questions (which some are repeats)
+>
+> 1. See submitted response
+>
+> 2. Again we use the earlier rule
+>
+> 3. Sounds good.
+
+**What they decide.**
+
+1. **A first_confluence probe is final at the sub's OWN cycle 0 CTS confirmation** (S11). That candle ends the probe
+   and starts the live sub; the parent's CTS confirmation is the cap on how long the probe can run. It REPLACES the
+   "two CTS" condition. Checked: a new cycle needs the previous cycle's CTS confirmed (MARKET_STRUCTURE_SPEC; on the
+   save, 20 of 20 cycles ≥ 1 are established after the previous cycle's CTS confirmation), so the second CTS can never
+   come first — nothing is lost by dropping it. Sub 0: actionable from M15 802 (11-27 06:45), not 1020. Still to
+   settle in S11's step 0 (the mechanism, not a question for the user unless it shows a choice): a probe whose start
+   is moved by a qualifying retrace (it runs on from the new start), a reversal inside the probe, and a probe that
+   reaches the cap with no cycle 0 CTS confirmed.
+2. **The direction rule's 0 cases: the earlier rule** ("When one of them is 0, we can simply take the direction of the
+   other"; the user: "so it's unified") — S7 = the agreed direction (`candles_v2.agreed_direction`), 67 reads on five
+   windows. S7 no longer waits.
+3. **`one_maru_opposite`'s second candle.** Claude's question ("only has to be not in the breakout direction, as
+   today") was inside the question the user answered with "Again we use the earlier rule"; read as: the second
+   candle's direction is the agreed direction like every other candle's, and the test stays "not in direction d".
+   Stated back to the user in the reply; the stricter reading (opposite by candle AND volume) would drop 15 more
+   patterns on five windows.
+4. **A pattern from a later candle that succeeds first WINS, and every other pattern still forming is closed** (S10's
+   rule; the example: M15 2025-12-22, the pattern from 14:45 succeeding at 15:00 against the one from 14:15 succeeding
+   at 15:30). The user's picture: every possible pattern is tracked separately and simultaneously, none is knowable
+   before a success, and the first success "opens the box". This also says what S9 / S10 must build on the trend
+   side: simultaneous tracking from every candle, not one first candle at a time — so nothing is "hidden". What makes
+   a later candle eligible to start a pattern there (against the same threshold, or beyond a moving tracker as in the
+   reversal sets) is S9's measurement, shown to the user before the build.
+5. **The four pattern changes (S4–S7) share one review round** with the user; their `/compare`s stay separate.
+
+**The nine `one_maru_opposite` → `one_maru_continuous` reads** (the user's question; `watch_final_rules.txt`, the
+`[final_m -> final_v]` lines). All nine have the same shape: the first candle is in the breakout direction by candle
+and volume; the SECOND candle's body is flat (open = close, candle direction 0) and it closes beyond the previous
+close in the breakout direction (volume direction = d). Example, M15 2026-01-07, breakout direction up: 08:15 opens
+0.57800, closes 0.57836 (up / up); 08:30 opens 0.57837, closes 0.57837 (candle direction 0; previous close 0.57836,
+so volume direction up). Without the direction rule the 08:30 candle is "not up", which is `one_maru_opposite`'s
+second candle; that pattern needs a confirming candle and is confirmed on 08:45. With the rule and "take the
+direction of the other", the 08:30 candle IS up: `one_maru_opposite` no longer fits, and the pair is two candles in
+the direction with a maru = `one_maru_continuous`, complete on 08:30 — one candle earlier. Of the nine, 5 succeed 1 to 4
+candles earlier and 4 on the same candle. Under the strict reading the same nine stay `one_maru_opposite`.

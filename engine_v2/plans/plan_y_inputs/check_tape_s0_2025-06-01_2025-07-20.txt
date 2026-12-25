@@ -1,0 +1,30 @@
+the base run: 3356 M15 / 840 H1 candles (2025-06-01 21:00 .. 2025-07-18 20:00), 78 elements, 6 lines, 6 trigger records
+the first structure, handed to every cut run: BUY from H1 374 (2025-06-23 11:00); 314 cuts end before it
+
+=== every difference, with the cuts (H1 candles) it shows at — 780 cuts, 289 with a difference
+  only in the cut   zone | H1 s0 c0 | POI
+      at cuts 378–392 (15 cuts)
+      first: known from step 1515; base / IC candle 2025-06-23 12:00; top, bottom now [0.59006, 0.58892]
+  only on the tape  record | confluence lens, parent H1 s0 c0 | first_confluence +1 at step 1511
+      at cuts 488–761 (274 cuts)
+      first: known from step 1953; its sub "M15 sub[+1 from M15 1502]"
+      last:  known from step 1953; its sub "M15 sub[+1 from M15 1502]"; ended [2271, "reversal"]
+  only on the tape  structure | M15 sub[+1 from M15 1502] | all of it
+      at cuts 488–761 (274 cuts)
+      first: known from step 1953; 4 zones, 5 event marks, its line
+      last:  known from step 1953; 7 zones, 10 event marks, its line
+  only on the tape  record | confluence lens, parent H1 s0 c0 | reversal -1 at step 2271
+      at cuts 567–761 (195 cuts)
+      first: known from step 2271; its sub "M15 sub[-1 from M15 2076]"
+  only on the tape  structure | M15 sub[-1 from M15 2076] | all of it
+      at cuts 567–761 (195 cuts)
+      first: known from step 2271; 5 zones, 8 event marks, its line
+      last:  known from step 2271; 11 zones, 14 event marks, its line
+
+=== per cut
+  H1 60–377, 393–487, 762–839: 0 differences  
+  H1 378–392: 1 differences  1 x only in the cut zone
+  H1 488–566: 2 differences  1 x only on the tape record; 1 x only on the tape structure
+  H1 567–761: 4 differences  2 x only on the tape record; 2 x only on the tape structure
+
+=== RESULT: FAIL — 780 cuts, 289 differ; not allowed: H1 378–392, 488–761
