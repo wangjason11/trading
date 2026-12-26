@@ -1,0 +1,4 @@
+commit_hash=252bf8a
+timestamp=20261226_123446
+branch=week9-entries-decisions
+commit_message=PLAN_Y stage 2, S3 ... S7 + the S4-S7 landing review's fixes saved (S_Y7): every POI pick kept, MS's own POI read as of its candle, the patterns in real time (first success wins, continuous on its own shape, shape 3 takes a maru, the direction rule)
