@@ -1,0 +1,46 @@
+26 of 30 CSVs byte-equal; differ: ['_final.csv', '_M15_confluence_fib_lifecycle.csv', '_M15_confluence_kl_zones.csv', '_M15_confluence_structure_events.csv']
+  _final.csv: 15 cells on rows [51, 337, 810], columns ['pat', 'pat_confirm_idx', 'pat_dir', 'pat_end_idx', 'pat_start_idx', 'pat_status']
+      row 51 pat: 'continuous' -> 'one_maru_continuous'
+      row 51 pat_status: 'CONFIRMED' -> 'SUCCESS'
+      row 51 pat_start_idx: '48' -> '50'
+      row 51 pat_end_idx: '50' -> '51'
+      row 51 pat_confirm_idx: '51' -> '-1'
+      row 337 pat: 'continuous' -> ''
+      row 337 pat_dir: '-1' -> '0'
+      row 337 pat_status: 'SUCCESS' -> ''
+      row 337 pat_start_idx: '335' -> '-1'
+      row 337 pat_end_idx: '337' -> '-1'
+      row 810 pat: 'one_maru_continuous' -> 'continuous'
+      row 810 pat_status: 'SUCCESS' -> 'CONFIRMED'
+      row 810 pat_start_idx: '809' -> '807'
+      row 810 pat_end_idx: '810' -> '809'
+      row 810 pat_confirm_idx: '-1' -> '810'
+  _M15_confluence_structure_events.csv: 1386 -> 1387 rows; gone [(2612, 'CTS_CONFIRMED'), (2612, 'RANGE_STARTED'), (2612, 'STATE_CHANGED')], new [(2611, 'CTS_CONFIRMED'), (2611, 'RANGE_STARTED'), (2611, 'STATE_CHANGED'), (2612, 'RANGE_UPDATED')]
+  _M15_confluence_kl_zones.csv: 2 cells, columns ['source_time', 'meta']
+      source_time: '2025-12-24 03:00:00+00:00' -> '2025-12-24 02:45:00+00:00'
+      meta: "{'structure_id': 0, 'struct_direction': 1, 'cycle_id': 1, 'confirmed_idx': 2612, 'anchor_idx': 2609, 'base_idx" -> "{'structure_id': 0, 'struct_direction': 1, 'cycle_id': 1, 'confirmed_idx': 2611, 'anchor_idx': 2609, 'base_idx"
+  _M15_confluence_fib_lifecycle.csv: 1 cells, columns ['meta']
+      meta: "{'activated_at': 2608, 'via': 'cross_fib_limit', 'locked_at': 2612, 'ic_ref_price': 0.58434, 'ic_ref_source': " -> "{'activated_at': 2608, 'via': 'cross_fib_limit', 'locked_at': 2611, 'ic_ref_price': 0.58434, 'ic_ref_source': "
+     A      B      d  element / (parent_sid,parent_cycle,sub_id)
+  rk2-5.html: traces 81 -> 81, shapes 235 -> 235 (0 gone, 0 new), layout otherwise equal True, changed traces {'struct:CONFIRMED:+1': 1, 'struct:CONFIRMED:-1': 1, 'struct:SUCCESS:+1': 1, 'struct:SUCCESS:-1': 1}
+    struct:CONFIRMED:+1: 25 -> 26 markers, 0 gone, 1 new
+    struct:CONFIRMED:-1: 19 -> 18 markers, 1 gone, 0 new
+    struct:SUCCESS:+1: 30 -> 29 markers, 1 gone, 0 new
+    struct:SUCCESS:-1: 35 -> 35 markers, 1 gone, 1 new
+  rk2-5_M15_counter.html: traces 198 -> 198, shapes 163 -> 163 (0 gone, 0 new), layout otherwise equal True, changed traces {'struct:CONFIRMED:+1': 1, 'struct:CONFIRMED:-1': 1, 'struct:SUCCESS:+1': 1, 'struct:SUCCESS:-1': 1}
+    struct:CONFIRMED:+1: 116 -> 114 markers, 4 gone, 2 new
+    struct:CONFIRMED:-1: 121 -> 122 markers, 0 gone, 1 new
+    struct:SUCCESS:+1: 147 -> 147 markers, 3 gone, 3 new
+    struct:SUCCESS:-1: 151 -> 154 markers, 2 gone, 5 new
+  rk2-5_M15_confluence.html: traces 430 -> 430, shapes 381 -> 381 (2 gone, 2 new), layout otherwise equal True, changed traces {'M15 KL zone': 2, 'struct:CONFIRMED:+1': 1, 'struct:CONFIRMED:-1': 1, 'struct:SUCCESS:+1': 1, 'struct:SUCCESS:-1': 1}
+    M15 KL zone #110: ['customdata']; group sub_cts_zones, visible False
+    M15 KL zone #111: ['customdata']; group sub_cts_zones, visible False
+    struct:CONFIRMED:+1: 116 -> 114 markers, 4 gone, 2 new
+    struct:CONFIRMED:-1: 121 -> 122 markers, 0 gone, 1 new
+    struct:SUCCESS:+1: 147 -> 147 markers, 3 gone, 3 new
+    struct:SUCCESS:-1: 151 -> 154 markers, 2 gone, 5 new
+    shape - rect from 2025-12-24T03:00:00+00:00 (group sub_cts_zones, visible False)
+    shape - line from 2025-12-24T03:00:00+00:00 (group sub_cts_zones, visible False)
+    shape + rect from 2025-12-24T02:45:00+00:00 (group sub_cts_zones, visible False)
+    shape + line from 2025-12-24T02:45:00+00:00 (group sub_cts_zones, visible False)
+AS PREDICTED

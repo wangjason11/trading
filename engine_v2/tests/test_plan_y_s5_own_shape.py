@@ -60,7 +60,7 @@ def _mirror(row):
     """The same candle in the other direction (prices mirrored on 2.0)."""
     out = dict(row)
     out.update(o=2.0 - row["o"], h=2.0 - row["l"], l=2.0 - row["h"], c=2.0 - row["c"], direction=-row["direction"],
-               mid_price=2.0 - row["mid_price"])
+               vol_dir=-row["vol_dir"], mid_price=2.0 - row["mid_price"])
     return out
 
 

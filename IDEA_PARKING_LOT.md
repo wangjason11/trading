@@ -737,7 +737,7 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
 - **The candle + volume direction rule outside the breakout patterns** (the user 2026-12-25, with their breakout pattern
   rule: "potentially need to also do this for anywhere else that references candle directions; just a note … we don't
   need to tackle now") — in the breakout patterns a candle is "in a direction" only when its candle direction and its
-  volume direction agree (PLAN_Y §10.6e; built with stage 2). The same rule is already in force for the institutional
+  volume direction agree (PLAN_Y §10.6e; BUILT 2026-12-26, stage 2 S7: `structure_patterns.in_direction`). The same rule is already in force for the institutional
   pattern's legs + IC and for wave candles + WVMI (`candles_v2.agreed_direction`). NOT audited: every other read of a
   candle `direction` (market structure, the imbalance and zone code, the triggers). Next: a read-site table (each
   `direction ==` read: needs the rule / already has it / not a direction condition), then the user picks. An ENGINE

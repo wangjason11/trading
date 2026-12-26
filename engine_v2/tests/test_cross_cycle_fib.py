@@ -32,6 +32,7 @@ def _make_df_with_imbalances(n_candles: int, instances: list[ImbalanceInstance])
         "l": [1.499] * n_candles,
         "c": [1.5] * n_candles,
         "direction": [0] * n_candles,
+        "vol_dir": [0] * n_candles,
         "is_imbalance": [0] * n_candles,
     }
     df = pd.DataFrame(data)

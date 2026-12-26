@@ -103,14 +103,16 @@ def _p2_rows() -> list[dict]:
 # its step's anchor, but that step's winner is a pullback (`one_maru_continuous` 9-10, applying at 10 — earlier), so
 # the reversal against .60207 lives only as the pending; it confirms ON 14. Before: expiry at 14 -> false break, BOS := h9 .60278, rewind to 10 -> 10
 # opened a SECOND watch on .60278 whose reversal applied at 14 (back-to-back watches). Now: one watch, REVERSAL @14 on
-# .60207.
+# .60207. Candle 8 closes .59395, UNDER candle 7's close .59399: down by candle and by volume direction. Until PLAN_Y
+# stage 2 S7 it closed .59411 - a bearish body closing above the previous close, which the direction rule reads as a
+# split candle (in no direction), so the `one_maru_continuous` 7-8 that establishes cycle 1 was not a pattern.
 def _p3_review_rows() -> list[dict]:
     return [
         _R(0.59775, 0.60095, 0.59755, 0.60075), _R(0.60066, 0.60076, 0.59846, 0.59866),   # 0, 1
         _R(0.59786, 0.59796, 0.59566, 0.59586), _R(0.59589, 0.59859, 0.59579, 0.59839),   # 2, 3
         _R(0.59774, 0.60124, 0.59764, 0.60104), _R(0.60167, 0.60207, 0.60027, 0.60087),   # 4, 5
         _R(0.60048, 0.60068, 0.59728, 0.59748), _R(0.59739, 0.59759, 0.59379, 0.59399),   # 6, 7
-        _R(0.59511, 0.59531, 0.59391, 0.59411), _R(0.59345, 0.60278, 0.59327, 0.60259),   # 8, 9
+        _R(0.59511, 0.59531, 0.59391, 0.59395), _R(0.59345, 0.60278, 0.59327, 0.60259),   # 8, 9
         _R(0.60254, 0.60618, 0.60190, 0.60556), _R(0.60528, 0.60645, 0.60476, 0.60601),   # 10, 11
         _R(0.60573, 0.60990, 0.60464, 0.60535), _R(0.60545, 0.60687, 0.60072, 0.60614),   # 12, 13
         _R(0.60615, 0.60999, 0.60438, 0.60900), _R(0.60926, 0.61057, 0.60866, 0.61013),   # 14, 15

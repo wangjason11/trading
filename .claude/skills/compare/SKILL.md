@@ -1059,6 +1059,21 @@ pattern-marker traces `struct:SUCCESS:±1` / `struct:CONFIRMED:±1` differ (12 m
 by the pattern name (`one_maru_continuous` → `continuous` on the same candle) and a first breakout's
 `pattern_anchor_idx` one candle back (6 of 86). A later delta that traces to a `continuous` whose first or second
 candle is a maru is this landing.
+**Landing S7 (2026-12-26; PLAN_Y §10.8.4 "S7 as built"; MARKET_STRUCTURE_SPEC "Patterns in real time", the direction
+rule) — a pattern candle is in a direction when candle AND volume direction agree on it (the agreed direction);
+`one_maru_opposite`'s second candle = any candle not in the breakout direction — BEHAVIOUR, 4 CSVs:** vs the S6 replay
+26 / 30 CSVs byte-equal; the H1 `*_final.csv` 15 cells (the `pat*` columns of rows 51, 337, 810); the confluence lens,
+sub 2 cycle 1 only — `structure_events` 1386 → 1387 rows (the pullback CTS_CONFIRMED + RANGE_STARTED + STATE_CHANGED
+2612 → 2611, `via continuous` from 2609; + a RANGE_UPDATED on 2612), `kl_zones` 2 cells (its CTS zone from 2611),
+`fib_lifecycle` 1 cell (`locked_at` 2611). Charts: counts unchanged (81 / 235, 198 / 163, 430 / 381); H1 + counter
+only the pattern-marker traces; confluence those + that hidden sub CTS zone's 2 hover traces and 2 shapes. Check:
+`PYTHONPATH=. python engine_v2/plans/plan_y_inputs/s7_compare.py BASE_DEBUG CUR_DEBUG BASE_CHARTS CUR_CHARTS`
+(expected `s7_compare.txt`, `AS PREDICTED`; BASE = the S6 replay). Skip grep 33 (the same lines). Five windows
+(`s7_direction_rule.txt`): 68 of 84,954 reads; none was applied before, no first breakout changes, the one new
+applied pattern is the reference window's. A later delta that traces to a pattern candle whose body and close
+against the previous close disagree (a split candle — in no direction), or to a doji that closed beyond the
+previous close (in that direction), is this landing. `BreakoutPatterns` raises on a frame with `direction` and no
+`vol_dir`.
 
 **M15.counter** and **M15.confluence** (9 files each — 7 per-lens debug CSVs
 with the same filename suffixes prefixed `*_M15_counter_` /

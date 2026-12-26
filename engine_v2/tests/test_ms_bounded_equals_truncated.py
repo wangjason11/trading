@@ -144,8 +144,11 @@ def _make_l3_priority_preemption():
 
     0..4   five small DOWN marus (prior-maru pool; direction -1 -> state stays NONE).
     5      c0: big UP maru (44 pips, body_pct .91) -> is_big_maru_as0 / as0; mid 1.0080.
-    6      c1: 1-pip UP body (pinbar by body_pct 0.08, also under the H1 floor), l=1.0088 >
-           c0.mid -> omc SUCCESS at 6; the pinbar continuous variant 1 needs; h6 < h5.
+    6      c1: 1-pip UP body (pinbar by body_pct 0.08, also under the H1 floor), l=1.00895 >
+           c0.mid -> omc SUCCESS at 6; the pinbar continuous variant 1 needs; h6 < h5. It closes
+           ABOVE candle 5's close (1.01013 > 1.0100): up by candle AND by volume direction - until
+           PLAN_Y stage 2 S7 it closed 1.0095, under that close, which the direction rule reads as
+           a split candle (the pair would be `one_maru_opposite`, and no `continuous`).
     7      c2: big UP maru closing 1.0140 > max(h5, h6) -> continuous v1 SUCCESS at 7.
     8..9   filler UP normals closing above h7 (no range label). Anchor 7 would carry an omc
            SUCCESS applying at 8, but it is consumed by the continuous apply at 7 (next anchor 8).
@@ -163,7 +166,7 @@ def _make_l3_priority_preemption():
         _R(1.00760, 1.00770, 1.00670, 1.00680),   # 3
         _R(1.00680, 1.00690, 1.00590, 1.00600),   # 4
         _R(1.00600, 1.01020, 1.00580, 1.01000),   # 5 = i (c0)
-        _R(1.00940, 1.01000, 1.00880, 1.00950),   # 6 (c1)
+        _R(1.01003, 1.01015, 1.00895, 1.01013),   # 6 (c1)
         _R(1.00950, 1.01420, 1.00930, 1.01400),   # 7 (c2)
         _R(1.01450, 1.01500, 1.01430, 1.01480),   # 8
         _R(1.01500, 1.01550, 1.01480, 1.01530),   # 9

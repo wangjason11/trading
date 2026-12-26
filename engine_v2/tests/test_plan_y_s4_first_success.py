@@ -46,8 +46,11 @@ ALL_BIG = {f: 1 for f in _FLAGS}
 
 
 def _k(o, h, l, c, candle_type, **flags):
+    """One hand-built candle. `vol_dir` (the close against the previous close) = the candle's own direction unless
+    the case gives it: these frames' candles do not follow one another in price, so it is stated, not derived."""
     row = dict(o=o, h=h, l=l, c=c, candle_type=candle_type, direction=int(np.sign(c - o)), candle_len=h - l,
                body_len=abs(c - o), mid_price=(h + l) / 2.0)
+    row["vol_dir"] = row["direction"]
     row.update({f: 0 for f in _FLAGS})
     row.update(flags)
     return row
@@ -283,7 +286,7 @@ def test_the_confirming_candle_is_the_first_normal_or_maru_candle_in_the_directi
     mirror = df.copy()
     for col in ("o", "h", "l", "c"):
         mirror[col] = 2.5 - df[{"h": "l", "l": "h"}.get(col, col)]
-    mirror["direction"] = -df["direction"]
+    mirror["direction"], mirror["vol_dir"] = -df["direction"], -df["vol_dir"]
     assert BreakoutPatterns(mirror)._confirming_idx(1, -1, 2.5 - 1.20, 7) == 5
 
 

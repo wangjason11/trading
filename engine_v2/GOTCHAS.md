@@ -2245,3 +2245,27 @@ the copy (a `tmp_path` fixture, never the default tape / a save) — read the co
 named there cannot kill. (2) A measurement or test hook patches the name on EVERY module that imported it
 (`pz.f = orch.f = spy`), and a measurement that reports all zeros prints how many times its hook ran (`frames: 0` is
 the tell) before any other figure is believed.
+
+---
+
+## A Hand-Built Candle Needs a Volume Direction — a Body One Way and a Close the Other Is in NO Direction (PLAN_Y stage 2 S7, 2026-12-26)
+
+**Symptom:** a fixture's pattern disappears, or turns into another pattern, with no rule of that pattern touched
+(`test_ms_bounded_equals_truncated._make_l3_priority_preemption`: `one_maru_continuous` became `one_maru_opposite`;
+`test_ms_reversal_on_expiry._p3_review_rows`: the `one_maru_continuous` that established cycle 1 was gone, so the
+whole structure differed).
+
+**Cause:** since S7 the breakout patterns read a candle's direction from its body AND its close against the previous
+close (`vol_dir`). A fixture written by hand with only the body in mind easily holds a **split candle**: an up body
+(close above its open) that closes UNDER the previous candle's close — after a gap, or a small candle opening below
+the previous close. It is in no direction: no pattern candle that must be in the direction, no confirming candle; as
+the second candle after a maru it makes the pair a `one_maru_opposite`. Both fixtures had exactly one such candle
+(the first: candle 6, an up pinbar closing 1.0095 under candle 5's close 1.0100; the second: candle 8, a down maru
+closing 0.59411 above candle 7's close 0.59399).
+
+**Rule:** (1) a frame handed to `BreakoutPatterns` needs `vol_dir` whenever it has `direction` (it raises otherwise);
+frames built through `_prepare_df` / `compute_candle_features` get it from the prices. (2) When writing OHLC rows by
+hand, check each pattern candle's close against the PREVIOUS close, not only against its own open — print
+`direction` and `vol_dir` side by side. (3) Helper rows that state the columns directly (`_k` in
+`test_plan_y_s4_first_success.py` / `test_plan_k_landing_a.py`) default `vol_dir` to the candle's own direction; a
+case about the rule states both (`test_plan_y_s7_direction_rule._dirs`).

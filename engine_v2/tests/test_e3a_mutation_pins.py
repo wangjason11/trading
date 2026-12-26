@@ -28,7 +28,7 @@ def _df(n=80, insts=None, fills=()):
     df = pd.DataFrame({
         "time": pd.date_range("2026-01-01", periods=n, freq="h"),
         "o": [1.5] * n, "h": [1.501] * n, "l": [1.499] * n, "c": [1.5] * n,
-        "direction": [0] * n, "is_imbalance": [0] * n,
+        "direction": [0] * n, "vol_dir": [0] * n, "is_imbalance": [0] * n,
     })
     df.attrs["imbalances"] = list(insts if insts is not None else [
         ImbalanceInstance(15, 15, 1, 1.10, 1.00, 0.10),

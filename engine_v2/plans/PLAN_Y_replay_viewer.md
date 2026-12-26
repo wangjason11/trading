@@ -2574,7 +2574,7 @@ the same rules:
 | S4 | the selection above replaces "continuous first, then the two-candle successes, then confirmations" | 74: a two-candle pattern one candle before today's `continuous` success |
 | S5 | `continuous`: the shape is fixed by its first two candles (a pinbar first = shape 2; else a pinbar second = shape 1; else shape 3), only that shape's three conditions are read; a second candle that breaks a must-have fails it there | 122: 54 succeed on the third candle instead of being confirmed later, 55 new, 13 lost |
 | S6 | shape 3: a maru second candle passes the must-haves; its first and second condition read "normal or maru, and big" | 91: 67 new, 24 win the same candle as a two-candle pattern |
-| S7 | `vol_dir` joins the pattern row as a REQUIRED column (no silent default: a missing column would switch the rule off); one helper `in_direction(candle, d)`; every `direction == d` read goes through it: the candles of the four patterns and both confirmation loops | agreed reading 67: 43 lost, 15 new through a doji, 9 `one_maru_opposite` → `one_maru_continuous`; + 8 new `one_maru_opposite` by the user's second-candle rule (§10.8.10 item 3: the agreed direction alone) = 75; strict reading 60 more lost |
+| S7 | `vol_dir` joins the pattern row as a REQUIRED column (no silent default: a missing column would switch the rule off); one helper `in_direction(candle, d)`; every `direction == d` read goes through it: the candles of the four patterns and both confirmation loops | agreed reading 67: 43 lost, 15 new through a doji, 9 `one_maru_opposite` → `one_maru_continuous`; + 8 new `one_maru_opposite` by the user's second-candle rule (§10.8.10 item 3: the agreed direction alone) = 68 distinct reads (written "75" until the build: 7 of the 8 are among the 43 lost — "S7 as built"); strict reading 60 more lost |
 
 - **Callers:** `market_structure.py` — the reversal anchor (793), the breakout (996), the pullback (1008), the
   reversal inside a watch (1029), the re-read at a breakout's apply (1357); `patterns/pattern_engine.py` (the `pat`
@@ -2733,6 +2733,75 @@ the same rules:
   - **The tool:** `pattern_reads_between.py` sorted its example reads with a bare sort and raised on a read whose
     edge is None next to one with a number (first met on 10–11 2025 with S6's kinds); fixed (None after every
     number; the order is unchanged wherever the bare sort worked).
+
+- **S7 as built (2026-12-26).** `patterns/structure_patterns.py`: `in_direction(candle, d)` = the candle's agreed
+  direction is `d` (`candles_v2.agreed_direction`, computed once per reader into the row's `agreed`); every direction
+  test of the four patterns, `_first_candles_hold` and `_confirming_idx` goes through it; `one_maru_opposite`'s second
+  candle is `not in_direction(c1, d)` (the user's rule, §10.8.10 item 3 — today's extra test on the candle's own
+  direction is gone); `vol_dir` is required on a frame that has `direction` (a `ValueError` otherwise; a frame with
+  neither — the price-only helper frames — has no candle in any direction). No caller changed: every frame the
+  pipeline hands over carries `vol_dir` (`compute_volume_features`). The spec: MARKET_STRUCTURE_SPEC "Patterns in real
+  time" (the direction rule).
+  - **Measured on five windows** (`plan_y_inputs/pattern_reads_between.py`, base `874bb62`; output
+    `s7_direction_rule.txt`, every changed read listed with each candle's type and candle / volume direction):
+    84,954 pattern reads, **68 answer otherwise — the plan's figures, kind for kind**. The plan's two measurements
+    were 67 (the agreed reading against S6's rules) and 8 (the user's second-candle rule against the agreed reading),
+    written "= 75"; 7 of those 8 are first candles already among the 67 (their `one_maru_continuous` was lost under
+    the agreed reading, and the user's rule makes them a `one_maru_opposite`), so the two together change 67 + 1 = 68
+    reads against S6:
+
+    | Kind | Plan | Measured |
+    |---|---|---|
+    | `continuous` gone (a split candle among its three, or its confirming candle) | 12 | 12 |
+    | `continuous` new (a doji that takes its volume direction) | 12 | 12 |
+    | `one_maru_continuous` new (the same) | 3 | 3 |
+    | `one_maru_continuous` lost | 23 | 16 gone + 7 that are a `one_maru_opposite` now (a split second candle) |
+    | `one_maru_opposite` → `one_maru_continuous` (the second candle a doji closing in the direction) | 9 | 9 (4 on the same candle, 5 one to four candles EARLIER — no confirming candle needed) |
+    | `double_maru` gone | 3 | 3 |
+    | `one_maru_opposite` gone (a split first candle) | 5 | 5 |
+    | `one_maru_opposite` new by the user's second-candle rule | 8 | 8 = the 7 above + 1 where there was no pattern |
+
+    Of the 7 `one_maru_continuous` → `one_maru_opposite`: 4 take effect on the same candle, 3 one to four candles
+    LATER (the opposite pattern waits for a confirming candle; the plan's example, M15 2025-06-30 15:00, is one: it
+    was a `one_maru_continuous` on 15:15 at S6, and is a `one_maru_opposite` confirmed on 15:30). Per window 19 / 9 /
+    21 / 12 / 7.
+  - **What reached the structures:** none of the 68 was a pattern the market structure had applied, and no first
+    breakout changes (86 answers). ONE new pattern is applied — reference window, confluence sub 2 (an up structure;
+    its pullback is down), M15 2025-12-24:
+
+    | M15 | Time | Open | High | Low | Close | Type | Candle | Volume | Read |
+    |---|---|---|---|---|---|---|---|---|---|
+    | 2609 | 02:15 | 0.58516 | 0.58534 | 0.58504 | 0.58507 | pinbar | down | down | first candle (shape 2); its high 0.58534 = the CTS |
+    | 2610 | 02:30 | 0.58506 | 0.58518 | 0.58488 | 0.58506 | pinbar | 0 (a doji) | down (0.1 pip under 0.58507) | down by the rule since S7 — until S7 in no direction, so no `continuous` from 2609 |
+    | 2611 | 02:45 | 0.58506 | 0.58514 | 0.58476 | 0.58478 | maru | down | down | third candle: closes under both lows → `continuous` SUCCESS here |
+    | 2612 | 03:00 | 0.58481 | 0.58486 | 0.58429 | 0.58437 | maru | down | down | until S7 `one_maru_continuous` 2611–2612 succeeded here |
+
+    So cycle 1's pullback CTS_CONFIRMED (0.58534) comes on 2611, one M15 candle earlier, `via continuous`,
+    `pattern_anchor_idx` 2609 (was 2612, `one_maru_continuous`, 2611). No other window's tables change.
+  - **The reference window's `/compare`** (`plan_y_inputs/s7_compare.py` / `.txt`, `AS PREDICTED`; gate PASS, skip
+    grep 33 — the S6 replay's lines; chart counts 81 / 235, 198 / 163, 430 / 381 unchanged): vs the S6 replay
+    **26 of 30 CSVs byte-equal**. `*_final.csv`: 15 cells, the pattern columns of H1 rows 51, 337, 810 (three of the
+    window's H1 reads; none applied). The confluence lens, sub 2 cycle 1 only: `structure_events` 1386 → 1387 rows
+    (CTS_CONFIRMED, RANGE_STARTED and STATE_CHANGED move 2612 → 2611; a RANGE_UPDATED appears on 2612, the range
+    taking 2612's low), `kl_zones` 2 cells (that cycle's CTS zone confirmed and active from 2611), `fib_lifecycle`
+    1 cell (`locked_at` 2611). No POI, IC, WVMI, trigger or sub table; the counter lens and the H1 tables apart from
+    the `pat` columns unchanged. Charts: H1 and counter only the pattern-marker traces; confluence those + the
+    hidden sub CTS zone's two hover traces and two shapes, one candle earlier. Kept as `artifacts/replay/s7_ref/`.
+  - **The hourly check, reference window:** `check_tape_s7_2025-11-15_2026-01-20.txt` — 323 of 998 cuts differ, 877 difference lines: the S6 report line for line apart from the header's engine-code hash (the moved confirmation is the same on the cut re-runs).
+  - **Tests:** `tests/test_plan_y_s7_direction_rule.py` (189: the nine candle / volume pairs against the rule; the
+    required column; every candle of every pattern that must be in the direction, given each pair, in both
+    directions; `one_maru_opposite`'s second candle on each pair, with `one_maru_continuous` taking exactly the
+    others; the confirming candle; the status candle by candle; random frames with a volume direction drawn apart
+    from the candle direction — every answer equals the answer on the frame whose two columns are both the agreed
+    direction, and 1,000+ of them differ from the candle-direction reading). Fixtures: the two hand-built candle
+    helpers (`_k`) state `vol_dir` = the candle's own direction, the five flat helper frames carry `vol_dir` 0, and
+    two market-structure fixtures each held ONE split candle that their test did not mean
+    (`test_ms_bounded_equals_truncated._make_l3_priority_preemption` candle 6, `test_ms_reversal_on_expiry.
+    _p3_review_rows` candle 8) — each moved by a few tenths of a pip so the fixture tests what it was written for
+    (GOTCHAS "A Hand-Built Candle Needs a Volume Direction"). Suite 2,770. Mutants (`plan_y_inputs/mutants_s7.py`):
+    28 / 28 KILLED on the first run (the rule read on the candle direction alone, on the volume direction alone, strict, without a doji or a flat volume, a flat or split candle counted; the row's agreed direction built from one column; the missing column defaulting; each of the eleven read sites back on the candle direction; four other readings of `one_maru_opposite`'s second candle); re-run on S7's code: `mutants_s4.py` 47 / 47 (four anchors re-pointed at `in_direction`), `mutants_s5.py` 51 / 51, `mutants_s6.py` 10 / 10.
+  - **The tool:** `pattern_reads_between.py` prints each example read's candles with candle / volume direction, from
+    the first candle to the candle the later answer takes effect on.
 
 #### 10.8.5 S8 — the reversal watch sets (`structure/market_structure.py`)
 
@@ -2960,11 +3029,13 @@ blockers and the two assertions against the code before folding anything in. Wha
    previous close. The user's rule takes it. Rule set `final_va` (added 2026-12-25) = the user's rule. **Measured on
    the five windows (`watch_final_rules_totals.txt`, `final_v -> final_va`): 8 more reads, every one "no pattern →
    `one_maru_opposite`"** (3 in the 06–07 2025 window, 5 in 08–09 2025, 0 in the other three); the reversal watch
-   sets do not change (26 sets, the same outcomes). So S7 = 67 + 8 = 75 reads. Example, M15 2025-06-30, breakout up:
+   sets do not change (26 sets, the same outcomes). So S7 = 67 + 8 = 75 reads (as built: 68 DISTINCT reads against S6 —
+   7 of the 8 are first candles whose `one_maru_continuous` the agreed reading had already removed, "S7 as built").
+   Example, M15 2025-06-30, breakout up:
    15:00 opens 0.60706, closes 0.60756 (up / up); 15:15 opens 0.60754, closes 0.60755 — its body is up by 0.1 pip and
    it closes 0.1 pip UNDER the previous close 0.60756, so candle up / volume down: undefined, "not up"; 15:30 closes
    0.60812 and confirms → `one_maru_opposite`, success on 15:30. Under Claude's earlier reading there was no pattern
-   from 15:00. The stricter reading (opposite by candle AND volume, `final_vo`) is NOT the rule.
+   from 15:00 (and at S6, on the candle direction alone, a `one_maru_continuous` succeeding on 15:15). The stricter reading (opposite by candle AND volume, `final_vo`) is NOT the rule.
 4. **A pattern from a later candle that succeeds first WINS, and every other pattern still forming is closed** (S10's
    rule; the example: M15 2025-12-22, the pattern from 14:45 succeeding at 15:00 against the one from 14:15 succeeding
    at 15:30). The user's picture: every possible pattern is tracked separately and simultaneously, none is knowable

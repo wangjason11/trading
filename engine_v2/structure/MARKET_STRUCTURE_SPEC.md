@@ -646,9 +646,40 @@ reads every pattern the way it would be read live:
   Five windows (`plans/plan_y_inputs/s5_own_shape.txt`): 122 of 84,871 pattern reads — 54 succeed on their third
   candle, 1 to 3 candles before the confirmation they waited for; 55 that waited and were never confirmed are a
   pattern; 13 that were confirmed on another shape's conditions are none.
+- **The direction rule** (PLAN_Y stage 2 S7, 2026-12-26; the user, PLAN_Y §10.6e: "Whenever we reference a candle
+  direction required to equal a specific reference direction, to meet the condition, both the candle direction &
+  volume direction must both equal the reference direction and each other"; §10.8.10: where one of the two is 0, "we
+  take that direction" of the other). ONE test, `structure_patterns.in_direction(candle, d)`: a candle is in direction
+  `d` when its **agreed direction** (GLOSSARY; `candles_v2.agreed_direction`) is `d`. The volume direction (`vol_dir`)
+  = the close against the previous candle's close.
+
+  | candle direction (close vs open) | volume direction (close vs previous close) | in direction d? |
+  |---|---|---|
+  | d | d | yes |
+  | d | 0 (closes on the previous close) | yes — the candle's direction |
+  | 0 (a doji) | d | yes — the volume direction |
+  | d | −d (a **split candle**: its body points one way, its close moved the other) | no — in NO direction |
+  | 0 | 0 | no |
+
+  Every candle of the four patterns that must be in the direction is read through it — all three of `continuous`,
+  both of `double_maru` and `one_maru_continuous`, the first of `one_maru_opposite` — and so is the confirming
+  candle. **`one_maru_opposite`'s second candle is any candle NOT in the breakout direction** (`not in_direction`;
+  the user, PLAN_Y §10.8.10 item 3: against it, a split candle either way, a doji closing against it, "0+0"). So
+  for a maru first candle in the direction, every second candle belongs to exactly one of `one_maru_continuous`
+  (in the direction) and `one_maru_opposite` (not in it). Until S7 every test read the candle direction alone
+  (`one_maru_opposite`'s second candle: its candle direction is not d). `vol_dir` is a REQUIRED column of a frame
+  that has a `direction` column: `BreakoutPatterns` raises without it (no silent default — that would switch the
+  rule off); a frame with neither column has no candle in any direction. Five windows
+  (`plans/plan_y_inputs/s7_direction_rule.txt`): 68 of 84,954 pattern reads — 36 patterns gone (a split candle in
+  them, or their confirming candle), 16 new (15 through a doji that takes its volume direction, 1 `one_maru_opposite`
+  with a split second candle), 9 `one_maru_opposite` → `one_maru_continuous` (the second candle a doji closing in
+  the direction; 5 of them succeed 1 to 4 candles earlier — no confirming candle needed), 7 `one_maru_continuous`
+  → `one_maru_opposite` (a split second candle; 3 of them 1 to 4 candles later — they wait for a confirming candle).
+  The same rule elsewhere in the engine: the institutional pattern, wave candles + WVMI; every OTHER read of a candle
+  direction is not audited (register §D.3 "The candle + volume direction rule outside the breakout patterns").
 - **The confirming candle** (ONE test, `_confirming_idx`): the first candle after the pattern's last candle that is in
-  the pattern's direction, a normal or maru candle, with its close AT or beyond the pattern's confirmation threshold
-  (the extreme of the pattern's own candles) — no later than `i + WATCH_REACH`.
+  the pattern's direction (the direction rule above), a normal or maru candle, with its close AT or beyond the
+  pattern's confirmation threshold (the extreme of the pattern's own candles) — no later than `i + WATCH_REACH`.
 - **The winner** (`detect_best_for_anchor(i, d, T)`): the pattern that succeeds on the EARLIEST candle; two on one
   candle → `PATTERN_ORDER` = `continuous`, `one_maru_opposite`, `one_maru_continuous`, `double_maru`. Every other
   pattern of the watch is closed there. So a two-candle pattern that succeeds on `i + 1` wins over a `continuous`
@@ -671,7 +702,7 @@ reads every pattern the way it would be read live:
   the worked example `plans/plan_y_inputs/s4_first_breakout_case.txt`). This is the one place where "the first
   success wins" is not the pattern watch's result alone: a first breakout's threshold is FIXED (the BOS 0 inner), and
   price can already have traded beyond it through candles that are in no valid pattern.
-- **Still to come** (PLAN_Y §10.8.4–§10.8.6): the direction rule (S7), the reversal watch sets (S8).
+- **Still to come** (PLAN_Y §10.8.5–§10.8.6): the reversal watch sets (S8).
 
 ---
 

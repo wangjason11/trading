@@ -107,9 +107,14 @@ def run(work: Path, old, before: bool, as_is: bool = False):
             now = with_new(self, lambda nb: nb.detect_best_for_anchor(idx, direction, break_threshold))
             stat["reads"][key] = short(was)
             if short(was) != short(now):
-                rows = [self._row(j) for j in range(int(idx), min(int(idx) + 3, self.n_visible))]
+                # each candle from the first to the one the later answer takes effect on (at least 3): its type, then
+                # candle direction / volume direction (S7: the direction rule reads both)
+                last = max([int(idx) + 2] + [r[1] for r in (short(was), short(now)) if r is not None])
+                span = range(int(idx), min(last + 1, self.n_visible))
+                vol = self.df["vol_dir"].to_numpy()
+                rows = [(self._row(j), int(vol[j])) for j in span]
                 stat["differ"][key] = (kind_of(short(was), short(now)), short(was), short(now), str(self.df["time"].iloc[int(idx)])[:16],
-                                       " / ".join(f"{r.candle_type}{'' if int(r.direction) == int(direction) else '(against)'}" for r in rows))
+                                       " / ".join(f"{r.candle_type} {int(r.direction):+d}/{v:+d}" for r, v in rows))
         return was
 
     def apply(self, ev, apply_idx, kind):

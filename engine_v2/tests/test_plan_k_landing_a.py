@@ -115,6 +115,7 @@ def _k(o, h, l, c, ctype, **flags):
     assert set(flags) <= set(_FLAGS), flags
     row = dict(o=o, h=h, l=l, c=c, candle_type=ctype, direction=(c > o) - (c < o),
                candle_len=round(h - l, 6), body_len=round(abs(c - o), 6), mid_price=(h + l) / 2)
+    row["vol_dir"] = row["direction"]     # the close against the previous close: stated = the candle's own direction
     row.update({f: int(flags.get(f, 0)) for f in _FLAGS})
     return row
 

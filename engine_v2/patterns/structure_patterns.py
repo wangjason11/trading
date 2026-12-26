@@ -7,6 +7,7 @@ from typing import Optional, Tuple, List
 import numpy as np
 
 from engine_v2.common.types import PatternEvent, PatternStatus
+from engine_v2.features.candles_v2 import agreed_direction
 
 # Path 2c: every candle field the pattern rules read (incl. is_big_normal_as2,
 # reached ONLY via getattr — a naive attribute-grep misses it). The row view
@@ -22,6 +23,29 @@ _ROW_FIELDS = (
     ("is_big_normal_as1", 0), ("is_big_normal_as2", 0),
     ("is_big_maru_as0", 0), ("is_big_maru_as1", 0),
 )
+# The direction rule (PLAN_Y stage 2 S7): the volume direction (`vol_dir`, close against the previous close) is a
+# REQUIRED column on every frame that has a candle `direction` - no default: such a frame without it would silently
+# read every candle on its candle direction alone. (A frame with neither has no candle in any direction: no pattern.)
+# `agreed` is derived from `direction` and `vol_dir` once per reader (`candles_v2.agreed_direction`).
+_REQUIRED_FIELDS = ("vol_dir",)
+_ROW_NAMES = tuple(name for name, _ in _ROW_FIELDS) + _REQUIRED_FIELDS + ("agreed",)
+
+
+def in_direction(candle, direction: int) -> bool:
+    """THE direction test of the breakout patterns (PLAN_Y stage 2 S7; the user, PLAN_Y §10.6e: "both the candle
+    direction & volume direction must both equal the reference direction and each other"; §10.8.10: where one of
+    the two is 0, "we take that direction" of the other): a candle is in `direction` when its AGREED direction
+    (`candles_v2.agreed_direction`) is `direction` -
+
+        candle d, volume d or 0   -> in d
+        candle 0, volume d        -> in d (a doji that closed beyond the previous close)
+        candle d, volume -d       -> in NO direction (a split candle)
+        candle 0, volume 0        -> in no direction
+
+    Every candle of the four patterns and the confirming candle are read through it. `one_maru_opposite`'s second
+    candle is "not in the breakout direction" = `not in_direction(c1, d)`: against it, split, or flat (§10.8.10
+    item 3)."""
+    return int(candle.agreed) == int(direction)
 
 # ---- the patterns in real time (PLAN_Y stage 2 S4; MARKET_STRUCTURE_SPEC "Patterns in real time") ----
 # The order of two patterns that succeed on the SAME candle from the SAME first candle (the user, PLAN_Y §10.6d).
@@ -109,11 +133,21 @@ class BreakoutPatterns:
                 self._cols[name] = df[name].to_numpy()
             else:
                 self._cols[name] = np.full(len(df), default)
+        for name in _REQUIRED_FIELDS:
+            if name in df.columns:
+                self._cols[name] = df[name].to_numpy()
+            elif "direction" in df.columns:
+                raise ValueError(f"BreakoutPatterns: the frame has a `direction` column and no `{name}` column - the "
+                                 f"direction rule reads both on every candle (candles_v2.compute_volume_features "
+                                 f"writes `{name}`)")
+            else:
+                self._cols[name] = np.zeros(len(df), dtype=int)
+        self._cols["agreed"] = agreed_direction(self._cols["direction"], self._cols["vol_dir"])
 
     def _row(self, idx: int) -> SimpleNamespace:
         """Lightweight per-candle row view (Path 2c) — replaces df.iloc[idx]."""
         cols = self._cols
-        return SimpleNamespace(**{name: cols[name][idx] for name, _ in _ROW_FIELDS})
+        return SimpleNamespace(**{name: cols[name][idx] for name in _ROW_NAMES})
 
     # ---------- helpers ----------
     # def body_check(self, candle, threshold: Optional[float], percent: float = 0.3, direction: int = 1) -> bool:
@@ -165,11 +199,12 @@ class BreakoutPatterns:
 
     def _confirming_idx(self, pattern_end_idx: int, direction: int, threshold: float, last: int) -> Optional[int]:
         """The FIRST confirming candle after a pattern's last candle, no later than `last` (nor than the last visible
-        candle): a normal / maru candle in `direction` whose close reaches `threshold` (at it counts). ONE test for
-        every pattern (PLAN_Y stage 2 S4 — it was written twice, for the two-candle patterns and for `continuous`)."""
+        candle): a normal / maru candle in `direction` (`in_direction`: candle AND volume direction) whose close
+        reaches `threshold` (at it counts). ONE test for every pattern (PLAN_Y stage 2 S4 — it was written twice,
+        for the two-candle patterns and for `continuous`)."""
         for k in range(int(pattern_end_idx) + 1, min(int(last), self.n_visible - 1) + 1):
             fwd = self._row(k)
-            if int(fwd.direction) != int(direction):
+            if not in_direction(fwd, direction):
                 continue
             if str(fwd.candle_type) not in ("normal", "maru"):
                 continue
@@ -205,14 +240,14 @@ class BreakoutPatterns:
         them are re-read from the first (the user, PLAN_Y §10.6d: "when we are on c1, we should recheck c0 along
         with c1"). False here = the pattern function returns None whatever the missing candles turn out to be."""
         c0 = self._row(idx)
-        if int(c0.direction) != int(direction) or not self.check_break(c0, break_threshold, direction):
+        if not in_direction(c0, direction) or not self.check_break(c0, break_threshold, direction):
             return False
         if pattern != "continuous":
             return str(c0.candle_type) == "maru"
         if k == idx:
             return True
         c1 = self._row(idx + 1)
-        if int(c1.direction) != int(direction):
+        if not in_direction(c1, direction):
             return False
         return self._continuous_shape(c0, c1) is not None
 
@@ -273,7 +308,7 @@ class BreakoutPatterns:
         df = self.df
         c0, c1, c2 = self._row(idx), self._row(idx + 1), self._row(idx + 2)
 
-        if not all(int(c.direction) == int(direction) for c in [c0, c1, c2]):
+        if not all(in_direction(c, direction) for c in [c0, c1, c2]):
             return None
 
         # Keep: only require the first candle to respect break_threshold
@@ -384,7 +419,7 @@ class BreakoutPatterns:
         if not (c0.candle_type == "maru" and (c1.candle_type == "maru" or c1.candle_type == "normal")):
             return None
 
-        if not (c0.direction == direction and c1.direction == direction):
+        if not (in_direction(c0, direction) and in_direction(c1, direction)):
             return None
 
         if not self.check_break(c0, break_threshold, direction):
@@ -491,7 +526,7 @@ class BreakoutPatterns:
         if not c0.candle_type == "maru":
             return None
 
-        if not (c0.direction == direction and c1.direction == direction):
+        if not (in_direction(c0, direction) and in_direction(c1, direction)):
             return None
 
         if not self.check_break(c0, break_threshold, direction):
@@ -564,7 +599,10 @@ class BreakoutPatterns:
         if not c0.candle_type == "maru":
             return None
 
-        if not (c0.direction == direction and c1.direction != direction):
+        # the second candle is "not in the breakout direction" on the rule's direction ALONE (the user, PLAN_Y
+        # §10.8.10 item 3): against it, a split candle (body one way, volume the other) or a flat one. Until S7:
+        # its candle direction was not the breakout direction.
+        if not (in_direction(c0, direction) and not in_direction(c1, direction)):
             return None
 
         if not self.check_break(c0, break_threshold, direction):
