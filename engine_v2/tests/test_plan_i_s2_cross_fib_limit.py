@@ -104,15 +104,17 @@ def test_cross_fib_limit_validates_its_source_and_price():
 # Main: started_by + P (D2)
 # =============================================================================
 
-def _watch(idx, frozen, sid=0):
+def _watch(idx, frozen, sid=0, set_start=None):
     return _ev("REVERSAL_WATCH_START", idx, frozen, structure_id=sid, bos_frozen=frozen, pattern_anchor_idx=idx,
-               expires_idx=idx + 5)
+               expires_idx=idx + 5, set_start_idx=idx if set_start is None else set_start)
 
 
-def _main_events(*, watch_frozen=0.5736, rev_frozen=0.5736, second_reversal=False, open_watch=True):
-    """sid 0 reverses at 902 out of the watch opened at 897; the cross-check reads THAT watch — the sid's LAST
-    `REVERSAL_WATCH_START` at or before the reversal. Decoys (each one breaks a selector mutant): an earlier watch
-    (880, another barrier), a later-sid watch (899, sid 1 — synthetic timing) and a watch after the reversal (960 —
+def _main_events(*, watch_frozen=0.5736, rev_frozen=0.5736, second_reversal=False, open_watch=True, second_watch=None):
+    """sid 0 reverses at 902 out of the watch opened at 897; the cross-check reads THAT watch's SET — the sid's
+    `REVERSAL_WATCH_START`s at or before the reversal that carry the last `set_start_idx` (PLAN_Y stage 2 S8;
+    `second_watch` adds a later watch of the same set, at 899, with its own lock). Decoys (each one breaks a selector
+    mutant): an earlier watch
+    (880, another barrier, its own set), a later-sid watch (899, sid 1 — synthetic timing) and a watch after the reversal (960 —
     synthetic: MS stops at its reversal). sid 2 starts without a reversal of sid 1 — unreachable on main, it pins
     I1 (`started_by` attaches to the trigger) on a synthetic shape.
 
@@ -130,6 +132,7 @@ def _main_events(*, watch_frozen=0.5736, rev_frozen=0.5736, second_reversal=Fals
                            struct_direction=1),
         _watch(880, 0.5701),
         *([_watch(897, watch_frozen)] if open_watch else []),
+        *([_watch(899, second_watch, set_start=897)] if second_watch is not None else []),
         _ev("REVERSAL_CANDIDATE", 897, watch_frozen, structure_id=0, apply_idx=902, bos_frozen=watch_frozen),
         _watch(899, 0.5900, sid=1),
         _ev("STATE_CHANGED", 902, None, structure_id=0, to="reversal", pattern_anchor_idx=897,
@@ -157,6 +160,15 @@ def test_main_limits_read_the_applied_reversals_bos_frozen():
     assert lim[2] == CrossFibLimit(None, "none", started_by="start_trading")
 
 
+def test_main_limit_is_a_lock_of_the_last_set_not_the_last_watchs():
+    """PLAN_Y stage 2 S8: with two watches open (897 locked on .5736, 899 on its own .5722) the reversal's barrier is
+    the knowable edge - the EARLIEST open lock, 897's - and the check accepts it although the sid's last watch is
+    899's; had 897's lock been released first, the edge (and the barrier) would be 899's - accepted too."""
+    for rev_frozen in (0.5736, 0.5722):
+        lim = compute_main_cross_fib_limits(_main_events(rev_frozen=rev_frozen, second_watch=0.5722))
+        assert (lim[1].price, lim[1].source) == (rev_frozen, "reversal_bos_frozen")
+
+
 def test_main_limit_needs_a_bos_before_its_reversal():
     """PLAN_K A9: a reversal with no BOS_CONFIRMED of the reversing sid by its moment fails loudly (MS's reversal
     watch needs a BOS threshold — unreachable)."""
@@ -167,10 +179,13 @@ def test_main_limit_needs_a_bos_before_its_reversal():
 
 
 def test_main_limit_asserts_the_open_watch_agrees_and_one_reversal_per_sid():
-    with pytest.raises(AssertionError, match="open watch"):
+    with pytest.raises(AssertionError, match="no lock of the last watch set"):
         compute_main_cross_fib_limits(_main_events(watch_frozen=0.5702))
-    with pytest.raises(AssertionError, match="open watch"):
+    with pytest.raises(AssertionError, match="no lock of the last watch set"):
         compute_main_cross_fib_limits(_main_events(open_watch=False))     # the last watch <= 902 is 880's
+    # an EARLIER set's lock (880's .5701) is no lock of the last set, even with the last set open
+    with pytest.raises(AssertionError, match="no lock of the last watch set"):
+        compute_main_cross_fib_limits(_main_events(rev_frozen=0.5701))
     with pytest.raises(AssertionError, match="two reversals"):
         compute_main_cross_fib_limits(_main_events(second_reversal=True))
     with pytest.raises(AssertionError, match="no bos_frozen"):
@@ -708,29 +723,30 @@ def test_main_limit_needs_a_watch_before_the_reversal():
     evs = [_est(115, 0.6, 0, 0, -1),
            _ev("STATE_CHANGED", 902, None, structure_id=0, to="reversal", bos_frozen=0.5736),
            _est(903, 0.58, 1, 0, 1)]
-    with pytest.raises(AssertionError, match="open watch"):
+    with pytest.raises(AssertionError, match="no lock of the last watch set"):
         compute_main_cross_fib_limits(evs)
 
 
-@pytest.mark.parametrize("sd, frozen", [(1, 0.5998), (-1, 0.6202)])
-def test_main_limit_holds_when_a_later_anchors_reversal_winner_applies_first(sd, frozen):
-    """S2 landing review (lens A M1): a later anchor's reversal WINNER applies at 8 before the watch's pending
-    candidate (apply 9) — no REVERSAL_CANDIDATE sits at the realised reversal, yet the limit is the open watch's
-    frozen barrier (MARKET_STRUCTURE_SPEC's later-winner case; `test_ms_reversal_on_expiry`)."""
+@pytest.mark.parametrize("sd", [1, -1])
+def test_main_limit_on_a_real_run_with_two_watches_open_is_the_first_lock(sd):
+    """On MS's own events (`test_ms_reversal_on_expiry`'s review fixture): watches 9 and 10 are open when the
+    structure reverses at 14 from watch 9 - the limit is watch 9's lock (the knowable edge), the IC reference's break
+    = that watch's first candle and the reversal's candle. (Until PLAN_Y stage 2 S8 this test ran the later-winner
+    fixture: a later anchor's reversal WINNER applying before the watch's pending candidate - a path that is gone.)"""
     from engine_v2.tests import test_ms_reversal_on_expiry as RV
-    res = _q(compute_bounded_structure, _prepare_df(RV._rows(RV._later_winner_rows, sd)), 0, sd, cross_fib_limit=NO_P)
-    assert [int(e.idx) for e in res.events if e.type == "STATE_CHANGED" and e.meta.get("to") == "reversal"] == [8]
-    assert [int(e.meta["apply_idx"]) for e in res.events if e.type == "REVERSAL_CANDIDATE"] == [9]
-    lim = compute_main_cross_fib_limits(list(res.events) + [_est(20, 0.6, 1, 0, -sd)])
+    res = _q(compute_bounded_structure, _prepare_df(RV._rows(RV._p3_review_rows, sd, native_sd=-1)), 0, sd,
+             cross_fib_limit=NO_P)
     (sc,) = [e for e in res.events if e.type == "STATE_CHANGED" and e.meta.get("to") == "reversal"]
-    (cand,) = [e for e in res.events if e.type == "REVERSAL_CANDIDATE"]
-    last_bos = max((e for e in res.events if e.type == "BOS_CONFIRMED" and int(e.meta["confirmed_at"]) <= 8),
+    lock9, lock10 = RV._price(0.60207, sd, native_sd=-1), RV._price(0.60278, sd, native_sd=-1)
+    assert [(int(e.idx), round(float(e.meta["bos_frozen"]), 5)) for e in res.events
+            if e.type == "REVERSAL_WATCH_START" and e.meta["set_start_idx"] == 9] == [(9, lock9), (10, lock10)]
+    assert (int(sc.idx), int(sc.meta["pattern_anchor_idx"])) == (14, 9)
+    lim = compute_main_cross_fib_limits(list(res.events) + [_est(20, 0.6, 1, 0, -sd)])
+    last_bos = max((e for e in res.events if e.type == "BOS_CONFIRMED" and int(e.meta["confirmed_at"]) <= 14),
                    key=lambda e: int(e.meta["confirmed_at"]))
-    assert lim[1] == CrossFibLimit(frozen, "reversal_bos_frozen", started_by="reversal",
+    assert lim[1] == CrossFibLimit(lock9, "reversal_bos_frozen", started_by="reversal",
                                    ref_anchor_price=float(last_bos.price),
-                                   break_pattern_anchor_idx=int(sc.meta["pattern_anchor_idx"]), break_confirmed_idx=8)
-    # PLAN_K A13: the STATE_CHANGED's pattern is the later anchor's WINNER, not the pending candidate's
-    assert int(sc.meta["pattern_anchor_idx"]) != int(cand.meta["pattern_anchor_idx"])
+                                   break_pattern_anchor_idx=9, break_confirmed_idx=14)
 
 
 # --- S2 landing review, lens B: the tests that kill its 20 surviving mutants ---------------------------------

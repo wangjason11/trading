@@ -3610,18 +3610,19 @@ sibling dfs. `test_sub_id_is_monotonic_and_stable` must survive unchanged. [PLAN
 - **WVMI design** under the pool (§17.10) — DONE (Plan G, 2026-09-30); **live-mode pool GC** (evict when
   parent ended + no live reference), and the **Phase 3 per-candle dual-lens
   driver** (the sweep's step body is its loop body) — leave hooks.
-- `knowable_at_idx` keys `BOS_CONFIRMED`, `CTS_ESTABLISHED` and pattern-path
+- ~~`REVERSAL_CANDIDATE` straddling a cap~~ — **CLOSED 2026-12-26 (PLAN_Y stage 2
+  S8).** `knowable_at_idx` keys `BOS_CONFIRMED`, `CTS_ESTABLISHED` and pattern-path
   `CTS_UPDATED` on their moment `confirmed_at` (the last two since Plan E E3b,
-  2026-09-25 — closed for them); `REVERSAL_CANDIDATE` (applies at
-  `meta["apply_idx"]`) still straddles and can be half-clipped at a window edge.
-  Not fixed here — note any half-clipped reversal seen during chart review. (Half
-  closed 2026-09-27: the fib terminal / prev-BOS line read the realised reversal —
-  LANDMINES "Sub-Structure Pool: Run Cap ≠ Lifecycle End; Knowable-At Clip on Render".)
-  Measured 2026-09-30 on the reference window: **0 half-clipped** — the 4 kept
-  `REVERSAL_CANDIDATE`s (confluence subs 0 / 1 / 2 / 6) each apply at their own sub's
-  window end (the reversal that ends the sub: 1940 / 2470 / 2829 / 4200), and the
-  subs capped for another reason (3 `parent_end`, 4 and 5 `same_dir_replacement`)
-  hold none. A trigger item in the register (`IDEA_PARKING_LOT.md` §E).
+  2026-09-25) and `REVERSAL_CANDIDATE` on its `meta["apply_idx"]`: the candidate is
+  written on the candle the reversal is decided on (the watch set,
+  MARKET_STRUCTURE_SPEC "Reversal watch sets"; `apply_idx` == the
+  `STATE_CHANGED(to=reversal)` candle), so none can sit before a cap and apply past
+  it. Until S8 it was written on its first candle with a scheduled apply and keyed on
+  `ev.idx`, and a sub capped for another reason could keep a half-clipped candidate
+  (half closed 2026-09-27: the fib terminal / prev-BOS line read the realised
+  reversal — LANDMINES "Sub-Structure Pool: Run Cap ≠ Lifecycle End; Knowable-At Clip
+  on Render"; measured 0 on the reference window 2026-09-30, 0 of 12 kept candidates
+  on five windows 2026-10-28).
 - ~~Whether subs should receive the **derived** CTS KL zone as a probe reference
   (§17.8 — the branch is dead for subs today).~~ DONE 2026-10-28 (PLAN_W 9c-2, the user: "Derived, as of the
   read"): a CTS_CONFIRMED winner's own sub's CTS KL zone as of the read; the sub CTS zones are also exported + drawn

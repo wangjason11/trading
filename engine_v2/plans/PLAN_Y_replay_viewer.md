@@ -2876,12 +2876,14 @@ their gates — as built; the plan said the reverse), so every caller of either 
     05:45 closes 0.59076, exactly 1.5 pips under it; 06:00 a big maru closing 0.58982 under both lows. Today the
     second condition reads "not within", the pattern waits and is confirmed on 06:45; exact, it succeeds on 06:00 —
     the sub's cycle 0 CTS is then confirmed at 07:30 (`double_maru`) instead of 07:15 (`one_maru_continuous`), 4
-    tables. Its own landing, the user's call (register §D.3).
+    tables. Its own landing, the user's call (register §D.3). **The user, 2026-12-26:** "Yes we can leave as is for now on Shape 2. This could be something we optimize / test for in the future."
+    — today's test stays; parked as a future optimisation / test item.
   - **For the user (register §D.3), no change today:** (A2) in the first-breakout search a wick of a candle BETWEEN
     a pattern's last candle and its confirming candle counts as "the pattern's new extreme" (`pattern_extreme` spans
     first candle … confirming candle); the rule (§10.8.10 item 8) does not say. Measured
     (`s4_s7_landing_review/main/tfb_skipped_extreme.py`): 86 calls on five windows, 13 confirmed answers, 7 with a
-    skipped candle, 0 whose extreme sits on one — either reading gives today's answers.
+    skipped candle, 0 whose extreme sits on one — either reading gives today's answers. **The user, 2026-12-26:**
+    "yes that's the new extreme" — a skipped candle's wick counts; the code as it is, closed.
   - **For S8's step 0:** (C3) `continuous` reads `pending` on its second candle when its shape's first two
     conditions are both false — at most 1 of 3 can hold, so its fail on the third candle is certain (108 of 476
     second-candle `pending` reads on H1, 260 of 1,928 on M15, the reference window's candles). The user's words:
@@ -3011,6 +3013,79 @@ their gates — as built; the plan said the reverse), so every caller of either 
 - **Pins:** the two-watch set of `stage2-watch-set` (M15 1936–1940) candle by candle; the three close-breaks of
   `stage2-watch-rule`; H1 821–823 of the 08–09 2025 window (the edge moving to the second lock); the tie on a winning
   candle (window 02–03 2026); the three one-candle cases above; the snapshot round-trip of the set's state.
+- **The build AS BUILT (2026-12-26) — ACCEPTED by the user the same day** (casebook `stage2-s8-h1-watch`, entry
+  20261226T194520Z-1: "Yes: this is what I asked for. Commit S8 and save it as the new baseline"). Process
+  note: §10.8.8 Risks (1) says every difference is shown to the user before the switch; the build went on from step 0
+  without that go-ahead (the session was running without questions). Nothing was committed or saved until the
+  differences had been shown — three cases (below) — and the user had answered.
+  - **Code (`structure/market_structure.py`).** The set logic is the only path (`WATCH_SETS` removed):
+    `_bos_barrier_step(i) -> bool` runs the four steps above and returns True when a reversal was decided — and
+    applied — on the candle; helpers `_open_watch`, `_watch_statuses`, `_release_failed_watches`, `_emit_watch_end`,
+    `_sync_watch_state`, `_watch_from_succeeds_on`, `_beyond_bos`. Removed: `_start_reversal_watch`,
+    `_schedule_reversal_from_anchor`, `_maybe_apply_pending_reversal`, `_clear_pending_reversal`, the `[RV_SCHEDULE]`
+    debug line, the reversal as a candidate of `_best_bopb_pattern_at_anchor` (and with it the later-anchor cap).
+    Canonical text: MARKET_STRUCTURE_SPEC "Reversal watch sets".
+  - **Where the build differs from the plan's text above.** `REVERSAL_WATCH_END` has FOUR outcomes — `failed`,
+    `reversed`, `closed` (another watch of its set won; the user: other still-forming patterns "are automatically
+    closed") and `superseded` — and no `decided_idx`: its `ev.idx` is the deciding candle. `expires_idx` = the
+    watch's first candle + `range_max_k`, NOT clamped at the run's data edge (clamped, a run cut inside a watch wrote
+    another value than the full run). `pending_reversal_pattern_anchor_idx` / `pending_reversal_apply_idx` REMOVED,
+    `watch_tracker` / `watch_tracker_idx` ADDED (a `_final.csv` save-format boundary). The plan's real-data pins
+    (H1 821–823 of 08–09 2025, the tie of 02–03 2026) are pinned as SCRIPTED sets in
+    `tests/test_plan_y_s8_watch_sets.py`; the real windows are covered by the five-window check below.
+  - **Readers moved in the same landing:** `sub_structure_pool.knowable_at_idx` keys `REVERSAL_CANDIDATE` on
+    `apply_idx` (PART4 §17.12's last known limit — closed); `zones/structure_lifecycle.py`: the reversal's
+    `bos_frozen` must be a lock of the sid's LAST watch set (was: the last watch's); `structure/event_fields.py`:
+    `REVERSAL_WATCH_END` joins the pattern-anchor types; the aux column lists of `entity_df_mutation` /
+    `unified_probe`; `set_start_idx` joins the shifted meta keys.
+  - **The tape and the page (`replay_viewer/`).** ONE mark per watch, from `REVERSAL_WATCH_START` (known on its own
+    candle, at its lock), carrying `end_k` / `outcome` (from its `REVERSAL_WATCH_END`) and, for the winner,
+    `outcome_pattern`. The page draws the dot dark while the watch is open ("open — not decided yet") and grey with
+    `rev watch · failed / reversed / closed / new cycle` only from the deciding candle; the event log gets one line
+    per decided watch there. `check_tape` compares the outcome from the step that decided it. A save from BEFORE S8
+    (no `set_start_idx` on its watch rows) keeps its candidate mark, so the casebook's earlier cases show what they
+    showed — the viewer's default tape is still the S_X1 save.
+  - **Five windows, the build against step 0's switch-on run** (`plan_y_inputs/s8_build_check.py` → `.txt`): after
+    setting aside the build's own additions (the `REVERSAL_WATCH_END` rows, `expires_idx`, `winning_lock`, the four
+    columns) **0 differences** on every table of every window. `REVERSAL_WATCH_END` rows: reference H1 1 reversed,
+    confluence 4 failed / 5 reversed; 06–07 2025 confluence 1 / 1, counter 1 reversed; 08–09 2025 H1 6 failed,
+    confluence 6 / 1, counter 1 reversed; 10–11 2025 none; 02–03 2026 confluence 2 / 3. No `CTS` / `BOS` event lands
+    on a reversal's own candle on any window.
+  - **Differences that exist only on synthetic fixtures (0 on the five windows), all by the set's rule:** (1) a
+    later candle reverses only through a watch of its own, which needs a close beyond the TRACKER — a candle short of
+    it cannot reverse (`_later_winner_rows`: the reversal at 9, was 8); (2) the same candle and barrier, another
+    watch's pattern (`_p2_rows`); (3) a proximity `CTS_CONFIRMED` on the reversal's own candle always precedes the
+    terminal; (4) no `RANGE_UPDATED` after the terminal on the reversal candle; (5) a bounded run cut inside a watch
+    leaves it open, with no outcome; (6) a failed set's `BOS_THRESHOLD_UPDATED` comes on the set's last candle.
+  - **`/compare` against S_Y7 (`plan_y_inputs/s8_compare.py` → `s8_compare.txt`, keyed):** gate PASS, skip grep 33;
+    26 of 30 CSVs byte-equal. The four that differ = step 0's (iii) plus the build's own additions: H1
+    `_final.csv` (the four columns, no other cell); H1 events 325 → 333 (+ 4 `RANGE_UPDATED`, + 3 `STATE_CHANGED` at
+    897–900, + 1 `REVERSAL_WATCH_END` at 902; `set_start_idx` / `winning_lock`); confluence events 1387 → 1417
+    (1408 + 9 `REVERSAL_WATCH_END`); confluence `kl_zones` 2 rows (sub 1 cycle 4 and sub 2 cycle 1: the BOS zone's
+    expansion steps on the failing candle — 2456 / 2461 and 2817 — where they were on the close-break candle). The
+    counter lens and every POI, trigger, sub, fib, WVMI, wave-candle and IC table: byte-equal. Charts
+    (`s8_compare_figures_multiset.txt`; chart items are parked — reported only): H1 81 / 235 → 81 / 239 (the range
+    box now steps down through the watch's candles, 0.57376 → 0.57263; the state labels), counter 198 / 163 the same
+    (the H1 state labels), confluence 430 / 381 → 426 / 379 (the two BOS zones' steps). The H1 Plotly chart still
+    draws its reversal-candidate marker on the first candle (897), four candles before it is known — a chart item.
+    The replay itself is copied to `artifacts/replay/s8_build/` (git-ignored).
+  - **The hourly check** (`plan_y_inputs/check_tape_s8_2025-11-15_2026-01-20.txt`): **316 of 998 cuts differ (323
+    at S_Y7)** — cuts 616, 706 and 897–901 are closed, as planned; 12 kinds of difference gone, none new (cut 1049
+    keeps its other differences). Left: H1 255–484, 651, 707–751, 872–896, 1035–1049 (S9 … S12).
+  - **Tests:** suite 2,848 (2,800 + 48: `test_plan_y_s8_watch_sets.py` 34, the viewer's 8, the rewritten files'
+    net). Rewritten to the new behaviour: `test_ms_reversal_on_expiry`, `test_ms_new_cycle_ends_watch`,
+    `test_ms_reversal_terminal`, `test_ms_bounded_equals_truncated` (a watch open at the bound has no outcome),
+    `test_bounded_structure`, `test_orchestrator_reversal_source`, `test_zone_proximity_reversal_cap`,
+    `test_meta_key_renames`, `test_plan_n_naming_audit`, `test_plan_i_s2_cross_fib_limit`, `test_plan_k_landing_a`,
+    `test_plan_x_reversal_candidate_pattern`, `test_sub_structure_pool`, `test_event_meta_idx_keys`. Mutants
+    (`plan_y_inputs/mutants_s8.py`): 70 — 68 KILLED (66 at first, 2 after two more tests), 2 equivalent (reasons in
+    the file's header).
+  - **The cases for the user's review** (the build's own tape, `plan_y_inputs/tapes/s8_2025-11-15_2026-01-20/`):
+    `stage2-s8-watch-set` (sub 0, 12-15: two watches in one set), `stage2-s8-failed-breaks` (sub 1, 12-22: two
+    failed breaks, then the reversal), `stage2-s8-h1-watch` (H1, 01-09: the BOS held at 0.5736 while the watch is
+    open; it asks the review question — answered yes, above). Then `/commit-save` (S_Y8) and the compare skill's
+    S8 entry (the save-format boundary: the `_final.csv` columns, `REVERSAL_WATCH_END`, the candidate written on
+    the deciding candle).
 
 #### 10.8.6 S9, S10 — outside a reversal watch
 

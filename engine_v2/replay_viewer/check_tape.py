@@ -216,6 +216,8 @@ def state_at(tape: dict, k: int) -> dict:
             st[key + ("known from step",)] = e["known_k"]
             st[key + ("price",)] = e["price"]
             st[key + ("hover",)] = e["hover"]
+            if e.get("end_k") is not None and e["end_k"] <= k:      # a reversal watch: decided, and how (PLAN_Y S8)
+                st[key + ("decided",)] = [e["end_k"], e["outcome"], e.get("outcome_pattern")]
     for line in tape["ms"]:
         if line["known_k"] > k:
             continue

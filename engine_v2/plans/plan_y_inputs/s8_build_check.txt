@@ -1,0 +1,27 @@
+
+== 2025-06-01_2025-07-20_s0b: 51 tables; differing after the normalisation: 0; H1 columns differing: []
+   REVERSAL_WATCH_END in the build: {('confluence', 'failed'): 1, ('confluence', 'reversed'): 1, ('counter', 'reversed'): 1}
+   H1 columns: removed ['pending_reversal_apply_idx', 'pending_reversal_pattern_anchor_idx'], added ['watch_tracker', 'watch_tracker_idx']
+   tables differing BEFORE the normalisation: ['H1(meta) first_confluence_results', 'confluence events', 'counter events']
+
+== 2025-08-01_2025-09-20_s0b: 51 tables; differing after the normalisation: 0; H1 columns differing: []
+   REVERSAL_WATCH_END in the build: {('H1', 'failed'): 6, ('confluence', 'failed'): 6, ('confluence', 'reversed'): 1, ('counter', 'reversed'): 1}
+   H1 columns: removed ['pending_reversal_apply_idx', 'pending_reversal_pattern_anchor_idx'], added ['watch_tracker', 'watch_tracker_idx']
+   tables differing BEFORE the normalisation: ['H1 events', 'H1(meta) first_confluence_results', 'confluence events', 'counter events']
+
+== 2025-10-01_2025-11-15_s0b: 43 tables; differing after the normalisation: 0; H1 columns differing: []
+   REVERSAL_WATCH_END in the build: {}
+   H1 columns: removed ['pending_reversal_apply_idx', 'pending_reversal_pattern_anchor_idx'], added ['watch_tracker', 'watch_tracker_idx']
+   tables differing BEFORE the normalisation: []
+
+== 2025-11-15_2026-01-20_s3b: 51 tables; differing after the normalisation: 0; H1 columns differing: []
+   REVERSAL_WATCH_END in the build: {('H1', 'reversed'): 1, ('confluence', 'failed'): 4, ('confluence', 'reversed'): 5}
+   H1 columns: removed ['pending_reversal_apply_idx', 'pending_reversal_pattern_anchor_idx'], added ['watch_tracker', 'watch_tracker_idx']
+   tables differing BEFORE the normalisation: ['H1 events', 'H1(meta) first_confluence_results', 'confluence events']
+
+== 2026-02-01_2026-03-20_s0b: 43 tables; differing after the normalisation: 0; H1 columns differing: []
+   REVERSAL_WATCH_END in the build: {('confluence', 'failed'): 2, ('confluence', 'reversed'): 3}
+   H1 columns: removed ['pending_reversal_apply_idx', 'pending_reversal_pattern_anchor_idx'], added ['watch_tracker', 'watch_tracker_idx']
+   tables differing BEFORE the normalisation: ['H1(meta) first_confluence_results', 'confluence events']
+
+differences beyond the build's own: 0

@@ -1,0 +1,98 @@
+baseline 20261226_123446_252bf8a: 30 CSVs; current run: 30 CSVs
+MISSING (in the baseline, not produced): none
+NEW (no baseline): none
+byte-equal: 26 of 30; differing: ['_final.csv', '_sd-1_eps0p0001_rk2-5_M15_confluence_kl_zones.csv', '_sd-1_eps0p0001_rk2-5_M15_confluence_structure_events.csv', '_sd-1_eps0p0001_rk2-5_structure_events.csv']
+
+=== _final.csv
+  rows 1058 -> 1058; columns removed ['pending_reversal_pattern_anchor_idx', 'pending_reversal_apply_idx'], added ['watch_tracker', 'watch_tracker_idx']
+  new column watch_tracker: set on 0 rows []
+  new column watch_tracker_idx: set on 0 rows []
+
+=== _sd-1_eps0p0001_rk2-5_M15_confluence_kl_zones.csv
+  rows 41 -> 41; columns equal: True
+    row 18 meta:
+      - {'structure_id': 0, 'struct_direction': -1, 'cycle_id': 4, 'confirmed_idx': 2343, 'anchor_idx': 2270, 'base_idx': 2270, 'base_pattern': 'base inside bar', 'outer': 0.57884, 'inner': 0.57796, 'bounds_steps': [{'base_idx': 2270, 'top': 0.57884, 'bottom': 0.57796, 'event': 'INIT'}, {'expanded_idx': 2455, 'top': 0.57886, 'bottom': 0.57796, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.57886}, {'expanded_idx': 2456, 'top': 0.57897, 'bottom': 0.57796, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.57897}, {'expanded_idx': 2460, 'top': 0.57926, 'bottom': 0.57796, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.57926}], 'expanded': True, 'end_idx': 2470, 'end_reason': 'reversal', 'activation_history': [{'idx': 2343, 'active': True, 'reason': 'confirmed'}], 'status': 'ended', 'structure_path_id': 'H1.main >> M15.confluence', 'use_case': 'reversal', 'parent_sid': 0, 'parent_cycle_id': 0, 'timeframe': 'M
+      + {'structure_id': 0, 'struct_direction': -1, 'cycle_id': 4, 'confirmed_idx': 2343, 'anchor_idx': 2270, 'base_idx': 2270, 'base_pattern': 'base inside bar', 'outer': 0.57884, 'inner': 0.57796, 'bounds_steps': [{'base_idx': 2270, 'top': 0.57884, 'bottom': 0.57796, 'event': 'INIT'}, {'expanded_idx': 2456, 'top': 0.57897, 'bottom': 0.57796, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.57897}, {'expanded_idx': 2461, 'top': 0.57926, 'bottom': 0.57796, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.57926}], 'expanded': True, 'end_idx': 2470, 'end_reason': 'reversal', 'activation_history': [{'idx': 2343, 'active': True, 'reason': 'confirmed'}], 'status': 'ended', 'structure_path_id': 'H1.main >> M15.confluence', 'use_case': 'reversal', 'parent_sid': 0, 'parent_cycle_id': 0, 'timeframe': 'M15', 'parent_tf': 'H1', 'sub_id': 1, 'started_by': 'reversal'}
+    row 22 meta:
+      - {'structure_id': 0, 'struct_direction': 1, 'cycle_id': 1, 'confirmed_idx': 2608, 'anchor_idx': 2561, 'base_idx': 2561, 'base_pattern': 'base', 'outer': 0.58198, 'inner': 0.58248, 'bounds_steps': [{'base_idx': 2561, 'top': 0.58248, 'bottom': 0.58198, 'event': 'INIT'}, {'expanded_idx': 2733, 'top': 0.58248, 'bottom': 0.58193, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.58193}, {'expanded_idx': 2734, 'top': 0.58248, 'bottom': 0.5819, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.5819}, {'expanded_idx': 2736, 'top': 0.58248, 'bottom': 0.5818, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.5818}, {'expanded_idx': 2816, 'top': 0.58248, 'bottom': 0.58178, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.58178}, {'expanded_idx': 2817, 'top': 0.58248, 'bottom': 0.58166, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.58166}, {'expanded_idx': 2820, 'top': 0.58248, 'bottom': 0.58156, 'event': 'BOS_THRESHOLD
+      + {'structure_id': 0, 'struct_direction': 1, 'cycle_id': 1, 'confirmed_idx': 2608, 'anchor_idx': 2561, 'base_idx': 2561, 'base_pattern': 'base', 'outer': 0.58198, 'inner': 0.58248, 'bounds_steps': [{'base_idx': 2561, 'top': 0.58248, 'bottom': 0.58198, 'event': 'INIT'}, {'expanded_idx': 2733, 'top': 0.58248, 'bottom': 0.58193, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.58193}, {'expanded_idx': 2734, 'top': 0.58248, 'bottom': 0.5819, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.5819}, {'expanded_idx': 2736, 'top': 0.58248, 'bottom': 0.5818, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.5818}, {'expanded_idx': 2817, 'top': 0.58248, 'bottom': 0.58166, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.58166}, {'expanded_idx': 2820, 'top': 0.58248, 'bottom': 0.58156, 'event': 'BOS_THRESHOLD_UPDATED', 'price': 0.58156}], 'expanded': True, 'end_idx': 2829, 'end_reason': 'reversal', 'activation_history
+
+=== _sd-1_eps0p0001_rk2-5_M15_confluence_structure_events.csv
+  rows 1387 -> 1417; removed {'BOS_THRESHOLD_UPDATED': 3, 'RANGE_UPDATED': 2}; added {'RANGE_UPDATED': 10, 'STATE_CHANGED': 14, 'REVERSAL_WATCH_START': 1, 'REVERSAL_WATCH_END': 9, 'BOS_THRESHOLD_UPDATED': 1}; meta / price changed on 20
+    - BOS_THRESHOLD_UPDATED @2455 sub 1 c4 price=0.57886 {'reason': 'rv_anchor_failed', 'prev': 0.57884}
+    - BOS_THRESHOLD_UPDATED @2460 sub 1 c4 price=0.57926 {'reason': 'rv_anchor_failed', 'prev': 0.57897}
+    - RANGE_UPDATED @2470 sub 1 cNone price=None {}
+    - BOS_THRESHOLD_UPDATED @2816 sub 2 c1 price=0.58178 {'reason': 'rv_anchor_failed', 'prev': 0.5818}
+    - RANGE_UPDATED @2829 sub 2 cNone price=None {}
+    + RANGE_UPDATED @1936 sub 0 cNone price=None {}
+    + STATE_CHANGED @1936 sub 0 cNone price=None {'reason': 'replay_expand_pullback_side', 'to': 'pullback', 'from': 'pullback_range'}
+    + RANGE_UPDATED @1937 sub 0 cNone price=None {}
+    + REVERSAL_WATCH_START @1937 sub 0 cNone price=0.57828 {'pattern_anchor_idx': 1937, 'bos_frozen': 0.57828, 'expires_idx': 1942, 'set_start_idx': 1936}
+    + RANGE_UPDATED @1938 sub 0 cNone price=None {}
+    + REVERSAL_WATCH_END @1939 sub 0 cNone price=0.57828 {'outcome': 'failed', 'pattern_anchor_idx': 1937, 'bos_frozen': 0.57828, 'set_start_idx': 1936}
+    + STATE_CHANGED @1939 sub 0 cNone price=None {'reason': 'replay_no_expand_pullback_side', 'to': 'pullback_range', 'from': 'pullback'}
+    + REVERSAL_WATCH_END @1940 sub 0 cNone price=0.57877 {'outcome': 'reversed', 'pattern_anchor_idx': 1936, 'bos_frozen': 0.57877, 'set_start_idx': 1936}
+    + STATE_CHANGED @1940 sub 0 cNone price=None {'reason': 'reversal_pattern', 'to': 'reversal', 'from': 'pullback', 'pat': 'one_maru_continuous', 'pattern_anchor_idx': 1936, 'bos_frozen': 0.57877}
+    + REVERSAL_WATCH_END @2456 sub 1 cNone price=0.57884 {'outcome': 'failed', 'pattern_anchor_idx': 2455, 'bos_frozen': 0.57884, 'set_start_idx': 2455}
+    + BOS_THRESHOLD_UPDATED @2461 sub 1 c4 price=0.57926 {'reason': 'watch_set_failed', 'prev': 0.57897, 'set_start_idx': 2460}
+    + REVERSAL_WATCH_END @2461 sub 1 cNone price=0.57897 {'outcome': 'failed', 'pattern_anchor_idx': 2460, 'bos_frozen': 0.57897, 'set_start_idx': 2460}
+    + RANGE_UPDATED @2465 sub 1 cNone price=None {}
+    + STATE_CHANGED @2465 sub 1 cNone price=None {'reason': 'replay_expand_pullback_side', 'to': 'pullback', 'from': 'pullback_range'}
+    + RANGE_UPDATED @2466 sub 1 cNone price=None {}
+    + STATE_CHANGED @2467 sub 1 cNone price=None {'reason': 'replay_no_expand_pullback_side', 'to': 'pullback_range', 'from': 'pullback'}
+    + RANGE_UPDATED @2468 sub 1 cNone price=None {}
+    + STATE_CHANGED @2468 sub 1 cNone price=None {'reason': 'replay_expand_pullback_side', 'to': 'pullback', 'from': 'pullback_range'}
+    + STATE_CHANGED @2469 sub 1 cNone price=None {'reason': 'replay_no_expand_pullback_side', 'to': 'pullback_range', 'from': 'pullback'}
+    + REVERSAL_WATCH_END @2470 sub 1 cNone price=0.57926 {'outcome': 'reversed', 'pattern_anchor_idx': 2465, 'bos_frozen': 0.57926, 'set_start_idx': 2465}
+    + REVERSAL_WATCH_END @2817 sub 2 cNone price=0.5818 {'outcome': 'failed', 'pattern_anchor_idx': 2816, 'bos_frozen': 0.5818, 'set_start_idx': 2816}
+    + RANGE_UPDATED @2824 sub 2 cNone price=None {}
+    + STATE_CHANGED @2824 sub 2 cNone price=None {'reason': 'replay_expand_pullback_side', 'to': 'pullback', 'from': 'pullback_range'}
+    + STATE_CHANGED @2825 sub 2 cNone price=None {'reason': 'replay_no_expand_pullback_side', 'to': 'pullback_range', 'from': 'pullback'}
+    + RANGE_UPDATED @2828 sub 2 cNone price=None {}
+    + STATE_CHANGED @2828 sub 2 cNone price=None {'reason': 'replay_expand_pullback_side', 'to': 'pullback', 'from': 'pullback_range'}
+    + REVERSAL_WATCH_END @2829 sub 2 cNone price=0.58156 {'outcome': 'reversed', 'pattern_anchor_idx': 2824, 'bos_frozen': 0.58156, 'set_start_idx': 2824}
+    + STATE_CHANGED @2829 sub 2 cNone price=None {'reason': 'reversal_pattern', 'to': 'reversal', 'from': 'pullback_range', 'pat': 'one_maru_opposite', 'pattern_anchor_idx': 2824, 'bos_frozen': 0.58156}
+    + RANGE_UPDATED @3588 sub 4 cNone price=None {}
+    + STATE_CHANGED @3588 sub 4 cNone price=None {'reason': 'replay_expand_pullback_side', 'to': 'pullback', 'from': 'pullback_range'}
+    + REVERSAL_WATCH_END @3589 sub 4 cNone price=0.57376 {'outcome': 'reversed', 'pattern_anchor_idx': 3588, 'bos_frozen': 0.57376, 'set_start_idx': 3588}
+    + RANGE_UPDATED @4196 sub 7 cNone price=None {}
+    + STATE_CHANGED @4197 sub 7 cNone price=None {'reason': 'replay_no_expand_pullback_side', 'to': 'pullback_range', 'from': 'pullback'}
+    + REVERSAL_WATCH_END @4200 sub 7 cNone price=0.57898 {'outcome': 'reversed', 'pattern_anchor_idx': 4196, 'bos_frozen': 0.57898, 'set_start_idx': 4196}
+    + STATE_CHANGED @4200 sub 7 cNone price=None {'reason': 'reversal_pattern', 'to': 'reversal', 'from': 'pullback', 'pat': 'one_maru_opposite', 'pattern_anchor_idx': 4196, 'bos_frozen': 0.57898}
+    ~ REVERSAL_CANDIDATE @1936 sub 0 cNone: set_start_idx '<none>' -> 1936; winning_lock '<none>' -> 0.57877
+    ~ REVERSAL_WATCH_START @1936 sub 0 cNone: set_start_idx '<none>' -> 1936
+    ~ STATE_CHANGED @1940 sub 0 cNone: bos_frozen 0.57877 -> '<none>'; pat 'one_maru_continuous' -> '<none>'; pattern_anchor_idx 1936 -> '<none>'; reason 'reversal_pattern' -> 'replay_expand_pullback_side'; to 'reversal' -> 'pullback'
+    ~ REVERSAL_WATCH_START @2455 sub 1 cNone: set_start_idx '<none>' -> 2455
+    ~ BOS_THRESHOLD_UPDATED @2456 sub 1 c4: prev 0.57886 -> 0.57884; reason 'probe_no_break' -> 'watch_set_failed'; set_start_idx '<none>' -> 2455
+    ~ REVERSAL_WATCH_START @2460 sub 1 cNone: set_start_idx '<none>' -> 2460
+    ~ REVERSAL_CANDIDATE @2465 sub 1 cNone: set_start_idx '<none>' -> 2465; winning_lock '<none>' -> 0.57926
+    ~ REVERSAL_WATCH_START @2465 sub 1 cNone: set_start_idx '<none>' -> 2465
+    ~ STATE_CHANGED @2470 sub 1 cNone: winning_lock '<none>' -> 0.57926
+    ~ REVERSAL_WATCH_START @2816 sub 2 cNone: set_start_idx '<none>' -> 2816
+    ~ BOS_THRESHOLD_UPDATED @2817 sub 2 c1: prev 0.58178 -> 0.5818; reason 'probe_no_break' -> 'watch_set_failed'; set_start_idx '<none>' -> 2816
+    ~ REVERSAL_CANDIDATE @2824 sub 2 cNone: set_start_idx '<none>' -> 2824; winning_lock '<none>' -> 0.58156
+    ~ REVERSAL_WATCH_START @2824 sub 2 cNone: set_start_idx '<none>' -> 2824
+    ~ STATE_CHANGED @2829 sub 2 cNone: bos_frozen 0.58156 -> '<none>'; from 'pullback_range' -> 'pullback'; pat 'one_maru_opposite' -> '<none>'; pattern_anchor_idx 2824 -> '<none>'; reason 'reversal_pattern' -> 'replay_no_expand_pullback_side'; to 'reversal' -> 'pullback_range'
+    ~ REVERSAL_CANDIDATE @3588 sub 4 cNone: set_start_idx '<none>' -> 3588; winning_lock '<none>' -> 0.57376
+    ~ REVERSAL_WATCH_START @3588 sub 4 cNone: set_start_idx '<none>' -> 3588
+    ~ STATE_CHANGED @3589 sub 4 cNone: from 'pullback_range' -> 'pullback'; winning_lock '<none>' -> 0.57376
+    ~ REVERSAL_CANDIDATE @4196 sub 7 cNone: set_start_idx '<none>' -> 4196; winning_lock '<none>' -> 0.57898
+    ~ REVERSAL_WATCH_START @4196 sub 7 cNone: set_start_idx '<none>' -> 4196
+    ~ STATE_CHANGED @4200 sub 7 cNone: bos_frozen 0.57898 -> '<none>'; from 'pullback' -> 'pullback_range'; pat 'one_maru_opposite' -> '<none>'; pattern_anchor_idx 4196 -> '<none>'; reason 'reversal_pattern' -> 'replay_expand_pullback_side'; to 'reversal' -> 'pullback'
+  changed keys by type: {('REVERSAL_CANDIDATE', ('set_start_idx', 'winning_lock')): 5, ('REVERSAL_WATCH_START', ('set_start_idx',)): 8, ('STATE_CHANGED', ('bos_frozen', 'pat', 'pattern_anchor_idx', 'reason', 'to')): 1, ('BOS_THRESHOLD_UPDATED', ('prev', 'reason', 'set_start_idx')): 2, ('STATE_CHANGED', ('winning_lock',)): 1, ('STATE_CHANGED', ('bos_frozen', 'from', 'pat', 'pattern_anchor_idx', 'reason', 'to')): 2, ('STATE_CHANGED', ('from', 'winning_lock')): 1}
+
+=== _sd-1_eps0p0001_rk2-5_structure_events.csv
+  rows 325 -> 333; removed {}; added {'RANGE_UPDATED': 4, 'STATE_CHANGED': 3, 'REVERSAL_WATCH_END': 1}; meta / price changed on 3
+    + RANGE_UPDATED @897 sid 0 cNone price=None {}
+    + STATE_CHANGED @897 sid 0 cNone price=None {'reason': 'replay_expand_pullback_side', 'to': 'pullback', 'from': 'pullback_range'}
+    + RANGE_UPDATED @898 sid 0 cNone price=None {}
+    + STATE_CHANGED @899 sid 0 cNone price=None {'reason': 'replay_no_expand_pullback_side', 'to': 'pullback_range', 'from': 'pullback'}
+    + RANGE_UPDATED @900 sid 0 cNone price=None {}
+    + STATE_CHANGED @900 sid 0 cNone price=None {'reason': 'replay_expand_pullback_side', 'to': 'pullback', 'from': 'pullback_range'}
+    + RANGE_UPDATED @901 sid 0 cNone price=None {}
+    + REVERSAL_WATCH_END @902 sid 0 cNone price=0.5736 {'outcome': 'reversed', 'pattern_anchor_idx': 897, 'bos_frozen': 0.5736, 'set_start_idx': 897}
+    ~ REVERSAL_CANDIDATE @897 sid 0 cNone: set_start_idx '<none>' -> 897; winning_lock '<none>' -> 0.5736
+    ~ REVERSAL_WATCH_START @897 sid 0 cNone: set_start_idx '<none>' -> 897
+    ~ STATE_CHANGED @902 sid 0 cNone: from 'pullback_range' -> 'pullback'; winning_lock '<none>' -> 0.5736
+  changed keys by type: {('REVERSAL_CANDIDATE', ('set_start_idx', 'winning_lock')): 1, ('REVERSAL_WATCH_START', ('set_start_idx',)): 1, ('STATE_CHANGED', ('from', 'winning_lock')): 1}
+

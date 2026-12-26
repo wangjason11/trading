@@ -752,12 +752,14 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
     the price (about one five-decimal price in seven: not within). Made exact, ONE market read changes on five windows
     (08–09 2025, M15 2025-09-18 05:30: the pattern succeeds on 06:00 instead of being confirmed on 06:45; a sub's
     cycle 0 CTS confirmation 07:15 → 07:30; `plan_y_inputs/shape2_float_boundary.txt`). An ENGINE change (`/compare`),
-    its own landing. OPEN (the user's go; the constant is NZD_USD price units — another pip size with "other pairs").
+    its own landing. **PARKED by the user 2026-12-26:** "Yes we can leave as is for now on Shape 2. This could be something we optimize / test for in the future." — today's test stays; a candidate for the
+    later optimisation / testing work (the constant is NZD_USD price units — another pip size with "other pairs").
   - **A first breakout's "new extreme" from a candle the confirmation skipped** — `pattern_extreme` spans the pattern's
     first candle … its confirming candle, so a wick of a candle in between (neither a pattern candle nor the
     confirming one) can make the pattern "a new extreme"; the user's rule ("a pattern that makes no new extreme is
-    not a breakout") does not say. 0 of 86 first-breakout reads on five windows depend on it. OPEN (the user's rule;
-    no rush — nothing moves today).
+    not a breakout") did not say. 0 of 86 first-breakout reads on five windows depend on it. **ANSWERED by the user
+    2026-12-26: "yes that's the new extreme"** — a skipped candle's wick counts as the pattern's new extreme = today's behaviour, no
+    change. CLOSED ("Recently closed").
   - **A frame's first candle has no volume direction** (`vol_dir` 0 on H1 row 0 and M15 row 0: no previous close; the
     floor seed holds that candle but feeds the floor windows only) — it is read on its candle direction alone. One
     candle per frame; a sub's slice keeps the frame's values. An ENGINE change if the seed's last close is used. OPEN
@@ -815,10 +817,8 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   rule". OPEN.
 - ~~**Double RANGE_STARTED from the offline finalize**~~ — CLOSED 2026-10-28 (the user, item 10: "Close the double
   RANGE_STARTED" — superseded since PLAN_J J1, PLAN_X X2). "Recently closed"; its remaining look-ahead joined §F.
-- **`REVERSAL_CANDIDATE` straddling a sub's cap** — `knowable_at_idx` keys it on `ev.idx`, not its `apply_idx`, so a
-  sub capped by something else (parent end, same-direction replacement) could keep a candidate that applies past the
-  cap. 0 on the reference window (2026-09-30); re-checked 2026-10-28 (PLAN_X X2): 0 of 12 kept candidates on 5 windows.
-  TRIGGER: a window where one is kept with `apply_idx > cap`. Detail:
+- ~~**`REVERSAL_CANDIDATE` straddling a sub's cap**~~ — CLOSED 2026-12-26 (PLAN_Y stage 2 S8: the candidate is
+  written on the candle the reversal is decided on and `knowable_at_idx` keys it on `apply_idx`). "Recently closed";
   PART4 §17.12.
 - **Performance** — TRIGGER: runtime hurts. Entity-direct MS compute (no slice + lookback; needs an MS refactor —
   LANDMINES "slice-elimination is a deferred optimization"), same-TF feature sharing by reference (PART4 §9.6),
@@ -980,6 +980,15 @@ detailed sweep.") — the chart revamp, the dot-hover quirks, the hovers not on 
 ---
 
 ## Recently closed (history pointers)
+
+- **A first breakout's "new extreme" from a candle the confirmation skipped** (§D.3, from the S4–S7 landing review)
+  — CLOSED 2026-12-26 by the user's answer: "yes that's the new extreme". The wick of a candle between a pattern's last candle and its
+  confirming candle counts (`pattern_extreme` spans the first candle … the confirming candle): the code as it is.
+
+- **`REVERSAL_CANDIDATE` straddling a sub's cap** (§E; PART4 §17.12's last known limit) — CLOSED 2026-12-26 by PLAN_Y
+  stage 2 S8 (the reversal watch sets): a reversal is decided candle by candle, its `REVERSAL_CANDIDATE` is written on
+  the deciding candle (`apply_idx`), and the pool's `knowable_at_idx` keys it there — no candidate can sit before a
+  sub's cap and apply past it. It was 0 on the reference window (2026-09-30) and 0 of 12 on five windows (2026-10-28).
 
 - **Week 9 Part 1 — Entry prerequisites** (§D, SESSION ORDER items 1–10) — CLOSED 2026-10-28 after item 10's last
   pick (the fib re-ask variant, below); the user's order "Variant first, then close". Branch `week9-entries-decisions`

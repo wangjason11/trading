@@ -31,7 +31,7 @@ MarketStructure maintains an internal state object (MarketStructureState) with:
     (measured 2026-09-30; moved here from the deleted `PRE_REFACTOR_INVARIANTS.md`).
 - BOS lifecycle: `bos` (the BOS anchor `Point(bos_anchor_idx, price)`, built from `_emit_bos_confirmed`'s `bos_anchor_idx` parameter, never from the emitted `ev.idx`; `bos_confirmed` before Plan E E2a), `bos_threshold`, `bos_event`
 - Range: `range_active`, `range_hi`, `range_lo`, `range_start_idx`, `range_confirm_idx`
-- Reversal watch: `reversal_watch_active`, `reversal_bos_th_frozen`, and pending reversal fields【fileciteturn1file3】
+- Reversal watch set (PLAN_Y stage 2 S8, 2026-12-26): `watch_set` (one `(first candle, lock)` per open watch), `watch_set_start_idx`, `watch_tracker` / `watch_tracker_idx`; the single-watch fields `reversal_watch_active`, `reversal_watch_start_idx`, `reversal_bos_th_frozen` are derived from the set (`_sync_watch_state`: the earliest open watch). The pending-reversal fields are gone with the look-ahead scheduling【fileciteturn1file3】
 
 ---
 
@@ -101,36 +101,79 @@ A consolidation state bounded by (range_hi, range_lo).
 - Can be started by explicit range candidate logic and/or by pullback rules (see below).
 - Can expand (update hi/lo) based on later candles and based on pullback pattern window extremes.
 
-### Reversal watch (frozen BOS barrier)
-Starts **only** when a candle **close-breaks** the active BOS threshold.
-During watch:
-- BOS threshold must not update.
-- Reversal candidates are detected relative to a frozen barrier and must apply by the watch's
-  `expires_idx` — the frozen barrier holds only until then (the later-anchor cap, "Expiry inside a step" below).
-- A breakout that establishes a NEW cycle ends the watch ("A new cycle ends an open watch" below).
-- A reversal whose pattern confirms ON the expiry candle applies ("A reversal confirming on E applies" below).
-If no reversal pattern from the close-break candle confirms within the window (`rv_anchor_failed`, decided at that
-candle): BOS threshold updates to its wick extreme and the watch clears at once. (Originally the watch ran to its
-expiry, BOS := the anchor wick, and execution rewound to anchor_idx+1【fileciteturn1file3】; since F3b, 2026-09-29, no
-watch reaches its expiry, and the expiry + rewind were removed.)
+### Reversal watch sets (the held BOS edge; PLAN_Y stage 2 S8, 2026-12-26)
+The user's design (PLAN_Y §10.6c, every within-candle default confirmed; "The first pattern to succeed in realtime
+will always be the winning pattern"). A reversal is decided candle by candle by the watches open on the BOS edge —
+`_bos_barrier_step`, the last part of every per-candle step — and nothing in it reads a candle after the current one.
 
-The reversal's `STATE_CHANGED(to=reversal)` (emitted by `_apply_pattern_at_apply_idx`, the ONE live reversal entry,
-reached by the winner AND the pending path) carries `reason` `reversal_pattern`, `pat`, `bos_frozen` and, since PLAN_K
-A13 (2026-10-09), `pattern_anchor_idx` = the REALISED reversal pattern's first candle (pattern realm; read through
-`ef.pattern_anchor_idx`, which accepts a `STATE_CHANGED` only when `to` is `reversal`). It is the bound of a
-reversal-started structure's IC reference (POI_ZONES_SPEC §3.2, via `CrossFibLimit.break_pattern_anchor_idx`): a later
-anchor's winner can apply with no `REVERSAL_CANDIDATE` at the apply, so the candidate is not a robust source.
+- **No set open.** A candle whose WICK goes beyond the BOS edge without a close beyond it moves the edge to the wick
+  (`BOS_THRESHOLD_UPDATED`, reason `probe_no_break`). A candle that CLOSES beyond the edge opens a watch: its **lock**
+  = the edge, held from here; the set's **tracker** (`watch_tracker`, `watch_tracker_idx`: value and candle) = that
+  candle's wick. One `REVERSAL_WATCH_START` per watch: `bos_frozen` = its lock, `set_start_idx` = the set's first
+  candle, `expires_idx` = the watch's last candle (its first + `range_max_k`; a property of the watch, not clamped at
+  a run's data edge).
+- **A set open — on each candle `i`, in this order:**
+  1. the watches already open are read with the candles up to `i` (`BreakoutPatterns.status_at`, each watch against
+     its OWN lock, direction = against the structure). A `success` decides the reversal on this candle — from the
+     earliest-started succeeding watch, then the pattern order ("Patterns in real time") — and no watch opens here;
+  2. else the candle opens a watch of its own if it closes beyond the TRACKER (not merely the edge), the state is
+     not NONE and its patterns have not all failed on this candle already; its lock = the tracker's value before it;
+  3. the tracker moves to this candle's wick when the wick is beyond it;
+  4. a watch whose patterns have ALL failed by `i` drops its lock (`REVERSAL_WATCH_END`, `outcome` `failed`). The
+     earliest lock dropped with another watch still open: the edge moves to the next lock on this candle
+     (`BOS_THRESHOLD_UPDATED`, reason `watch_lock_released`); none left: the set has failed and the edge moves to
+     the tracker (reason `watch_set_failed`); both carry `prev` and `set_start_idx`. A later watch failing while the
+     earliest stays open moves nothing.
+- **The knowable edge during a set = the earliest open watch's lock** (`bos_threshold`; `reversal_bos_th_frozen` and
+  `reversal_watch_start_idx` are that watch's). The only other `bos_threshold` write that can run while a set is open
+  is a new cycle's `BOS_CONFIRMED`, which ends the set (next section).
+- **A close-break that cannot become a reversal** (its patterns all fail on its own candle, or the state is NONE)
+  is a set of one candle: the watch opens and fails on that candle, and the edge moves to its wick at once.
+- **The reversal, decided on candle `i`:** a `[RV_APPLY]` debug line; `REVERSAL_CANDIDATE` — `ev.idx` = the winning
+  watch's first candle (pattern realm), `apply_idx` = `i`, the candle it is KNOWN from; `price` / `bos_frozen` = the
+  knowable edge, `winning_lock` = the winner's own lock, `set_start_idx`; one `REVERSAL_WATCH_END` per open watch
+  (`reversed` the winner, `closed` the others — the user: other still-forming patterns "are automatically closed");
+  then the terminal apply (`_apply_pattern_at_apply_idx`, the ONE reversal entry): `STATE_CHANGED(to=reversal)` with
+  `reason` `reversal_pattern`, `pat`, `bos_frozen` (the knowable edge), `winning_lock` and `pattern_anchor_idx` = the
+  winning pattern's first candle (PLAN_K A13; read through `ef.pattern_anchor_idx`, which accepts a `STATE_CHANGED`
+  only when `to` is `reversal`; the bound of a reversal-started structure's IC reference, POI_ZONES_SPEC §3.2, via
+  `CrossFibLimit.break_pattern_anchor_idx`). The candidate is written only when the reversal is decided: every
+  `REVERSAL_CANDIDATE` a run emits is a realised reversal.
+- **A watch's last candle** = its first + `range_max_k` (5; = `WATCH_REACH`): a pattern not succeeded by then is
+  failed there, so no watch is open after its last candle (asserted per watch in `_replay_step_no_patterns`); a set
+  can outlive one watch's last candle. A pattern succeeding ON its watch's last candle is a reversal ("A reversal
+  confirming on E applies").
+- **A watch still open on a run's last candle has NO outcome**: no end event, no candidate, the edge held — a
+  bounded run cut inside a watch is the prefix of the longer run ("Bounded runs").
+- **One candle, two outcomes:** (a) a breakout that establishes a new cycle on the candle ends the set (next
+  section); (b) a PULLBACK winner whose first candle opened a watch that succeeds on the pullback's apply candle: the
+  reversal (`_step_anchor` steps the apply candle instead of applying the pullback); (c) any other winner taking
+  effect on the candle is applied first, then the candle's own step reads the set.
+- A reversal is never a step's winner: `_best_bopb_pattern_at_anchor` returns breakouts and pullbacks only.
+- In a set a LATER candle reverses only through a watch of its own, which needs a close beyond the tracker: a
+  candle short of the tracker opens no watch and no pattern is read from it.
+
+**Until S8** a close beyond the edge LOOKED AHEAD (`_schedule_reversal_from_anchor`): a pattern that would complete
+within the window wrote `REVERSAL_CANDIDATE` on the first candle and a pending reversal applied at its candle (the
+`pending_reversal_*` state and `_final.csv` columns showed a scheduled reversal before its candle); with none coming
+the edge moved to the close-break candle's wick on that candle (`rv_anchor_failed`) — both decided with candles that
+had not closed. A watch therefore held the edge only when its reversal was already certain, and a later candle was
+read as a reversal anchor against the first frozen value. Measured before the build on five windows
+(`plans/plan_y_inputs/s8_step0.txt`): 26 sets, 32 watches; all 13 reversals the same candle, first candle, pattern
+and barrier; all 13 failed sets end on the same edge — on their LAST candle instead of their first; the edge is held
+on 58 candles. Pins `tests/test_plan_y_s8_watch_sets.py`, `tests/test_ms_reversal_on_expiry.py`.
 
 ### A new cycle ends an open watch (2026-09-29)
 A watch freezes the CURRENT cycle's BOS. When a breakout establishes a new cycle (cycle >= 1) while a watch is open,
 the market made a new extreme instead of reversing, and the new cycle's `BOS_CONFIRMED` supersedes the barrier the
 watch froze. The watch ends at the establishing candle (`_end_watch_superseded_by_new_cycle`, called for that
-`BOS_CONFIRMED`): its pending reversal — confirming only after that candle, not knowable yet — is dropped (its
-`REVERSAL_CANDIDATE` stays in the stream unrealised), no rewind, and `bos_threshold`
+`BOS_CONFIRMED`): every open watch of the set ends there (`REVERSAL_WATCH_END`, `outcome` `superseded` — whether
+one would have reversed is decided only on a later candle, not knowable yet; until S8, 2026-12-26, the watch's pending
+reversal was dropped and its `REVERSAL_CANDIDATE` stayed in the stream unrealised), no rewind, and `bos_threshold`
 is the new BOS. A later close beyond the NEW BOS opens a new watch by the normal rule. Trace: that `BOS_CONFIRMED`
-carries `meta["ended_watch_pattern_anchor_idx"]` = the ended watch's close-break candle (= its `REVERSAL_WATCH_START`
-idx; pattern realm, GLOSSARY "Naming Standard"; the key is present only when a watch was ended). No exception: a
-pending that would confirm ON the establishing candle is dropped too (user decision after the landing review of
+carries `meta["ended_watch_pattern_anchor_idx"]` = the close-break candle of the ended set's earliest open watch (= its
+`REVERSAL_WATCH_START` idx; pattern realm, GLOSSARY "Naming Standard"; the key is present only when a watch was ended). No exception: a
+watch whose pattern would succeed ON the establishing candle ends too (user decision after the landing review of
 `2285232`, which built the case): on that candle the new BOS — the pullback low over a window that includes it — is
 at or beyond its close, so that reversal could never have broken the current BOS (with the code as first landed the
 cycle was established and then reversed on the superseded barrier on the same candle; at the watch's expiry candle
@@ -169,53 +212,47 @@ establishment there detects against the threshold it lands on, PLAN_I §9.2 F12)
 breakout that qualified. Pins `tests/test_plan_j_j2_new_cycle_break.py`, `tests/test_plan_i_s2b_dispatch_order.py`.
 
 ### Reversal inside a back-fill (terminal; 2026-09-28)
-A scheduled (pending) reversal is applied by the per-candle step (`_replay_step_no_patterns`), which also runs
-inside every **frozen back-fill** — candles a step processes offline around the candle it acts on: `_step_anchor`'s
-winner back-fill `[anchor, apply)` and its no-winner range back-fill `[anchor, min(confirm, D))` (the step's
-`D = min(anchor + range_max_k, effective_end)`), and a breakout's `_post_apply_range_check` back-fill
-`[apply, min(confirm, apply + range_max_k))` — which starts AT the apply candle and runs past it. A reversal applied
-there is the structure's end: **the step ends at that candle** — the rest of the back-fill, the winner's apply (a
-later candle), the range finalize and the anchor's re-step are never reached, so the structure emits no event and
-writes no row after its reversal candle. (It may have READ past it: the look-ahead to `D` chose the winner whose
-back-fill reversed.)
-A reversal WINNER (the anchor's own reversal pattern) applies at its apply candle and that candle's one per-candle
-step still runs, but in REVERSAL the raw CTS update, the sd-zone proximity confirmation and the BOS barrier all skip
-(`_maybe_update_cts_pre_confirm` / `_maybe_confirm_cts_via_proximity` / `_bos_barrier_step`); only the range update
-still runs — it can emit `RANGE_UPDATED` (and a range-sync `CTS_THRESHOLD_UPDATED`) on the reversal candle (the
-reference window's 5 reversals each have one `RANGE_UPDATED` there). Without the proximity skip an outside-bar anchor
-(its new high moves the CTS to the anchor, so proximity first fires on the apply candle) confirmed the CTS and
-created a range after the reversal (landing review F1).
-A reversal — winner or pending — ends the watch AND clears the pending (`_apply_pattern_at_apply_idx`). Until
-2026-09-29d a WINNER cleared only the watch, so its re-stepped apply row re-applied the pending when that confirmed on
-the same candle (REVERSAL → REVERSAL, no event; the log's `[RV_APPLY]` line — every winner of the replay (5) and the
-suite), and a pending confirming LATER than a later anchor's winner stayed set in the reversal row's
-`pending_reversal_*` columns and kept `_should_stop_after_cts` from seeing a quiescent point — now, with a
-`stop_after_cts_established` run past its N-th establishment, that reversal step can set `early_stop_idx` (read
-only by `unified_probe`'s `[unified_probe phase2] early stop` print; no decision). Measured
-(`reversal_shadow.py` winner-pending counters): 30k random tails 7,656 winners — 7,654 re-applied, 2 lingering (both in
-the targeted stream; 0 with an early stop), 0 in the replay and the suite. Pins in `tests/test_ms_reversal_on_expiry.py`:
-the `trace` taps record every reversal apply (P1 / P2: one), and the lingering case (seed 93 trial 3055).
-Before the fix the step went on: the winner applied after the reversal (state left REVERSAL; e.g. a pullback's
-`CTS_RECONFIRMED` + `STATE_CHANGED(reversal→pullback)`), a range finalized, and a later close-break could reverse
-again — two `STATE_CHANGED(to=reversal)` for one sid, the H1 hand-off taking the first (df mask `.min()`) and every
-reader the last (`compute_reversal_idx_by_sid`). 0 cases on the reference window (byte-identical); pins
-`tests/test_ms_reversal_terminal.py`.
+A reversal is decided and applied by the watch set in the BOS barrier step, which is part of the per-candle step
+(`_replay_step_no_patterns`) — and that step also runs inside every **frozen back-fill**, the candles a step
+processes offline around the candle it acts on: `_step_anchor`'s winner back-fill `[anchor, apply)` and its no-winner
+range back-fill `[anchor, min(confirm, D))` (the step's `D = min(anchor + range_max_k, effective_end)`), and a
+breakout's `_post_apply_range_check` back-fill `[apply, min(confirm, apply + range_max_k))` — which starts AT the
+apply candle and runs past it. A reversal applied there is the structure's end: **the step ends at that candle** —
+the rest of the back-fill, the winner's apply (a later candle), the range finalize and the anchor's re-step are never
+reached, so the structure emits no event and writes no row after its reversal candle. (It may have READ past it: the
+look-ahead to `D` chose the breakout / pullback winner whose back-fill reversed — that side's look-ahead is PLAN_Y
+§10.8.6.)
+On the reversal's candle the barrier step runs LAST: that candle's range update, raw CTS update and sd-zone proximity
+confirmation come before it — a proximity `CTS_CONFIRMED` on the reversal's own candle precedes the terminal (0 on
+five windows, 2026-12-26) — and nothing runs after it: no `RANGE_UPDATED` follows the terminal. In REVERSAL the raw
+CTS update, the proximity confirmation and the BOS barrier all skip (`_maybe_update_cts_pre_confirm` /
+`_maybe_confirm_cts_via_proximity` / `_bos_barrier_step`). The reversal ends the watch set
+(`_apply_pattern_at_apply_idx` clears it).
+**Until S8 (2026-12-26)** a reversal was scheduled at its first candle and reached its apply two ways: as a step's
+WINNER (the candles up to the apply a frozen back-fill — no range update on them; the apply candle's one per-candle
+step then ran in REVERSAL and could still emit a `RANGE_UPDATED` AFTER the terminal on the reversal candle) or as
+the PENDING (`_maybe_apply_pending_reversal`). The fixes of that pair went with it (the
+winner re-applying the pending on the same candle, a lingering pending keeping `_should_stop_after_cts` from a
+quiescent point — 2026-09-29, `reversal_shadow.py`). With the watch set the candles of a watch are stepped as
+themselves: they get their `RANGE_UPDATED` and PULLBACK ↔ PULLBACK_RANGE `STATE_CHANGED` rows (reference window: H1
+897–901, + 4 and + 3).
+Before the terminal fix (2026-09-28) the step went on after a reversal inside a back-fill: the winner applied after
+the reversal (state left REVERSAL; e.g. a pullback's `CTS_RECONFIRMED` + `STATE_CHANGED(reversal→pullback)`), a range
+finalized, and a later close-break could reverse again — two `STATE_CHANGED(to=reversal)` for one sid, the H1
+hand-off taking the first (df mask `.min()`) and every reader the last (`compute_reversal_idx_by_sid`). 0 cases on
+the reference window; pins `tests/test_ms_reversal_terminal.py`.
 
-### Expiry inside a step — history; the later-anchor cap stays (2026-09-29)
-**The later-anchor cap (live).** A reversal candidate against an open watch's frozen barrier at a later anchor `i`
-(`A < i <= E`) must apply by the watch's E: `_best_bopb_pattern_at_anchor` caps it at `min(D, expires_idx)` — the
-scheduler's rule (`_schedule_reversal_from_anchor`, where it never binds: the anchor-A pattern confirms by
-`A + range_max_k`); apply `== E` is a winner (P2 below). It keeps a pattern completing after the window from
-steering the step layout: uncapped, that candidate wins its step and its frozen back-fill runs straight to the watch's
-pending apply p (<= E, F3b), skipping the anchors in between, so the reversal lands at p from the back-fill's frozen
-state; capped, those anchors are stepped and the pending applies wherever p is stepped — in the P3 fixture, where the
-capped anchor IS p, in that anchor's own non-frozen step (a `RANGE_UPDATED` + the range-side state change on the
-reversal candle) — and an anchor in between could in principle carry an earlier reversal winner or a new-cycle breakout
-that ends the watch. Measured 2026-09-29 (HEAD vs the cap removed): reference window 0 binds, byte-identical; suite
-binds only in the P3 fixture (same output); 42k random tails: 376 signatures differ (208 of them in the 6k targeted
-from-an-open-watch stream), the reversal candle always the same — no different reversal found, not proven impossible
-(landing review of `221b420`). The cap stays. Pin
-`tests/test_ms_reversal_on_expiry.py::test_the_reversal_candidate_is_capped_at_the_open_watchs_expiry`.
+### Expiry inside a step — history (2026-09-29; the later-anchor cap gone with S8)
+Nothing of this section is live: since S8 (2026-12-26) there is no watch expiry and no later-anchor cap — a reversal
+is never a step's candidate, every open watch is read on every candle against its own lock and ends on the candle its
+last pattern fails, at the latest its first candle + `range_max_k` ("Reversal watch sets").
+
+**History — the later-anchor cap (2026-09-29 → S8).** A reversal candidate against an open watch's frozen barrier at
+a later anchor `i` (`A < i <= E`) had to apply by the watch's E: `_best_bopb_pattern_at_anchor` capped it at
+`min(D, expires_idx)`, so that a pattern completing after the window could not steer the step layout. Measured then
+(HEAD vs the cap removed): reference window 0 binds; 42k random tails 376 signatures differ, the reversal candle
+always the same. Under the watch set a later candle reverses only through its own watch (a close beyond the tracker,
+its own lock, its own last candle).
 
 **History — the stop at the expiry (2026-09-29, removed the same day).** Until F3b the expiry ran before the pending
 apply and fired exactly when the pending applied ON E, requesting a rewind to `A + 1` (false break: `bos_threshold` :=
@@ -231,36 +268,28 @@ tripwire and the rebuild assert were then removed (byte-identical). `_replay_ste
 watch is never open at its expiry candle — a watch left open would skip the BOS barrier step for good.
 
 ### A reversal confirming on E applies (F3b; 2026-09-29)
-A close-break at A opens a watch expiring at `E = min(A + range_max_k, effective_end)`. `A + range_max_k` (5) is also
-the LAST candle a reversal pattern anchored at A may confirm on (2-candle patterns: up to 4 candles after their end;
-`continuous`: up to 3 — one constant, `WATCH_REACH`, "Patterns in real time"), and E is inclusive for the pattern rules, the scheduler
-(`_schedule_reversal_from_anchor` drops only `apply > E`) and the later-anchor cap. **A reversal whose pattern
-confirms ON E is a reversal, on every path:** in `_replay_step_no_patterns` the pending reversal applies BEFORE the
-watch expiry check (user decision 2026-09-29, option I "E inclusive"). Before, the expiry ran first, and the same kind
-of pattern confirming on E was
-- (P1) applied when the close-break candle was its own step's anchor and its pattern won that step — the H1 main
-  reversal of the reference window (sid 0 @902, 2026-01-09 12:00: `continuous` 897-899, 900/901 pinbars cannot
-  confirm, 902 = E confirms) is one; 3 of the window's 5 reversals are P1 at E;
-- (P2) applied when a later anchor's reversal winner applied at E (the winner path clears the watch first;
-  `test_ms_reversal_on_expiry::test_p2_a_later_anchors_reversal_winner_on_the_expiry_applies`);
-- (P3) DISCARDED as a false break when the pattern never won a step — the close-break candle ran inside another
-  step, or its own step chose an earlier-applying winner — so it lived only as the pending: the expiry rewound to
-  `A + 1` and re-ran those candles with a barrier decided at E (events stamped before the moment they became
-  knowable), often reversing a few candles later, or never.
-The outcome depended on the step layout, not the market. At E's close the watch's last candle closes and the pattern
-confirms at the same moment — nothing past E is read either way. At the data edge (LANDMINES L4) the old rule was a
-repaint: a false break at the bound B became a reversal AT B as soon as B + 1 arrived (the watch then expires later);
-the new rule is prefix-stable. Every clear of the pending also ends the watch (the apply, a new cycle — before, also
-the expiry and `_rewind_to`), so an open watch always holds a pending applying by E and **no expiry fires any more**:
-the expiry, the rewind + seed restore and the "stop at the expiry" returns were removed in the next commit (a guard
-asserts a watch is never open at its expiry candle; the later-anchor cap stays — "Expiry inside a step" above). Measured before (`reversal_shadow.py` /
-`random_tail_search.py` F3b counters, scratch variants): reference window 0 expiries → byte-identical; suite 30
-expiries (20 at the data edge); 42k random tails per tree: 813 P3 discards vs 1,179 P1 + 36 P2 applied, the rule
-changes exactly the expiry trials (mostly none → a reversal at the edge; else a reversal 1–26 candles earlier, or 3
-later where the old rewind had found a reversal retroactively), 0 errors, 0 expiries left. Rejected: "E exclusive"
-(cap every reversal at E − 1) removed the H1 main reversal — sid 0 never reversing in the window — and 3 of the
+A watch opened on candle A has the last candle `E = A + range_max_k` (5 — one constant, `WATCH_REACH`, "Patterns in
+real time"): the LAST candle a reversal pattern from A may succeed on (2-candle patterns: up to 4 candles after their
+end; `continuous`: up to 3). **A pattern succeeding ON E is a reversal** (user decision 2026-09-29, option I "E
+inclusive"): at E's close the watch's last candle closes and the pattern succeeds at the same moment — nothing past E
+is read either way. Since S8 (2026-12-26) this is one path: the open watch is read on E like on every candle, and one
+whose patterns have not succeeded by E fails there (`REVERSAL_WATCH_END`, `failed`), so no watch is open after its E.
+The H1 main reversal of the reference window is the case — sid 0 @902, 2026-01-09 12:00: `continuous` 897–899,
+900 / 901 pinbars cannot confirm, 902 = E confirms. E is NOT clamped at a run's data edge (`expires_idx` is the
+watch's own; `min(A + range_max_k, effective_end)` until S8): a watch whose E lies past the run's last candle is
+still open there, with no outcome — the run is the prefix of the longer run (LANDMINES L4).
+
+**History (F3b).** Until 2026-09-29 the expiry ran before the pending apply, and the same kind of pattern confirming
+on E was applied (P1: the close-break candle its own step's anchor and its pattern that step's winner — 3 of the
+reference window's 5 reversals; P2: a later anchor's reversal winner applying at E) or DISCARDED as a false break
+(P3: the pattern never won a step, so it lived only as the pending — the expiry rewound to `A + 1` and re-ran those
+candles with a barrier decided at E, events stamped before the moment they became knowable). The outcome depended on
+the step layout, not the market; at the data edge it was a repaint (a false break at the bound B became a reversal AT
+B as soon as B + 1 arrived). Measured then: reference window 0 expiries; 42k random tails 813 P3 discards vs 1,179
+P1 + 36 P2 applied. Rejected: "E exclusive" (cap every reversal at E − 1) removed the H1 main reversal and 3 of the
 window's 5 reversals; "a confirm on E counts as no pattern" lost the same reversals. Pins
-`tests/test_ms_reversal_on_expiry.py` (P3 ×2, P1, P2, the edge's prefix stability, the cap).
+`tests/test_ms_reversal_on_expiry.py` (a reversal on a watch's last candle, a watch failing there, the data edge's
+prefix stability, a watch still open at its last candle raises).
 
 ---
 
@@ -712,8 +741,11 @@ reads every pattern the way it would be read live:
   watched side by side — today the market structure asks one first candle at a time, and the candles up to a
   winner's apply are never first candles (S9, S10).
 - **Shape 2's "within 1.5 pips" at EXACTLY 1.5 pips is decided by float noise** (`abs(close − extreme) <= 0.00015`:
-  0.0001500000000000945 at some prices) — open, its own landing (register §D.3; PLAN_Y §10.8.4 "The S4–S7 landing
+  0.0001500000000000945 at some prices) — left as it is by the user, 2026-12-26 ("Yes we can leave as is for now on Shape 2. This could be something we optimize / test for in the future."; register §D.3; PLAN_Y §10.8.4 "The S4–S7 landing
   review").
+- **A first breakout's new extreme may come from a candle the confirmation skipped** (the user, 2026-12-26: "yes that's the new extreme"):
+  `pattern_extreme` spans the pattern's first candle … its confirming candle, so the wick of a candle in between —
+  neither a pattern candle nor the confirming one — counts as the pattern's new extreme.
 
 ---
 
@@ -775,13 +807,13 @@ What clamps at `effective_end` (never at `len(df) - 1`):
   `None` / unconfirmed, never a candidate to be dropped later — which matters
   because `detect_best_for_anchor` returns ONE pattern per anchor: since PLAN_Y stage 2 S4 the first to succeed,
   so a bounded run's answer = the unbounded one when it wins by the edge, else none — "Patterns in real time");
-- the reversal watch: `expires_idx = min(anchor + range_max_k, effective_end)`
-  (and, until its removal 2026-09-29, the expiry rewind target). A reversal pattern applying past the edge is
-  never scheduled; one applying **exactly at** the edge reverses there on every
-  path (a watch's pending applies by its expiry, and no watch is open past it; "A
-  reversal confirming on E applies", F3b 2026-09-29 — before, the pending-apply path discarded it as a false
-  break, which the next candle turned into a reversal at the old edge). Bounded ==
-  truncated either way; one applying before the edge reverses as usual;
+- the reversal watch set: read candle by candle with the candles up to the current one only (S8, 2026-12-26), so
+  the edge needs no rule of its own — a watch whose pattern succeeds by the edge (the edge candle included)
+  reverses there; one still open at the edge has NO outcome (no end event, no candidate, the BOS edge held),
+  exactly the prefix of the longer run. `expires_idx` = the watch's first candle + `range_max_k`, not clamped at
+  the edge. (Until S8: `min(anchor + range_max_k, effective_end)`, and a reversal applying past the edge was never
+  scheduled — its close-break candle moved the BOS edge at once, another output than the longer run's.) Pin
+  `tests/test_ms_bounded_equals_truncated.py::test_l4_a_watch_open_at_the_bound_has_no_outcome`;
 - the zone resolvers (BOS inner at `BOS_CONFIRMED`, POI inners at
   `CTS_ESTABLISHED` / `CTS_UPDATED`) read a view of the frame truncated at the
   edge (`_resolver_df()`, built once per run). `attrs["imbalances"]` stays
@@ -818,8 +850,8 @@ production path that runs MS on a frame longer than its bound).
 
 Opt-in (`MarketStructure(stop_after_cts_established=N)`, keyword-only, `N >= 1`,
 default `None`; Plan B, 2026-09-20). The main loop also ends at the first
-**quiescent** point — no reversal watch active, no pending (scheduled)
-reversal — after the N-th `CTS_ESTABLISHED` in `events` (counted from the
+**quiescent** point — no reversal watch set open (a reversal may still land while one is; until S8, 2026-12-26,
+also "no pending reversal") — after the N-th `CTS_ESTABLISHED` in `events` (counted from the
 event list, the same source the probe classifies from; no `structure_id`
 filter — one instance runs one structure. Both date from when an expiry
 rewind rebuilt the event list and reset `structure_id`; no rewind exists since
@@ -856,6 +888,7 @@ MarketStructure writes:
 - per-row event markers: `cts_event`, `bos_event`
 - level info: `cts_idx`, `cts_price`, `bos_idx`, `bos_price`
 - `range_active`, `range_hi`, `range_lo`, `range_start_idx`, `range_break_frac`
+- the reversal watch set: `reversal_watch_active`, `reversal_bos_th_frozen`, `watch_tracker`, `watch_tracker_idx` (NaN / −1 outside a set; since S8, 2026-12-26 — the `pending_reversal_pattern_anchor_idx` / `pending_reversal_apply_idx` columns are removed: a `_final.csv` save-format boundary)
 - `structure_id`, `struct_direction` per row【fileciteturn1file11】
 
 ---
@@ -875,14 +908,16 @@ MarketStructure includes df-level invariant checks (low-noise):
   guarded case — a BOS moving inside one watch — was reachable on real rows through a cycle established while a
   watch is open (GOTCHAS "A Cycle Cannot Be Established Inside an Open Reversal Watch") until that cycle started to
   END the watch ("A new cycle ends an open watch", 2026-09-29): the only `bos_threshold` write that can run during a
-  watch is that `BOS_CONFIRMED`, so the check is now a pure tripwire (pinned on constructed rows).
+  watch is that `BOS_CONFIRMED`, so the check is now a pure tripwire (pinned on constructed rows). Since S8
+  (2026-12-26) a set's lock release moves `bos_threshold` and `reversal_bos_th_frozen` together (to the next lock),
+  so rows with the same frozen value still share one threshold.
 
 Reversal is terminal (cannot leave reversal once entered) — asserted at the source (2026-09-28): `_set_state`
 raises on any transition out of REVERSAL (a tripwire: "Reversal inside a back-fill" above stops every path that
 reached one). (Until 2026-09-29 a `_rewind_to` rebuild asserted it never reached one and `run()` asserted a rewind
-was never requested in REVERSAL — both removed with the rewind, F3b.) A reversal watch is never open at its expiry
-candle — asserted in `_replay_step_no_patterns` (2026-09-29: its pending applies by then; a watch left open would
-skip the BOS barrier step for good). (The former df-level check ran after `run()`'s forward stamp of `market_state` and could never fire
+was never requested in REVERSAL — both removed with the rewind, F3b.) No watch is open after its last candle
+— asserted per watch in `_replay_step_no_patterns` (since S8: a watch's patterns have succeeded or failed by its
+first candle + `range_max_k`; 2026-09-29 → S8 the one watch's pending applied by its expiry). (The former df-level check ran after `run()`'s forward stamp of `market_state` and could never fire
 — deleted.)【fileciteturn1file11】
 
 ---

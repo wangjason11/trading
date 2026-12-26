@@ -336,9 +336,10 @@ def _run_downstream_pipeline(
     # The REALISED reversal per NEW sid: the reversal that ended sid-1 and birthed
     # sid, from the canonical `compute_reversal_idx_by_sid` (STATE_CHANGED
     # to=reversal, keyed by the ENDED sid — KL / POI / the fib finalize / charts
-    # read the same helper). Never REVERSAL_CANDIDATE.meta["apply_idx"]: that is a
-    # SCHEDULED apply, and a watch expiry (run before the pending apply in the
-    # per-candle step) can discard it with the event still in the list (2026-09-27).
+    # read the same helper). Never REVERSAL_CANDIDATE.meta["apply_idx"]: one source
+    # for "reversed at". (Until PLAN_Y stage 2 S8 that was a SCHEDULED apply a watch
+    # expiry could discard with the event still in the list, 2026-09-27; since S8 the
+    # candidate is written only when the reversal is decided.)
     reversal_idx_by_new_sid = {sid + 1: idx for sid, idx in compute_reversal_idx_by_sid(events).items()}
 
     # 6) Fib tracking

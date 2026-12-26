@@ -4,8 +4,9 @@ Until 2026-10-28 `_schedule_reversal_from_anchor` read `getattr(ev_r, "pat") or 
 `PatternEvent`, whose name field is `name` — so every candidate (and the `[RV_SCHEDULE]` / `[RV_APPLY]` debug lines)
 said `"?"` (GOTCHAS "`REVERSAL_CANDIDATE.meta["pattern"]` Is Always `"?"`", found by Plan A's L4 verifier). The
 candidate that realises is applied by the STATE_CHANGED -> reversal, which names the same `PatternEvent` (`ev.name`),
-so the two must agree. Two paths: a pending reversal applied by `_maybe_apply_pending_reversal` (the `[RV_APPLY]`
-line) and a reversal winner applied at its own anchor's step.
+so the two must agree. Two paths until PLAN_Y stage 2 S8 (a pending reversal applied by
+`_maybe_apply_pending_reversal`, and a reversal winner applied at its own anchor's step); since S8 one: the watch set
+decides the reversal on its candle and writes the candidate there, with the pattern it applies.
 """
 from __future__ import annotations
 
@@ -49,12 +50,11 @@ def test_the_candidate_names_the_pattern_its_reversal_applies(case):
         assert cand.meta["pattern"] not in ("?", "", None)
 
 
-def test_the_rv_schedule_and_rv_apply_lines_name_the_pattern():
+def test_the_rv_apply_line_names_the_pattern():
+    """The debug line of a decided reversal names its pattern, first candle, candle and locks. No `[RV_SCHEDULE]`
+    line any more (PLAN_Y stage 2 S8): nothing is scheduled ahead."""
     res, log = _run(_bet._make_reversing_data, -1)
     pat = next(e.meta["pat"] for e in res.events if e.type == "STATE_CHANGED" and e.meta["to"] == "reversal")
     applied = [line for line in log.splitlines() if line.startswith("[RV_APPLY]")]
-    scheduled = [line for line in log.splitlines() if line.startswith("[RV_SCHEDULE]")]
-    assert applied and scheduled
-    assert all(line.endswith(f"pat={pat}") for line in applied)
-    assert all(f"pat={pat} " in line for line in scheduled if "apply=11 " in line)
-    assert not [line for line in applied + scheduled if "pat=?" in line]
+    assert applied == [f"[RV_APPLY] i=11 anchor=10 apply=11 pat={pat} lock=0.61340 bos_frozen=0.61340"]
+    assert not [line for line in log.splitlines() if line.startswith("[RV_SCHEDULE]")]

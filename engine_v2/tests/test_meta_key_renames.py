@@ -216,7 +216,7 @@ def test_no_fib_record_carries_fib_mode_and_the_fib_csv_has_no_column(tmp_path):
 
 def _kl_run(sd, extra_events=(), *, after_threshold=(), drop_types=()):
     """KL over the fixture's real run. `extra_events` are appended (the post-pass reads them in any order);
-    `after_threshold` go right after the run's BOS_THRESHOLD_UPDATED @9 (the main loop tracks the ACTIVE zone
+    `after_threshold` go right after the run's BOS_THRESHOLD_UPDATED @10 (the main loop tracks the ACTIVE zone
     in list order — appended at the end they would expand cycle 2's zone); `drop_types` are removed."""
     rows = _make_double_rewind_data()
     with redirect_stdout(io.StringIO()):
@@ -226,7 +226,7 @@ def _kl_run(sd, extra_events=(), *, after_threshold=(), drop_types=()):
             if e.type in drop_types:
                 continue
             events.append(e)
-            if e.type == "BOS_THRESHOLD_UPDATED" and int(e.idx) == 9:
+            if e.type == "BOS_THRESHOLD_UPDATED" and int(e.idx) == 10:
                 events.extend(after_threshold)
         zones = derive_kl_zones_v1(res.df, [*events, *extra_events], struct_direction=sd)
     return res, zones
@@ -239,15 +239,16 @@ def _bos1(zones):
 
 @pytest.mark.parametrize("sd", [1, -1])
 def test_kl_expansion_lives_in_bounds_steps_only(sd):
-    """The fixture's one expansion (cycle 1's BOS zone, BOS_THRESHOLD_UPDATED @9): `bounds_steps[-1]` carries its
-    moment, price and event, the zone's bounds are that step's, `expanded` marks exactly the multi-step zones, and no
-    `expanded_last_*` copy is written."""
+    """The fixture's one expansion (cycle 1's BOS zone, BOS_THRESHOLD_UPDATED @10 - the candle on which the watch
+    opened on 9 fails and the edge moves to the tracker; @9, by looking ahead, until PLAN_Y stage 2 S8):
+    `bounds_steps[-1]` carries its moment, price and event, the zone's bounds are that step's, `expanded` marks
+    exactly the multi-step zones, and no `expanded_last_*` copy is written."""
     res, zones = _kl_run(sd)
     (thr,) = [e for e in res.events if e.type == "BOS_THRESHOLD_UPDATED"]
     (z,) = [z for z in zones if z.meta.get("expanded")]
     last = z.meta["bounds_steps"][-1]
-    assert (z.source_kind, z.meta["cycle_id"], int(thr.idx)) == ("BOS", 1, 9)
-    assert (last["expanded_idx"], last["price"], last["event"]) == (9, float(thr.price), "BOS_THRESHOLD_UPDATED")
+    assert (z.source_kind, z.meta["cycle_id"], int(thr.idx), thr.meta["reason"]) == ("BOS", 1, 10, "watch_set_failed")
+    assert (last["expanded_idx"], last["price"], last["event"]) == (10, float(thr.price), "BOS_THRESHOLD_UPDATED")
     assert (last["top"], last["bottom"]) == (z.top, z.bottom)
     assert all(bool(z.meta.get("expanded")) == (len(z.meta["bounds_steps"]) > 1) for z in zones)
     assert not [k for z in zones for k in z.meta if k.startswith("expanded_last")]
@@ -260,19 +261,19 @@ def test_kl_expansion_lives_in_bounds_steps_only(sd):
 @pytest.mark.parametrize("sd", [1, -1])
 def test_kl_a_second_expansion_is_appended_as_the_last_step(sd):
     """`bounds_steps[-1]` is the LAST expansion only if steps are APPENDED in event order (the review's surviving
-    `insert` mutant): a more extreme BOS_THRESHOLD_UPDATED @10 after the run's @9 → steps [INIT 4, 9, 10], the last
-    one = the @10 event, and the zone's outer bound = its price."""
+    `insert` mutant): a more extreme BOS_THRESHOLD_UPDATED @11 after the run's @10 → steps [INIT 4, 10, 11], the last
+    one = the @11 event, and the zone's outer bound = its price."""
     res, _ = _kl_run(sd)
     (thr,) = [e for e in res.events if e.type == "BOS_THRESHOLD_UPDATED"]
     price = float(thr.price) - 0.001 * sd            # a buy zone (sd +1) expands DOWN, a sell zone UP
-    second = StructureEvent(idx=10, category="STRUCTURE", type="BOS_THRESHOLD_UPDATED", price=price,
+    second = StructureEvent(idx=11, category="STRUCTURE", type="BOS_THRESHOLD_UPDATED", price=price,
                             meta={"prev": float(thr.price), "reason": "probe_no_break", "cycle_id": 1,
                                   "structure_id": 0, "struct_direction": sd})
     _, zones = _kl_run(sd, after_threshold=[second])
     z = _bos1(zones)
     steps = z.meta["bounds_steps"]
     assert [(s["event"], bounds_step_draw_idx(s)) for s in steps] == [
-        ("INIT", 4), ("BOS_THRESHOLD_UPDATED", 9), ("BOS_THRESHOLD_UPDATED", 10)]
+        ("INIT", 4), ("BOS_THRESHOLD_UPDATED", 10), ("BOS_THRESHOLD_UPDATED", 11)]
     assert (steps[-1]["event"], steps[-1]["price"]) == ("BOS_THRESHOLD_UPDATED", price)
     assert (z.bottom if sd == 1 else z.top) == price
 

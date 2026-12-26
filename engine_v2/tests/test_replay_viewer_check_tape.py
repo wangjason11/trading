@@ -428,3 +428,28 @@ def test_the_tape_carries_the_candle_a_trigger_record_was_created_on_when_the_sa
     pd.DataFrame([{k: v for k, v in row.items() if k != "created_idx"}]).to_csv(
         tmp_path / f"{et.PRE}_M15_counter_triggers.csv", index=False)
     assert et.trigger_records(tmp_path, clock, {})[0]["created_k"] is None
+
+
+# --- PLAN_Y stage 2 S8: a reversal watch - its outcome is compared from the step that decided it, not before ---------
+
+def _watch_tape(end_k, outcome, pattern=None, known_k=30):
+    t = _tape()
+    t["elements"].append(dict(_event("H1 s0", None, "REVERSAL_WATCH_START", 30, known_k, price=0.57), end_k=end_k, outcome=outcome,
+                              outcome_pattern=pattern))
+    return t
+
+
+@pytest.mark.parametrize("k, found", [(30, []), (33, []), (34, [("differs", "event", "decided")]), (60, [("differs", "event", "decided")])])
+def test_a_watchs_outcome_is_compared_from_the_step_that_decided_it(k, found):
+    """The tape's watch reverses at step 34; the cut run's is still open (cut inside it) or fails: equal up to 33."""
+    played = _watch_tape(34, "reversed", "continuous")
+    assert kinds(ct.compare(played, _watch_tape(None, None), k, CLOCK)) == found
+    assert kinds(ct.compare(played, _watch_tape(34, "failed"), k, CLOCK)) == found
+    assert kinds(ct.compare(played, _watch_tape(34, "reversed", "double_maru"), k, CLOCK)) == found
+    assert ct.compare(played, _watch_tape(34, "reversed", "continuous"), k, CLOCK) == []
+
+
+def test_a_watch_decided_before_its_structure_is_known_is_compared_at_once():
+    """A sub's history: the watch (step 30) and its end (34) are built when the sub starts (step 50)."""
+    a, b = _watch_tape(34, "failed", known_k=50), _watch_tape(34, "superseded", known_k=50)
+    assert ct.compare(a, b, 49, CLOCK) == [] and kinds(ct.compare(a, b, 50, CLOCK)) == [("differs", "event", "decided")]

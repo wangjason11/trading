@@ -14,6 +14,11 @@ its own expiry rewound the new cycle away (the common shape, `_make_double_rewin
 replay 0 in-watch cycles (byte-identical); suite 38 (2 crash = the old raise-pin, sd +-1); random tails 0 crashes in
 48k but ~38% of trials with an in-watch cycle, all rewound away by the old watch's expiry; 32 crashes in 12k tails
 started from the pin's open watch.
+
+PLAN_Y stage 2 S8 (2026-12-26): the watch is a SET read in real time and nothing is scheduled, so there is no
+"pending reversal" to drop: the new cycle ends every open watch of the set (`REVERSAL_WATCH_END`, outcome
+`superseded`, on the establishing candle), and no `REVERSAL_CANDIDATE` is written for them (it is written only when a
+reversal is decided). The rule itself is unchanged - also on the one candle where a watch's pattern would succeed.
 """
 from __future__ import annotations
 
@@ -22,6 +27,7 @@ from contextlib import redirect_stdout
 
 import pytest
 
+from engine_v2.patterns.structure_patterns import PATTERN_ORDER, SUCCESS, BreakoutPatterns
 from engine_v2.structure.market_structure import MarketStructure
 from engine_v2.structure.structure_engine import compute_bounded_structure
 from engine_v2.tests import test_ms_cts_update_no_regress as _noreg
@@ -70,6 +76,11 @@ def _watches(res):
     return [(e.idx, round(e.price, 5), e.meta["expires_idx"]) for e in res.events if e.type == "REVERSAL_WATCH_START"]
 
 
+def _watch_ends(res):
+    return [(int(e.idx), int(e.meta["pattern_anchor_idx"]), e.meta["outcome"])
+            for e in res.events if e.type == "REVERSAL_WATCH_END"]
+
+
 def _reversal_frozen(res):
     return [round(e.meta["bos_frozen"], 5) for e in res.events
             if e.type == "STATE_CHANGED" and e.meta.get("to") == "reversal"]
@@ -77,15 +88,16 @@ def _reversal_frozen(res):
 
 @pytest.mark.parametrize("sd", [1, -1])
 def test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_reverses(sd):
-    """The pin + 2 more bearish candles (so the new watch's pattern can apply before the data edge): watch 4 ends at
-    7 (traced on the BOS_CONFIRMED), its candidate (4 -> 8) never applies, candle 8 opens watch 8 on BOS_1 and the
-    structure reverses at 10 on BOS_1 — not at 8 on the superseded BOS_0."""
+    """The pin + 2 more bearish candles: watch 4 ends at 7 (traced on the BOS_CONFIRMED and by its
+    `REVERSAL_WATCH_END`), candle 8 opens watch 8 on BOS_1, candle 9 (closing beyond the tracker l8 .5958) a watch of
+    its own, and the structure reverses at 10 on BOS_1 from watch 8 — not at 8 on the superseded BOS_0."""
     res = _run(_in_watch_cycle_rows() + [_R(0.59120, 0.59140, 0.58900, 0.58920),
                                          _R(0.58920, 0.58950, 0.58700, 0.58720)], sd)
     assert _est(res) == [(0, 2), (1, 7)]
     assert _bos_confirmed(res) == [(2, _p(0.5998, sd), None), (7, _p(0.5978, sd), 4)]
-    assert [(e.idx, e.meta["apply_idx"]) for e in res.events if e.type == "REVERSAL_CANDIDATE"] == [(4, 8), (8, 10)]
-    assert _watches(res) == [(4, _p(0.5998, sd), 9), (8, _p(0.5978, sd), 12)]
+    assert [(e.idx, e.meta["apply_idx"]) for e in res.events if e.type == "REVERSAL_CANDIDATE"] == [(8, 10)]
+    assert _watches(res) == [(4, _p(0.5998, sd), 9), (8, _p(0.5978, sd), 13), (9, _p(0.5958, sd), 14)]
+    assert _watch_ends(res) == [(7, 4, "superseded"), (10, 8, "reversed"), (10, 9, "closed")]
     df = res.df
     assert [int(df.loc[i, "reversal_watch_active"]) for i in (6, 7, 8)] == [1, 0, 1]   # watch 4 | ended | watch 8
     assert res.reversal_idx == 10 and _reversal_frozen(res) == [_p(0.5978, sd)]
@@ -136,30 +148,28 @@ def test_the_double_rewind_fixture_keeps_its_new_high_as_a_cycle():
 
 # --- unit level: the boundary of `_end_watch_superseded_by_new_cycle` --------------------------------------------
 
-def _ms_with_watch(*, pending_apply):
+def _ms_with_watches(watches):
     ms = MarketStructure(_prepare_df(_make_multicycle_data()), 1)
     st = ms.state
-    st.reversal_watch_active, st.reversal_watch_start_idx = True, 4
-    st.reversal_bos_th_frozen, st.reversal_watch_expires_idx = 0.6, 9
-    st.pending_reversal_ev, st.pending_reversal_pattern_anchor_idx = object(), 4
-    st.pending_reversal_apply_idx = pending_apply
+    st.watch_set, st.watch_set_start_idx = list(watches), 3
+    st.watch_tracker, st.watch_tracker_idx = 0.598, 6
+    ms._sync_watch_state()
     return ms
 
 
-def test_a_pending_after_the_establishing_candle_is_dropped():
-    ms = _ms_with_watch(pending_apply=8)
+def test_a_new_cycle_ends_every_open_watch_of_the_set():
+    """The set opened on 3 has lost its first watch (lock released) and holds two: 4 (the knowable edge) and 6. The
+    new cycle at 7 ends both - one `REVERSAL_WATCH_END` each, outcome `superseded`, on the establishing candle - and
+    the BOS_CONFIRMED meta names the earliest OPEN watch (the one whose lock was the edge)."""
+    ms = _ms_with_watches([(4, 0.6), (6, 0.599)])
+    assert (ms.state.reversal_watch_start_idx, ms.state.reversal_bos_th_frozen) == (4, 0.6)
     assert ms._end_watch_superseded_by_new_cycle(7, {"k": 1}) == {"k": 1, "ended_watch_pattern_anchor_idx": 4}
     st = ms.state
-    assert not st.reversal_watch_active and st.reversal_watch_start_idx is None
-    assert st.pending_reversal_apply_idx is None and st.pending_reversal_ev is None
-
-
-def test_a_pending_on_the_establishing_candle_is_dropped_too():
-    """No equal-apply exception (user decision 2026-09-29, landing review of 2285232): on that candle the new BOS is
-    at or beyond its close, so that reversal could never have broken the current BOS."""
-    ms = _ms_with_watch(pending_apply=7)
-    assert ms._end_watch_superseded_by_new_cycle(7, {"k": 1}) == {"k": 1, "ended_watch_pattern_anchor_idx": 4}
-    assert not ms.state.reversal_watch_active and ms.state.pending_reversal_apply_idx is None
+    assert not st.reversal_watch_active and st.reversal_watch_start_idx is None and st.reversal_bos_th_frozen is None
+    assert (st.watch_set, st.watch_set_start_idx, st.watch_tracker, st.watch_tracker_idx) == ([], None, None, None)
+    ends = [e for e in ms.events if e.type == "REVERSAL_WATCH_END"]
+    assert [(int(e.idx), e.meta["pattern_anchor_idx"], e.price, e.meta["outcome"], e.meta["set_start_idx"])
+            for e in ends] == [(7, 4, 0.6, "superseded", 3), (7, 6, 0.599, "superseded", 3)]
 
 
 # The equal apply on real rows (the landing review of 2285232 built both; sd +1). Only a `one_maru_opposite`
@@ -183,7 +193,12 @@ def test_an_equal_apply_ends_the_watch_too(sd, apply_at):
     pre = [] if apply_at == 7 else [_R(0.59900, 0.59960, 0.59880, 0.59940), _R(0.59940, 0.59990, 0.59920, 0.59970)]
     rows = list(_make_double_rewind_data()[:6]) + pre + [_GAP_MARU, _GAP_BEAR] + _BEAR_FILL
     res = _run(rows, sd)
-    assert [(e.idx, e.meta["apply_idx"]) for e in res.events if e.type == "REVERSAL_CANDIDATE"] == [(4, apply_at)]
+    # the precondition: read on its own, watch 4 (lock BOS_0) has a pattern succeeding ON the establishing candle
+    bp = BreakoutPatterns(_prepare_df(rows if sd == 1 else _noreg._mirror(rows)))
+    assert SUCCESS in [bp.status_at(p, 4, -sd, _p(0.5998, sd), apply_at) for p in PATTERN_ORDER]
+    # ... and the new cycle still ends it: no reversal is decided, so no candidate is written
+    assert not [e for e in res.events if e.type == "REVERSAL_CANDIDATE"]
+    assert _watch_ends(res) == [(apply_at, 4, "superseded")]
     assert _est(res) == [(0, 2), (1, apply_at)]
     assert _bos_confirmed(res) == [(2, _p(0.5998, sd), None), (apply_at, _p(0.5798, sd), 4)]
     assert _watches(res) == [(4, _p(0.5998, sd), 9)]

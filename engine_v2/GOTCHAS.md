@@ -769,7 +769,7 @@ zones.
 **Convention (short form — the canonical per-event table is ARCHITECTURE.md "`ev.idx` convention"; do not re-grow a copy here):**
 - `ev.idx` is a **price location** (NOT knowable at that candle) for no CTS / BOS event since Plan E E4c (2026-09-25): pattern-path `CTS_UPDATED` was the last (the span extreme — now `meta["cts_anchor_idx"]`; its idx is the apply candle `confirmed_at`).
 - `ev.idx` is the **moment** for `CTS_ESTABLISHED` (the breakout's apply candle, `== confirmed_at` — since Plan E E4a, 2026-09-25; its CTS anchor, the first argmax `h` / argmin `l` over the breakout span, is `meta["cts_anchor_idx"]`, and `ev.price` stays that anchor's price), `BOS_CONFIRMED` (the same apply candle — since Plan E E4b; its anchor is `meta["bos_anchor_idx"]`, and `ev.price` stays the BOS level), `CTS_CONFIRMED` / `CTS_RECONFIRMED` (the confirmation candle, `== confirmed_at`), raw-path `CTS_UPDATED` (`meta["via"] == CTS_UPDATED_RAW_VIA`, i.e. `"replay_raw"`; the processed candle) and `CTS_THRESHOLD_UPDATED` (the processing candle passed to `_sync_thresholds_from_range`).
-- `REVERSAL_CANDIDATE`: `ev.idx` = the reversal pattern's anchor; `meta["apply_idx"]` = the SCHEDULED apply (a prediction that may not realise (until 2026-09-29 a watch expiry could also discard it)).
+- `REVERSAL_CANDIDATE`: `ev.idx` = the reversal pattern's anchor (the winning watch's first candle); `meta["apply_idx"]` = the candle the reversal was decided and applied on — since PLAN_Y stage 2 S8 (2026-12-26) the event is written there, so every candidate is a realised reversal (until then the SCHEDULED apply, a prediction that might not realise).
 - The moment of `BOS_CONFIRMED` and `CTS_ESTABLISHED` is `meta["confirmed_at"]` — the same apply candle for the same cycle, by construction.
 - In code, `structure/event_fields.py` names each role in one place (Plan E E2a; call it qualified, `ef.<fn>(ev)`): `ef.event_moment(ev)` — `confirmed_at` for `CTS_ESTABLISHED` / `BOS_CONFIRMED`, `ev.idx` for `CTS_CONFIRMED` / `CTS_RECONFIRMED` / `CTS_THRESHOLD_UPDATED` / `BOS_THRESHOLD_UPDATED` / raw-path `CTS_UPDATED`, `confirmed_at` for pattern-path `CTS_UPDATED` (the apply candle, since Plan E E3·0), any other type raises; FibTracker's imbalance reads are asked at it (Plan F). The anchors: `ef.cts_anchor_idx(ev)` / `ef.bos_anchor_idx(ev)` read meta `cts_anchor_idx` / `bos_anchor_idx` (never `== ev.idx` on a lagging `CTS_ESTABLISHED` / `BOS_CONFIRMED` since Plan E E4a / E4b).
 
@@ -1965,7 +1965,9 @@ ARCHITECTURE.md "`ev.idx` convention", "Anchor has two realms").
 > (H1 897 `continuous`; confluence `one_maru_continuous` ×2, `continuous`, `one_maru_opposite` ×2) — each equal to the
 > `pat` of the STATE_CHANGED → reversal that realised it — and the H1 reversal-candidate hover at 897 shows it. Pins:
 > `tests/test_plan_x_reversal_candidate_pattern.py`. The lesson stands: a `getattr(…, "x", None) or …` chain on a
-> frozen dataclass hides a wrong field name forever — read the field directly. The history below is as found.
+> frozen dataclass hides a wrong field name forever — read the field directly. The history below is as found (both
+> functions it names were removed by PLAN_Y stage 2 S8, 2026-12-26: the candidate is written in `_bos_barrier_step`
+> on the candle the reversal is decided, with `ev.name`; the `[RV_SCHEDULE]` debug line is gone).
 
 `_schedule_reversal_from_anchor` (and `_maybe_apply_pending_reversal`'s debug line) reads the
 pattern name as `getattr(ev_r, "pat", None) or getattr(ev_r, "pattern", None) or "?"`, but

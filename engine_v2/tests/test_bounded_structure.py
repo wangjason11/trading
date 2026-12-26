@@ -227,26 +227,34 @@ _FIRST_SEGMENT_EVENTS = [
     ('RANGE_UPDATED', 48),
     ('RANGE_UPDATED', 49),
     ('RANGE_UPDATED', 50),
+    ('RANGE_UPDATED', 51),
     ('REVERSAL_WATCH_START', 51),
-    ('REVERSAL_CANDIDATE', 51),
-    ('STATE_CHANGED', 52),
     ('RANGE_UPDATED', 52),
+    ('REVERSAL_CANDIDATE', 51),
+    ('REVERSAL_WATCH_END', 52),
+    ('STATE_CHANGED', 52),
 ]
 
 
 class TestBoundedStructureParity:
     def test_first_segment_events_match(self):
-        """structure_id=0 events == the frozen first segment (51 events, reversal at 52).
+        """structure_id=0 events == the frozen first segment (53 events, reversal at 52).
 
         Frozen from `compute_structure_from_start(df, 0, 1)`'s structure_id=0 events,
         which equalled the bounded run's (same MS run; events are append-only) when
-        that function was deleted as dead code (2026-09-30).
+        that function was deleted as dead code (2026-09-30). The tail re-frozen for
+        PLAN_Y stage 2 S8 (the watch sets; 51 events until then): the close-break candle
+        51 and the reversal candle 52 are stepped as themselves, in real time - each
+        writes its RANGE_UPDATED - and the reversal, decided last in candle 52's step, is
+        the last event (before: candle 51 was a frozen back-fill of the reversal winner,
+        the candidate was written at 51 by looking ahead, and candle 52's step ran after
+        the terminal).
         """
         df = _prepare_df(_make_reversing_data())
         bounded = compute_bounded_structure(df, start_idx=0, struct_direction=1, cross_fib_limit=NO_P)
 
         got = [(ev.type, int(ev.idx)) for ev in bounded.events
                if int(ev.meta.get("structure_id", 0)) == 0]
-        assert len(_FIRST_SEGMENT_EVENTS) == 51
+        assert len(_FIRST_SEGMENT_EVENTS) == 53
         assert got == _FIRST_SEGMENT_EVENTS
         assert bounded.reversal_idx == 52

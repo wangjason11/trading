@@ -98,11 +98,13 @@ def knowable_at_idx(ev) -> int:
     other event: `ev.idx`. Clipping by knowable-at (not `ev.idx`) neutralizes
     the boundary-straddling case: an event whose anchor is inside the window but
     whose moment landed past it is correctly excluded.
-    Known limit (§17.12): `REVERSAL_CANDIDATE` (applies at `meta["apply_idx"]`)
-    straddles too and is not special-cased here.
+    `REVERSAL_CANDIDATE` (PLAN_Y stage 2 S8): written when the reversal is decided, its `ev.idx` = the winning
+    watch's first candle (pattern realm) — known from `meta["apply_idx"]` (the §17.12 limit, closed).
     """
     if ev.type in _KNOWABLE_AT_MOMENT_TYPES:
         return ef.event_moment(ev)
+    if ev.type == "REVERSAL_CANDIDATE":
+        return int(ev.meta["apply_idx"])
     return int(ev.idx)
 
 

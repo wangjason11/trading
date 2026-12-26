@@ -845,21 +845,27 @@ def test_the_projection_localizes_the_limit_and_the_mirror_restores_the_break(ge
 
 
 # =====================================================================================================================
-# The reversal event's realised pattern (A13) — the winner AND the pending path
+# The reversal event's realised pattern (A13) — the WINNING WATCH's first candle (one path since PLAN_Y stage 2 S8)
 # =====================================================================================================================
 
 @pytest.mark.parametrize("sd", [1, -1])
-@pytest.mark.parametrize("rows, path, anchor", [
-    (RV._p1_rows, "winner", 9),            # the close-break candle's own winner
-    (RV._p2_rows, "winner", 8),            # a later anchor's winner on the expiry
-    (RV._later_winner_rows, "winner", 7),  # a later anchor's winner BEFORE the pending (no candidate at the apply)
-    (RV._p3_rows, "pending", 4),           # the pending reversal (the watch's candidate)
+@pytest.mark.parametrize("rows, native, anchor, open_watches", [
+    (RV._p1_rows, 1, 9, [9]),               # a pullback and the reversal from one first candle on one candle
+    (RV._p2_rows, 1, 4, [4]),               # the first watch's own pattern on its last candle (before S8: anchor 8)
+    (RV._later_winner_rows, 1, 4, [4]),     # a later candle short of the tracker opens no watch (before S8: anchor 7)
+    (RV._p3_rows, 1, 4, [4]),               # the close-break candle was no step anchor
+    (RV._p3_review_rows, -1, 9, [9, 10]),   # two watches open: the earlier one's pattern, not the later watch's
 ])
-def test_the_reversal_event_carries_its_realised_patterns_first_candle(sd, trace, rows, path, anchor):  # noqa: F811
-    res = RV._run(RV._rows(rows, sd), sd)
+def test_the_reversal_event_carries_its_realised_patterns_first_candle(sd, trace, rows, native, anchor, open_watches):  # noqa: F811
+    res = RV._run(RV._rows(rows, sd, native_sd=native), sd)
     rev, = [e for e in res.events if e.type == "STATE_CHANGED" and e.meta["to"] == "reversal"]
-    assert [p for p, *_ in trace["applied"]] == [path]
+    (apply_idx, first, watches), = trace["applied"]
+    assert (apply_idx, first, [s for s, _ in watches]) == (int(rev.idx), anchor, open_watches)
     assert rev.meta["pattern_anchor_idx"] == anchor == ef.pattern_anchor_idx(rev)
-    if path == "pending":
-        cand, = [e for e in res.events if e.type == "REVERSAL_CANDIDATE" and e.meta["apply_idx"] == int(rev.idx)]
-        assert cand.meta["pattern_anchor_idx"] == anchor
+    # the candidate is written when the reversal is decided: one per reversal, the same first candle, known from
+    # its `apply_idx` (= the reversal's candle)
+    cand, = [e for e in res.events if e.type == "REVERSAL_CANDIDATE" and e.meta["apply_idx"] == int(rev.idx)]
+    assert int(cand.idx) == cand.meta["pattern_anchor_idx"] == anchor == ef.pattern_anchor_idx(cand)
+    assert cand.meta["pattern"] == rev.meta["pat"]
+    end, = [e for e in res.events if e.type == "REVERSAL_WATCH_END" and e.meta["outcome"] == "reversed"]
+    assert (int(end.idx), ef.pattern_anchor_idx(end)) == (int(rev.idx), anchor)

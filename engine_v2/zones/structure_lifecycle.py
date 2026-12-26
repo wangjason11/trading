@@ -74,13 +74,11 @@ def compute_main_cross_fib_limits(events: List) -> Dict[int, CrossFibLimit]:
     (source `none`); `reversal` → the applied reversal's frozen BOS barrier = the
     previous sid's `STATE_CHANGED(to=reversal)` `meta["bos_frozen"]` (source
     `reversal_bos_frozen`) — asserted: not None, one such event per sid, and
-    equal to the OPEN WATCH's frozen barrier (the sid's last
-    `REVERSAL_WATCH_START` at or before the reversal; §1.2 amended: the watch
-    makes them equal). Not a `REVERSAL_CANDIDATE` at the realised apply: a later
-    anchor's reversal winner can apply before the watch's pending candidate, so
-    none may sit there (PLAN_I S2 landing review; `test_ms_reversal_on_expiry`'s
-    later-winner fixture). Main structures carry `started_by` on the limit (a
-    sub's comes from its mirror)."""
+    a lock of the sid's LAST WATCH SET (its `REVERSAL_WATCH_START`s at or before
+    the reversal with the last `set_start_idx`; PLAN_Y stage 2 S8: the barrier =
+    the knowable edge on the reversal's candle, the earliest watch still open —
+    one watch per reversal until then, §1.2 amended). Main structures carry
+    `started_by` on the limit (a sub's comes from its mirror)."""
     reversed_sids = [int(ev.meta["structure_id"]) for ev in events
                      if getattr(ev, "type", None) == "STATE_CHANGED" and (ev.meta or {}).get("to") == "reversal"]
     assert len(reversed_sids) == len(set(reversed_sids)), (
@@ -111,12 +109,12 @@ def compute_main_cross_fib_limit(events: List, sid: int) -> CrossFibLimit:
     watches = [ev for ev in events
                if getattr(ev, "type", None) == "REVERSAL_WATCH_START"
                and int(ev.meta["structure_id"]) == sid - 1 and int(ev.idx) <= int(rev.idx)]
-    # watch sets (PLAN_Y stage 2 S8): the reversal's barrier = the knowable edge = the lock of an open watch of the
-    # LAST set (its watches carry `set_start_idx`); without sets: the last watch's own
-    _set_of = lambda w: w.meta.get("set_start_idx", int(w.idx))   # noqa: E731
-    assert watches and float(frozen) in [float(w.meta["bos_frozen"]) for w in watches if _set_of(w) == _set_of(watches[-1])], (
-        f"[cross_fib_limit] sid {sid - 1}'s reversal at {int(rev.idx)}: bos_frozen {frozen} != the open watch's "
-        f"{[(int(w.idx), float(w.meta['bos_frozen'])) for w in watches[-1:]]}")
+    # Watch sets (PLAN_Y stage 2 S8): the reversal's barrier = the knowable edge on its candle = the lock of a
+    # watch of the LAST set (the earliest one still open then).
+    last_set = [w for w in watches if int(w.meta["set_start_idx"]) == int(watches[-1].meta["set_start_idx"])] if watches else []
+    assert last_set and float(frozen) in [float(w.meta["bos_frozen"]) for w in last_set], (
+        f"[cross_fib_limit] sid {sid - 1}'s reversal at {int(rev.idx)}: bos_frozen {frozen} is no lock of the last "
+        f"watch set {[(int(w.idx), float(w.meta['bos_frozen'])) for w in last_set]}")
     boses = [ev for ev in events
              if getattr(ev, "type", None) == "BOS_CONFIRMED" and int(ev.meta["structure_id"]) == sid - 1
              and ef.event_moment(ev) <= int(rev.idx)]

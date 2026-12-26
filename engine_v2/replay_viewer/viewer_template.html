@@ -328,7 +328,15 @@ function dotHtml(s, q) {           // the hover of a corner: only what is known 
 }
 const markHtml = (s, m) => `<div class="z"><b>${msName(s)} ${m.kind} c${m.c} confirmed here</b> — ${fmt(closeTime(m.k))}<br>
   <span class="muted">its candle ${own(s, m.a)} @ ${px(m.a[3])} · ${m.a[4]}</span></div>`;
-const eventHtml = e => `<div class="z"><b>${e.label}</b> @ ${px(e.price)} <span class="muted">${fmt(closeTime(e.moment_k))} · ${Object.entries(e.hover).filter(([, v]) => v).map(([a, v]) => `${a}=${v}`).join(" · ")}</span></div>`;
+const WATCH_OUTCOME = { failed: "failed", reversed: "reversed", closed: "closed", superseded: "new cycle" };   // a watch's label once decided
+const WATCH_SAYS = { failed: "none of its patterns completed: the edge is released", reversed: "its pattern completed: the structure reversed",
+  closed: "another watch of its set reversed the structure first", superseded: "a new cycle was established: the watch ended" };
+const IS_WATCH = { REVERSAL_WATCH_START: true, REVERSAL_CANDIDATE: true };   // the second: a save from before PLAN_Y stage 2 S8
+const watchDone = (e, k) => e.end_k !== null && e.end_k !== undefined && e.end_k <= k;
+const eventHtml = (e, k) => e.ev === "REVERSAL_WATCH_START"      // a watch: its edge and first candle; the outcome only once the clock has reached the candle that decided it
+  ? `<div class="z"><b>${e.label}</b> · edge held at ${px(e.price)} <span class="muted">opened ${fmt(closeTime(e.moment_k))}</span><br><span class="muted">${
+      watchDone(e, k) ? `decided ${fmt(closeTime(e.end_k))} — ${WATCH_SAYS[e.outcome]}${e.outcome_pattern ? ` (${e.outcome_pattern})` : ""}` : "open — not decided yet"}</span></div>`
+  : `<div class="z"><b>${e.label}</b> @ ${px(e.price)} <span class="muted">${fmt(closeTime(e.moment_k))} · ${Object.entries(e.hover).filter(([, v]) => v).map(([a, v]) => `${a}=${v}`).join(" · ")}</span></div>`;
 function eventTime(e) {            // the view bar of the candle an event happened on
   if (tf === "M15") return e.layer === "M15" ? e.time : M[e.moment_k][0];
   return H[HOUR[e.moment_k]][0];
@@ -373,13 +381,14 @@ function drawLines(ctx) {
       labels.push({ role: "sub", text: `${msName(s)} ${m.kind} c${m.c} conf`, x, y: above ? y - d - 3 : y + d + 10, dir: above ? -1 : 1, mid: true, soft: true });
       dots.push({ x, y, r: d, html: () => markHtml(s, m) });
     }
-    for (const e of EVENTS) {      // the reversal candidates (labelled `rev watch`, the user 2026-12-24): no corner of a line, their own dark grey dot
-      if (e.ev !== "REVERSAL_CANDIDATE" || e.known_k > k || !shown(e) || !msShown(MS_OF[e.owner])) continue;
+    for (const e of EVENTS) {      // the reversal watches (labelled `rev watch`, the user 2026-12-24): no corner of a line, their own grey dot —
+      if (!IS_WATCH[e.ev] || e.known_k > k || !shown(e) || !msShown(MS_OF[e.owner])) continue;   // one per watch, from the candle that closed beyond the edge (PLAN_Y stage 2 S8; a save from before it: its reversal candidates)
       const x = xOfIdx(idxOf(eventTime(e))), y = series.priceToCoordinate(e.price), r = VS[roleOf(e.layer)].dot; if (x === null || y === null) continue;
-      dot(x, y, r, "#555", true);
+      const done = watchDone(e, k);                       // dark while open; lighter, with its outcome, from the candle that decided it
+      dot(x, y, r, done ? "#999" : "#555", true);
       const above = e.dir === -1;
-      labels.push({ role: roleOf(e.layer), text: `${msName(MS_OF[e.owner])} rev watch`, x, y: above ? y - r - 4 : y + r + 11, dir: above ? -1 : 1, mid: true });
-      dots.push({ x, y, r, html: () => eventHtml(e) });
+      labels.push({ role: roleOf(e.layer), text: `${msName(MS_OF[e.owner])} rev watch${done ? " · " + WATCH_OUTCOME[e.outcome] : ""}`, x, y: above ? y - r - 4 : y + r + 11, dir: above ? -1 : 1, mid: true, soft: done });
+      dots.push({ x, y, r, html: () => eventHtml(e, k) });
     }
   }
   const last = curT.length ? curT[curT.length - 1] : -Infinity;
@@ -430,6 +439,8 @@ function changesIn(lo, hi) {     // what became known / changed in clock steps (
   }
   for (const e of EVENTS) if (shown(e) && inR(e.known_k)) out.push([e.known_k, `• ${e.label} @ ${px(e.price)}` +
     (e.known_k > e.moment_k ? ` <i>(built now, back-dated to ${fmt(closeTime(e.moment_k))})</i>` : "")]);
+  for (const e of EVENTS) if (e.ev === "REVERSAL_WATCH_START" && shown(e) && e.end_k !== null && inR(Math.max(e.end_k, e.known_k)))
+    out.push([Math.max(e.end_k, e.known_k), `• ${e.label} (opened ${fmt(closeTime(e.moment_k))}): ${WATCH_SAYS[e.outcome]}`]);
   out.sort((a, b) => a[0] - b[0]);
   return out;
 }

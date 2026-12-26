@@ -113,8 +113,8 @@ STRUCTURE_AUX_COLS = (
     "cts_phase_debug",
     "reversal_watch_active",
     "reversal_bos_th_frozen",
-    "pending_reversal_pattern_anchor_idx",
-    "pending_reversal_apply_idx",
+    "watch_tracker",
+    "watch_tracker_idx",
     "struct_direction",
     "last_breakout_pat_apply_idx",
 )
@@ -496,7 +496,7 @@ def _run_phase2(
     at the 2nd `CTS_ESTABLISHED` (Plan B): the double-CTS rule is an early
     stop, not a classification at exit. The MS run is handed
     `stop_after_cts_established=2` and ends at the first quiescent point (no
-    reversal watch / pending reversal / pending rewind) after the 2nd CTS;
+    reversal watch open) after the 2nd CTS;
     `ms.early_stop_idx` says whether it actually stopped early (a run whose
     2nd CTS lands on the last in-bound step reaches `probe_end_idx` without one).
     Runs that never reach a 2nd CTS still run to `probe_end_idx`.
@@ -571,7 +571,7 @@ def _run_phase2(
         has_rev = _has_reversal(df_probe, structure_id=0)
 
         # "Stopped early" comes from `ms.early_stop_idx`, never from `n_cts >= 2`
-        # (a 2nd CTS on the last in-bound step with a pending reversal reaches
+        # (a 2nd CTS on the last in-bound step with a reversal watch open reaches
         # `probe_end_idx` without stopping). The print also checks the §2
         # anchor-vs-moment pair on the probe's OWN run.
         if ms.early_stop_idx is not None:

@@ -35,7 +35,7 @@ from typing import Any, Tuple
 CTS_UPDATED_RAW_VIA = "replay_raw"
 
 _CTS_ANCHOR_META_TYPES = ("CTS_ESTABLISHED", "CTS_CONFIRMED", "CTS_RECONFIRMED")
-_PATTERN_ANCHOR_TYPES = ("CTS_ESTABLISHED", "REVERSAL_CANDIDATE", "REVERSAL_WATCH_START")
+_PATTERN_ANCHOR_TYPES = ("CTS_ESTABLISHED", "REVERSAL_CANDIDATE", "REVERSAL_WATCH_START", "REVERSAL_WATCH_END")
 
 
 def cts_anchor_idx(ev: Any) -> int:
@@ -70,7 +70,7 @@ def bos_anchor_idx(ev: Any) -> int:
 def pattern_anchor_idx(ev: Any) -> int:
     """The breakout pattern's FIRST candle (pattern realm):
     `meta["pattern_anchor_idx"]` on CTS_ESTABLISHED / REVERSAL_CANDIDATE /
-    REVERSAL_WATCH_START, and on the `STATE_CHANGED(to=reversal)` — the
+    REVERSAL_WATCH_START / REVERSAL_WATCH_END (the watch's first candle), and on the `STATE_CHANGED(to=reversal)` — the
     REALISED reversal pattern's first candle (PLAN_K A13 / A19, 2026-10-09);
     on a CTS_CONFIRMED by a pullback pattern (`confirmation_method ==
     "pullback"`), the PULLBACK pattern's first candle (WVMI's first temporary

@@ -881,7 +881,7 @@ def build_cycle_proximity_scans(
             # confirmed_at = confirmation candle, not the BOS anchor
             bos_confirmed_idx_by_key[key] = ef.event_moment(ev)
 
-    # The realised reversal per sid, not a candidate's scheduled apply (check_zone_proximity's docstring).
+    # The realised reversal per sid, never a candidate's `apply_idx` (check_zone_proximity's docstring).
     reversal_idx_by_sid: Dict[int, int] = compute_reversal_idx_by_sid(sorted_events)
 
     scans: Dict[Tuple[int, int], CycleProximityScan] = {}
@@ -1014,8 +1014,10 @@ def check_zone_proximity(
     where `reversal_idx` = the sid's REALISED reversal, the
     `STATE_CHANGED(to="reversal")` candle (`compute_reversal_idx_by_sid`, the
     map KL / POI / fib / the orchestrator read) — never a
-    `REVERSAL_CANDIDATE.meta["apply_idx"]`, a SCHEDULED apply: a watch expiry
-    can discard it (a discarded LAST candidate used to cap every later cycle
+    `REVERSAL_CANDIDATE.meta["apply_idx"]` (one source for "reversed at"; since
+    PLAN_Y stage 2 S8 the candidate is written only for a decided reversal — until
+    then it was a SCHEDULED apply): a watch expiry
+    could discard it (a discarded LAST candidate used to cap every later cycle
     of the sid below its own scan start: no triggers, no WVMI gate record) and
     a step-anchor reversal can realise EARLIER than it (2026-09-28;
     `tests/test_zone_proximity_reversal_cap.py`).

@@ -1576,10 +1576,12 @@ the cap stub live in `tests/test_ms_reversal_on_expiry.py`.
 ## A Watch Guards ONE BOS — a New Cycle Ends It (2026-09-29)
 
 **Rule:** a reversal watch freezes the current cycle's BOS; anything that replaces that BOS while the watch is open
-must END the watch (drop its pending reversal) — today the only such write is a new cycle's `BOS_CONFIRMED`
+must END the watch set (every open watch: `REVERSAL_WATCH_END`, `superseded`) — today the only such write is a new cycle's `BOS_CONFIRMED`
 (`_end_watch_superseded_by_new_cycle`, recorded as `meta["ended_watch_pattern_anchor_idx"]`). Every other
-`bos_threshold` write either skips during a watch (`_bos_barrier_step`) or clears the watch in the same call
-(`rv_anchor_failed`; until 2026-09-29 also the expiry and the rewind's seed restore — removed, F3b). A new write site
+`bos_threshold` write either skips during a watch (`_bos_barrier_step`'s wick probe) or is the set's own (since
+PLAN_Y stage 2 S8, 2026-12-26: a released lock moves the edge to the next lock, a failed set to the tracker —
+`_release_failed_watches`, which moves `reversal_bos_th_frozen` in the same call; until S8 `rv_anchor_failed` cleared
+the watch in the same call; until 2026-09-29 also the expiry and the rewind's seed restore — removed, F3b). A new write site
 that moves the BOS under an open watch brings back what this closed.
 **Why:** a watch left open across a new cycle applied its pending reversal on the superseded barrier — sometimes on a
 close that never broke the NEW BOS — and df invariant 4 raised, ending the replay (AssertionError, not caught by the
@@ -2201,9 +2203,10 @@ Cycles" below).
 >   end_idx]` once and mirrors it into every lens df in `sub.lenses()`. The
 >   knowable-at clip on render (`knowable_at_idx`) keys `BOS_CONFIRMED`,
 >   `CTS_ESTABLISHED` and pattern-path `CTS_UPDATED` on their moment
->   `confirmed_at` (the last two since Plan E E3b) and everything else on
->   `ev.idx`, so only `REVERSAL_CANDIDATE` can still straddle a cap (known limit,
->   PART4 §17.12; see "Sub-Structure Pool: Run Cap ≠ Lifecycle End…" below).
+>   `confirmed_at` (the last two since Plan E E3b), `REVERSAL_CANDIDATE` on its
+>   `apply_idx` (since PLAN_Y stage 2 S8, 2026-12-26 — the last straddle closed,
+>   PART4 §17.12) and everything else on `ev.idx` (see "Sub-Structure Pool: Run Cap ≠
+>   Lifecycle End…" below).
 > - **Probe cache** keys `(parent_path, sub_tf, direction, initial_input_idx)`
 >   (unchanged in shape; first-probe-is-truth, `ProbeCacheEntry`). See "Probe
 >   Cache Keys Are Shared by Reversal Handoffs" for the measured hits.
@@ -2330,13 +2333,14 @@ raw-path `CTS_UPDATED`, `STATE_CHANGED`, and `CTS_ESTABLISHED` / `BOS_CONFIRMED`
 pattern-path `CTS_UPDATED` since Plan E E4a / E4b / E4c — the clip keys the last
 three on `confirmed_at` (the pattern path since Plan E E3b), from the time their
 `ev.idx` was the retro-stamped anchor). It is NOT for
-`REVERSAL_CANDIDATE` (applies at `meta["apply_idx"]`), which can still straddle a
-cap (`ev.idx <= cap <` its apply) and survive the clip, yielding a half-derived
-reversal — the remaining known limit in PART4 §17.12 (zero straddles on the
-reference window). Since 2026-09-27 the fib terminal and the prev-BOS line read the
-realised `STATE_CHANGED` (clipped at the cap), so a straddling candidate no longer
-stamps a fib 'reversal' past the cap; only the chart's candidate markers still read
-the candidate (its anchor / pattern, never the apply).
+`REVERSAL_CANDIDATE`, whose `ev.idx` is its pattern's first candle: the clip keys it
+on `meta["apply_idx"]` — since PLAN_Y stage 2 S8 (2026-12-26) the candle the reversal
+was decided on, where the event is written, so a candidate can no longer sit before
+a cap and apply past it (PART4 §17.12, closed). Until S8 the candidate was written
+on its first candle with a scheduled apply and keyed on `ev.idx`: one could straddle
+a cap (`ev.idx <= cap <` its apply) and survive the clip (0 on the reference window;
+since 2026-09-27 the fib terminal and the prev-BOS line read the realised
+`STATE_CHANGED`, clipped at the cap).
 See ARCHITECTURE "`ev.idx` convention".
 The rule for any new or changed clip: key each type on its moment column, never
 on `ev.idx` by default. Changing this clip is its own `/compare`.
@@ -2474,7 +2478,7 @@ by clamping to `self._effective_end` instead of `len(self.df) - 1`):**
 | L1 | `_step_anchor` / `_post_apply_range_check`: `D = min(i + range_max_k, n-1)` | a pattern anchored at `i <= B` applied at `i+k > B`; the range back-fill stepped candles `> B` (per-candle CTS updates, proximity, BOS probes) | `D = min(i + range_max_k, effective_end)` |
 | L2 | `_finalize_range_candidate_offline` stamps `RANGE_STARTED` / `STATE_CHANGED→RANGE` at the **pre-computed `is_range_confirm_idx` label** (`range_label.py`, full-frame, locks the FIRST close in `[i+2, i+5]` inside candle `i`'s range) — never compared to the bound. **Clamping `D` alone does NOT touch this path** (the FC(1,1) `@3050` leak on a bound of 3047) | `_is_range_candle_given_confirm`: `confirm_idx > effective_end → (False, None)` — equivalent to recomputing the label on the truncated frame |
 | L3 | `patterns/structure_patterns.py`: the six `len(df)` guards in the detectors + confirmation helpers; once L1 is fixed `detect_best_for_anchor`'s priority rule could still let a future candle pre-empt a knowable 2-candle pattern (`continuous` SUCCESS at `idx+2` won over a 2-candle SUCCESS at `idx+1`; with `B = idx+1` the full frame returned the continuous → dropped → NO pattern, the truncated frame returned the 2-candle → applied) — GONE since PLAN_Y stage 2 S4 (2026-12-25): the first success wins, so the 2-candle pattern is the answer on both frames (MARKET_STRUCTURE_SPEC "Patterns in real time"; `test_l3_the_first_success_wins_at_every_bound`) | `BreakoutPatterns(df, end_idx=…)` → `n_visible`; MS and `unified_probe` Phase 1 pass their bound (`pattern_engine.py`'s offline `pat*` pass stays unbounded — MS never reads `pat*`) |
-| L4 | `_start_reversal_watch`: `expires_idx = min(i+5, n-1)`; `_maybe_expire_reversal_watch` / `_rewind_to`: rewind targets clamped to `n-1`. **How the watch works:** a watch survives its anchor only if `_schedule_reversal_from_anchor` found a reversal pattern with `apply <= expires_idx` (else `rv_anchor_failed` clears it at once); (until F3b, 2026-09-29) expiry fired only when the pending apply equalled `expires_idx`, because `_maybe_expire_reversal_watch` ran **before** `_maybe_apply_pending_reversal` in `_replay_step_no_patterns` (both the order and the expiry are gone since). So with `expires_idx` at `n-1` a reversal applying in `(B, i+5]` was scheduled (run ends with an open watch + pending reversal, `expires_idx` meta past the bound) whereas a frame ending at `B` never schedules it | `expires_idx = min(i+5, effective_end)`; rewind targets clamp to `effective_end` (the rewind was removed 2026-09-29, F3b). Consequences (decided, = today's data edge): apply `> effective_end` → never scheduled; apply `< effective_end` → reverses as before; apply **exactly** `effective_end` → **reverses at the edge on every path** since F3b (2026-09-29; MARKET_STRUCTURE_SPEC "A reversal confirming on E applies": the pending apply precedes the expiry). Until then it was discarded as a false break (`probe_no_break` at the edge, rewind to `anchor+1`) on the pending-apply path only — the winner path applied it — and that edge false break was a repaint: one more candle moved the expiry past the edge and the same pending applied AT the old edge (112 of 141 measured edge discards). Identical in bounded and truncated runs either way |
+| L4 | `_start_reversal_watch`: `expires_idx = min(i+5, n-1)`; `_maybe_expire_reversal_watch` / `_rewind_to`: rewind targets clamped to `n-1`. **How the watch works:** a watch survives its anchor only if `_schedule_reversal_from_anchor` found a reversal pattern with `apply <= expires_idx` (else `rv_anchor_failed` clears it at once); (until F3b, 2026-09-29) expiry fired only when the pending apply equalled `expires_idx`, because `_maybe_expire_reversal_watch` ran **before** `_maybe_apply_pending_reversal` in `_replay_step_no_patterns` (both the order and the expiry are gone since). So with `expires_idx` at `n-1` a reversal applying in `(B, i+5]` was scheduled (run ends with an open watch + pending reversal, `expires_idx` meta past the bound) whereas a frame ending at `B` never schedules it | `expires_idx = min(i+5, effective_end)`; rewind targets clamp to `effective_end` (the rewind was removed 2026-09-29, F3b). Consequences (decided, = today's data edge): apply `> effective_end` → never scheduled; apply `< effective_end` → reverses as before; apply **exactly** `effective_end` → **reverses at the edge on every path** since F3b (2026-09-29; MARKET_STRUCTURE_SPEC "A reversal confirming on E applies": the pending apply precedes the expiry). Until then it was discarded as a false break (`probe_no_break` at the edge, rewind to `anchor+1`) on the pending-apply path only — the winner path applied it — and that edge false break was a repaint: one more candle moved the expiry past the edge and the same pending applied AT the old edge (112 of 141 measured edge discards). Identical in bounded and truncated runs either way. **Since PLAN_Y stage 2 S8 (2026-12-26)** the watch set reads candle by candle and schedules nothing: `expires_idx` is the watch's own last candle (first + 5, NOT clamped), a pattern succeeding by the edge reverses there, and a watch still open at the edge has NO outcome (no end event, no candidate, the BOS edge held) — the bounded run is the prefix of the longer one (`tests/test_ms_bounded_equals_truncated.py::test_l4_a_watch_open_at_the_bound_has_no_outcome`) |
 | L5 | the two resolvers MS hands `self.df` — `_bos_inner_resolver` at `BOS_CONFIRMED` (`compute_bos_inner_from_event`) and `_poi_inners_resolver` at `CTS_ESTABLISHED`/`CTS_UPDATED` (since PLAN_I S5 the embedded fib tracker + `poi_inner_for_fib`, handed the same view) — derive base patterns whose reads (`identify_base_pattern` inside-bar scan to `anchor+5`, `find_base_threshold` to `i+5`, 2-candle/star `+1`, `zone_thresholds` `+1/+2`, `kl_zones_v1.py`) are clamped to the **frame**, not the bound; a BOS inner derived from candles `> B` feeds `_maybe_confirm_cts_via_proximity` at candles `<= B` | `_resolver_df()`: the resolvers get `self.df.iloc[:effective_end+1]` (RangeIndex, `loc == iloc`, attrs propagated), built ONCE per run and cached — an `iloc` slice deep-copies `attrs` (see GOTCHAS "Per-cell `.iloc[]`…"), and on the probe frame (which carries the mirrored sub attrs) paying that per `CTS_UPDATED` is far too slow. Main / unbounded runs and frames that already end at the bound get `self.df` (fast path, no change). The resolvers never write to the frame — keep it that way (a write through the view would land in `self.df` silently) |
 
 **Who was actually affected:** every sub geometry build already slices its

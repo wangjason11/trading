@@ -9,10 +9,17 @@ Recorded moments taken as given here (stage 2 verifies them against cut-off re-r
     candle) -> `collapsed` (behind the page's "collapsed zones" box), and so is a POI of its cycle;
   * POI: known at its FIRST activation in `activation_history` (none -> never known -> not on the tape), which also
     gives its active / inactive stretches. Never `meta["confirmed_idx"]`: that is the LAST activation (PLAN_Y §8.3);
-  * event (CTS_ESTABLISHED / CTS_CONFIRMED / BOS_CONFIRMED / REVERSAL_CANDIDATE): happened at its `ev.idx` (= the
+  * event (CTS_ESTABLISHED / CTS_CONFIRMED / BOS_CONFIRMED / REVERSAL_WATCH_START): happened at its `ev.idx` (= the
     moment), KNOWN no earlier than its structure exists — an H1 structure from its first KL zone's confirmation (a
     post-reversal structure's earlier history is built at the reversal), a sub from its lifecycle start (`start_idx`;
     its history from `starting_idx` is built when the sub starts);
+  * a reversal watch (PLAN_Y stage 2 S8): ONE mark per watch, from its `REVERSAL_WATCH_START` (the candle that
+    closed beyond the edge - known on that candle), with the candle that decided it and the outcome (`end_k`,
+    `outcome`, from its `REVERSAL_WATCH_END`; a winning watch's pattern from the `REVERSAL_CANDIDATE`, which is
+    written on the deciding candle) - shown only from `end_k` on. A watch still open at the run's last candle has
+    neither. A save from BEFORE S8 (no watch row carries `set_start_idx`) keeps what it showed: the mark from its
+    `REVERSAL_CANDIDATE`, stamped on the watch's first candle - a reversal decided up to five candles later, the
+    look-ahead the casebook's stage 2 cases show;
   * the market-structure lines (`tape["ms"]`, PLAN_Y §9.2): per structure and cycle the BOS, every CTS anchor
     (established, then each update), the confirmed CTS and every candidate for the next BOS, each with the step it is
     known from — the page draws them as of the clock.
@@ -41,8 +48,9 @@ from engine_v2.structure import event_fields as ef
 HERE = Path(__file__).resolve().parent
 RAW = "NZD_USD_H1_2025-11-15_2026-01-20"
 PRE = RAW + "_sd-1_eps0p0001_rk2-5"
-EVENT_TYPES = {"CTS_ESTABLISHED": "CTS est", "CTS_CONFIRMED": "CTS conf", "BOS_CONFIRMED": "BOS",
-               "REVERSAL_CANDIDATE": "Rev watch"}
+WATCH, CANDIDATE = "REVERSAL_WATCH_START", "REVERSAL_CANDIDATE"
+EVENT_TYPES = {"CTS_ESTABLISHED": "CTS est", "CTS_CONFIRMED": "CTS conf", "BOS_CONFIRMED": "BOS", WATCH: "Rev watch",
+               CANDIDATE: "Rev watch"}       # one of the two per save: `events` (the save's format)
 # The viewer's own drawing values (the user, 2026-12-24 — PLAN_Y §8.2 1c-7), by ROLE, never by timeframe: `parent` = a
 # structure with a lower timeframe under it. Line width, dot radius and zone border in px; `light` = the opacity of a
 # segment touching an anchor that is not locked; `up` / `down` = the line colours (darker than the candles'). `fill` /
@@ -176,9 +184,23 @@ def events(df: pd.DataFrame, layer: str, clock: Clock, seen: set, exists: dict):
     to_k = clock.h1_to_k if layer == "H1" else clock.m15_k
     to_t = clock.h1_time if layer == "H1" else clock.m15_time
     out = []
-    for r in df[df["type"].isin(EVENT_TYPES)].itertuples():
+    owner_of = lambda m: f"H1 s{m['structure_id']}" if layer == "H1" else f"M15 sub {m['sub_id']}"   # noqa: E731
+    # the save's format: since PLAN_Y stage 2 S8 every watch row carries `set_start_idx` and the mark is the watch's;
+    # before, the mark is the candidate's (a watch row was written on every close beyond the edge, with no outcome)
+    watch_sets = any("set_start_idx" in _meta(m) for m in df.loc[df["type"] == WATCH, "meta"])
+    not_a_mark = CANDIDATE if watch_sets else WATCH
+    decided, won_by = {}, {}            # a watch = (owner, its first candle): where it was decided + how; the winner's pattern
+    for r in df[df["type"].isin(("REVERSAL_WATCH_END", CANDIDATE) if watch_sets else ())].itertuples():
         m = _meta(r.meta)
-        owner = (f"H1 s{m['structure_id']}" if layer == "H1" else f"M15 sub {m['sub_id']}")
+        watch = (owner_of(m), int(m["pattern_anchor_idx"]))
+        if r.type == CANDIDATE:
+            won_by[watch] = m.get("pattern")
+            continue
+        end = (int(r.idx), m["outcome"])
+        assert decided.setdefault(watch, end) == end, f"{watch}: decided twice, {decided[watch]} and {end}"
+    for r in df[df["type"].isin(EVENT_TYPES) & (df["type"] != not_a_mark)].itertuples():
+        m = _meta(r.meta)
+        owner = owner_of(m)
         key = (owner, m.get("cycle_id"), r.type, int(r.idx))
         if key in seen:
             continue
@@ -192,6 +214,10 @@ def events(df: pd.DataFrame, layer: str, clock: Clock, seen: set, exists: dict):
                         label=f"{owner} c{m.get('cycle_id')} {r.type}",
                         hover=dict(via=m.get("via"), pattern=m.get("pattern_name"),
                                    method=m.get("confirmation_method"), source=m.get("source"))))
+        if r.type == WATCH:
+            end_idx, outcome = decided.get((owner, int(r.idx)), (None, None))
+            out[-1].update(label=f"{owner} reversal watch", end_k=None if end_idx is None else to_k(end_idx),
+                           outcome=outcome, outcome_pattern=won_by.get((owner, int(r.idx))) if outcome == "reversed" else None)
     return out
 
 

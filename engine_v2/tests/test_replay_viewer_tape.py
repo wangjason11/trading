@@ -290,3 +290,74 @@ def test_a_poi_of_a_save_without_picked_idx_keeps_its_old_key():
     zones[0].update(type="zone")
     xt.stable_keys(zones, [dict(layer="M15", owner="M15 sub 9", sd=1, cycles=[])], {"M15 sub 9": clock.m15_time(2)})
     assert zones[0]["sid_key"] == "M15|sub:+1@2026-01-05T00:30|c1|POI@2026-01-05T01:00"
+
+
+# --- PLAN_Y stage 2 S8: a reversal watch on the tape - one mark per watch, its outcome from the deciding candle -----
+
+def _event_rows(rows):
+    return pd.DataFrame([dict(idx=i, category="STRUCTURE", type=t, price=p, meta=repr(dict(dict(structure_id=0, sub_id=4, struct_direction=1), **m)))
+                         for t, i, p, m in rows])
+
+
+def _watch_marks(rows, layer="M15", floor=0):
+    clock = _clock([2.0] * 40, [1.0] * 40)
+    out = xt.events(_event_rows(rows), layer, clock, set(), {(layer, 0 if layer == "H1" else 4): floor})
+    return [(e["ev"], e["moment_k"], e["known_k"], e["price"], e.get("end_k"), e.get("outcome"), e.get("outcome_pattern")) for e in out]
+
+
+_SET = [   # one set: the watch of 10 fails on 12 (its lock released), the watch of 11 reverses on 14, the watch of 13 is closed by it
+    ("REVERSAL_WATCH_START", 10, 1.50, dict(pattern_anchor_idx=10, bos_frozen=1.50, set_start_idx=10, expires_idx=15)),
+    ("REVERSAL_WATCH_START", 11, 1.48, dict(pattern_anchor_idx=11, bos_frozen=1.48, set_start_idx=10, expires_idx=16)),
+    ("REVERSAL_WATCH_END", 12, 1.50, dict(pattern_anchor_idx=10, bos_frozen=1.50, set_start_idx=10, outcome="failed")),
+    ("REVERSAL_WATCH_START", 13, 1.47, dict(pattern_anchor_idx=13, bos_frozen=1.47, set_start_idx=10, expires_idx=18)),
+    ("REVERSAL_CANDIDATE", 11, 1.48, dict(pattern_anchor_idx=11, apply_idx=14, pattern="one_maru_opposite", set_start_idx=10)),
+    ("REVERSAL_WATCH_END", 14, 1.48, dict(pattern_anchor_idx=11, bos_frozen=1.48, set_start_idx=10, outcome="reversed")),
+    ("REVERSAL_WATCH_END", 14, 1.47, dict(pattern_anchor_idx=13, bos_frozen=1.47, set_start_idx=10, outcome="closed")),
+]
+
+
+def test_each_watch_is_one_mark_known_on_its_own_candle_with_the_candle_that_decided_it():
+    """The mark is the WATCH's (the candle that closed beyond the edge, its lock as the price); what decided it sits in
+    `end_k` / `outcome` - the deciding candle - and the winner's pattern only on the winner. The candidate (written on
+    the deciding candle, `idx` = the first candle) is no mark: read as one it would say on candle 11 what is known on 14."""
+    assert _watch_marks(_SET) == [
+        ("REVERSAL_WATCH_START", 10, 10, 1.50, 12, "failed", None),
+        ("REVERSAL_WATCH_START", 11, 11, 1.48, 14, "reversed", "one_maru_opposite"),
+        ("REVERSAL_WATCH_START", 13, 13, 1.47, 14, "closed", None),
+    ]
+
+
+def test_a_watch_still_open_at_the_runs_last_candle_has_no_outcome():
+    assert _watch_marks(_SET[:2]) == [("REVERSAL_WATCH_START", 10, 10, 1.50, None, None, None),
+                                      ("REVERSAL_WATCH_START", 11, 11, 1.48, None, None, None)]
+
+
+def test_an_h1_watch_is_known_and_decided_at_its_hours_close():
+    rows = [("REVERSAL_WATCH_START", 2, 1.5, dict(pattern_anchor_idx=2, set_start_idx=2)),
+            ("REVERSAL_WATCH_END", 4, 1.5, dict(pattern_anchor_idx=2, set_start_idx=2, outcome="superseded"))]
+    assert _watch_marks(rows, "H1") == [("REVERSAL_WATCH_START", 11, 11, 1.5, 19, "superseded", None)]   # hour 2 closes at step 11, hour 4 at 19
+
+
+def test_a_save_from_before_the_watch_sets_keeps_its_candidate_mark():
+    """Before S8 a watch row was written on every close beyond the edge (no `set_start_idx`, no outcome) and the mark
+    was the reversal candidate, stamped on the watch's first candle - what the casebook's stage 2 cases show."""
+    rows = [("REVERSAL_WATCH_START", 10, 1.50, dict(pattern_anchor_idx=10, bos_frozen=1.50, expires_idx=15)),
+            ("REVERSAL_WATCH_START", 20, 1.40, dict(pattern_anchor_idx=20, bos_frozen=1.40, expires_idx=25)),
+            ("REVERSAL_CANDIDATE", 20, 1.40, dict(pattern_anchor_idx=20, apply_idx=23, pattern="continuous"))]
+    assert _watch_marks(rows) == [("REVERSAL_CANDIDATE", 20, 20, 1.40, None, None, None)]
+
+
+def test_the_default_tape_is_a_save_from_before_the_watch_sets(tape):
+    marks = {e["ev"] for e in tape["elements"] if e["type"] == "event" and e["text"] == "Rev watch"}
+    assert marks == {"REVERSAL_CANDIDATE"}
+
+
+def test_the_page_draws_a_watchs_outcome_only_from_the_candle_that_decided_it():
+    """The template's rule, by its text: the outcome label, the lighter dot and the hover's outcome line all hang on
+    `watchDone(e, k)` = the clock has reached `end_k`."""
+    page = (Path(xt.__file__).parent / "viewer_template.html").read_text(encoding="utf-8")
+    assert "const watchDone = (e, k) => e.end_k !== null && e.end_k !== undefined && e.end_k <= k;" in page
+    assert page.count("watchDone(e, k)") == 2 and 'done ? " · " + WATCH_OUTCOME[e.outcome] : ""' in page
+    assert '"open — not decided yet"' in page and "WATCH_SAYS[e.outcome]" in page
+    for outcome in ("failed", "reversed", "closed", "superseded"):
+        assert re.search(rf"WATCH_OUTCOME = \{{[^}}]*\b{outcome}:", page) and re.search(rf"WATCH_SAYS = \{{[^}}]*\b{outcome}:", page)

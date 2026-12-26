@@ -178,14 +178,18 @@ def test_a_reversal_inside_a_post_apply_range_backfill_does_not_finalize_the_ran
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# A reversal WINNER's own apply-candle step (landing review F1). sd=+1, the P1 base 0-10, then:
+# A proximity confirmation and the reversal on ONE candle (landing review F1; re-read for PLAN_Y stage 2 S8). sd=+1,
+# the P1 base 0-10, then:
 #   11   outside bar (h .6150 > CTS .6147, close .6062 < BOS .6088): the raw path moves the CTS to 11, so the
-#        proximity gate `i > cts.idx` is shut on 11; the close-break makes the anchor-11 reversal the winner
-#        (`one_maru_continuous(-1)` 11-12, apply 12) -> STATE_CHANGED(breakout -> reversal) @12 = the terminal.
-#   12   the winner's apply-candle step: the first candle proximity may fire on.
-#   Before the fix it did (CTS_CONFIRMED + RANGE_STARTED + STATE_CHANGED(reversal -> range) @12, then a second watch
-#   and a second reversal @12); with only the `_set_state` tripwire it raised. The raw CTS update and proximity now
-#   skip in REVERSAL, like the BOS barrier.
+#        proximity gate `i > cts.idx` is shut on 11; the close-break opens watch 11 (lock .6088).
+#   12   the first candle proximity may fire on, and the candle watch 11's `one_maru_continuous(-1)` 11-12 succeeds on.
+#   The candle's step runs in its order: the proximity confirmation first (CTS_CONFIRMED + RANGE_STARTED +
+#   STATE_CHANGED(breakout -> range) @12), the watch set last -> STATE_CHANGED(range -> reversal) @12 = the terminal,
+#   nothing after it. Until S8 the order depended on the PATH: this reversal was a step WINNER, applied before its
+#   candle's step (which then skipped in REVERSAL: no confirmation), while a reversal applied as the watch's pending
+#   came after the candle's step, as every reversal does now. Before the F1 fix the winner's apply-candle step also
+#   ran after the terminal (STATE_CHANGED(reversal -> range) @12, a second watch and a second reversal); the raw CTS
+#   update and proximity skip in REVERSAL, like the BOS barrier.
 def _outside_bar_rows() -> list[dict]:
     rows = list(_make_second_cts_moment_after_anchor_data()[:11])
     rows += [
@@ -199,13 +203,17 @@ def _outside_bar_rows() -> list[dict]:
 
 
 @pytest.mark.parametrize("sd", [1, -1])
-def test_a_reversal_winners_apply_step_confirms_nothing_after_the_terminal(sd):
+def test_a_proximity_confirmation_on_the_reversals_candle_comes_before_the_terminal(sd):
     rows = _outside_bar_rows() if sd == 1 else _noreg._mirror(_outside_bar_rows())
     res = _run(_prepare_df(rows), sd)
-    _assert_single_terminal(res, 12, "breakout")
+    _assert_single_terminal(res, 12, "range")           # one reversal, the last event, nothing leaves REVERSAL
     raw = [e for e in res.events if e.type == "CTS_UPDATED"]
     assert [(e.idx, e.meta["via"]) for e in raw][-1] == (11, CTS_UPDATED_RAW_VIA)   # precondition: the outside bar
-    assert not [e for e in res.events if e.idx >= 10 and e.type in ("CTS_CONFIRMED", "RANGE_STARTED")]
+    tail = [(e.type, int(e.idx)) for e in res.events if int(e.idx) >= 11 and e.type != "CTS_UPDATED"]
+    assert tail == [("REVERSAL_WATCH_START", 11), ("CTS_CONFIRMED", 12), ("RANGE_STARTED", 12), ("STATE_CHANGED", 12),
+                    ("REVERSAL_CANDIDATE", 11), ("REVERSAL_WATCH_END", 12), ("STATE_CHANGED", 12)]
+    conf, = [e for e in res.events if e.type == "CTS_CONFIRMED" and int(e.idx) == 12]
+    assert conf.meta["confirmation_method"] == "sd_zone_proximity"
 
 
 @pytest.mark.parametrize("state, moves", [(MarketState.BREAKOUT, True), (MarketState.REVERSAL, False)])
@@ -255,15 +263,15 @@ def test_a_pending_reversal_inside_a_reversal_winners_backfill_ends_the_step():
     _assert_single_terminal(res, 11, "pullback")
 
 
-def test_a_reversal_winner_keeps_its_own_apply_row_rewrite():
-    """The winner IS the reversal (anchor 9, apply 10): its apply candle's re-write stays (the one per-candle step
-    of that candle), so RANGE_UPDATED@10 still follows the terminal event on the same candle — the reference
-    window's 5 reversals all look like this. Pins the `kind != "reversal"` guard of the post-apply stop."""
+def test_a_reversal_on_its_own_candles_step_is_the_last_event():
+    """The watch opened on 9 succeeds on 10: the reversal is decided in candle 10's own step (the BOS barrier step,
+    its last part) - the terminal event is the last one. (Until PLAN_Y stage 2 S8 this reversal was a step WINNER,
+    applied before its candle's step: that step then ran once after the terminal and wrote RANGE_UPDATED@10 behind
+    it - the reference window's 5 reversals all looked like that.)"""
     res = _run(_prepare_df(_make_cycle0_reversal_data()), 1)
-    rev = _reversals(res.events)
-    assert [e.idx for e in rev] == [10]
-    assert [(e.type, e.idx) for e in res.events[res.events.index(rev[0]) + 1:]] == [("RANGE_UPDATED", 10)]
-    assert res.reversal_idx == 10 and _last_written_row(res) == 10
+    _assert_single_terminal(res, 10, "pullback")
+    assert [(e.type, int(e.idx)) for e in res.events[-3:]] == [
+        ("REVERSAL_CANDIDATE", 9), ("REVERSAL_WATCH_END", 10), ("STATE_CHANGED", 10)]
 
 
 # ---------------------------------------------------------------------------------------------------------------

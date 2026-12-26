@@ -72,10 +72,10 @@ def project_to_window(
     downstream dict (kl_zones, poi_zones, fib_states, wave_candles,
     wvmi_records, prev_bos_lines, ...) plus the clipped `events`.
 
-    Known limit (§17.12): `knowable_at_idx` keys CTS / BOS events on their moment
-    (CTS_ESTABLISHED / CTS_UPDATED since Plan E E3b); only `REVERSAL_CANDIDATE`
-    (`apply_idx`) still straddles a cap, so a mid-pair clip can yield a
-    half-derived reversal.
+    `knowable_at_idx` keys CTS / BOS events on their moment (CTS_ESTABLISHED /
+    CTS_UPDATED since Plan E E3b) and `REVERSAL_CANDIDATE` on its `apply_idx`
+    (PLAN_Y stage 2 S8: it is written on the candle that decides the reversal, so
+    the §17.12 limit — a candidate straddling a cap — is closed).
 
     `wvmi="none"` (Plan G G1): the sub's WVMI is computed HERE, ungated, over
     the clipped events and bounded by the same lifecycle table as KL / POI; the

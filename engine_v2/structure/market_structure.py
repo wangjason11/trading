@@ -14,10 +14,6 @@ from engine_v2.structure import event_fields as ef
 from engine_v2.structure.event_fields import CTS_UPDATED_RAW_VIA
 
 
-# PLAN_Y stage 2 S8 (step 0): the reversal WATCH SETS (PLAN_Y §10.6c / §10.8.5), read by every `MarketStructure`
-# built while it is True. False = the look-ahead scheduling of a reversal (today's behaviour, unchanged).
-WATCH_SETS = False
-
 # ---------------------------------------------------------------------
 # Path 2b: MarketStructure output-column schema for batched writes.
 #
@@ -41,7 +37,7 @@ WATCH_SETS = False
 # end-of-run is safe.
 _OUT_INT_NEG1 = (
     "range_start_idx", "range_confirm_idx", "cts_idx", "bos_idx",
-    "pending_reversal_pattern_anchor_idx", "pending_reversal_apply_idx",
+    "watch_tracker_idx",
     "last_breakout_pat_apply_idx", "structure_id",
 )
 _OUT_INT_ZERO = (
@@ -50,7 +46,7 @@ _OUT_INT_ZERO = (
 _OUT_FLOAT_NEG1 = ("range_hi", "range_lo")
 _OUT_FLOAT_NAN = (
     "breakout_th", "pullback_th", "range_break_frac", "cts_price",
-    "bos_price", "cts_threshold", "bos_threshold", "reversal_bos_th_frozen",
+    "bos_price", "cts_threshold", "bos_threshold", "reversal_bos_th_frozen", "watch_tracker",
 )
 _OUT_OBJ_EMPTY = (
     "market_state", "cts_event", "bos_event", "cycle_stage", "cts_phase_debug",
@@ -227,40 +223,29 @@ class MarketStructureState:
     poi_inners_evaluated_at: Optional[int] = None
 
     # -------------------------------------------------
-    # Week 5 Part 3A: BOS barrier semantics + reversal watch
+    # The BOS barrier and the reversal WATCH SET (PLAN_Y stage 2 S8; PLAN_Y §10.6c, MARKET_STRUCTURE_SPEC
+    # "Reversal watch sets")
     #
-    # Reversal watch starts ONLY when a candle CLOSE breaks bos_threshold.
-    # While active:
-    #   - bos_threshold MUST NOT update
-    #   - reversal candidates use reversal_bos_th_frozen (the barrier snapshot)
-    # A watch opens only with a pending reversal applying by `reversal_watch_expires_idx`
-    # (else `rv_anchor_failed`: bos_threshold := the close-break candle's wick, watch cleared);
-    # it ends at that reversal, or when a new cycle is established. (Until 2026-09-29 an expiry
-    # rewound to anchor_idx + 1 — unreachable since F3b, removed.)
+    # A candle CLOSE beyond bos_threshold opens a watch, which LOCKS the edge at its value before that candle.
+    # While a set is open the tracker follows the edge "as if no lock were in place" (the furthest wick since
+    # the set's first candle); a later candle closing beyond the tracker opens its own watch, locked on the
+    # tracker. The knowable edge = the earliest open watch's lock: bos_threshold and reversal_bos_th_frozen
+    # hold it. A watch is read candle by candle (`BreakoutPatterns.status_at`): a success reverses the
+    # structure on that candle; a watch whose patterns have all failed drops its lock; the last one gone, the
+    # edge moves to the tracker. A new cycle ends the set. Nothing is scheduled ahead (until S8 a close-break
+    # looked ahead for the pattern that would complete: `pending_reversal_*`).
     # -------------------------------------------------
-     
-    reversal_watch_active: bool = False
-    reversal_watch_start_idx: Optional[int] = None
-    reversal_bos_th_frozen: Optional[float] = None
-    reversal_watch_expires_idx: Optional[int] = None
-
-    # Pending reversal (scheduled on BOS close-break anchor candle)
-    pending_reversal_ev: Optional[PatternEvent] = None
-    pending_reversal_pattern_anchor_idx: Optional[int] = None
-    pending_reversal_apply_idx: Optional[int] = None
-
-    # The reversal WATCH SET (`WATCH_SETS`; PLAN_Y §10.6c): the open watches as (first candle, lock), by start -
-    # the knowable BOS edge is the first one's lock (mirrored in `reversal_bos_th_frozen` / `bos_threshold`);
-    # the tracker = the edge as if no lock were in place (the furthest wick since the set's first candle) and
-    # the candle that made it. Part of the state, so a frozen look-ahead's snapshot covers it.
-    watch_set: List[Tuple[int, float]] = field(default_factory=list)
-    watch_set_start_idx: Optional[int] = None
+    reversal_watch_active: bool = False                  # a set is open
+    reversal_watch_start_idx: Optional[int] = None       # the earliest OPEN watch's first candle
+    reversal_bos_th_frozen: Optional[float] = None       # the knowable edge = that watch's lock
+    watch_set: List[Tuple[int, float]] = field(default_factory=list)   # open watches (first candle, lock), by start
+    watch_set_start_idx: Optional[int] = None            # the set's first candle
     watch_tracker: Optional[float] = None
-    watch_tracker_idx: Optional[int] = None
+    watch_tracker_idx: Optional[int] = None              # the candle whose wick the tracker is
 
     # The winning BREAKOUT's detection threshold (`_step_anchor`'s `breakout_th`, None when no range was
     # active), carried from the winner's selection to its apply and cleared there — the comparand of the
-    # `cts_frozen` WARNING (PLAN_I §9.3 D3). None for a pullback / reversal winner.
+    # `cts_frozen` WARNING (PLAN_I §9.3 D3). None for a pullback winner.
     winner_break_th: Optional[float] = None
 
 
@@ -377,7 +362,7 @@ class MarketStructure:
                 "mode) requires bos0_inner (the cycle-0 breakout gate threshold)."
             )
         # Opt-in early stop (Plan B): end the run at the first QUIESCENT point
-        # (no reversal watch active, no pending reversal)
+        # (no reversal watch open)
         # after the N-th CTS_ESTABLISHED. `early_stop_idx` records the first
         # anchor NOT processed because of it (None = no early stop happened).
         # In addition to `end_idx`, never instead of it. Used only by the
@@ -403,7 +388,6 @@ class MarketStructure:
         # Pattern detector (uses df feature columns), bounded at the data edge
         # so a pattern that would need candles past `end_idx` does not exist.
         self._bp = BreakoutPatterns(self.df, end_idx=self._effective_end)
-        self.watch_sets = bool(WATCH_SETS)
 
         self.range_min_k = int(range_min_k)
         self.range_max_k = int(range_max_k)
@@ -458,7 +442,7 @@ class MarketStructure:
         past the bound). See Plan A §2.
 
         With `stop_after_cts_established=N` the loop also ends at the first quiescent
-        point (no reversal watch / pending reversal) after the N-th `CTS_ESTABLISHED`;
+        point (no reversal watch open) after the N-th `CTS_ESTABLISHED`;
         `early_stop_idx` records it. Used by the first_confluence probe (Plan B).
         """
         n = len(self.df)
@@ -533,7 +517,7 @@ class MarketStructure:
     
     def _should_stop_after_cts(self) -> bool:
         """Plan B: True iff the opt-in stop is set, the state is QUIESCENT (no reversal
-        watch active, no pending reversal — a reversal may still land otherwise) and at
+        watch open — a reversal may still land otherwise) and at
         least `stop_after_cts_established` CTS_ESTABLISHED events exist.
 
         Counts the events (the same source of truth the probe's
@@ -546,7 +530,7 @@ class MarketStructure:
         if n is None:
             return False
         st = self.state
-        if st.reversal_watch_active or st.pending_reversal_apply_idx is not None:
+        if st.reversal_watch_active:
             return False
         established = sum(1 for ev in self.events if ev.type == "CTS_ESTABLISHED")
         return established >= int(n)
@@ -594,32 +578,21 @@ class MarketStructure:
         self._maybe_confirm_cts_via_proximity(i)
 
         # -------------------------------------------------
-        # Week 5 Part 3A: BOS barrier semantics
+        # The BOS barrier and the reversal watch set (PLAN_Y stage 2 S8)
         # -------------------------------------------------
-        # NOTE:
-        # - "cross" = wick crosses barrier
-        # - "break" = close breaks barrier
-        # - probe (wick cross, no close break) updates bos_threshold
-        # - close break starts reversal watch and freezes barrier
-        self._bos_barrier_step(i)
-
-        # The pending reversal applies here, before the guard below: one confirming ON its watch's
-        # expiry candle is a reversal (E inclusive, F3b; MARKET_STRUCTURE_SPEC "A reversal confirming on E applies").
-        _is_terminal = self._maybe_apply_pending_reversal(i)
-        if _is_terminal:
+        # - "cross" = wick crosses the barrier; "break" = close breaks it
+        # - a wick cross without a close break moves bos_threshold to the wick
+        # - a close break opens a watch that locks the barrier; the open watches are read on every candle
+        # A reversal decided on this candle is applied inside the step (terminal) - one confirming ON its watch's
+        # last candle is a reversal (E inclusive, F3b; MARKET_STRUCTURE_SPEC "A reversal confirming on E applies").
+        if self._bos_barrier_step(i):
             # write row after terminal apply state updates
             self._write_df_row(i)
             return
 
-        # A watch never outlives its expiry (F3b): its pending applies by E, and every clear of the
-        # pending also ends the watch. Guard — an open watch skips the BOS barrier step for good.
-        if self.watch_sets:
-            # per watch: one still open after candle i's step has a later candle to be read on
-            assert all(int(i) < s + int(self.range_max_k) for s, _ in st.watch_set), (
-                f"[market_structure] a watch of {st.watch_set} is still open at its expiry (candle {i})")
-        else:
-            assert not (st.reversal_watch_active and int(i) >= int(st.reversal_watch_expires_idx)), (
-                f"[market_structure] reversal watch still open at its expiry {st.reversal_watch_expires_idx} (candle {i})")
+        # Per watch (F3b): one still open after candle i's step has a later candle to be read on.
+        assert all(int(i) < s + int(self.range_max_k) for s, _ in st.watch_set), (
+            f"[market_structure] a watch of {st.watch_set} is still open at its expiry (candle {i})")
         self._write_df_row(i)
 
     # ----------------------------
@@ -661,155 +634,95 @@ class MarketStructure:
         else:
             return c > bos
 
-    def _bos_barrier_step(self, i: int) -> None:
-        """
-        BOS barrier semantics for candle i.
-        Uptrend (struct_direction=+1):
-        - If close breaks below bos_th => start reversal watch (freeze bos at pre-candle value)
-            - If anchor fails immediately (no pending reversal), treat as false-break:
-            bos_th := candle low, emit BOS_THRESHOLD_UPDATED, clear watch.
-        - Else if wick crosses below bos_th but close does NOT => bos_th := candle low, emit BOS_THRESHOLD_UPDATED
-        Downtrend symmetric:
-        - If close breaks above bos_th => start reversal watch...
-        - Else if wick crosses above bos_th but close does NOT => bos_th := candle high, emit BOS_THRESHOLD_UPDATED
+    def _bos_barrier_step(self, i: int) -> bool:
+        """The BOS barrier and the reversal WATCH SET on candle `i` (PLAN_Y stage 2 S8; PLAN_Y §10.6c / §10.8.5).
+        Returns True iff a reversal was decided - and applied - on this candle (terminal).
+
+        No set open: a wick beyond the edge without a close beyond it moves the edge to the wick
+        (`probe_no_break`); a close beyond it opens a watch locked on the edge. A set open:
+        (1) the open watches are read with the candles up to `i` - a success decides the reversal on this candle,
+            from the earliest-started succeeding watch, then the pattern order, and no watch opens here;
+        (2) else the candle opens a watch of its own if it closes beyond the tracker and a pattern from it has not
+            failed already, locked on the tracker's value before it;
+        (3) the tracker moves to this candle's wick;
+        (4) failed watches drop their locks (`_release_failed_watches`).
+        Nothing here reads a candle after `i`. (Until S8 a close beyond the edge LOOKED AHEAD for the pattern that
+        would complete - `REVERSAL_CANDIDATE` was written on the first candle - and, with none coming, moved the
+        edge at once; a watch held the edge only when its reversal was already certain.)
         """
         st = self.state
         if st.bos_threshold is None:
-            return
-
-        if self.watch_sets:
-            self._watch_set_step(i)
-            return
+            return False
 
         # Don't process BOS barrier in REVERSAL state (terminal - structure is over)
         if st.state == MarketState.REVERSAL:
-            return
+            return False
 
-        # While reversal watch is active, bos_th must not update.
-        if st.reversal_watch_active:
-            return
+        sd = self.struct_direction
+        wick = float(self._l[i]) if sd == 1 else float(self._h[i])
+        close = float(self._c[i])
 
-        bos = float(st.bos_threshold)
-        h = float(self._h[i])
-        l = float(self._l[i])
-        c = float(self._c[i])
+        if not st.watch_set:
+            bos = float(st.bos_threshold)
+            if self._beyond_bos(close, bos):
+                # ---- close-break -> the set's first watch (a set of one candle when it fails on this candle)
+                self._open_watch(i, lock=bos)
+                st.watch_tracker, st.watch_tracker_idx = wick, int(i)
+                self._release_failed_watches(i)
+                self._dbg(f"[BOS_CLOSE_BREAK] i={i} close={close:.5f} bos_prev={bos:.5f} dir={sd}")
+            elif self._beyond_bos(wick, bos):
+                # ---- wick-cross probe (no close-break) -> update barrier to wick extreme
+                st.bos_threshold = wick
+                self._emit_bos_threshold_updated(i, wick, meta={"prev": bos, "reason": "probe_no_break"})
+            return False
 
-        if self.struct_direction == 1:
-            # ---- close-break -> start watch (and maybe immediate false-break resolve)
-            if c < bos:
-                self._start_reversal_watch(i, bos_frozen=bos)
-                self._schedule_reversal_from_anchor(i, bos_frozen=bos)
-
-                # if this anchor produced no pending reversal -> false break resolution
-                if self.state.pending_reversal_apply_idx is None:
-                    prev = float(st.bos_threshold)
-                    new_thr = float(l)
-                    if new_thr < prev:
-                        st.bos_threshold = new_thr
-                        self._emit_bos_threshold_updated(
-                            i,
-                            float(new_thr),
-                            meta={"prev": float(prev), "reason": "rv_anchor_failed"},
-                        )
-                    self._clear_reversal_watch()
-
-                self._dbg(f"[BOS_CLOSE_BREAK] i={i} close={c:.5f} bos_prev={bos:.5f} dir={self.struct_direction}")
-                return
-
-            # ---- wick-cross probe (no close-break) -> update barrier to wick extreme
-            if l < bos and c >= bos:
-                prev = float(st.bos_threshold)
-                new_thr = float(l)
-                if new_thr < prev:
-                    st.bos_threshold = new_thr
-                    self._emit_bos_threshold_updated(
-                        i,
-                        float(new_thr),
-                        meta={"prev": float(prev), "reason": "probe_no_break"},
-                    )
-                return
-
-        else:
-            # ---- close-break (downtrend is ABOVE bos_th)
-            if c > bos:
-                self._start_reversal_watch(i, bos_frozen=bos)
-                self._schedule_reversal_from_anchor(i, bos_frozen=bos)
-
-                if self.state.pending_reversal_apply_idx is None:
-                    prev = float(st.bos_threshold)
-                    new_thr = float(h)
-                    if new_thr > prev:
-                        st.bos_threshold = new_thr
-                        self._emit_bos_threshold_updated(
-                            i,
-                            float(new_thr),
-                            meta={"prev": float(prev), "reason": "rv_anchor_failed"},
-                        )
-                    self._clear_reversal_watch()
-
-                self._dbg(f"[BOS_CLOSE_BREAK] i={i} close={c:.5f} bos_prev={bos:.5f} dir={self.struct_direction}")
-                return
-
-            # ---- wick-cross probe (no close-break)
-            if h > bos and c <= bos:
-                prev = float(st.bos_threshold)
-                new_thr = float(h)
-                if new_thr > prev:
-                    st.bos_threshold = new_thr
-                    self._emit_bos_threshold_updated(
-                        i,
-                        float(new_thr),
-                        meta={"prev": float(prev), "reason": "probe_no_break"},
-                    )
-                return
-
-
-    def _start_reversal_watch(self, i: int, *, bos_frozen: float) -> None:
-        st = self.state
-        if st.reversal_watch_active:
-            return
-
-        st.reversal_watch_active = True
-        st.reversal_watch_start_idx = int(i)
-        st.reversal_bos_th_frozen = float(bos_frozen)
-        # Watch window clamps at the run's data edge (L4): a reversal pattern
-        # applying past it is never scheduled; one applying exactly at it
-        # reverses there (F3b: a watch never outlives its expiry).
-        st.reversal_watch_expires_idx = min(int(i) + int(self.range_max_k), self._effective_end)
-
-        # Emit REVERSAL_WATCH_START event for all close-breaks
-        # This captures the moment reversal watch begins, even if no pattern is found
-        self.events.append(
-            StructureEvent(
-                idx=int(i),
-                category="STRUCTURE",
-                type="REVERSAL_WATCH_START",
-                price=float(bos_frozen),
-                meta={
-                    "pattern_anchor_idx": int(i),
-                    "bos_frozen": float(bos_frozen),
-                    "expires_idx": int(st.reversal_watch_expires_idx),
-                    "structure_id": int(st.structure_id),
-                    "struct_direction": int(self.struct_direction),
-                },
+        # ---- (1) the watches already open
+        for start, lock in st.watch_set:
+            won = next((p for p, s in self._watch_statuses(start, lock, i).items() if s == SUCCESS), None)
+            if won is None:
+                continue
+            ev = self._bp.detect_best_for_anchor(start, -sd, lock)
+            assert ev is not None and ev.name == won and int(self._apply_idx(ev)) == int(i), (
+                f"[market_structure] watch {start} (lock {lock}): {won} succeeds on {i}, the watch's winner is "
+                f"{None if ev is None else (ev.name, self._apply_idx(ev))}")
+            self._dbg(f"[RV_APPLY] i={i} anchor={start} apply={i} pat={ev.name} lock={lock:.5f} "
+                      f"bos_frozen={float(st.reversal_bos_th_frozen):.5f}")
+            # Written when the reversal is DECIDED: `idx` = the winning watch's first candle (pattern realm), known
+            # from `apply_idx`, this candle.
+            self.events.append(
+                StructureEvent(
+                    idx=int(start),
+                    category="STRUCTURE",
+                    type="REVERSAL_CANDIDATE",
+                    price=float(st.reversal_bos_th_frozen),
+                    meta={
+                        "pattern_anchor_idx": int(start),
+                        "apply_idx": int(i),
+                        "pattern": ev.name,
+                        "bos_frozen": float(st.reversal_bos_th_frozen),
+                        "expires_idx": int(start) + int(self.range_max_k),
+                        "structure_id": int(st.structure_id),
+                        "struct_direction": int(sd),
+                        "winning_lock": float(lock),
+                        "set_start_idx": int(st.watch_set_start_idx),
+                    },
+                )
             )
-        )
+            for s2, lock2 in st.watch_set:
+                self._emit_watch_end(i, s2, lock2, "reversed" if s2 == start else "closed")
+            # Terminal apply (it ends the set)
+            self._apply_pattern_at_apply_idx(ev, i, "reversal")
+            return True
 
-
-    def _clear_reversal_watch(self) -> None:
-        st = self.state
-        st.reversal_watch_active = False
-        st.reversal_watch_start_idx = None
-        st.reversal_bos_th_frozen = None
-        st.reversal_watch_expires_idx = None
-        st.watch_set = []
-        st.watch_set_start_idx = None
-        st.watch_tracker = None
-        st.watch_tracker_idx = None
-
-    # ----------------------------
-    # PLAN_Y stage 2 S8: the reversal watch SET, stepped in real time (`WATCH_SETS`)
-    # ----------------------------
+        # ---- (2) a watch of this candle's own, (3) the tracker, (4) failed watches
+        tracker = float(st.watch_tracker)
+        if (self._beyond_bos(close, tracker) and st.state != MarketState.NONE
+                and any(v != FAIL for v in self._watch_statuses(i, tracker, i).values())):
+            self._open_watch(i, lock=tracker)
+        if self._beyond_bos(wick, tracker):
+            st.watch_tracker, st.watch_tracker_idx = wick, int(i)
+        self._release_failed_watches(i)
+        return False
 
     def _beyond_bos(self, a: float, b: float) -> bool:
         """`a` is beyond `b` on the reversal side of the BOS edge (below it in an up structure)."""
@@ -819,6 +732,10 @@ class MarketStructure:
         """Each pattern of the watch whose first candle is `start`, against its `lock`, read with the candles up
         to `k` only (`BreakoutPatterns.status_at`), in the tie order."""
         return {p: self._bp.status_at(p, start, -self.struct_direction, lock, k) for p in PATTERN_ORDER}
+
+    def _watch_from_succeeds_on(self, first: int, k: int) -> bool:
+        """An open watch whose first candle is `first` has a pattern succeeding with the candles up to `k`."""
+        return any(s == first and SUCCESS in self._watch_statuses(s, lock, k).values() for s, lock in self.state.watch_set)
 
     def _sync_watch_state(self) -> None:
         """The single-watch fields every other reader takes, from the set: active = a watch is open; the frozen
@@ -830,9 +747,11 @@ class MarketStructure:
         st.reversal_watch_active = True
         st.reversal_watch_start_idx = int(st.watch_set[0][0])
         st.reversal_bos_th_frozen = float(st.watch_set[0][1])
-        st.reversal_watch_expires_idx = min(int(st.watch_set[-1][0]) + int(self.range_max_k), self._effective_end)
 
     def _open_watch(self, i: int, *, lock: float) -> None:
+        """Candle `i` opens a watch locked on `lock`. `REVERSAL_WATCH_START` - one per watch; `expires_idx` = the
+        watch's last candle, `i + range_max_k`, NOT clamped at the run's data edge (it is a property of the watch;
+        clamped until S8, so a run cut inside a watch wrote another value than the full run)."""
         st = self.state
         if not st.watch_set:
             st.watch_set_start_idx = int(i)
@@ -847,7 +766,29 @@ class MarketStructure:
                 meta={
                     "pattern_anchor_idx": int(i),
                     "bos_frozen": float(lock),
-                    "expires_idx": min(int(i) + int(self.range_max_k), self._effective_end),
+                    "expires_idx": int(i) + int(self.range_max_k),
+                    "structure_id": int(st.structure_id),
+                    "struct_direction": int(self.struct_direction),
+                    "set_start_idx": int(st.watch_set_start_idx),
+                },
+            )
+        )
+
+    def _emit_watch_end(self, i: int, start: int, lock: float, outcome: str) -> None:
+        """`REVERSAL_WATCH_END`: the watch opened on `start` is decided on candle `i` (`ev.idx` = the moment).
+        `outcome`: `failed` (its patterns have all failed - its lock is dropped), `reversed` (it won the reversal),
+        `closed` (another watch of its set won it), `superseded` (a new cycle ended the set)."""
+        st = self.state
+        self.events.append(
+            StructureEvent(
+                idx=int(i),
+                category="STRUCTURE",
+                type="REVERSAL_WATCH_END",
+                price=float(lock),
+                meta={
+                    "pattern_anchor_idx": int(start),
+                    "bos_frozen": float(lock),
+                    "outcome": outcome,
                     "structure_id": int(st.structure_id),
                     "struct_direction": int(self.struct_direction),
                     "set_start_idx": int(st.watch_set_start_idx),
@@ -857,8 +798,9 @@ class MarketStructure:
 
     def _release_failed_watches(self, i: int) -> None:
         """Step 4 of a set's candle: a watch whose patterns have all failed by `i` drops its lock. The earliest
-        lock gone and another watch open: the knowable edge moves to the next lock on this candle; none left: the
-        set has failed and the edge moves to the tracker."""
+        lock gone and another watch open: the knowable edge moves to the next lock on this candle
+        (`watch_lock_released`); none left: the set has failed and the edge moves to the tracker
+        (`watch_set_failed`). No pattern is read in state NONE (as before S8): a watch there fails at once."""
         st = self.state
         kept = [(s, lock) for s, lock in st.watch_set
                 if st.state != MarketState.NONE and any(v != FAIL for v in self._watch_statuses(s, lock, i).values())]
@@ -867,175 +809,29 @@ class MarketStructure:
         prev = float(st.bos_threshold)
         assert prev == float(st.watch_set[0][1]), (
             f"[market_structure] the BOS edge {prev} is not the earliest lock of {st.watch_set} (candle {i})")
-        if kept:
-            new_edge, reason = float(kept[0][1]), "watch_lock_released"
-        else:
-            new_edge = float(st.watch_tracker)
-            reason = "rv_anchor_failed" if int(i) == int(st.watch_set_start_idx) else "watch_set_failed"
-        set_start = int(st.watch_set_start_idx)
+        for s, lock in st.watch_set:
+            if (s, lock) not in kept:
+                self._emit_watch_end(i, s, lock, "failed")
+        new_edge = float(kept[0][1]) if kept else float(st.watch_tracker)
+        meta = {"prev": prev, "reason": "watch_lock_released" if kept else "watch_set_failed",
+                "set_start_idx": int(st.watch_set_start_idx)}
         st.watch_set = kept
         self._sync_watch_state()
         if new_edge != prev:
             assert self._beyond_bos(new_edge, prev), (
                 f"[market_structure] a released lock moves the edge back: {prev} -> {new_edge} (candle {i})")
             st.bos_threshold = new_edge
-            meta = {"prev": prev, "reason": reason}
-            if reason != "rv_anchor_failed":
-                meta["set_start_idx"] = set_start
             self._emit_bos_threshold_updated(i, new_edge, meta=meta)
 
-    def _watch_set_step(self, i: int) -> None:
-        """The BOS barrier on candle `i` with watch sets (PLAN_Y §10.6c, §10.8.5). No set open: a wick beyond
-        the edge without a close beyond it moves the edge to the wick; a close beyond it opens a watch locked on
-        the edge. A set open: (1) the open watches are read - a success decides the reversal on this candle, from
-        the earliest-started succeeding watch, then the pattern order; (2) else the candle opens a watch of its
-        own if it closes beyond the tracker and a pattern from it has not failed already, locked on the tracker;
-        (3) the tracker moves to this candle's wick; (4) failed watches drop their locks."""
+    def _clear_reversal_watch(self) -> None:
         st = self.state
-        if st.state == MarketState.REVERSAL:
-            return
-        sd = self.struct_direction
-        wick = float(self._l[i]) if sd == 1 else float(self._h[i])
-        close = float(self._c[i])
-
-        if not st.watch_set:
-            bos = float(st.bos_threshold)
-            if self._beyond_bos(close, bos):
-                self._open_watch(i, lock=bos)
-                st.watch_tracker, st.watch_tracker_idx = wick, int(i)
-                self._release_failed_watches(i)
-                self._dbg(f"[BOS_CLOSE_BREAK] i={i} close={close:.5f} bos_prev={bos:.5f} dir={sd}")
-            elif self._beyond_bos(wick, bos):
-                st.bos_threshold = wick
-                self._emit_bos_threshold_updated(i, wick, meta={"prev": bos, "reason": "probe_no_break"})
-            return
-
-        for start, lock in st.watch_set:
-            won = next((p for p, s in self._watch_statuses(start, lock, i).items() if s == SUCCESS), None)
-            if won is None:
-                continue
-            ev = self._bp.detect_best_for_anchor(start, -sd, lock)
-            assert ev is not None and ev.name == won and int(self._apply_idx(ev)) == int(i), (
-                f"[market_structure] watch {start} (lock {lock}): {won} succeeds on {i}, the watch's winner is "
-                f"{None if ev is None else (ev.name, self._apply_idx(ev))}")
-            st.pending_reversal_ev = ev
-            st.pending_reversal_pattern_anchor_idx = int(start)
-            st.pending_reversal_apply_idx = int(i)
-            self.events.append(
-                StructureEvent(
-                    idx=int(start),
-                    category="STRUCTURE",
-                    type="REVERSAL_CANDIDATE",
-                    price=float(st.reversal_bos_th_frozen),
-                    meta={
-                        "pattern_anchor_idx": int(start),
-                        "apply_idx": int(i),
-                        "pattern": ev.name,
-                        "bos_frozen": float(st.reversal_bos_th_frozen),
-                        "expires_idx": min(int(start) + int(self.range_max_k), self._effective_end),
-                        "structure_id": int(st.structure_id),
-                        "struct_direction": int(sd),
-                        "winning_lock": float(lock),
-                        "set_start_idx": int(st.watch_set_start_idx),
-                    },
-                )
-            )
-            return                                    # applied by `_maybe_apply_pending_reversal(i)`, right after
-
-        tracker = float(st.watch_tracker)
-        if (self._beyond_bos(close, tracker) and st.state != MarketState.NONE
-                and any(v != FAIL for v in self._watch_statuses(i, tracker, i).values())):
-            self._open_watch(i, lock=tracker)
-        if self._beyond_bos(wick, tracker):
-            st.watch_tracker, st.watch_tracker_idx = wick, int(i)
-        self._release_failed_watches(i)
-
-    def _watch_from_succeeds_on(self, first: int, k: int) -> bool:
-        """An open watch whose first candle is `first` has a pattern succeeding with the candles up to `k`."""
-        return any(s == first and SUCCESS in self._watch_statuses(s, lock, k).values() for s, lock in self.state.watch_set)
-
-    def _clear_pending_reversal(self) -> None:
-        st = self.state
-        st.pending_reversal_ev = None
-        st.pending_reversal_pattern_anchor_idx = None
-        st.pending_reversal_apply_idx = None
-
-    def _schedule_reversal_from_anchor(self, anchor_idx: int, *, bos_frozen: float) -> None:
-        """
-        Called ONLY when a candle CLOSE-breaks the previously established bos_threshold.
-        Schedules a reversal PatternEvent (if any) and its apply index.
-        """
-        st = self.state
-
-        # Do not schedule reversals in NONE regime
-        if st.state == MarketState.NONE:
-            return
-
-        ev_r = self._bp.detect_best_for_anchor(anchor_idx, -self.struct_direction, float(bos_frozen))
-        if ev_r is None:
-            return
-
-        apply_r = self._apply_idx(ev_r)
-        if apply_r is None:
-            return
-
-        # Only consider applies within the watch window (if defined)
-        if st.reversal_watch_expires_idx is not None and int(apply_r) > int(st.reversal_watch_expires_idx):
-            return
-
-        # Keep earliest scheduled reversal apply
-        if st.pending_reversal_apply_idx is None or int(apply_r) < int(st.pending_reversal_apply_idx):
-            st.pending_reversal_ev = ev_r
-            st.pending_reversal_pattern_anchor_idx = int(anchor_idx)
-            st.pending_reversal_apply_idx = int(apply_r)
-
-            # The PatternEvent's name (PLAN_X X1: was a `.pat` / `.pattern` getattr chain that always gave "?").
-            pat = ev_r.name
-            self._dbg(
-                f"[RV_SCHEDULE] anchor={st.pending_reversal_pattern_anchor_idx} "
-                f"apply={st.pending_reversal_apply_idx} pat={pat} "
-                f"bos_frozen={bos_frozen:.5f} expires={st.reversal_watch_expires_idx}"
-            )
-
-            # Emit REVERSAL_CANDIDATE event for charting
-            self.events.append(
-                StructureEvent(
-                    idx=int(anchor_idx),
-                    category="STRUCTURE",
-                    type="REVERSAL_CANDIDATE",
-                    price=float(bos_frozen),
-                    meta={
-                        "pattern_anchor_idx": int(anchor_idx),
-                        "apply_idx": int(apply_r),
-                        "pattern": pat,
-                        "bos_frozen": float(bos_frozen),
-                        "expires_idx": int(st.reversal_watch_expires_idx) if st.reversal_watch_expires_idx is not None else None,
-                        "structure_id": int(st.structure_id),
-                        "struct_direction": int(self.struct_direction),
-                    },
-                )
-            )
-
-    def _maybe_apply_pending_reversal(self, i: int) -> bool:
-        """
-        If a pending reversal is scheduled to apply on candle i, apply it (terminal).
-        Returns True if reversal was applied.
-        """
-        st = self.state
-        if st.pending_reversal_ev is None or st.pending_reversal_apply_idx is None:
-            return False
-        if int(i) != int(st.pending_reversal_apply_idx):
-            return False
-
-        pat = st.pending_reversal_ev.name
-        self._dbg(
-            f"[RV_APPLY] i={i} anchor={st.pending_reversal_pattern_anchor_idx} "
-            f"apply={st.pending_reversal_apply_idx} pat={pat}"
-        )
-
-        # Terminal apply (it ends the watch and clears the pending)
-        self._apply_pattern_at_apply_idx(st.pending_reversal_ev, i, "reversal")
-        return True
+        st.reversal_watch_active = False
+        st.reversal_watch_start_idx = None
+        st.reversal_bos_th_frozen = None
+        st.watch_set = []
+        st.watch_set_start_idx = None
+        st.watch_tracker = None
+        st.watch_tracker_idx = None
 
     # ----------------------------
 
@@ -1065,7 +861,7 @@ class MarketStructure:
         )
 
         if winner is not None:
-            ev, apply_idx, kind = winner  # kind in {"breakout","pullback", "reversal"}
+            ev, apply_idx, kind = winner  # kind in {"breakout", "pullback"} (a reversal is the watch set's, since S8)
             # A breakout winner can be VOID at its apply (PLAN_J J2): it must break the threshold as it stands there.
             # The state before its back-fill is kept so a void can be undone and the anchors it skipped scanned.
             void_snapshot = self._snapshot_state(i, apply_idx + 1) if kind == "breakout" else None
@@ -1076,7 +872,7 @@ class MarketStructure:
             # (Prevents the active range from absorbing the breakout/pullback window.)
             for k in range(i, apply_idx):
                 self._replay_step_no_patterns(k, freeze_range=True)
-                # A reversal applied inside the back-fill (the pending one, at ~664)
+                # A reversal applied inside the back-fill (the watch set's, in the BOS barrier step)
                 # is terminal: the structure ends at candle k, so the rest of the
                 # back-fill and the winner's apply (a later candle) are never reached
                 # (MARKET_STRUCTURE_SPEC "Reversal inside a back-fill"). The run loop
@@ -1087,7 +883,7 @@ class MarketStructure:
             # Watch sets, one candle - two outcomes, case (b): a pullback and a reversal from the SAME first candle
             # take effect on this candle -> the reversal (as before S8, where the reversal was the step's winner):
             # the apply candle's own step decides it.
-            if self.watch_sets and kind == "pullback" and self._watch_from_succeeds_on(int(i), int(apply_idx)):
+            if kind == "pullback" and self._watch_from_succeeds_on(int(i), int(apply_idx)):
                 self._replay_step_no_patterns(apply_idx)
                 return apply_idx + 1
 
@@ -1101,11 +897,8 @@ class MarketStructure:
                 return i + 1
 
             # A breakout's post-apply range back-fill (`_post_apply_range_check`)
-            # can apply the pending reversal too: terminal, no apply-row re-write.
-            # (A reversal WINNER keeps its re-write below — its apply candle's own step:
-            # the range update still runs; the raw CTS update, proximity, the BOS barrier
-            # skip in REVERSAL, and the winner cleared the pending: nothing re-applies.)
-            if kind != "reversal" and self.state.state == MarketState.REVERSAL:
+            # can meet the reversal too: terminal, no apply-row re-write.
+            if self.state.state == MarketState.REVERSAL:
                 return apply_idx + 1
 
             # reversal check at apply_idx
@@ -1200,42 +993,16 @@ class MarketStructure:
                 if apply_p is not None and apply_p <= D:
                     candidates.append((ev_p, apply_p, "pullback"))
 
-        # Reversal:
-        # - Primary mode: if reversal_watch_active, use frozen BOS barrier.
-        # - NEW: also allow reversal detection on the SAME candle that CLOSE-breaks the current bos_threshold
-        #        (even though the watch gets activated later in _bos_barrier_step during replay).
-        bos_frozen_for_anchor = None
-
-        if self.watch_sets:
-            pass        # a reversal is decided by the watch set, on its own candle (`_watch_set_step`) - no candidate
-        elif st.reversal_watch_active and st.reversal_bos_th_frozen is not None and st.state != MarketState.NONE:
-            bos_frozen_for_anchor = float(st.reversal_bos_th_frozen)
-        elif (st.state != MarketState.NONE) and (st.bos_threshold is not None) and (not st.reversal_watch_active):
-            bos_cur = float(st.bos_threshold)
-            if self._close_breaks_bos(i, bos_cur):
-                bos_frozen_for_anchor = bos_cur  # snapshot pre-candle barrier (what watch will freeze)
-
-        if bos_frozen_for_anchor is not None:
-            ev_r = self._bp.detect_best_for_anchor(i, -self.struct_direction, bos_frozen_for_anchor)
-            if ev_r is not None:
-                apply_r = self._apply_idx(ev_r)
-                # An open watch's frozen barrier holds only until `reversal_watch_expires_idx`: a
-                # reversal applying later is not a candidate (the scheduler's rule; apply == E stays
-                # one). The watch's pending applies by E (F3b); an uncapped later candidate would
-                # steer the step layout — MARKET_STRUCTURE_SPEC "Expiry inside a step". A close-break
-                # AT i opens a watch expiring at D, so D is its cap already.
-                horizon = D
-                if st.reversal_watch_active and st.reversal_watch_expires_idx is not None:
-                    horizon = min(D, int(st.reversal_watch_expires_idx))
-                if apply_r is not None and apply_r <= horizon:
-                    candidates.append((ev_r, apply_r, "reversal"))
+        # A reversal is no candidate (PLAN_Y stage 2 S8): the watch set decides it on its own candle, in the BOS
+        # barrier step. (Until S8 a close beyond the BOS edge at i, or any candle of an open watch, was read here
+        # as a reversal anchor and could win the step - the candles up to its apply were then a frozen back-fill.)
 
         if not candidates:
             return None
 
         # Choose earliest apply time; tie-breaker: breakout wins over pullback
         # candidates.sort(key=lambda x: (x[1], 0 if x[2] == "breakout" else 1))
-        priority = {"reversal": 0, "breakout": 1, "pullback": 2}
+        priority = {"breakout": 1, "pullback": 2}
         candidates.sort(key=lambda x: (x[1], priority.get(x[2], 9)))
         return candidates[0]
 
@@ -1502,7 +1269,7 @@ class MarketStructure:
         if apply_idx is None:
             return False
         
-        # Reversal is terminal: the watch AND its pending end (a winner's re-stepped apply row must not re-apply it)
+        # Reversal is terminal: the watch set ends with it
         if kind == "reversal":
             self._set_state(
                 MarketState.REVERSAL,
@@ -1514,11 +1281,13 @@ class MarketStructure:
                     # a reversal-started structure's IC reference (PLAN_K A13, RX1-1): a later anchor's winner can
                     # apply with no REVERSAL_CANDIDATE at the apply, so the candidate is not a robust source.
                     "pattern_anchor_idx": int(ev.start_idx),
+                    # the knowable edge on the deciding candle = the earliest open watch's lock (the cross-fib
+                    # limit of the structure this reversal starts); `winning_lock` = the winning watch's own
                     "bos_frozen": None if st.reversal_bos_th_frozen is None else float(st.reversal_bos_th_frozen),
+                    "winning_lock": next((float(lock) for s, lock in st.watch_set if s == int(ev.start_idx)), None),
                 },
             )
             self._clear_reversal_watch()
-            self._clear_pending_reversal()
             return False
 
         if kind == "breakout":
@@ -1819,8 +1588,9 @@ class MarketStructure:
         regardless of whether a breakout pattern fired.
         """
         st = self.state
-        # Reversal is terminal: no CTS move after it (a reversal WINNER's apply
-        # candle is still stepped once — see `_step_anchor`; like `_bos_barrier_step`).
+        # Reversal is terminal: no CTS move after it. (Since PLAN_Y stage 2 S8 the reversal is
+        # decided LAST in its candle's step, in `_bos_barrier_step`, so nothing of that step
+        # runs after it; the guard stays for a step entered in the REVERSAL state.)
         if st.state == MarketState.REVERSAL:
             return
         if st.cts is None:
@@ -2100,9 +1870,9 @@ class MarketStructure:
         Rule 1 narrow-gap gate).
         """
         st = self.state
-        # Reversal is terminal: a reversal WINNER's apply-candle step (see
-        # `_step_anchor`) must not confirm the CTS or create a range after it
-        # (an outside-bar anchor keeps proximity gated off until that candle).
+        # Reversal is terminal: a step entered in the REVERSAL state must not confirm the CTS
+        # or create a range. (Since PLAN_Y stage 2 S8 the reversal is decided LAST in its own
+        # candle's step, so a proximity confirmation on that candle comes BEFORE the terminal.)
         if st.state == MarketState.REVERSAL:
             return
         if st.cts is None or st.bos_threshold is None:
@@ -2496,10 +2266,13 @@ class MarketStructure:
                     out[c] = 0
                 else:
                     out[c] = float("nan")
-        # pending reversal columns
-        for c in ("pending_reversal_pattern_anchor_idx", "pending_reversal_apply_idx"):
-            if c not in out.columns:
-                out[c] = -1
+        # the watch set's tracker (PLAN_Y stage 2 S8): the edge as if no lock were in place, and the candle that
+        # made it - set only while a set is open. (Until S8: two `pending_reversal_*` columns, which showed a
+        # scheduled reversal BEFORE its candle; with sets a reversal is decided and applied on one candle.)
+        if "watch_tracker" not in out.columns:
+            out["watch_tracker"] = float("nan")
+        if "watch_tracker_idx" not in out.columns:
+            out["watch_tracker_idx"] = -1
         # structure
         for c in ("structure_id", "struct_direction"):
             if c not in out.columns:
@@ -2551,12 +2324,8 @@ class MarketStructure:
             float(st.reversal_bos_th_frozen) if st.reversal_bos_th_frozen is not None else float("nan")
         )
 
-        out["pending_reversal_pattern_anchor_idx"][i] = (
-            int(st.pending_reversal_pattern_anchor_idx) if st.pending_reversal_pattern_anchor_idx is not None else -1
-        )
-        out["pending_reversal_apply_idx"][i] = (
-            int(st.pending_reversal_apply_idx) if st.pending_reversal_apply_idx is not None else -1
-        )
+        out["watch_tracker"][i] = float(st.watch_tracker) if st.watch_tracker is not None else float("nan")
+        out["watch_tracker_idx"][i] = int(st.watch_tracker_idx) if st.watch_tracker_idx is not None else -1
 
 
         # ----------------------------
@@ -2725,22 +2494,23 @@ class MarketStructure:
 
         An open reversal watch froze the PREVIOUS cycle's BOS, which this cycle's BOS_CONFIRMED supersedes —
         the market made a new extreme instead of reversing (user decision 2026-09-29; MARKET_STRUCTURE_SPEC
-        "A new cycle ends an open watch"). Its pending reversal confirms only after this candle (not knowable
-        here), so the watch ends and the pending is dropped; a later close beyond the NEW BOS opens a new
-        watch. Traced on the BOS_CONFIRMED: `ended_watch_pattern_anchor_idx` = the ended watch's close-break
+        "A new cycle ends an open watch"). Whether a watch would reverse is decided only on a later candle (not
+        knowable here), so every open watch of the set ends (`REVERSAL_WATCH_END`, outcome `superseded`); a later
+        close beyond the NEW BOS opens a new watch. Traced on the BOS_CONFIRMED: `ended_watch_pattern_anchor_idx` = the ended watch's close-break
         candle (= its REVERSAL_WATCH_START idx; pattern realm, GLOSSARY "Naming Standard").
-        No exception (user decision 2026-09-29, landing review of 2285232): a pending that would confirm ON this
-        candle is dropped too — on that candle the new BOS (the pullback low, a window including the candle) is at
+        No exception (user decision 2026-09-29, landing review of 2285232): a watch whose pattern succeeds ON this
+        candle ends too — on that candle the new BOS (the pullback low, a window including the candle) is at
         or beyond its close, so that reversal could never have broken the current BOS. It needs a
         `one_maru_opposite` breakout whose small opposite candle also confirms the old pattern: a price gap, or a
-        breakout candle ~20x the range-high-to-threshold distance. A pending before this candle cannot exist (it
-        would have applied, terminal).
+        breakout candle ~20x the range-high-to-threshold distance. A watch that succeeded before this candle cannot
+        exist (it would have reversed the structure, terminal).
         """
         st = self.state
         if not st.reversal_watch_active:
             return meta
         meta["ended_watch_pattern_anchor_idx"] = int(st.reversal_watch_start_idx)
-        self._clear_pending_reversal()
+        for s, lock in st.watch_set:
+            self._emit_watch_end(apply_idx, s, lock, "superseded")
         self._clear_reversal_watch()
         return meta
 

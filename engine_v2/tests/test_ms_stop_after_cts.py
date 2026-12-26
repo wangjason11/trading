@@ -75,8 +75,9 @@ def _run(raw, *, end_idx=None, **kw):
 
 def _run_logged(raw, *, end_idx=None, **kw):
     """Like `_run`, but records the state after EVERY `_step_anchor` call:
-    (anchor, next_i, n CTS_ESTABLISHED so far, reversal_watch_active, pending_reversal_apply_idx).
-    This is what `_should_stop_after_cts` sees at the stop check."""
+    (anchor, next_i, n CTS_ESTABLISHED so far, reversal_watch_active, the number of open watches).
+    This is what `_should_stop_after_cts` sees at the stop check (quiescent = no watch set open; until PLAN_Y stage 2
+    S8 also "no reversal pending" - nothing is scheduled ahead any more)."""
     ms = _make(raw, end_idx=end_idx, **kw)
     log = []
     orig = ms._step_anchor
@@ -85,7 +86,7 @@ def _run_logged(raw, *, end_idx=None, **kw):
         nxt = orig(i)
         st = ms.state
         log.append((int(i), int(nxt), sum(1 for ev in ms.events if ev.type == "CTS_ESTABLISHED"),
-                    bool(st.reversal_watch_active), st.pending_reversal_apply_idx))
+                    bool(st.reversal_watch_active), len(st.watch_set)))
         return nxt
 
     ms._step_anchor = step
@@ -246,18 +247,17 @@ class TestStopAfterCtsEstablished:
 
     def test_helper_quiescence_gate(self):
         """`_should_stop_after_cts` in isolation, on a stub event list: True only when the
-        option is set, the count is reached, and no watch / pending reversal is open."""
+        option is set, the count is reached, and no watch set is open."""
         ms = _make(_make_multicycle_data(), stop_after_cts_established=2)
         est = lambda i: make_cts_established(cts_anchor_idx=i, confirmed_at=i, price=0.6,
                                              cycle_id=None, struct_direction=None)
         ms.events = [est(2), est(10)]
         assert ms._should_stop_after_cts() is True
-        ms.state.reversal_watch_active = True
+        ms.state.watch_set, ms.state.watch_set_start_idx = [(11, 0.6)], 11      # a set with one open watch
+        ms._sync_watch_state()
         assert ms._should_stop_after_cts() is False
-        ms.state.reversal_watch_active = False
-        ms.state.pending_reversal_apply_idx = 12
-        assert ms._should_stop_after_cts() is False
-        ms.state.pending_reversal_apply_idx = None
+        ms._clear_reversal_watch()
+        assert ms._should_stop_after_cts() is True
         ms.events = [est(2)]
         assert ms._should_stop_after_cts() is False
         ms.events = [est(2), est(10)]
@@ -320,8 +320,8 @@ def _make_watch_over_second_cts_data() -> list[dict]:
 class TestQuiescence:
     """`_make_watch_over_second_cts_data` (sd +1): the 2nd CTS (anchor 9, moment 10) is established by the step
     anchored at 9; candle 10 is a range candidate confirmed at 12, so the breakout's `_post_apply_range_check`
-    back-fills [10, 12) — candle 11 close-breaks the new BOS 0.6088 there (a watch expiring 16, the reversal pending
-    at 14). Until PLAN_J J1 that back-fill's state stayed: the step returned 11 with the watch already OPEN, and the
+    back-fills [10, 12) — candle 11 close-breaks the new BOS 0.6088 there (a watch whose last candle is 16; its
+    pattern succeeds on 14). Until PLAN_J J1 that back-fill's state stayed: the step returned 11 with the watch already OPEN, and the
     quiescence gate made a `stop_after_cts_established=2` run wait for the reversal (stop at 15). Since J1 the
     look-ahead is undone — the step returns 11 with the state as of 10 (no watch), the stop lands at 11, and the watch
     opens in candle 11's own step (unbounded: the reversal still applies at 14). The gate itself is unchanged and
@@ -338,10 +338,10 @@ class TestQuiescence:
         rev = full.df.index[full.df["market_state"].astype(str) == "reversal"]
         assert int(rev.min()) == 14
         # The step that emitted the 2nd CTS returns QUIESCENT (the state as of 10); the step anchored at 11 opens the
-        # watch and applies the reversal at 14 (it returns 15, the watch ended by the reversal).
+        # watch and the reversal applies at 14 (it returns 15, the set ended by the reversal).
         second = next(entry for entry in log if entry[2] == 2)
-        assert second == (9, 11, 2, False, None)
-        assert log[-1] == (11, 15, 2, False, None)
+        assert second == (9, 11, 2, False, 0)
+        assert log[-1] == (11, 15, 2, False, 0)
         assert full.early_stop_idx is None
 
     def test_the_stop_reads_the_state_as_of_its_candle(self):
@@ -367,21 +367,21 @@ class TestQuiescence:
         ms._should_stop_after_cts = lambda: sum(1 for e in ms.events if e.type == "CTS_ESTABLISHED") >= 2
         ms.run()
         assert ms.early_stop_idx == 11
-        assert ms.state.reversal_watch_active is False and ms.state.pending_reversal_apply_idx is None
+        assert ms.state.reversal_watch_active is False and ms.state.watch_set == []
 
     def test_the_gate_holds_the_stop_while_a_watch_is_open(self):
-        """`_should_stop_after_cts` itself: with N establishments it stops only when no watch is open and no
-        reversal is pending."""
+        """`_should_stop_after_cts` itself: with N establishments it stops only when no watch set is open - one
+        watch or several, whichever lock holds the edge."""
         ms = _make(_make_watch_over_second_cts_data(), stop_after_cts_established=2)
         ms.run()
         st = ms.state
         assert ms._should_stop_after_cts() is True
-        st.reversal_watch_active = True
-        assert ms._should_stop_after_cts() is False
-        st.reversal_watch_active = False
-        st.pending_reversal_apply_idx = 14
-        assert ms._should_stop_after_cts() is False
-        st.pending_reversal_apply_idx = None
+        for watches in ([(11, 0.6088)], [(11, 0.6088), (12, 0.6058)]):
+            st.watch_set, st.watch_set_start_idx = list(watches), 11
+            ms._sync_watch_state()
+            assert st.reversal_watch_active is True and ms._should_stop_after_cts() is False
+        ms._clear_reversal_watch()
+        assert ms._should_stop_after_cts() is True
         ms.stop_after_cts_established = 3
         assert ms._should_stop_after_cts() is False
 

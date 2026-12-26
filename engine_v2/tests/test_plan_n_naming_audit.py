@@ -279,9 +279,9 @@ def test_p5_kl_steps_carry_one_key_per_kind(sd):
     assert set(init) == {"base_idx", "top", "bottom", "event"} and init["event"] == "INIT"
     assert set(exp) == {"expanded_idx", "top", "bottom", "event", "price"}
     assert init["base_idx"] == z.meta["base_idx"] == 4
-    assert exp["expanded_idx"] == int(thr.idx) == 9
+    assert exp["expanded_idx"] == int(thr.idx) == 10      # the failed watch set's edge move (9 until PLAN_Y S8)
     # the forbidden inputs: the base precedes the zone's moment and its anchor is another candle than the expansion
-    assert z.meta["confirmed_idx"] != 4 and z.meta["anchor_idx"] != 9
+    assert z.meta["confirmed_idx"] != 4 and z.meta["anchor_idx"] != 10
     assert not [s for zz in zones for s in zz.meta["bounds_steps"] if "start_idx" in s]
     assert [bounds_step_idx_key(s) for s in z.meta["bounds_steps"]] == ["base_idx", "expanded_idx"]
 

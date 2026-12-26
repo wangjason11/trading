@@ -25,8 +25,8 @@ def build_sid_records_for_main(events: List[StructureEvent]) -> List[SidRecord]:
         `starting_idx` (stays the anchor: Plan E E3f user decision 2026-09-25)
       - end_event_idx = the sid's REALISED reversal, the `STATE_CHANGED(to="reversal")`
         candle (`compute_reversal_idx_by_sid`; None if the sid never reverses) — not a
-        `REVERSAL_CANDIDATE`'s scheduled `apply_idx`, which a watch expiry can discard
-        (2026-09-28, with the zone-proximity scan cap)
+        `REVERSAL_CANDIDATE`'s `apply_idx` (a scheduled apply a watch expiry could discard
+        until PLAN_Y stage 2 S8; 2026-09-28, with the zone-proximity scan cap)
       - end_reason = "reversal" if that reversal exists, else None
       - starting_sd = struct_direction from any event of that sid
       - meta["started_by"] = `start_trading` | `reversal` (PLAN_I §4 N-c, R6-3 (iii);

@@ -584,13 +584,17 @@ def test_deleted_lifecycle_api_is_gone():
     assert hasattr(ssp, "_END_REASON_PRIORITY")
     # Kept: `knowable_at_idx` (render-side clip key) — keyed on the moment for
     # BOS_CONFIRMED and, since Plan E E3b, CTS_ESTABLISHED / pattern-path
-    # CTS_UPDATED; a raw CTS_UPDATED (no confirmed_at) and other types on idx.
+    # CTS_UPDATED; a raw CTS_UPDATED (no confirmed_at) and other types on idx;
+    # REVERSAL_CANDIDATE on its `apply_idx` since PLAN_Y stage 2 S8 (it is written
+    # when the reversal is decided, its `idx` = the winning watch's first candle).
     from engine_v2.tests._event_factory import make_bos_confirmed, make_cts_established, make_event
     assert ssp.knowable_at_idx(make_bos_confirmed(bos_anchor_idx=10, confirmed_at=14)) == 14
     assert ssp.knowable_at_idx(make_cts_established(cts_anchor_idx=10, confirmed_at=14)) == 14
     assert ssp.knowable_at_idx(make_event("CTS_UPDATED", 10, via="continuous", confirmed_at=14)) == 14
     assert ssp.knowable_at_idx(make_event("CTS_UPDATED", 10, via="replay_raw")) == 10
-    assert ssp.knowable_at_idx(make_event("REVERSAL_CANDIDATE", 10, apply_idx=14)) == 10
+    assert ssp.knowable_at_idx(make_event("REVERSAL_CANDIDATE", 10, apply_idx=14)) == 14
+    assert ssp.knowable_at_idx(make_event("REVERSAL_WATCH_START", 10, expires_idx=15)) == 10
+    assert ssp.knowable_at_idx(make_event("REVERSAL_WATCH_END", 14, pattern_anchor_idx=10)) == 14
 
 
 # --- PLAN_I S1: `sub_id` numbered by lifecycle START (R4-2 / R4-4, §9.3 D4) --------

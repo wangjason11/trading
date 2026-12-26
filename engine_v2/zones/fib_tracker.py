@@ -687,7 +687,8 @@ class FibTracker:
         `reversal_idx_by_new_sid` maps NEW sid -> the REALISED reversal idx
         (`STATE_CHANGED` to=reversal via `structure_lifecycle.
         compute_reversal_idx_by_sid`, shifted to the sid it birthed — never a
-        `REVERSAL_CANDIDATE`'s scheduled apply, which a watch expiry can discard),
+        `REVERSAL_CANDIDATE`'s `apply_idx`: one source for "reversed at" — until PLAN_Y stage 2 S8 that was a
+        SCHEDULED apply a watch expiry could discard),
         ending the PREVIOUS sid = new_sid - 1. For each, stamp the reversal terminal on every cycle of
         the ended (prev) sid. `_set_terminal` is set-if-absent, so cycles
         already terminated by `new_cycle` keep their earlier (correct) end and

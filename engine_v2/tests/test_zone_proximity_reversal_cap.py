@@ -9,6 +9,10 @@ Now (user decision A) the cap is `structure_lifecycle.compute_reversal_idx_by_si
 candle, the map KL / POI / fib / the orchestrator read (MAIN B, `test_orchestrator_reversal_source.py`). The H1-main
 `SidRecord.end_event_idx` moved with it (`test_sid_records.py`). Reference window: 1 H1 candidate, realised at its
 apply (902) — every scan window unchanged (measured).
+
+PLAN_Y stage 2 S8 (2026-12-26): the engine writes a `REVERSAL_CANDIDATE` only when a reversal is decided, so a run no
+longer holds a discarded candidate; the scan's rule is pinned with candidates put into the stream by hand
+(`_dead_candidate`, `_apply_17_to_19`, the unit-level `_candidate`).
 """
 from __future__ import annotations
 
@@ -36,8 +40,10 @@ def _run(end_idx, mutate=None):
     with contextlib.redirect_stdout(io.StringIO()):
         res = compute_bounded_structure(_prepare_df(_make_double_rewind_data()), 0, 1, end_idx=end_idx, cross_fib_limit=NO_P)
         events = copy.deepcopy(res.events)
+        ran_clean = _cands(events)
         if mutate:
             mutate(events)
+        assert ran_clean == ([(14, 17)] if end_idx is None else [])     # the run itself: only a realised reversal's
         out = _run_downstream_pipeline(res.df, events, 1, lifecycle_cap=end_idx, cross_fib_limits=main_limits(events))
     return events, out
 
@@ -48,6 +54,12 @@ def _cands(events):
 
 def _reversals(events):
     return [e.idx for e in events if e.type == "STATE_CHANGED" and e.meta.get("to") == "reversal"]
+
+
+def _dead_candidate(events):
+    """What the look-ahead scheduling wrote on this fixture until S8: a candidate at 4 with apply 9, dropped when
+    cycle 1 (established at 8) ended its watch."""
+    events.insert(next(k for k, e in enumerate(events) if int(e.idx) > 4), _candidate(4, 9))
 
 
 def _triggers(out):
@@ -62,11 +74,11 @@ _CYCLE1 = [(9, "sd"), (10, "opp_sd")]
 
 
 def test_a_discarded_last_candidate_no_longer_skips_the_later_cycle():
-    """Bounded at 16: candle 4 close-breaks BOS_0 and schedules a reversal (candidate apply 9); cycle 1 (established
-    at 8 inside that watch) ends it and drops the candidate; cycle 2 at 12, CTS-confirmed at 14; nothing ever
-    reverses. The old cap (9 - 1 = 8) skipped cycles 1 ([9, 11]) and 2 ([14, 15]), both past 8: no trigger, no WVMI
-    gate record. Now each cycle scans to its next BOS - 1 and cycle 2 to the data end."""
-    events, out = _run(16)
+    """Bounded at 16: candle 4 close-breaks BOS_0 and opens a watch; cycle 1 (established at 8 inside that watch)
+    ends it; cycle 2 at 12, CTS-confirmed at 14; nothing ever reverses. With a dead candidate in the stream (apply 9)
+    the old cap (9 - 1 = 8) skipped cycles 1 ([9, 11]) and 2 ([14, 15]), both past 8: no trigger, no WVMI gate
+    record. Now each cycle scans to its next BOS - 1 and cycle 2 to the data end."""
+    events, out = _run(16, _dead_candidate)
     assert _cands(events) == [(4, 9)] and _reversals(events) == []                 # a dead LAST candidate
     assert [(e.meta["cycle_id"], e.idx) for e in events if e.type == "CTS_CONFIRMED"] == [(0, 4), (1, 9), (2, 14)]
     assert _triggers(out) == {(0, 0): _CYCLE0, (0, 1): _CYCLE1, (0, 2): [(14, "sd")]}   # old: (0,1), (0,2) absent
@@ -80,14 +92,14 @@ def test_a_dead_candidate_at_the_last_cycles_confirmation_no_longer_skips_it():
     confirmation; the old cap (8) skipped that cycle. Until 2026-09-29 the apply fell inside cycle 0 and the old cap cut
     it short — on this fixture that mode is gone (the new cycle at 8 ends the watch); `test_a_dead_candidate_caps_nothing`
     pins it at unit level."""
-    events, out = _run(13)
+    events, out = _run(13, _dead_candidate)
     assert _cands(events) == [(4, 9)] and _reversals(events) == []
     assert _triggers(out) == {(0, 0): _CYCLE0, (0, 1): _CYCLE1}
 
 
 def test_a_realised_reversal_still_caps_the_scan():
-    """Positive control, the full fixture: the J2 candidate realises at its apply 17; the last cycle scans to 16.
-    With that candidate's apply moved to 19 (a step-anchor reversal realising EARLIER than the candidate) the cap
+    """Positive control, the full fixture: the reversal is decided at 17 (its candidate: apply 17); the last cycle
+    scans to 16. With that candidate's apply moved to 19 by hand (a reversal EARLIER than a candidate's apply) the cap
     stays 16 — on this fixture no candle in 17..18 approaches a zone, so the unit test below pins the overshoot."""
     for mutate in (None, _apply_17_to_19):
         events, out = _run(None, mutate)
@@ -106,8 +118,8 @@ def _apply_17_to_19(events):
 # --- unit level (the `test_zone_proximity` helpers: sd +1, BOS zone inner 1.40, a 5-pip wick = an sd trigger) ------
 
 def _candidate(anchor, apply_idx, sid=0):
-    """A candidate the MS could emit: its apply lies inside the watch (`expires_idx` = anchor + range_max_k 5;
-    `_schedule_reversal_from_anchor` drops a later apply)."""
+    """A candidate shaped like the MS's: its apply lies inside the watch (`expires_idx` = anchor + range_max_k 5).
+    Since PLAN_Y stage 2 S8 the MS writes one only for a decided reversal; the scan must not depend on that."""
     assert anchor < apply_idx <= anchor + 5
     return StructureEvent(idx=anchor, category="STRUCTURE", type="REVERSAL_CANDIDATE", price=1.39,
                           meta={"structure_id": sid, "apply_idx": apply_idx, "pattern_anchor_idx": anchor,

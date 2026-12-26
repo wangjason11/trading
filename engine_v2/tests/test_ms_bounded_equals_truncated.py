@@ -187,12 +187,13 @@ def _make_l4_watch_at_bound():
     6      down maru, c6 <= min(l4, l5) -> confirms the reversal at 6 = i+k.
     7      up maru with len7 >= len6 (no -1 pattern anchors at 6); 8..11 up filler so that
            the unbounded expires_idx = min(i+5, n-1) = 9.
-    Base: `expires_idx = min(i+5, n-1) = 9` at every bound, so at B=4/5 the run ended with an
-    open watch + a pending reversal scheduled from candle 6 > B, and at B=6 the pending apply
-    ran before the (never-reached) expiry -> a reversal at 6 on a run bounded at 6.
-    Fixed == truncated: B=i+k-1 -> the anchor fails at once (`rv_anchor_failed`, no candidate);
-    B=i+k -> `expires_idx == B`, the pending apply is discarded as a false break (expiry runs
-    before the apply in the per-candle step), NO reversal; B>i+k -> reversal at 6 as before.
+    Base (before Plan A): `expires_idx = min(i+5, n-1) = 9` at every bound, so at B=4/5 the run
+    ended with an open watch + a pending reversal scheduled from candle 6 > B.
+    Plan A .. S7: the window clamped at the bound - B=i+k-1 -> the anchor failed at once
+    (`rv_anchor_failed`, no candidate); B>=i+k -> the reversal at 6.
+    PLAN_Y stage 2 S8 (the watch sets, read in real time): B<i+k -> the watch is OPEN at the
+    edge with no outcome (the edge held); B>=i+k -> the reversal at 6; every bound is a prefix
+    of the unbounded run (`test_l4_a_watch_open_at_the_bound_has_no_outcome`).
     """
     return [
         _R(0.60300, 0.60320, 0.59980, 0.60000),   # 0
@@ -385,8 +386,12 @@ def test_l3_the_first_success_wins_at_every_bound():
         assert est[0][2]["pattern_name"] == "one_maru_continuous" and est[0][2]["confirmed_at"] == i + 1, f"B={B}"
 
 
-def test_l4_reversal_watch_clamps_at_the_bound():
-    """Plan A §2 L4 (option a): the watch window ends at the data edge."""
+def test_l4_a_watch_open_at_the_bound_has_no_outcome():
+    """Plan A §2 L4, re-read for PLAN_Y stage 2 S8 (the watch sets): a watch is read with the candles it has. Open
+    on the run's last candle it has NO outcome - the edge is held, nothing is written about its end - and a run
+    bounded later says the same about those candles. (Until S8 the watch window was CLAMPED at the data edge: at
+    B = i+k-1 the look-ahead found no pattern inside the bound and failed the anchor at once, `rv_anchor_failed` -
+    which the run bounded one candle later contradicted with a reversal.)"""
     raw = _make_l4_watch_at_bound()
     i, k = 4, 2
 
@@ -395,30 +400,37 @@ def test_l4_reversal_watch_clamps_at_the_bound():
         evs = [(ev.type, int(ev.idx), ev.meta) for ev in res.events]
         return res, evs
 
-    # B = i+k-1: the reversal pattern would apply past the edge -> never scheduled; the
-    # anchor fails at once (rv_anchor_failed), no candidate, no reversal.
-    res, evs = run(i + k - 1)
-    assert res.reversal_idx is None
-    assert _of_type(evs, "REVERSAL_CANDIDATE") == []
-    ws = _of_type(evs, "REVERSAL_WATCH_START")
-    assert [(e[1], e[2]["expires_idx"]) for e in ws] == [(i, i + k - 1)]
-    assert any(e[1] == i and e[2]["reason"] == "rv_anchor_failed" for e in _of_type(evs, "BOS_THRESHOLD_UPDATED"))
+    # the watch's own events in full; every event by type and candle (cycle 0's proximity confirmation at 3 reads a
+    # zone whose kind depends on the bound - another matter than the watch, LANDMINES "Bounded MS Runs ...")
+    sig = lambda evs: [(t, idx, sorted(m.items(), key=str) if t.startswith("REVERSAL") else None)   # noqa: E731
+                       for t, idx, m in evs]
+    _, full = run(None)
 
-    # B = i+k: scheduled (apply == expires_idx == B) and applied AT the edge — the pending apply
-    # precedes the expiry in the per-candle step (F3b, 2026-09-29; before: discarded as a false
-    # break, and one candle later the same pending applied at i+k — a repaint). Nothing past B.
+    # B = i .. i+k-1: the watch is open at the edge. No candidate, no end, no edge move, no reversal; its last
+    # candle is its own (i + range_max_k), not the bound.
+    for B in (i, i + k - 1):
+        res, evs = run(B)
+        assert res.reversal_idx is None, f"B={B}"
+        ws = _of_type(evs, "REVERSAL_WATCH_START")
+        assert [(e[1], e[2]["expires_idx"], e[2]["bos_frozen"]) for e in ws] == [(i, i + 5, 0.5998)], f"B={B}"
+        assert not (_of_type(evs, "REVERSAL_CANDIDATE") + _of_type(evs, "REVERSAL_WATCH_END")
+                    + _of_type(evs, "BOS_THRESHOLD_UPDATED")), f"B={B}"
+        assert int(res.df["reversal_watch_active"].iloc[B]) == 1 and float(res.df["bos_threshold"].iloc[B]) == 0.5998
+        assert sig(full)[: len(evs)] == sig(evs), f"B={B}"                # a prefix of the unbounded run
+
+    # B = i+k: the pattern succeeds ON the edge candle - the reversal is decided there. Nothing past B.
     res, evs = run(i + k)
     assert res.reversal_idx == i + k
     cands = _of_type(evs, "REVERSAL_CANDIDATE")
-    assert [(e[1], e[2]["apply_idx"], e[2]["expires_idx"]) for e in cands] == [(i, i + k, i + k)]
+    assert [(e[1], e[2]["apply_idx"], e[2]["expires_idx"]) for e in cands] == [(i, i + k, i + 5)]
+    assert [(e[1], e[2]["outcome"]) for e in _of_type(evs, "REVERSAL_WATCH_END")] == [(i + k, "reversed")]
     assert all(e[1] <= i + k for e in evs)
 
-    # B > i+k: the same reversal at i+k (prefix-stable); only the expires_idx meta clamps.
+    # B > i+k: the same events (prefix-stable); no meta depends on the bound.
     for B in (i + k + 1, i + 5, i + 6):
-        res, evs = run(B)
+        res, later = run(B)
         assert res.reversal_idx == i + k, f"B={B}"
-        ws = _of_type(evs, "REVERSAL_WATCH_START")
-        assert [(e[1], e[2]["expires_idx"]) for e in ws] == [(i, min(i + 5, B))], f"B={B}"
+        assert sig(later) == sig(evs) == sig(full), f"B={B}"
 
 
 def test_l5_bos_inner_is_derived_from_candles_inside_the_bound():

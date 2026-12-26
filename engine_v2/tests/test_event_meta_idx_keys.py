@@ -643,6 +643,7 @@ _NOT_MIRRORED = {
     "market_structure": {
         "bos_idx", "cts_idx",                     # df columns (out[...]; the invariant checks) — also st.cycle0_data's keys until PLAN_I S5 (RANGE_STARTED `cts_idx` → `cts_anchor_idx`, Post-E·4)
         "last_breakout_pat_apply_idx",            # a df column (out[...] = …)
+        "watch_tracker_idx",                      # a df column (out[...] = …; PLAN_Y stage 2 S8) — H1 final only, never mirrored to a sub
     },
     "poi_zones": {"armed_idx", "confirmed_fill_idx"},  # ImbalanceInstance.meta (fill cache)
     "fib_tracker": set(),                         # (its `_cross_cycle_data` cache keys retired in PLAN_I S4)

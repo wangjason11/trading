@@ -12,7 +12,10 @@
 | **CTS** | Continue the Structure — continuation swing established by a breakout pattern and confirmed by a pullback (or by sd-zone proximity — see "CTS Confirmation Terms") |
 | **BOS** | Break of Structure — break level confirmed by breakout |
 | **range** | Consolidation period bounded by (range_hi, range_lo) |
-| **reversal watch** | Monitoring window after close-break of BOS threshold |
+| **reversal watch** | Opened by a candle that CLOSES beyond the BOS edge: the four reversal patterns from that candle, read candle by candle against the watch's lock, up to its first candle + 5. Ends `failed` / `reversed` / `closed` / `superseded` (`REVERSAL_WATCH_END`). MARKET_STRUCTURE_SPEC "Reversal watch sets" |
+| **watch set** | The overlapping reversal watches open on one BOS edge (PLAN_Y stage 2 S8, 2026-12-26): from the first close beyond the edge until a watch succeeds (the reversal), all have failed (the edge moves to the tracker) or a new cycle ends them. `set_start_idx` = its first candle |
+| **watch lock** | The value a watch's candle closed beyond — the BOS edge for a set's first watch, the tracker's value before the candle for a later one; the watch's patterns are read against it (`bos_frozen` on the watch's events). The **knowable edge** during a set = the earliest open watch's lock |
+| **watch tracker** | During a watch set, the furthest wick so far on the reversal side (value + candle: `watch_tracker`, `watch_tracker_idx`) — where the BOS edge would be if nothing were locked. A later candle opens a watch only by closing beyond it; a failed set's edge moves to it |
 | **structure_id** | Regime identifier; increments on reversal (sid 0, sid 1, etc.) |
 | **cts_cycle_id** | Cycle counter within a structure_id (resets on reversal) |
 
@@ -86,7 +89,7 @@ meta `activated_at` is a moment (the activating event's; Plan E E3a, 2026-09-24 
 
 | Term | Definition |
 |------|------------|
-| **apply_idx** | Candle where pattern effect is applied (`end_idx` on SUCCESS, `confirmation_idx` on CONFIRMED). On `REVERSAL_CANDIDATE.meta` it is the SCHEDULED apply — a prediction, unrealised when a new cycle ends the watch or an earlier reversal lands (until 2026-09-29 a watch expiry could also discard it). |
+| **apply_idx** | Candle where pattern effect is applied (`end_idx` on SUCCESS, `confirmation_idx` on CONFIRMED). On `REVERSAL_CANDIDATE.meta` it is the candle the reversal was decided and applied on (since PLAN_Y stage 2 S8, 2026-12-26 — the event is written there; until then the SCHEDULED apply, a prediction that could stay unrealised). |
 | **confirmed_idx** | Candle where zone becomes confirmed for charting |
 | **confirmed_at** | The MOMENT field in event meta — the candle at which the event became knowable. `CTS_ESTABLISHED` / `BOS_CONFIRMED`: the breakout pattern's apply candle = the cycle's CTS-established **moment** (one value for both events of a cycle, by construction); `== ev.idx` since Plan E E4a (`CTS_ESTABLISHED`) / E4b (`BOS_CONFIRMED`), 2026-09-25; their anchors (price locations, which can precede it) are meta `cts_anchor_idx` / `bos_anchor_idx`. `CTS_CONFIRMED` / `CTS_RECONFIRMED`: the confirmation candle, == `ev.idx`. Pattern-path `CTS_UPDATED`: the pattern's apply candle (since Plan E E3·0; `== ev.idx` since E4c); absent on a raw-path `CTS_UPDATED` (its `ev.idx` is its moment). Canonical per-event table: `ARCHITECTURE.md` "`ev.idx` convention". |
 | **moment** | The candle at which an event / level becomes knowable in real time (vs the anchor, a historical price location — `ev.idx` of `CTS_ESTABLISHED` / `BOS_CONFIRMED` / pattern-path `CTS_UPDATED` before Plan E E4a / E4b / E4c; since then every CTS / BOS event's `ev.idx` IS its moment — `REVERSAL_CANDIDATE`'s is still its pattern's first candle, its moment `meta["apply_idx"]`). Every timing / lifecycle read uses the moment (`ef.event_moment`), never a raw CTS / BOS `ev.idx`. For a cycle: the **CTS-established moment** = `CTS_ESTABLISHED.meta["confirmed_at"]` (see "cts_moment / CTS-established moment" under "Sub-Structure Pool Terms"). |
