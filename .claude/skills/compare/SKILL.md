@@ -1080,11 +1080,35 @@ S7 replay 30 / 30 CSVs byte-equal, the three charts equal (`fig_named_diff.py`),
 without `volume`; the reader refuses a frame with one of the two direction columns; tests.) NOT in it: shape 2's
 exact 1.5-pip boundary — one real read on 08–09 2025, its own landing (`shape2_float_boundary.txt`).
 **The save of S3 … S7 + these fixes: S_Y7 `20261226_123446_252bf8a` (source `252bf8a`, save `d481ee6`, trunk `72b1ee5`) = `LATEST_<branch>` from
-2026-12-26** (run mode, gate PASS, skip grep 33; the save replay = the S7 replay, 30 / 30 CSVs byte for byte; charts
+2026-12-26 until S_Y8, below** (run mode, gate PASS, skip grep 33; the save replay = the S7 replay, 30 / 30 CSVs byte for byte; charts
 H1 81 / 235, counter 198 / 163, confluence 430 / 381). Against S_Y2 or older it holds FIVE landings: chain
 `s3_compare.py` (the three `*_poi_zones.csv` — S3's format boundary: + the `repicked` rows), `s4_compare.py`,
 `s5_compare.py`, `s6_compare.py`, `s7_compare.py` through the reference copies `artifacts/replay/s3b_ref` …
 `s7_ref` (git-ignored), or read the deltas from PLAN_Y §10.8.3–§10.8.4 "as built".
+**PLAN_Y stage 2 S8 (2026-12-26, the reversal WATCH SETS — a reversal is decided candle by candle by the watches open
+on the BOS edge; the look-ahead scheduling is gone; MARKET_STRUCTURE_SPEC "Reversal watch sets") — a BEHAVIOUR change
+AND a save-format boundary.** Format: the H1 `_final.csv` loses `pending_reversal_pattern_anchor_idx` /
+`pending_reversal_apply_idx` and gains `watch_tracker` / `watch_tracker_idx` (positional `cmp_save.py` shifts — compare
+by column name); the three structure-events CSVs gain the type `REVERSAL_WATCH_END` (`outcome` failed / reversed /
+closed / superseded) and the keys `set_start_idx` (watch start / end, candidate, the two new
+`BOS_THRESHOLD_UPDATED` reasons `watch_lock_released` / `watch_set_failed` — `rv_anchor_failed` is gone) and
+`winning_lock` (candidate, the reversal's `STATE_CHANGED`); a `REVERSAL_CANDIDATE` row is written when the reversal
+is decided (its `apply_idx`), so its row POSITION in the CSV moves from its first candle to the deciding candle;
+`expires_idx` is no longer clamped at the data edge; one `REVERSAL_WATCH_START` per watch (a new row for a second
+watch of a set). Rows are inserted, so diff the events KEYED: `engine_v2/plans/plan_y_inputs/s8_compare.py BASE
+CUR_DEBUG` (expected vs S_Y7: `s8_compare.txt`). Behaviour vs S_Y7, = the prediction (step 0, PLAN_Y §10.8.5): 26 /
+30 CSVs byte-equal; H1 events 325 → 333 (+ 4 `RANGE_UPDATED`, + 3 `STATE_CHANGED` at 897–900 — a watch's candles are
+stepped as themselves — + 1 watch end at 902); confluence events 1387 → 1417 (subs 1 and 2: three failed sets'
+edge moves on the FAILING candle, 2456 / 2461 / 2817, one per set; + 1 watch start at 1937; + 9 watch ends; the
+range / state rows of the watches' candles); confluence `kl_zones` 2 rows (sub 1 cycle 4, sub 2 cycle 1: the BOS
+zone's expansion steps follow those moves); the counter lens and every POI, trigger, sub, fib, WVMI, wave-candle and
+IC table byte-equal. Charts: H1 81 / 235 → 81 / 239 (the range box steps through the watch's candles; the state
+labels), counter 198 / 163 unchanged (the H1 state labels trace), confluence 430 / 381 → 426 / 379 (the two BOS
+zones' steps) — `s8_compare_figures_multiset.txt` (a multiset diff: `fig_named_diff.py` shifts on the removed
+duplicate-named zone traces). Skip grep 33 (the FutureWarning line is `market_structure.py:2465` now). Hourly
+check 323 → 316 of 998 cuts. Suite 2,848; mutants 68 / 70 + 2 equivalent. **S_Y8 `20261226_144750_f1ed8c5` (source `f1ed8c5`, save `7146c70`, trunk `63280ec`) =
+`LATEST_<branch>` from 2026-12-26** (run mode, gate PASS, skip grep 33; the save replay = the compared replay, 30 / 30
+CSVs byte for byte; replay 119.3 s).
 
 **M15.counter** and **M15.confluence** (9 files each — 7 per-lens debug CSVs
 with the same filename suffixes prefixed `*_M15_counter_` /

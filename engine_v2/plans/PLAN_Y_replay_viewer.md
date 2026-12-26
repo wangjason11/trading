@@ -3083,9 +3083,11 @@ their gates — as built; the plan said the reverse), so every caller of either 
   - **The cases for the user's review** (the build's own tape, `plan_y_inputs/tapes/s8_2025-11-15_2026-01-20/`):
     `stage2-s8-watch-set` (sub 0, 12-15: two watches in one set), `stage2-s8-failed-breaks` (sub 1, 12-22: two
     failed breaks, then the reversal), `stage2-s8-h1-watch` (H1, 01-09: the BOS held at 0.5736 while the watch is
-    open; it asks the review question — answered yes, above). Then `/commit-save` (S_Y8) and the compare skill's
-    S8 entry (the save-format boundary: the `_final.csv` columns, `REVERSAL_WATCH_END`, the candidate written on
-    the deciding candle).
+    open; it asks the review question — answered yes, above).
+  - **The save: S_Y8 `20261226_144750_f1ed8c5` (source `f1ed8c5`, save `7146c70`, trunk `63280ec`)** — `LATEST_<branch>` and the
+    `/compare` baseline from here (commit `f1ed8c5`; run mode, gate PASS, skip grep 33, 30 / 30 CSVs = the compared
+    replay; replay 119.3 s; the compare skill's S8 entry = the save-format boundary). **From S9 on, "`/compare`
+    against S_Y7" in this plan reads "against S_Y8".** A landing review of S8: asked of the user.
 
 #### 10.8.6 S9, S10 — outside a reversal watch
 
