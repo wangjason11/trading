@@ -625,9 +625,19 @@ reads every pattern the way it would be read live:
   |---|---|---|---|---|---|
   | 2 | a pinbar | any type | the first candle is big (`is_big_normal_as0`) | the second candle closes within 1.5 pips (0.00015) of the first candle's extreme — its high going up, its low going down | the third candle is big (`is_big_normal_as2`) and closes beyond the first two candles' extreme (at it does not count) |
   | 1 | normal or maru | a pinbar | the first candle is big | (the pinbar second candle — true by the shape) | the same |
-  | 3 | normal or maru | normal | the first candle is big AND a normal one (a maru first candle is in the shape and does not count — S6 changes that) | the second candle is big (`is_big_normal_as1`) | the same |
+  | 3 | normal or maru | normal or maru | the first candle is big | the second candle is big (`is_big_normal_as1`) | the same |
 
-  A normal / maru first candle followed by a maru has no shape (until S6): the pattern fails on its second candle.
+  Every pair of the three candle types has a shape, so `continuous` can no longer fail on its second candle's TYPE
+  (only on its direction). **Shape 3 takes a maru since S6** (PLAN_Y stage 2, 2026-12-26; the user, PLAN_Y §10.6e:
+  "`c0.candle_type in ["normal", "maru"]`" and the same for the second candle — "Now there's a path for shape 3 to
+  be successful without needing confirmation"). Until S6 a normal / maru first candle followed by a maru had NO
+  shape (the pattern failed on its second candle), and only a NORMAL candle counted in shape 3's first and second
+  condition (a maru first candle was in the shape and never counted). The big flags are ratio-only
+  (`candles_v2.classify_big_flags`), so a maru can carry them. Five windows
+  (`plans/plan_y_inputs/s6_shape3_maru.txt`): 91 of 84,958 pattern reads — 67 are a `continuous` where there was no
+  pattern (54 on the third candle, 13 confirmed later); 24 are a `continuous` on the very candle a two-candle
+  pattern from the same first candle was CONFIRMED on (23 `one_maru_continuous`, 1 `double_maru`): the tie goes to
+  `continuous` (`PATTERN_ORDER`), so only the pattern's name changes.
   **Until S5** the three shapes' conditions were ALL scored on any three candles that passed the gate, and the first
   shape with 2 or 3 was taken, in the order 1, 2, 3 — whatever the candles' own shape. Two consequences, both gone:
   (a) a perfect shape 3 scored 2 on shape 1 first (a big first candle + the third candle) and a perfect shape 2 with a
@@ -661,8 +671,7 @@ reads every pattern the way it would be read live:
   the worked example `plans/plan_y_inputs/s4_first_breakout_case.txt`). This is the one place where "the first
   success wins" is not the pattern watch's result alone: a first breakout's threshold is FIXED (the BOS 0 inner), and
   price can already have traded beyond it through candles that are in no valid pattern.
-- **Still to come** (PLAN_Y §10.8.4–§10.8.6): shape 3 with a maru second candle (S6), the direction rule (S7), the
-  reversal watch sets (S8).
+- **Still to come** (PLAN_Y §10.8.4–§10.8.6): the direction rule (S7), the reversal watch sets (S8).
 
 ---
 

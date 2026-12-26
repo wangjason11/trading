@@ -5,7 +5,9 @@ evaluating by the 2nd candle. From there, only this shape is possible and so we 
 conditions. By evaluating sequentially and in realtime, we don't need the ordering and scoring."
 
 The shape is fixed by the first two candles (`BreakoutPatterns._continuous_shape`): a pinbar first candle = shape 2;
-a normal / maru first candle with a pinbar second = shape 1, with a normal second = shape 3. Until S5 the three
+a normal / maru first candle with a pinbar second = shape 1, with a normal second = shape 3 (since S6 with a normal
+OR maru second, and a maru counts in shape 3's first two conditions: `test_plan_y_s6_shape3_maru.py` — the three
+places below that pinned shape 3 without a maru read S6's rule now). Until S5 the three
 shapes' conditions were ALL scored on any three candles that passed the gate, and the first shape with 2 or 3 was
 taken (1, then 2, then 3). Each case below that S5 changes says what the answer was before:
 
@@ -93,10 +95,11 @@ CASES = [
     ("shape 3, all three", N0, N1, M2, OK, 3, (True, True, True)),
     ("shape 3, the second candle not big", N0, N1_SMALL, M2, WAITS, 3, (True, False, True)),
     ("shape 3, the first candle not big", N0_SMALL, N1, M2, WAITS, 3, (False, True, True)),
-    ("shape 3, a maru first candle is in the shape and does not count", M0, N1, M2, WAITS, 3, (False, True, True)),
+    ("shape 3, a maru first candle counts (since S6; S5: it waited)", M0, N1, M2, OK, 3, (True, True, True)),
     # S5: was waiting on shape 2's conditions (the second candle closes near + the third)
     ("shape 3 with 1 of 3 is not read as shape 2", N0_SMALL, N1_SMALL_NEAR, M2, None, 3, None),
-    ("no shape: a normal first candle and a maru second", N0, M1_NEAR, M2, None, None, None),
+    ("shape 3, a maru second candle that is not big (since S6; S5: no shape)", N0, M1_NEAR, M2, WAITS, 3,
+     (True, False, True)),
     ("the third candle is not a maru (shape 1)", N0, P1_NEAR, N2, None, 1, None),
     ("the third candle is not a maru (shape 2)", P0, P1_NEAR, N2, None, 2, None),
     ("the third candle is not a maru (shape 3)", N0, N1, N2, None, 3, None),
@@ -123,7 +126,7 @@ def test_continuous_reads_only_its_own_shapes_conditions(name, c0, c1, c2, statu
     ("pinbar", "pinbar", 2), ("pinbar", "normal", 2), ("pinbar", "maru", 2),
     ("normal", "pinbar", 1), ("maru", "pinbar", 1),
     ("normal", "normal", 3), ("maru", "normal", 3),
-    ("normal", "maru", None), ("maru", "maru", None),
+    ("normal", "maru", 3), ("maru", "maru", 3),                    # since S6 (S5: no shape)
     ("doji", "pinbar", None), ("doji", "normal", None), ("normal", "doji", None),
 ])
 def test_the_shape_is_fixed_by_the_first_two_candles(first, second, shape):
@@ -149,8 +152,9 @@ def test_the_status_candle_by_candle_on_the_cases_s5_changes(d):
     assert statuses(N0_SMALL, N1_SMALL_NEAR, M2, confirms, REST) == [PENDING, PENDING, FAIL, FAIL, FAIL]
     # 2 of its own shape's 3 still waits, and the confirming candle still confirms
     assert statuses(P0, P1_FAR, M2, REST, confirms) == [PENDING, PENDING, WAIT, WAIT, SUCCESS]
-    # no shape: it fails on its second candle
-    assert statuses(N0, M1_NEAR, M2, REST, REST) == [PENDING, FAIL, FAIL, FAIL, FAIL]
+    # no shape (a candle type that is none of the three): it fails on its second candle
+    unknown = _k(1.110, 1.118, 1.109, 1.1121, "doji")
+    assert statuses(N0, unknown, M2, REST, REST) == [PENDING, FAIL, FAIL, FAIL, FAIL]
 
 
 @pytest.mark.parametrize("d", [1, -1])
@@ -178,7 +182,8 @@ def _expected(df, i, d, T):
     if T is not None and not (c[0].c > T if d == 1 else c[0].c < T):
         return None
     shape = {("pinbar", "pinbar"): 2, ("pinbar", "normal"): 2, ("pinbar", "maru"): 2, ("normal", "pinbar"): 1,
-             ("maru", "pinbar"): 1, ("normal", "normal"): 3, ("maru", "normal"): 3}.get((c[0].candle_type, c[1].candle_type))
+             ("maru", "pinbar"): 1, ("normal", "normal"): 3, ("maru", "normal"): 3, ("normal", "maru"): 3,
+             ("maru", "maru"): 3}.get((c[0].candle_type, c[1].candle_type))
     if shape is None or c[2].candle_type != "maru":
         return None
     far_side = (lambda x: x.h) if d == 1 else (lambda x: x.l)
@@ -187,7 +192,7 @@ def _expected(df, i, d, T):
     first_big = bool(c[0].is_big_normal_as0)
     met = {1: [first_big, True, third],
            2: [first_big, abs(c[1].c - far_side(c[0])) <= 0.00015, third],
-           3: [first_big and c[0].candle_type == "normal", bool(c[1].is_big_normal_as1), third]}[shape]
+           3: [first_big, bool(c[1].is_big_normal_as1), third]}[shape]
     return {3: (OK, shape), 2: (WAITS, shape)}.get(sum(met))
 
 

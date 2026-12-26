@@ -1048,6 +1048,17 @@ pattern rules against a base commit's, inside the run; `s5_own_shape.txt`: 122 o
 move on 06–07 2025 — a sub's cycle 0 established 11 M15 candles earlier). A later delta that traces to a `continuous`
 taking effect on its third candle instead of a confirming one, to a new `continuous` of three candles that are
 perfect in their own shape, or to a vanished `continuous` that had 1 of its own shape's 3, is this landing.
+**Landing S6 (2026-12-26; PLAN_Y §10.8.4 "S6 as built"; MARKET_STRUCTURE_SPEC "Patterns in real time") — `continuous`
+shape 3 takes a maru (a maru second candle is in the shape; a maru counts in its first and second condition) —
+BEHAVIOUR, ZERO change in the reference window's tables:** vs the S5 replay 30 / 30 CSVs byte-equal, the H1 chart
+equal in every trace; the two M15 charts: counts 198 / 163, 430 / 381 unchanged, layouts equal, only the
+pattern-marker traces `struct:SUCCESS:±1` / `struct:CONFIRMED:±1` differ (12 markers gone, 12 new each). Check:
+`PYTHONPATH=. python engine_v2/plans/plan_y_inputs/s6_compare.py BASE_DEBUG CUR_DEBUG BASE_CHARTS CUR_CHARTS`
+(expected `s6_compare.txt`, `AS PREDICTED`; BASE = the S5 replay). Skip grep 33 (the same lines). Five windows
+(`s6_shape3_maru.txt`): 91 of 84,958 reads; no event moves to another candle on any window — 8 event tables change
+by the pattern name (`one_maru_continuous` → `continuous` on the same candle) and a first breakout's
+`pattern_anchor_idx` one candle back (6 of 86). A later delta that traces to a `continuous` whose first or second
+candle is a maru is this landing.
 
 **M15.counter** and **M15.confluence** (9 files each — 7 per-lens debug CSVs
 with the same filename suffixes prefixed `*_M15_counter_` /

@@ -174,7 +174,8 @@ if __name__ == "__main__":
         shown = Counter()
         for kind, n in sorted(kinds.items()):
             print(f"      {n:4d}  {kind}")
-            for key, v in sorted(st["differ"].items()):
+            # the edge of a read can be None: order None after every number (a bare sort raised on None against a float)
+            for key, v in sorted(st["differ"].items(), key=lambda kv: tuple((x is None, 0 if x is None else x) for x in kv[0])):
                 if v[0] == kind and shown[kind] < n_ex:
                     shown[kind] += 1
                     print(f"            e.g. {key[0]} first candle {key[3]} ({v[3]}) direction {key[4]:+d}: {v[1]} -> {v[2]}; candles {v[4]}")

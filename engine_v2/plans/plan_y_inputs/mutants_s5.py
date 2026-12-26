@@ -3,15 +3,17 @@
 
     python engine_v2/plans/plan_e_inputs/review_scripts/mutant_runner.py engine_v2/plans/plan_y_inputs/mutants_s5.py --out DIR
 
-Two of them (`shape_first_pinbar_only`, `shape_second_maru_is_3`) were in `mutants_s4.py` on the second-candle test
-that S5 moved into the shape function.
+One of them (`shape_first_pinbar_only`) was in `mutants_s4.py` on the second-candle test that S5 moved into the
+shape function. Re-pointed at S6 (shape 3 takes a maru): the anchors `SECOND` and `S3_C0` are S6's lines, and the two
+mutants that WERE S6's rule (`shape_second_maru_is_3`, `shape3_a_maru_first_candle_counts`) are gone - their
+opposites are in `mutants_s6.py`. 51 here since S6.
 """
 SP = "engine_v2/patterns/structure_patterns.py"
 
 PIN_FIRST = '        if c0.candle_type == "pinbar":\n            return 2\n'
 FIRST_TYPES = '        if c0.candle_type not in ("normal", "maru"):\n            return None\n        if c1.candle_type == "pinbar":\n'
 PIN_SECOND = '        if c1.candle_type == "pinbar":\n            return 1\n'
-SECOND = '        return 3 if c1.candle_type == "normal" else None\n'
+SECOND = '        return 3 if c1.candle_type in ("normal", "maru") else None\n'
 GATE = '        if shape is None or c2.candle_type != "maru":\n            return None\n'
 BIG0 = '        big0 = int(getattr(c0, "is_big_normal_as0", 0)) == 1\n'
 C2_BIG = '        c2_cond = (\n            (int(getattr(c2, "is_big_normal_as2", 0)) == 1)\n'
@@ -21,7 +23,7 @@ S1 = '            conds = {"c0": big0, "c1": True, "c2": c2_cond}\n'
 S2 = '            conds = {"c0": big0, "c1": bool(c1_close_near_c0_extreme), "c2": c2_cond}\n'
 NEAR_UP = "                abs(float(c1.c) - float(c0.h)) <= 0.00015\n                if direction == 1\n"
 NEAR_DN = "                else abs(float(c1.c) - float(c0.l)) <= 0.00015\n            )\n            conds = {"
-S3_C0 = '                "c0": (c0.candle_type == "normal") and big0,\n'
+S3_C0 = '                "c0": big0,\n'
 S3_C1 = '                "c1": int(getattr(c1, "is_big_normal_as1", 0)) == 1,\n'
 MET3 = "        success = (met == 3)\n"
 MET2 = "        need_confirm = (met == 2)\n"
@@ -50,10 +52,9 @@ MUT = [
     ("shape_pinbar_second_is_2", SP, PIN_SECOND, '        if c1.candle_type == "pinbar":\n            return 2\n'),
     ("shape_pinbar_second_has_no_shape", SP, PIN_SECOND, '        if c1.candle_type == "pinbar":\n            return None\n'),
     ("shape_second_any_is_3", SP, SECOND, "        return 3\n"),
-    ("shape_second_maru_is_3", SP, SECOND, '        return 3 if c1.candle_type in ("normal", "maru") else None\n'),
     ("shape_normal_second_has_no_shape", SP, SECOND, "        return None\n"),
-    ("shape_normal_second_is_1", SP, SECOND, '        return 1 if c1.candle_type == "normal" else None\n'),
-    ("shape_normal_second_is_2", SP, SECOND, '        return 2 if c1.candle_type == "normal" else None\n'),
+    ("shape_normal_second_is_1", SP, SECOND, '        return 1 if c1.candle_type in ("normal", "maru") else None\n'),
+    ("shape_normal_second_is_2", SP, SECOND, '        return 2 if c1.candle_type in ("normal", "maru") else None\n'),
     # ---- the gate
     ("gate_third_candle_any_type", SP, GATE, "        if shape is None:\n            return None\n"),
     ("gate_no_shape_passes", SP, GATE, '        if c2.candle_type != "maru":\n            return None\n'),
@@ -90,8 +91,7 @@ MUT = [
     ("shape2_near_is_half_a_pip_down", SP, NEAR_DN, "                else abs(float(c1.c) - float(c0.l)) <= 0.00005\n            )\n            conds = {"),
     ("shape2_near_reads_the_high_down", SP, NEAR_DN, "                else abs(float(c1.c) - float(c0.h)) <= 0.00015\n            )\n            conds = {"),
     # ---- shape 3
-    ("shape3_a_maru_first_candle_counts", SP, S3_C0, '                "c0": big0,\n'),
-    ("shape3_first_need_not_be_big", SP, S3_C0, '                "c0": (c0.candle_type == "normal"),\n'),
+    ("shape3_first_need_not_be_big", SP, S3_C0, '                "c0": True,\n'),
     ("shape3_first_never_counts", SP, S3_C0, '                "c0": False,\n'),
     ("shape3_second_always_counts", SP, S3_C1, '                "c1": True,\n'),
     ("shape3_second_reads_the_first_candles_flag", SP, S3_C1, '                "c1": int(getattr(c1, "is_big_normal_as0", 0)) == 1,\n'),

@@ -2695,6 +2695,45 @@ the same rules:
     unchanged on the new rule — which is how the order's effect on shape 3 went unseen). Suite 2,547. Mutants
     (`plan_y_inputs/mutants_s5.py`): 53 / 53 KILLED on the first run; `mutants_s4.py` re-pointed to the rewritten second-candle test (47; its two shape mutants moved here) and re-run: 47 / 47.
 
+- **S6 as built (2026-12-26).** `patterns/structure_patterns.py`: `_continuous_shape` returns 3 for a normal OR maru
+  second candle after a normal / maru first (a maru second had no shape); shape 3's conditions are (the first candle
+  is big, the second candle is big, the third candle's condition) — the "and a normal one" test on the first candle
+  is gone, and the second candle's is the shape's. Two lines of code; the spec: MARKET_STRUCTURE_SPEC "Patterns in
+  real time" (the shape table's row 3).
+  - **Measured on five windows** (`plan_y_inputs/pattern_reads_between.py`, base `03213a1`; output
+    `s6_shape3_maru.txt`): 84,958 pattern reads (S5's structures, so not S5's 84,871), **91 answer otherwise — the
+    plan's figure, kind for kind**: 67 new (54 a `continuous` on its third candle, 13 confirmed later) and 24 "win
+    the same candle as a two-candle pattern" (23 `one_maru_continuous` and 1 `double_maru` that were CONFIRMED on
+    the third candle, where `continuous` now succeeds: the tie goes to `continuous`). Per window 13 / 17 / 12 / 30 /
+    19.
+  - **What reached the structures:** 5 of the 91 were a pattern the market structure had applied, all five of the
+    tie kind — the same candle, the same price, the name `one_maru_continuous` → `continuous` (06–07 2025 two, 10–11
+    2025 one, 02–03 2026 two). **The first-breakout routine: 6 of 86 answers change**, each the same way: a
+    `continuous` whose first candle is ONE candle before the two-candle pattern's takes effect on the same candle
+    (e.g. 06–07 2025: `one_maru_continuous` from M15 3144, effect 3145 → `continuous` from 3143, effect 3145; the
+    routine's order = the earliest effect, then the earliest first candle), so the structure's start candle, price
+    and establishment candle stay and its `pattern_anchor_idx` moves one candle back. **No event moves to another
+    candle on any window**; 8 event tables change (0 / 2 / 2 / 2 / 2), by names and `pattern_anchor_idx` — plus one
+    row fewer on two of them (the second `RANGE_UPDATED` a confirmed two-candle pattern wrote on its confirming
+    candle). No KL / POI / sub / trigger table on any window. (The tool's tables are the events, the zones and the
+    sub tables — not the fib or WVMI tables, which read `pattern_anchor_idx`; on the reference window the replay
+    shows all 30 equal.)
+  - **The reference window's `/compare`** (`plan_y_inputs/s6_compare.py` / `.txt`; gate PASS, skip grep 33 — the S5
+    replay's lines): vs the S5 replay **30 of 30 CSVs byte-equal** (the window's 13 changed reads are all on M15
+    frames and none was applied; the `pat` columns are the H1 frame's); the H1 chart equal in every trace; the two
+    M15 charts: counts 198 / 163, 430 / 381 unchanged, layouts equal, only the pattern-marker traces differ (each
+    12 markers gone, 12 new). Kept as `artifacts/replay/s6_ref/`.
+  - **The hourly check, reference window:** 323 of 998 cuts differ, 877 difference lines — the S5 report line for line (`check_tape_s6_2025-11-15_2026-01-20.txt`; only the header's engine-code hash differs).
+  - **Tests:** `tests/test_plan_y_s6_shape3_maru.py` (34: 14 hand-built cases in both directions — a maru second
+    candle and a maru first candle, each condition failing alone, a maru that only the OTHER big flags call big; the
+    status candle by candle; the tie with a confirmed `one_maru_continuous`; a two-candle success on the second
+    candle still wins). Ten older tests pinned shape 3 without a maru (`test_plan_y_s5_own_shape.py`: two cases, two
+    shape-table rows, a status line, the random-frame table; `test_plan_y_s4_first_success.py`: one status line) and
+    read S6's rule now. Suite 2,581. Mutants (`plan_y_inputs/mutants_s6.py`): 10 / 10 KILLED on the first run; `mutants_s5.py` re-pointed to S6's lines (51: the two mutants that were S6's rule are gone, their opposites are here) and re-run: 51 / 51.
+  - **The tool:** `pattern_reads_between.py` sorted its example reads with a bare sort and raised on a read whose
+    edge is None next to one with a number (first met on 10–11 2025 with S6's kinds); fixed (None after every
+    number; the order is unchanged wherever the bare sort worked).
+
 #### 10.8.5 S8 — the reversal watch sets (`structure/market_structure.py`)
 
 - **Today:** a close beyond the BOS edge at candle i emits `REVERSAL_WATCH_START` (every close-break) and LOOKS AHEAD

@@ -152,9 +152,12 @@ def test_continuous_fails_on_its_second_candle_when_that_candle_breaks_a_must_ha
     """The user (§10.6d): "it can fail by the second candle … when we are on c1, we should recheck c0 along with c1"."""
     against = _k(1.112, 1.113, 1.104, 1.105, "pinbar")
     assert _statuses(_frame(_REST, _N0, against, _M2, _REST), "continuous", 1) == [PENDING, FAIL, FAIL, FAIL]
-    # a normal first candle and a maru second: no shape takes it (shape 3 wants a normal second candle)
+    # a candle type that is none of the three: no shape takes it
+    unknown_second = _k(1.110, 1.118, 1.109, 1.117, "doji")
+    assert _statuses(_frame(_REST, _N0, unknown_second, _M2, _REST), "continuous", 1) == [PENDING, FAIL, FAIL, FAIL]
+    # a normal first candle and a maru second is shape 3 since S6 (until then no shape took it: it failed here)
     maru_second = _k(1.110, 1.118, 1.109, 1.117, "maru")
-    assert _statuses(_frame(_REST, _N0, maru_second, _M2, _REST), "continuous", 1) == [PENDING, FAIL, FAIL, FAIL]
+    assert _statuses(_frame(_REST, _N0, maru_second, _M2, _REST), "continuous", 1)[:2] == [PENDING, PENDING]
     # a pinbar first candle leaves shape 2 open whatever the second candle is
     pin_first = _k(1.100, 1.112, 1.099, 1.110, "pinbar", is_big_normal_as0=1)
     assert _statuses(_frame(_REST, pin_first, maru_second, _M2, _REST), "continuous", 1)[:2] == [PENDING, PENDING]

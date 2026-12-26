@@ -249,15 +249,16 @@ class BreakoutPatterns:
     def _continuous_shape(c0, c1) -> Optional[int]:
         """The ONE `continuous` shape the first two candles leave possible - 1, 2 or 3 - or None (PLAN_Y stage 2 S5;
         the user, PLAN_Y §10.6d): a pinbar first candle = shape 2, whatever the second is; a normal / maru first
-        candle with a pinbar second = shape 1, with a normal second = shape 3. Both candles are in the pattern's
-        direction (the caller's test)."""
+        candle with a pinbar second = shape 1, with a normal or maru second = shape 3 (a maru second candle since
+        S6, PLAN_Y §10.6d item 3 - until then it had no shape). Both candles are in the pattern's direction (the
+        caller's test). None = a candle type outside normal / pinbar / maru."""
         if c0.candle_type == "pinbar":
             return 2
         if c0.candle_type not in ("normal", "maru"):
             return None
         if c1.candle_type == "pinbar":
             return 1
-        return 3 if c1.candle_type == "normal" else None
+        return 3 if c1.candle_type in ("normal", "maru") else None
 
     def continuous(
         self,
@@ -312,10 +313,11 @@ class BreakoutPatterns:
             )
             conds = {"c0": big0, "c1": bool(c1_close_near_c0_extreme), "c2": c2_cond}
         else:
-            # a big NORMAL first candle (a maru first candle is in the shape, and does not count); a big normal
-            # second candle (it is a normal one: the shape)
+            # a big first candle and a big second candle - each a normal or a maru one (they are: the shape). Until
+            # S6 only a NORMAL candle counted in either (the user, PLAN_Y §10.6e: "c0.candle_type in ["normal",
+            # "maru"]" and the same for c1); the big flags are ratio-only, so a maru can carry them.
             conds = {
-                "c0": (c0.candle_type == "normal") and big0,
+                "c0": big0,
                 "c1": int(getattr(c1, "is_big_normal_as1", 0)) == 1,
                 "c2": c2_cond,
             }

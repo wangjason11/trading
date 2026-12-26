@@ -1,0 +1,153 @@
+the pattern rules of the working tree against commit 03213a1's
+== 2025-11-15_2026-01-20_s3b
+   pattern reads: 22156 (795 with a pattern); answered otherwise: 13
+         3  no pattern -> continuous confirmed
+            e.g. M15 first candle 245 (2025-11-19 11:15) direction +1: None -> ('continuous', 248, 'confirmed'); candles normal / maru / maru
+            e.g. M15 first candle 430 (2025-11-21 09:30) direction -1: None -> ('continuous', 433, 'confirmed'); candles normal / maru / maru
+         6  no pattern -> continuous on its last candle
+            e.g. M15 first candle 683 (2025-11-26 00:45) direction +1: None -> ('continuous', 685, 'on its last candle'); candles normal / maru / maru
+            e.g. M15 first candle 1448 (2025-12-08 00:00) direction +1: None -> ('continuous', 1450, 'on its last candle'); candles normal / maru / maru
+         4  one_maru_continuous confirmed -> continuous on its last candle, the same candle
+            e.g. M15 first candle 36 (2025-11-17 07:00) direction +1: ('one_maru_continuous', 38, 'confirmed') -> ('continuous', 38, 'on its last candle'); candles maru / normal / maru
+            e.g. M15 first candle 376 (2025-11-20 20:00) direction -1: ('one_maru_continuous', 378, 'confirmed') -> ('continuous', 378, 'on its last candle'); candles maru / normal / maru
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 30; changed: 0
+   output tables changed: 0
+== 2025-06-01_2025-07-20_s0b
+   pattern reads: 12961 (652 with a pattern); answered otherwise: 17
+         1  double_maru confirmed -> continuous on its last candle, the same candle
+            e.g. H1 first candle 411 (2025-06-25 00:00) direction +1: ('double_maru', 413, 'confirmed') -> ('continuous', 413, 'on its last candle'); candles maru / normal / maru
+         3  no pattern -> continuous confirmed
+            e.g. M15 first candle 755 (2025-06-11 17:45) direction -1: None -> ('continuous', 760, 'confirmed'); candles normal / maru / maru
+            e.g. M15 first candle 3090 (2025-07-16 01:30) direction -1: None -> ('continuous', 3094, 'confirmed'); candles normal / maru / maru
+         8  no pattern -> continuous on its last candle
+            e.g. M15 first candle 15 (2025-06-02 00:45) direction +1: None -> ('continuous', 17, 'on its last candle'); candles normal / maru / maru
+            e.g. M15 first candle 23 (2025-06-02 02:45) direction -1: None -> ('continuous', 25, 'on its last candle'); candles normal / maru / maru
+         5  one_maru_continuous confirmed -> continuous on its last candle, the same candle
+            e.g. H1 first candle 603 (2025-07-07 00:00) direction -1: ('one_maru_continuous', 605, 'confirmed') -> ('continuous', 605, 'on its last candle'); candles maru / normal / maru
+            e.g. M15 first candle 66 (2025-06-02 13:30) direction +1: ('one_maru_continuous', 68, 'confirmed') -> ('continuous', 68, 'on its last candle'); candles maru / normal / maru
+   of those, applied by the market structure before (events): 2
+      M15 2025-07-02 11:15 breakout: one_maru_continuous confirmed -> continuous on its last candle, the same candle (('one_maru_continuous', 145, 'confirmed') -> ('continuous', 145, 'on its last candle'))
+      M15 2025-07-02 11:15 pullback: one_maru_continuous confirmed -> continuous on its last candle, the same candle (('one_maru_continuous', 719, 'confirmed') -> ('continuous', 719, 'on its last candle'))
+   first-breakout answers: 15; changed: 2
+      changed ('M15', '2025-06-01 21:00', 3356) start 3142: ('one_maru_continuous', 3144, 3145) -> ('continuous', 3143, 3145)
+      changed ('M15', '2025-07-16 02:00', 264) start 50: ('one_maru_continuous', 52, 53) -> ('continuous', 51, 53)
+   output tables changed: 2
+      confluence events: 503 -> 502 rows; 12 only before, 11 only after
+         - RANGE_UPDATED @2171 price=None sub_id=0 reason=pullback_expand
+         - CTS_RECONFIRMED @2171 price=0.61204 sub_id=0 cycle_id=2 via=one_maru_continuous cts_anchor_idx=2068
+         - STATE_CHANGED @2171 price=None sub_id=0 to=pullback reason=pullback_pattern
+         - RANGE_UPDATED @2171 price=None sub_id=0
+         - RANGE_RESET @2171 price=None sub_id=1 reason=range_breakout
+         - CTS_UPDATED @2171 price=0.60594 sub_id=1 cycle_id=0 via=one_maru_continuous cts_anchor_idx=2171
+         - STATE_CHANGED @2171 price=None sub_id=1 to=breakout reason=breakout_pattern
+         - RANGE_STARTED @3145 price=None sub_id=1 cts_anchor_idx=3142 reason=pullback_created_range
+         - CTS_CONFIRMED @3145 price=0.59126 sub_id=1 cycle_id=4 via=one_maru_continuous pattern_anchor_idx=3144 cts_anchor_idx=3142
+         - STATE_CHANGED @3145 price=None sub_id=1 to=pullback reason=pullback_pattern
+         - CTS_ESTABLISHED @3145 price=0.59619 sub_id=2 cycle_id=0 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=3144 cts_anchor_idx=3145
+         - STATE_CHANGED @3145 price=None sub_id=2 to=breakout reason=breakout_pattern
+         + RANGE_UPDATED @2171 price=None sub_id=0 reason=pullback_expand
+         + CTS_RECONFIRMED @2171 price=0.61204 sub_id=0 cycle_id=2 via=continuous cts_anchor_idx=2068
+         + STATE_CHANGED @2171 price=None sub_id=0 to=pullback reason=pullback_pattern
+         + RANGE_RESET @2171 price=None sub_id=1 reason=range_breakout
+         + CTS_UPDATED @2171 price=0.60594 sub_id=1 cycle_id=0 via=continuous cts_anchor_idx=2171
+         + STATE_CHANGED @2171 price=None sub_id=1 to=breakout reason=breakout_pattern
+         + RANGE_STARTED @3145 price=None sub_id=1 cts_anchor_idx=3142 reason=pullback_created_range
+         + CTS_CONFIRMED @3145 price=0.59126 sub_id=1 cycle_id=4 via=continuous pattern_anchor_idx=3143 cts_anchor_idx=3142
+         + STATE_CHANGED @3145 price=None sub_id=1 to=pullback reason=pullback_pattern
+         + CTS_ESTABLISHED @3145 price=0.59619 sub_id=2 cycle_id=0 via=continuous pattern_name=continuous pattern_anchor_idx=3143 cts_anchor_idx=3145
+         + STATE_CHANGED @3145 price=None sub_id=2 to=breakout reason=breakout_pattern
+      counter events: 352 -> 352 rows; 6 only before, 6 only after
+         - RANGE_RESET @2171 price=None sub_id=1 reason=range_breakout
+         - CTS_UPDATED @2171 price=0.60594 sub_id=1 cycle_id=0 via=one_maru_continuous cts_anchor_idx=2171
+         - STATE_CHANGED @2171 price=None sub_id=1 to=breakout reason=breakout_pattern
+         - RANGE_STARTED @3145 price=None sub_id=1 cts_anchor_idx=3142 reason=pullback_created_range
+         - CTS_CONFIRMED @3145 price=0.59126 sub_id=1 cycle_id=4 via=one_maru_continuous pattern_anchor_idx=3144 cts_anchor_idx=3142
+         - STATE_CHANGED @3145 price=None sub_id=1 to=pullback reason=pullback_pattern
+         + RANGE_RESET @2171 price=None sub_id=1 reason=range_breakout
+         + CTS_UPDATED @2171 price=0.60594 sub_id=1 cycle_id=0 via=continuous cts_anchor_idx=2171
+         + STATE_CHANGED @2171 price=None sub_id=1 to=breakout reason=breakout_pattern
+         + RANGE_STARTED @3145 price=None sub_id=1 cts_anchor_idx=3142 reason=pullback_created_range
+         + CTS_CONFIRMED @3145 price=0.59126 sub_id=1 cycle_id=4 via=continuous pattern_anchor_idx=3143 cts_anchor_idx=3142
+         + STATE_CHANGED @3145 price=None sub_id=1 to=pullback reason=pullback_pattern
+== 2025-08-01_2025-09-20_s0b
+   pattern reads: 18795 (938 with a pattern); answered otherwise: 12
+         4  no pattern -> continuous confirmed
+            e.g. M15 first candle 2450 (2025-09-05 12:30) direction +1: None -> ('continuous', 2454, 'confirmed'); candles normal / maru / maru
+            e.g. M15 first candle 3035 (2025-09-15 14:45) direction +1: None -> ('continuous', 3039, 'confirmed'); candles normal / maru / maru
+         8  no pattern -> continuous on its last candle
+            e.g. H1 first candle 445 (2025-08-27 13:00) direction +1: None -> ('continuous', 447, 'on its last candle'); candles normal / maru / maru
+            e.g. H1 first candle 814 (2025-09-17 22:00) direction -1: None -> ('continuous', 816, 'on its last candle'); candles normal / maru / maru
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 19; changed: 3
+      changed ('M15', '2025-08-01 00:00', 3440) start 1779: ('one_maru_continuous', 1787, 1788) -> ('continuous', 1786, 1788)
+      changed ('M15', '2025-08-25 02:00', 1896) start 235: ('one_maru_continuous', 243, 244) -> ('continuous', 242, 244)
+      changed ('M15', '2025-08-27 00:15', 1711) start 50: ('one_maru_continuous', 58, 59) -> ('continuous', 57, 59)
+   output tables changed: 2
+      confluence events: 437 -> 437 rows; 2 only before, 2 only after
+         - CTS_ESTABLISHED @1788 price=0.58474 sub_id=2 cycle_id=0 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=1787 cts_anchor_idx=1788
+         - STATE_CHANGED @1788 price=None sub_id=2 to=breakout reason=breakout_pattern
+         + CTS_ESTABLISHED @1788 price=0.58474 sub_id=2 cycle_id=0 via=continuous pattern_name=continuous pattern_anchor_idx=1786 cts_anchor_idx=1788
+         + STATE_CHANGED @1788 price=None sub_id=2 to=breakout reason=breakout_pattern
+      counter events: 396 -> 396 rows; 2 only before, 2 only after
+         - CTS_ESTABLISHED @1788 price=0.58474 sub_id=2 cycle_id=0 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=1787 cts_anchor_idx=1788
+         - STATE_CHANGED @1788 price=None sub_id=2 to=breakout reason=breakout_pattern
+         + CTS_ESTABLISHED @1788 price=0.58474 sub_id=2 cycle_id=0 via=continuous pattern_name=continuous pattern_anchor_idx=1786 cts_anchor_idx=1788
+         + STATE_CHANGED @1788 price=None sub_id=2 to=breakout reason=breakout_pattern
+== 2025-10-01_2025-11-15_s0b
+   pattern reads: 14817 (783 with a pattern); answered otherwise: 30
+         2  no pattern -> continuous confirmed
+            e.g. M15 first candle 1364 (2025-10-21 05:00) direction -1: None -> ('continuous', 1367, 'confirmed'); candles normal / maru / maru
+            e.g. M15 first candle 1957 (2025-10-29 09:15) direction +1: None -> ('continuous', 1962, 'confirmed'); candles normal / maru / maru
+        19  no pattern -> continuous on its last candle
+            e.g. H1 first candle 71 (2025-10-05 23:00) direction +1: None -> ('continuous', 73, 'on its last candle'); candles normal / maru / maru
+            e.g. H1 first candle 228 (2025-10-14 12:00) direction +1: None -> ('continuous', 230, 'on its last candle'); candles normal / maru / maru
+         9  one_maru_continuous confirmed -> continuous on its last candle, the same candle
+            e.g. H1 first candle 101 (2025-10-07 05:00) direction -1: ('one_maru_continuous', 103, 'confirmed') -> ('continuous', 103, 'on its last candle'); candles maru / normal / maru
+            e.g. H1 first candle 101 (2025-10-07 05:00) direction -1: ('one_maru_continuous', 103, 'confirmed') -> ('continuous', 103, 'on its last candle'); candles maru / normal / maru
+   of those, applied by the market structure before (events): 1
+      H1 2025-10-07 05:00 breakout: one_maru_continuous confirmed -> continuous on its last candle, the same candle (('one_maru_continuous', 103, 'confirmed') -> ('continuous', 103, 'on its last candle'))
+   first-breakout answers: 6; changed: 1
+      changed ('M15', '2025-10-01 00:00', 3152) start 595: ('one_maru_continuous', 599, 600) -> ('continuous', 598, 600)
+   output tables changed: 2
+      H1 events: 151 -> 151 rows; 3 only before, 3 only after
+         - RANGE_RESET @103 price=None reason=range_breakout
+         - CTS_UPDATED @103 price=0.5805 cycle_id=0 via=one_maru_continuous cts_anchor_idx=103
+         - STATE_CHANGED @103 price=None to=breakout reason=breakout_pattern
+         + RANGE_RESET @103 price=None reason=range_breakout
+         + CTS_UPDATED @103 price=0.5805 cycle_id=0 via=continuous cts_anchor_idx=103
+         + STATE_CHANGED @103 price=None to=breakout reason=breakout_pattern
+      confluence events: 509 -> 509 rows; 1 only before, 1 only after
+         - CTS_UPDATED @2262 price=0.56985 sub_id=1 cycle_id=3 via=one_maru_continuous cts_anchor_idx=2262
+         + CTS_UPDATED @2262 price=0.56985 sub_id=1 cycle_id=3 via=continuous cts_anchor_idx=2262
+== 2026-02-01_2026-03-20_s0b
+   pattern reads: 16229 (832 with a pattern); answered otherwise: 19
+         1  no pattern -> continuous confirmed
+            e.g. M15 first candle 2565 (2026-03-10 14:15) direction +1: None -> ('continuous', 2570, 'confirmed'); candles normal / maru / maru
+        13  no pattern -> continuous on its last candle
+            e.g. M15 first candle 112 (2026-02-03 02:00) direction -1: None -> ('continuous', 114, 'on its last candle'); candles normal / maru / maru
+            e.g. M15 first candle 533 (2026-02-09 11:15) direction +1: None -> ('continuous', 535, 'on its last candle'); candles normal / maru / maru
+         5  one_maru_continuous confirmed -> continuous on its last candle, the same candle
+            e.g. H1 first candle 731 (2026-03-16 08:00) direction +1: ('one_maru_continuous', 733, 'confirmed') -> ('continuous', 733, 'on its last candle'); candles maru / normal / maru
+            e.g. M15 first candle 1091 (2026-02-17 06:45) direction -1: ('one_maru_continuous', 1093, 'confirmed') -> ('continuous', 1093, 'on its last candle'); candles maru / normal / maru
+   of those, applied by the market structure before (events): 2
+      H1 2026-03-16 08:00 pullback: one_maru_continuous confirmed -> continuous on its last candle, the same candle (('one_maru_continuous', 733, 'confirmed') -> ('continuous', 733, 'on its last candle'))
+      M15 2026-03-18 12:15 breakout: one_maru_continuous confirmed -> continuous on its last candle, the same candle (('one_maru_continuous', 61, 'confirmed') -> ('continuous', 61, 'on its last candle'))
+   first-breakout answers: 16; changed: 0
+   output tables changed: 2
+      H1 events: 146 -> 145 rows; 4 only before, 3 only after
+         - RANGE_UPDATED @733 price=None reason=pullback_expand
+         - CTS_CONFIRMED @733 price=0.57732 cycle_id=1 via=one_maru_continuous pattern_anchor_idx=731 cts_anchor_idx=719
+         - STATE_CHANGED @733 price=None to=pullback reason=pullback_pattern
+         - RANGE_UPDATED @733 price=None 
+         + RANGE_UPDATED @733 price=None reason=pullback_expand
+         + CTS_CONFIRMED @733 price=0.57732 cycle_id=1 via=continuous pattern_anchor_idx=731 cts_anchor_idx=719
+         + STATE_CHANGED @733 price=None to=pullback reason=pullback_pattern
+      confluence events: 611 -> 611 rows; 1 only before, 1 only after
+         - CTS_UPDATED @3135 price=0.58212 sub_id=3 cycle_id=0 via=one_maru_continuous cts_anchor_idx=3135
+         + CTS_UPDATED @3135 price=0.58212 sub_id=3 cycle_id=0 via=continuous cts_anchor_idx=3135
+== all windows: 84958 pattern reads, 91 answered otherwise; 5 of them applied before; first-breakout answers 86, 6 changed; 8 output tables changed
+      1  double_maru confirmed -> continuous on its last candle, the same candle
+     13  no pattern -> continuous confirmed
+     54  no pattern -> continuous on its last candle
+     23  one_maru_continuous confirmed -> continuous on its last candle, the same candle

@@ -1,0 +1,14 @@
+30 of 30 CSVs byte-equal; differ: []
+     A      B      d  element / (parent_sid,parent_cycle,sub_id)
+  rk2-5.html: traces 81 -> 81, shapes 235 -> 235, layout equal True, changed traces []
+  rk2-5_M15_counter.html: traces 198 -> 198, shapes 163 -> 163, layout equal True, changed traces ['struct:CONFIRMED:+1', 'struct:CONFIRMED:-1', 'struct:SUCCESS:+1', 'struct:SUCCESS:-1']
+    struct:CONFIRMED:+1: 118 -> 116 markers, 3 gone, 1 new
+    struct:CONFIRMED:-1: 121 -> 121 markers, 2 gone, 2 new
+    struct:SUCCESS:+1: 145 -> 147 markers, 3 gone, 5 new
+    struct:SUCCESS:-1: 151 -> 151 markers, 4 gone, 4 new
+  rk2-5_M15_confluence.html: traces 430 -> 430, shapes 381 -> 381, layout equal True, changed traces ['struct:CONFIRMED:+1', 'struct:CONFIRMED:-1', 'struct:SUCCESS:+1', 'struct:SUCCESS:-1']
+    struct:CONFIRMED:+1: 118 -> 116 markers, 3 gone, 1 new
+    struct:CONFIRMED:-1: 121 -> 121 markers, 2 gone, 2 new
+    struct:SUCCESS:+1: 145 -> 147 markers, 3 gone, 5 new
+    struct:SUCCESS:-1: 151 -> 151 markers, 4 gone, 4 new
+AS PREDICTED
