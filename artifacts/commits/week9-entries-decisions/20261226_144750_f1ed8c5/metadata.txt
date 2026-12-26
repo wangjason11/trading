@@ -1,0 +1,4 @@
+commit_hash=f1ed8c5
+timestamp=20261226_144750
+branch=week9-entries-decisions
+commit_message=PLAN_Y stage 2, S8: the reversal watch sets are the only reversal path
