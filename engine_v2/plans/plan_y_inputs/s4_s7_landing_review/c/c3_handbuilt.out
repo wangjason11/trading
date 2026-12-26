@@ -1,0 +1,63 @@
+====================================================================================================
+A. a frame with no `volume` column
+with volume:
+        o       h       l       c candle_type  direction  vol_dir  is_big_maru_as0  is_big_normal_as0  is_big_normal_as1  agreed
+0  0.6000  0.6021  0.5999  0.6020        maru          1        0            False              False              False       1
+1  0.6020  0.6041  0.6019  0.6040        maru          1        1             True               True              False       1
+2  0.6040  0.6071  0.6039  0.6070        maru          1        1             True               True               True       1
+3  0.6062  0.6069  0.6061  0.6068        maru          1       -1            False              False              False       2
+4  0.6068  0.6069  0.6050  0.6052        maru         -1       -1            False               True               True      -1
+5  0.6052  0.6053  0.6040  0.6041        maru         -1       -1            False              False              False      -1
+without volume:
+        o       h       l       c candle_type  direction  vol_dir  is_big_maru_as0  is_big_normal_as0  is_big_normal_as1  agreed
+0  0.6000  0.6021  0.5999  0.6020        maru          1        0            False              False              False       1
+1  0.6020  0.6041  0.6019  0.6040        maru          1        0             True               True              False       1
+2  0.6040  0.6071  0.6039  0.6070        maru          1        0             True               True               True       1
+3  0.6062  0.6069  0.6061  0.6068        maru          1        0            False              False              False       1
+4  0.6068  0.6069  0.6050  0.6052        maru         -1        0            False               True               True      -1
+5  0.6052  0.6053  0.6040  0.6041        maru         -1        0            False              False              False      -1
+  with volume: vol_dir values [-1, 0, 1];  detect_best_for_anchor(2, +1, None) -> ('one_maru_opposite', 'SUCCESS', 'first', 2, 'end', 3, 'confirm', None)
+      one_maru_continuous(2,+1) -> None | one_maru_opposite(2,+1) -> ('one_maru_opposite', 'SUCCESS', 'first', 2, 'end', 3, 'confirm', None)
+  without volume: vol_dir values [0];  detect_best_for_anchor(2, +1, None) -> ('one_maru_continuous', 'SUCCESS', 'first', 2, 'end', 3, 'confirm', None)
+      one_maru_continuous(2,+1) -> ('one_maru_continuous', 'SUCCESS', 'first', 2, 'end', 3, 'confirm', None) | one_maru_opposite(2,+1) -> None
+====================================================================================================
+B. the first row of a frame
+with the candle before it (the window's row 0 is row 1 here):
+        o       h       l       c candle_type  direction  vol_dir  is_big_maru_as0  is_big_normal_as0  is_big_normal_as1  agreed
+0  0.6090  0.6092  0.6069  0.6070        maru         -1        0            False              False              False      -1
+1  0.6040  0.6066  0.6039  0.6065        maru          1       -1             True               True              False       2
+2  0.6065  0.6072  0.6062  0.6070      normal          1        1            False              False              False       1
+3  0.6070  0.6101  0.6069  0.6100        maru          1        1             True               True               True       1
+4  0.6100  0.6101  0.6090  0.6091        maru         -1       -1            False              False              False      -1
+the window alone:
+        o       h       l       c candle_type  direction  vol_dir  is_big_maru_as0  is_big_normal_as0  is_big_normal_as1  agreed
+0  0.6040  0.6066  0.6039  0.6065        maru          1        0            False              False              False       1
+1  0.6065  0.6072  0.6062  0.6070      normal          1        1            False              False              False       1
+2  0.6070  0.6101  0.6069  0.6100        maru          1        1             True               True               True       1
+3  0.6100  0.6101  0.6090  0.6091        maru         -1       -1            False              False              False      -1
+  first candle = the same market candle, +1, T=None:
+    frame with the previous candle : None ['fail', 'fail', 'fail', 'fail']
+    the window alone (row 0)       : ('one_maru_continuous', 'CONFIRMED', 'first', 0, 'end', 1, 'confirm', 2) ['pending', 'pending', 'pending', 'pending']
+====================================================================================================
+C. a later first candle that succeeds earlier (hand-built feature rows)
+  watch from 2: ('one_maru_continuous', 'CONFIRMED', 'first', 2, 'end', 3, 'confirm', 6)   watch from 3: ('one_maru_continuous', 'SUCCESS', 'first', 3, 'end', 4, 'confirm', None)
+  find_cross_limit_break(thr 1.09, +1, start 0) -> (3, 4)   (pattern_anchor_idx, confirmed_idx)
+     known_at=2: None   cut frame: None
+     known_at=3: None   cut frame: None
+     known_at=4: (3, 4)   cut frame: (3, 4)
+     known_at=5: (3, 4)   cut frame: (3, 4)
+     known_at=6: (3, 4)   cut frame: (3, 4)
+     known_at=7: (3, 4)   cut frame: (3, 4)
+  find_true_first_breakout -> ('one_maru_continuous', 'first', 3, 'est', 4)
+     bounded at 2: None
+     bounded at 3: None
+     bounded at 4: ('one_maru_continuous', 3, 4)
+     bounded at 5: ('one_maru_continuous', 3, 4)
+     bounded at 6: ('one_maru_continuous', 3, 4)
+     bounded at 7: ('one_maru_continuous', 3, 4)
+====================================================================================================
+D. the same candles against T=None and against a number
+  T=None: winner ('one_maru_continuous', 'CONFIRMED', 'first', 1, 'end', 2, 'confirm', 4)   statuses at k=2: {'continuous': 'pending', 'one_maru_opposite': 'fail', 'one_maru_continuous': 'wait', 'double_maru': 'fail'}
+  T=1.11: winner ('one_maru_continuous', 'SUCCESS', 'first', 1, 'end', 2, 'confirm', None)   statuses at k=2: {'continuous': 'pending', 'one_maru_opposite': 'fail', 'one_maru_continuous': 'success', 'double_maru': 'fail'}
+  T=1.14: winner None   statuses at k=2: {'continuous': 'pending', 'one_maru_opposite': 'fail', 'one_maru_continuous': 'fail', 'double_maru': 'fail'}
+  T=1.147: winner None   statuses at k=2: {'continuous': 'pending', 'one_maru_opposite': 'fail', 'one_maru_continuous': 'fail', 'double_maru': 'fail'}

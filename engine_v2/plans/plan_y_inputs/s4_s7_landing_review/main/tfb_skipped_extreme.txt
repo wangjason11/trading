@@ -1,0 +1,6 @@
+== 2025-11-15_2026-01-20_s3b: calls 30, answers 30, confirmed 4, confirmed with a skipped candle before the confirming one 2, extreme ON a skipped candle 0
+== 2025-06-01_2025-07-20_s0b: calls 15, answers 15, confirmed 3, confirmed with a skipped candle before the confirming one 1, extreme ON a skipped candle 0
+== 2025-08-01_2025-09-20_s0b: calls 19, answers 18, confirmed 6, confirmed with a skipped candle before the confirming one 4, extreme ON a skipped candle 0
+== 2025-10-01_2025-11-15_s0b: calls 6, answers 6, confirmed 0, confirmed with a skipped candle before the confirming one 0, extreme ON a skipped candle 0
+== 2026-02-01_2026-03-20_s0b: calls 16, answers 16, confirmed 0, confirmed with a skipped candle before the confirming one 0, extreme ON a skipped candle 0
+== all windows: {'calls': 86, 'answers': 85, 'confirmed': 13, 'with_gap': 7, 'skipped': 0, 'skipped_own_ok': 0}

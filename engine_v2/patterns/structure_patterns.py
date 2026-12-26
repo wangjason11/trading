@@ -103,12 +103,11 @@ class BreakoutPatterns:
     Direction is always +1 / -1.
     Confirmation is represented as the SAME pattern name with status=CONFIRMED.
 
-    NOTE: This class expects candles_v2 feature columns:
-      - body_len, candle_len
-      - is_big_normal_as0 (big_normal)
-      - is_big_normal_as2 (big_normal2)
-      - is_big_maru_as0 (big_maru)
-      - direction, candle_type, o/h/l/c
+    NOTE: This class expects candles_v2 feature columns (`_ROW_FIELDS` + `_REQUIRED_FIELDS` - the full list):
+      - body_len, candle_len, mid_price
+      - is_big_normal_as0 / _as1 / _as2 (a big candle as a pattern's first / second / third candle)
+      - is_big_maru_as0 / _as1
+      - direction AND vol_dir (the direction rule reads both - one without the other raises), candle_type, o/h/l/c
     """
 
     def __init__(self, df, end_idx: Optional[int] = None):
@@ -142,6 +141,11 @@ class BreakoutPatterns:
                                  f"writes `{name}`)")
             else:
                 self._cols[name] = np.zeros(len(df), dtype=int)
+        if "vol_dir" in df.columns and "direction" not in df.columns:
+            # the other half (the S4-S7 landing review): without the candle direction every candle would be read on
+            # its volume direction alone
+            raise ValueError("BreakoutPatterns: the frame has a `vol_dir` column and no `direction` column - the "
+                             "direction rule reads both on every candle (candles_v2 writes `direction`)")
         self._cols["agreed"] = agreed_direction(self._cols["direction"], self._cols["vol_dir"])
 
     def _row(self, idx: int) -> SimpleNamespace:

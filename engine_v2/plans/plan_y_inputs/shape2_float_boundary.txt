@@ -1,0 +1,67 @@
+the pattern rules of the working tree against commit 5cb8579's
+== 2025-11-15_2026-01-20_s3b
+   pattern reads: 22153 (807 with a pattern); answered otherwise: 0
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 30; changed: 0
+   output tables changed: 0
+== 2025-06-01_2025-07-20_s0b
+   pattern reads: 12959 (658 with a pattern); answered otherwise: 0
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 15; changed: 0
+   output tables changed: 0
+== 2025-08-01_2025-09-20_s0b
+   pattern reads: 18795 (937 with a pattern); answered otherwise: 3
+         3  continuous confirmed -> continuous on its last candle, 3 candle(s) EARLIER
+            e.g. M15 first candle 3286 (2025-09-18 05:30) direction -1: ('continuous', 3291, 'confirmed') -> ('continuous', 3288, 'on its last candle'); candles pinbar -1/-1 / normal -1/-1 / maru -1/-1 / normal +1/+1 / pinbar -1/-1 / maru -1/-1
+            e.g. M15 first candle 91 (2025-09-18 05:30) direction -1: ('continuous', 96, 'confirmed') -> ('continuous', 93, 'on its last candle'); candles pinbar -1/-1 / normal -1/-1 / maru -1/-1 / normal +1/+1 / pinbar -1/-1 / maru -1/-1
+            e.g. M15 first candle 91 (2025-09-18 05:30) direction -1: ('continuous', 96, 'confirmed') -> ('continuous', 93, 'on its last candle'); candles pinbar -1/-1 / normal -1/-1 / maru -1/-1 / normal +1/+1 / pinbar -1/-1 / maru -1/-1
+   of those, applied by the market structure before (events): 1
+      M15 2025-09-18 05:30 breakout: continuous confirmed -> continuous on its last candle, 3 candle(s) EARLIER (('continuous', 96, 'confirmed') -> ('continuous', 93, 'on its last candle'))
+   first-breakout answers: 19; changed: 0
+   output tables changed: 4
+      confluence events: 437 -> 440 rows; 6 only before, 9 only after
+         - CTS_UPDATED @3288 price=0.58973 sub_id=4 cycle_id=0 via=replay_raw
+         - CTS_UPDATED @3291 price=0.58954 sub_id=4 cycle_id=0 via=continuous cts_anchor_idx=3291
+         - RANGE_STARTED @3293 price=None sub_id=4 cts_anchor_idx=3292 reason=pullback_created_range
+         - CTS_CONFIRMED @3293 price=0.5894 sub_id=4 cycle_id=0 via=one_maru_continuous pattern_anchor_idx=3292 cts_anchor_idx=3292
+         - STATE_CHANGED @3293 price=None sub_id=4 to=pullback reason=pullback_pattern
+         - RANGE_UPDATED @3294 price=None sub_id=4
+         + CTS_UPDATED @3288 price=0.58973 sub_id=4 cycle_id=0 via=continuous cts_anchor_idx=3288
+         + RANGE_STARTED @3292 price=None sub_id=4 cts_anchor_idx=3288
+         + STATE_CHANGED @3292 price=None sub_id=4 to=range reason=range_confirmed
+         + RANGE_UPDATED @3291 price=None sub_id=4
+         + CTS_UPDATED @3291 price=0.58954 sub_id=4 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @3292 price=None sub_id=4
+         + RANGE_UPDATED @3294 price=None sub_id=4 reason=pullback_expand
+         + CTS_CONFIRMED @3294 price=0.5894 sub_id=4 cycle_id=0 via=double_maru pattern_anchor_idx=3293 cts_anchor_idx=3292
+         + STATE_CHANGED @3294 price=None sub_id=4 to=pullback reason=pullback_pattern
+      confluence kl: 11 -> 11 rows; 1 only before, 1 only after
+      counter events: 396 -> 399 rows; 6 only before, 9 only after
+         - CTS_UPDATED @3288 price=0.58973 sub_id=4 cycle_id=0 via=replay_raw
+         - CTS_UPDATED @3291 price=0.58954 sub_id=4 cycle_id=0 via=continuous cts_anchor_idx=3291
+         - RANGE_STARTED @3293 price=None sub_id=4 cts_anchor_idx=3292 reason=pullback_created_range
+         - CTS_CONFIRMED @3293 price=0.5894 sub_id=4 cycle_id=0 via=one_maru_continuous pattern_anchor_idx=3292 cts_anchor_idx=3292
+         - STATE_CHANGED @3293 price=None sub_id=4 to=pullback reason=pullback_pattern
+         - RANGE_UPDATED @3294 price=None sub_id=4
+         + CTS_UPDATED @3288 price=0.58973 sub_id=4 cycle_id=0 via=continuous cts_anchor_idx=3288
+         + RANGE_STARTED @3292 price=None sub_id=4 cts_anchor_idx=3288
+         + STATE_CHANGED @3292 price=None sub_id=4 to=range reason=range_confirmed
+         + RANGE_UPDATED @3291 price=None sub_id=4
+         + CTS_UPDATED @3291 price=0.58954 sub_id=4 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @3292 price=None sub_id=4
+         + RANGE_UPDATED @3294 price=None sub_id=4 reason=pullback_expand
+         + CTS_CONFIRMED @3294 price=0.5894 sub_id=4 cycle_id=0 via=double_maru pattern_anchor_idx=3293 cts_anchor_idx=3292
+         + STATE_CHANGED @3294 price=None sub_id=4 to=pullback reason=pullback_pattern
+      counter kl: 7 -> 7 rows; 1 only before, 1 only after
+== 2025-10-01_2025-11-15_s0b
+   pattern reads: 14815 (799 with a pattern); answered otherwise: 0
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 6; changed: 0
+   output tables changed: 0
+== 2026-02-01_2026-03-20_s0b
+   pattern reads: 16229 (842 with a pattern); answered otherwise: 0
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 16; changed: 0
+   output tables changed: 0
+== all windows: 84951 pattern reads, 3 answered otherwise; 1 of them applied before; first-breakout answers 86, 0 changed; 4 output tables changed
+      3  continuous confirmed -> continuous on its last candle, 3 candle(s) EARLIER

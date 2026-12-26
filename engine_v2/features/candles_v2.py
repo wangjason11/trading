@@ -315,24 +315,26 @@ def compute_volume_features(df: pd.DataFrame) -> pd.DataFrame:
     """
     out = df.copy()
 
-    # Check if volume column exists
-    if COL_V not in out.columns:
-        # Volume not available - add placeholder columns
-        out["vol_dir"] = 0
-        out["vol_ema20"] = float("nan")
-        out["vol_spike_ratio"] = float("nan")
-        out["is_vol_spike"] = False
-        return out
-
+    # Volume direction: the close against the previous close. It reads CLOSES only, so it is written whether or not
+    # the frame has a volume column (until the S4-S7 landing review, PLAN_Y stage 2, a frame without one got 0 on
+    # every candle - which switched the direction rule of the breakout patterns off without a word). A frame's first
+    # candle has no previous close: 0.
     c = out[COL_C].astype(float)
-    volume = out[COL_V].astype(float)
-
-    # Volume direction: compare current close to previous close
     prev_close = c.shift(1)
     out["vol_dir"] = np.where(
         c > prev_close, 1,
         np.where(c < prev_close, -1, 0)
     ).astype(int)
+
+    # Check if volume column exists
+    if COL_V not in out.columns:
+        # Volume not available - placeholder columns for the volume's own features
+        out["vol_ema20"] = float("nan")
+        out["vol_spike_ratio"] = float("nan")
+        out["is_vol_spike"] = False
+        return out
+
+    volume = out[COL_V].astype(float)
 
     # Volume EMA(20)
     out["vol_ema20"] = volume.ewm(span=20, adjust=False).mean()

@@ -22,7 +22,7 @@ import pytest
 from engine_v2.common.types import PatternStatus
 from engine_v2.patterns.structure_patterns import FAIL, PENDING, SUCCESS, WAIT, WATCH_REACH, BreakoutPatterns
 from engine_v2.tests.test_plan_y_s4_first_success import _frame, _k
-from engine_v2.tests.test_plan_y_s5_own_shape import M0, M2, M2_INSIDE, M2_SMALL, N0, N0_SMALL, N1, N1_SMALL, N2, REST, _mirror, _read
+from engine_v2.tests.test_plan_y_s5_own_shape import M0, M2, M2_SMALL, N0, N0_SMALL, N1, N1_SMALL, N2, REST, _mirror, _read
 
 OK, WAITS, CONFIRMED = PatternStatus.SUCCESS, PatternStatus.FAIL_NEEDS_CONFIRM, PatternStatus.CONFIRMED
 
@@ -30,6 +30,8 @@ M0_SMALL = _k(1.100, 1.112, 1.099, 1.111, "maru")                             # 
 # maru second candles (the first candle's high is 1.112, its close 1.110 / 1.111)
 M1 = _k(1.110, 1.118, 1.109, 1.117, "maru", is_big_normal_as1=1)
 M1_SMALL = _k(1.110, 1.118, 1.109, 1.117, "maru")
+# a big maru third candle that closes above the maru second candle's close 1.117 and under its high 1.118 (inside)
+M2_INSIDE_M1 = _k(1.1165, 1.119, 1.116, 1.1175, "maru", is_big_normal_as2=1)
 # a maru second candle that only the OTHER flags call big: shape 3's second condition reads `is_big_normal_as1`
 M1_OTHER_FLAGS = _k(1.110, 1.118, 1.109, 1.117, "maru", is_big_normal_as0=1, is_big_normal_as2=1, is_big_maru_as0=1,
                     is_big_maru_as1=1)
@@ -43,7 +45,7 @@ CASES = [
     ("a maru second candle big only by the other flags", N0, M1_OTHER_FLAGS, M2, WAITS, (True, False, True)),
     ("a maru second candle, the first candle not big", N0_SMALL, M1, M2, WAITS, (False, True, True)),
     ("a maru second candle, the third candle not big", N0, M1, M2_SMALL, WAITS, (True, True, False)),
-    ("a maru second candle, the third candle closes inside", N0, M1, M2_INSIDE, WAITS, (True, True, False)),
+    ("a maru second candle, the third candle closes inside", N0, M1, M2_INSIDE_M1, WAITS, (True, True, False)),
     ("a maru second candle, one condition only", N0_SMALL, M1_SMALL, M2, None, None),
     ("a maru second candle, the third candle is not a maru", N0, M1, N2, None, None),
     # ---- a maru FIRST candle: until S6 its condition was never met (a perfect one waited; 2 of 3 was no pattern) ----

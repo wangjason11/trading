@@ -1,0 +1,94 @@
+tree <review-scratch>\a\tree_38d51d0\engine_v2\__init__.py
+  seed 302 trial 3868: sd -1 tf M15 base mc9 candles 71 -> ERROR AssertionError: cycle >= 1 BOS at breakout apply 58: the new CTS anchor 55 precedes the BOS window start 57 (the F17 (i) shape, unreached since PLAN_J J2)
+      2 CTS_ESTABLISHED  cycle 0 via one_maru_continuous pattern_anchor 0 cts_anchor 2 bos_anchor None price 0.5938
+      2 BOS_CONFIRMED    cycle 0 via None pattern_anchor None cts_anchor None bos_anchor 0 price 0.6002
+     11 CTS_ESTABLISHED  cycle 1 via one_maru_continuous pattern_anchor 10 cts_anchor 11 bos_anchor None price 0.58411
+     11 BOS_CONFIRMED    cycle 1 via None pattern_anchor None cts_anchor None bos_anchor 9 price 0.59589
+     43 CTS_ESTABLISHED  cycle 2 via one_maru_continuous pattern_anchor 42 cts_anchor 42 bos_anchor None price 0.57603
+     43 BOS_CONFIRMED    cycle 2 via None pattern_anchor None cts_anchor None bos_anchor 18 price 0.58963
+     58 CTS_ESTABLISHED  cycle 3 via one_maru_opposite pattern_anchor 53 cts_anchor 55 bos_anchor None price 0.56592
+
+tree <review-scratch>\a\tree_f225011\engine_v2\__init__.py
+  seed 302 trial 3868: sd -1 tf M15 base mc9 candles 71 -> ERROR AssertionError: cycle >= 1 BOS at breakout apply 58: the new CTS anchor 55 precedes the BOS window start 57 (the F17 (i) shape, unreached since PLAN_J J2)
+      2 CTS_ESTABLISHED  cycle 0 via one_maru_continuous pattern_anchor 0 cts_anchor 2 bos_anchor None price 0.5938
+      2 BOS_CONFIRMED    cycle 0 via None pattern_anchor None cts_anchor None bos_anchor 0 price 0.6002
+     11 CTS_ESTABLISHED  cycle 1 via one_maru_continuous pattern_anchor 10 cts_anchor 11 bos_anchor None price 0.58411
+     11 BOS_CONFIRMED    cycle 1 via None pattern_anchor None cts_anchor None bos_anchor 9 price 0.59589
+     43 CTS_ESTABLISHED  cycle 2 via one_maru_continuous pattern_anchor 42 cts_anchor 42 bos_anchor None price 0.57603
+     43 BOS_CONFIRMED    cycle 2 via None pattern_anchor None cts_anchor None bos_anchor 18 price 0.58963
+     58 CTS_ESTABLISHED  cycle 3 via one_maru_opposite pattern_anchor 53 cts_anchor 55 bos_anchor None price 0.56592
+
+tree <review-scratch>\a\tree_03213a1\engine_v2\__init__.py
+  seed 302 trial 3868: sd -1 tf M15 base mc9 candles 71 -> ERROR AssertionError: cycle >= 1 BOS at breakout apply 58: the new CTS anchor 55 precedes the BOS window start 57 (the F17 (i) shape, unreached since PLAN_J J2)
+      2 CTS_ESTABLISHED  cycle 0 via one_maru_continuous pattern_anchor 0 cts_anchor 2 bos_anchor None price 0.5938
+      2 BOS_CONFIRMED    cycle 0 via None pattern_anchor None cts_anchor None bos_anchor 0 price 0.6002
+     11 CTS_ESTABLISHED  cycle 1 via one_maru_continuous pattern_anchor 10 cts_anchor 11 bos_anchor None price 0.58411
+     11 BOS_CONFIRMED    cycle 1 via None pattern_anchor None cts_anchor None bos_anchor 9 price 0.59589
+     43 CTS_ESTABLISHED  cycle 2 via one_maru_continuous pattern_anchor 42 cts_anchor 42 bos_anchor None price 0.57603
+     43 BOS_CONFIRMED    cycle 2 via None pattern_anchor None cts_anchor None bos_anchor 18 price 0.58963
+     58 CTS_ESTABLISHED  cycle 3 via one_maru_opposite pattern_anchor 53 cts_anchor 55 bos_anchor None price 0.56592
+
+tree <review-scratch>\a\tree_874bb62\engine_v2\__init__.py
+  seed 302 trial 3868: sd -1 tf M15 base mc9 candles 71 -> ERROR AssertionError: cycle >= 1 BOS at breakout apply 58: the new CTS anchor 55 precedes the BOS window start 57 (the F17 (i) shape, unreached since PLAN_J J2)
+      2 CTS_ESTABLISHED  cycle 0 via one_maru_continuous pattern_anchor 0 cts_anchor 2 bos_anchor None price 0.5938
+      2 BOS_CONFIRMED    cycle 0 via None pattern_anchor None cts_anchor None bos_anchor 0 price 0.6002
+     11 CTS_ESTABLISHED  cycle 1 via one_maru_continuous pattern_anchor 10 cts_anchor 11 bos_anchor None price 0.58411
+     11 BOS_CONFIRMED    cycle 1 via None pattern_anchor None cts_anchor None bos_anchor 9 price 0.59589
+     43 CTS_ESTABLISHED  cycle 2 via one_maru_continuous pattern_anchor 42 cts_anchor 42 bos_anchor None price 0.57603
+     43 BOS_CONFIRMED    cycle 2 via None pattern_anchor None cts_anchor None bos_anchor 18 price 0.58963
+     58 CTS_ESTABLISHED  cycle 3 via one_maru_opposite pattern_anchor 53 cts_anchor 55 bos_anchor None price 0.56592
+
+tree <repo>\engine_v2\__init__.py
+  seed 302 trial 3868: sd -1 tf M15 base mc9 candles 71 -> ERROR AssertionError: cycle >= 1 BOS at breakout apply 58: the new CTS anchor 55 precedes the BOS window start 57 (the F17 (i) shape, unreached since PLAN_J J2)
+      2 CTS_ESTABLISHED  cycle 0 via one_maru_continuous pattern_anchor 0 cts_anchor 2 bos_anchor None price 0.5938
+      2 BOS_CONFIRMED    cycle 0 via None pattern_anchor None cts_anchor None bos_anchor 0 price 0.6002
+     11 CTS_ESTABLISHED  cycle 1 via one_maru_continuous pattern_anchor 10 cts_anchor 11 bos_anchor None price 0.58411
+     11 BOS_CONFIRMED    cycle 1 via None pattern_anchor None cts_anchor None bos_anchor 9 price 0.59589
+     43 CTS_ESTABLISHED  cycle 2 via one_maru_continuous pattern_anchor 42 cts_anchor 42 bos_anchor None price 0.57603
+     43 BOS_CONFIRMED    cycle 2 via None pattern_anchor None cts_anchor None bos_anchor 18 price 0.58963
+     58 CTS_ESTABLISHED  cycle 3 via one_maru_opposite pattern_anchor 53 cts_anchor 55 bos_anchor None price 0.56592
+
+tree <review-scratch>\a\tree_38d51d0\engine_v2\__init__.py
+  seed 99 trial 2332: sd -1 tf M15 base mc9 candles 25 -> ERROR AssertionError: cycle >= 1 BOS at breakout apply 24: the new CTS anchor 21 precedes the BOS window start 22 (the F17 (i) shape, unreached since PLAN_J J2)
+      2 CTS_ESTABLISHED  cycle 0 via one_maru_continuous pattern_anchor 0 cts_anchor 2 bos_anchor None price 0.5938
+      2 BOS_CONFIRMED    cycle 0 via None pattern_anchor None cts_anchor None bos_anchor 0 price 0.6002
+     17 CTS_ESTABLISHED  cycle 1 via one_maru_continuous pattern_anchor 16 cts_anchor 17 bos_anchor None price 0.58565
+     17 BOS_CONFIRMED    cycle 1 via None pattern_anchor None cts_anchor None bos_anchor 14 price 0.59584
+     24 CTS_ESTABLISHED  cycle 2 via one_maru_continuous pattern_anchor 19 cts_anchor 21 bos_anchor None price 0.57744
+
+tree <review-scratch>\a\tree_f225011\engine_v2\__init__.py
+  seed 99 trial 2332: sd -1 tf M15 base mc9 candles 25 -> ERROR AssertionError: cycle >= 1 BOS at breakout apply 24: the new CTS anchor 21 precedes the BOS window start 22 (the F17 (i) shape, unreached since PLAN_J J2)
+      2 CTS_ESTABLISHED  cycle 0 via one_maru_continuous pattern_anchor 0 cts_anchor 2 bos_anchor None price 0.5938
+      2 BOS_CONFIRMED    cycle 0 via None pattern_anchor None cts_anchor None bos_anchor 0 price 0.6002
+     17 CTS_ESTABLISHED  cycle 1 via one_maru_continuous pattern_anchor 16 cts_anchor 17 bos_anchor None price 0.58565
+     17 BOS_CONFIRMED    cycle 1 via None pattern_anchor None cts_anchor None bos_anchor 14 price 0.59584
+     24 CTS_ESTABLISHED  cycle 2 via one_maru_continuous pattern_anchor 19 cts_anchor 21 bos_anchor None price 0.57744
+
+tree <review-scratch>\a\tree_03213a1\engine_v2\__init__.py
+  seed 99 trial 2332: sd -1 tf M15 base mc9 candles 25 -> ERROR AssertionError: cycle >= 1 BOS at breakout apply 24: the new CTS anchor 21 precedes the BOS window start 22 (the F17 (i) shape, unreached since PLAN_J J2)
+      2 CTS_ESTABLISHED  cycle 0 via one_maru_continuous pattern_anchor 0 cts_anchor 2 bos_anchor None price 0.5938
+      2 BOS_CONFIRMED    cycle 0 via None pattern_anchor None cts_anchor None bos_anchor 0 price 0.6002
+     17 CTS_ESTABLISHED  cycle 1 via one_maru_continuous pattern_anchor 16 cts_anchor 17 bos_anchor None price 0.58565
+     17 BOS_CONFIRMED    cycle 1 via None pattern_anchor None cts_anchor None bos_anchor 14 price 0.59584
+     24 CTS_ESTABLISHED  cycle 2 via one_maru_continuous pattern_anchor 19 cts_anchor 21 bos_anchor None price 0.57744
+
+tree <review-scratch>\a\tree_874bb62\engine_v2\__init__.py
+  seed 99 trial 2332: sd -1 tf M15 base mc9 candles 25 -> ERROR AssertionError: cycle >= 1 BOS at breakout apply 24: the new CTS anchor 21 precedes the BOS window start 22 (the F17 (i) shape, unreached since PLAN_J J2)
+      2 CTS_ESTABLISHED  cycle 0 via one_maru_continuous pattern_anchor 0 cts_anchor 2 bos_anchor None price 0.5938
+      2 BOS_CONFIRMED    cycle 0 via None pattern_anchor None cts_anchor None bos_anchor 0 price 0.6002
+     17 CTS_ESTABLISHED  cycle 1 via one_maru_continuous pattern_anchor 16 cts_anchor 17 bos_anchor None price 0.58565
+     17 BOS_CONFIRMED    cycle 1 via None pattern_anchor None cts_anchor None bos_anchor 14 price 0.59584
+     24 CTS_ESTABLISHED  cycle 2 via one_maru_continuous pattern_anchor 19 cts_anchor 21 bos_anchor None price 0.57744
+
+tree <repo>\engine_v2\__init__.py
+  seed 99 trial 2332: sd -1 tf M15 base mc9 candles 25 -> ERROR AssertionError: cycle >= 1 BOS at breakout apply 24: the new CTS anchor 21 precedes the BOS window start 22 (the F17 (i) shape, unreached since PLAN_J J2)
+      2 CTS_ESTABLISHED  cycle 0 via one_maru_continuous pattern_anchor 0 cts_anchor 2 bos_anchor None price 0.5938
+      2 BOS_CONFIRMED    cycle 0 via None pattern_anchor None cts_anchor None bos_anchor 0 price 0.6002
+     17 CTS_ESTABLISHED  cycle 1 via one_maru_continuous pattern_anchor 16 cts_anchor 17 bos_anchor None price 0.58565
+     17 BOS_CONFIRMED    cycle 1 via None pattern_anchor None cts_anchor None bos_anchor 14 price 0.59584
+     24 CTS_ESTABLISHED  cycle 2 via one_maru_continuous pattern_anchor 19 cts_anchor 21 bos_anchor None price 0.57744
+
+tree <review-scratch>\a\tree_6764bde\engine_v2\__init__.py
+  seed 302 trial 3868: sd -1 tf M15 base mc9 candles 71 -> ERROR AssertionError: cycle >= 1 BOS at breakout apply 58: the new CTS anchor 55 precedes the BOS window start 57 (the F17 (i) shape, unreached since PLAN_J J2)
+tree <review-scratch>\a\tree_6764bde\engine_v2\__init__.py
+  seed 99 trial 2332: sd -1 tf M15 base mc9 candles 25 -> ERROR AssertionError: cycle >= 1 BOS at breakout apply 24: the new CTS anchor 21 precedes the BOS window start 22 (the F17 (i) shape, unreached since PLAN_J J2)

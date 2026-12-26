@@ -45,13 +45,13 @@ N1_NEAR = _k(1.110, 1.118, 1.109, 1.1121, "normal", is_big_normal_as1=1)
 N1_SMALL_NEAR = _k(1.110, 1.118, 1.109, 1.1121, "normal")
 M1_NEAR = _k(1.110, 1.118, 1.109, 1.1121, "maru")
 P1_2_5_PIPS = _k(1.110, 1.118, 1.108, 1.11225, "pinbar")                     # 2.5 pips beyond the first candle's high
-P1_UNDER = _k(1.108, 1.1105, 1.107, 1.109, "pinbar")                         # its high 1.1105 is under the first one's
+P1_UNDER = _k(1.1095, 1.1115, 1.109, 1.1105, "pinbar")                       # its high 1.1115 is under the first one's (1.112); closes above its close
 # third candles: every shape wants a big maru that closes beyond the first two candles' highs (1.118 at most)
 M2 = _k(1.116, 1.140, 1.115, 1.138, "maru", is_big_normal_as2=1)
 M2_SMALL = _k(1.116, 1.140, 1.115, 1.138, "maru")
 M2_INSIDE = _k(1.112, 1.119, 1.111, 1.1155, "maru", is_big_normal_as2=1)      # under the pinbar's high 1.116
 M2_AT = _k(1.112, 1.119, 1.111, 1.116, "maru", is_big_normal_as2=1)           # AT the pinbar's high 1.116: not beyond
-M2_BETWEEN = _k(1.109, 1.1118, 1.1085, 1.1115, "maru", is_big_normal_as2=1)   # over P1_UNDER's high, under the first's
+M2_BETWEEN = _k(1.110, 1.1119, 1.1098, 1.1117, "maru", is_big_normal_as2=1)   # over P1_UNDER's high, under the first's
 N2 = _k(1.116, 1.140, 1.115, 1.138, "normal", **{f: 1 for f in _FLAGS})
 REST = _k(1.000, 1.001, 0.990, 0.992, "pinbar")
 
@@ -60,7 +60,7 @@ def _mirror(row):
     """The same candle in the other direction (prices mirrored on 2.0)."""
     out = dict(row)
     out.update(o=2.0 - row["o"], h=2.0 - row["l"], l=2.0 - row["h"], c=2.0 - row["c"], direction=-row["direction"],
-               vol_dir=-row["vol_dir"], mid_price=2.0 - row["mid_price"])
+               vol_dir=None if row["vol_dir"] is None else -row["vol_dir"], mid_price=2.0 - row["mid_price"])
     return out
 
 

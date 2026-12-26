@@ -1,0 +1,17 @@
+[
+ {
+  "id": "confirm_reach_from_the_last_candle",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ }
+]

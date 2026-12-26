@@ -1,0 +1,718 @@
+[
+ {
+  "id": "B01_missing_voldir_and_direction_defaults_to_one",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_reader_needs_the_volume_direction"
+  ],
+  "tail": "1 failed, 145 passed in 22.11s",
+  "rc": 1
+ },
+ {
+  "id": "B02_reader_sees_one_candle_past_end_idx",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_status_is_asked_about_a_visible_candle_at_or_after_the_first"
+  ],
+  "tail": "1 failed, 19 passed in 0.71s",
+  "rc": 1
+ },
+ {
+  "id": "B03_conf_down_side_strictly_beyond",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_confirming_candle_is_the_first_normal_or_maru_candle_in_the_direction_that_reaches_the_threshold"
+  ],
+  "tail": "1 failed, 26 passed in 0.68s",
+  "rc": 1
+ },
+ {
+  "id": "B04_conf_up_side_strictly_beyond",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_confirming_candle_is_the_first_normal_or_maru_candle_in_the_direction_that_reaches_the_threshold"
+  ],
+  "tail": "1 failed, 26 passed in 0.74s",
+  "rc": 1
+ },
+ {
+  "id": "B05_conf_wrong_type_ends_the_search",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle"
+  ],
+  "tail": "1 failed, 2 passed in 0.58s",
+  "rc": 1
+ },
+ {
+  "id": "B06_conf_wrong_direction_ends_the_search",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_confirming_candle_is_the_first_normal_or_maru_candle_in_the_direction_that_reaches_the_threshold"
+  ],
+  "tail": "1 failed, 26 passed in 0.71s",
+  "rc": 1
+ },
+ {
+  "id": "B07_conf_starts_two_after_the_last_candle",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_users_first_overlap_example_continuous_before_a_confirmed_two_candle_pattern"
+  ],
+  "tail": "1 failed, 22 passed in 0.72s",
+  "rc": 1
+ },
+ {
+  "id": "B08_conf_on_the_volume_direction_alone",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_confirming_candle_is_in_the_direction_by_candle_and_volume[1]"
+  ],
+  "tail": "1 failed, 318 passed in 22.53s",
+  "rc": 1
+ },
+ {
+  "id": "B09_conf_strict_both_directions",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_confirming_candle_is_in_the_direction_by_candle_and_volume[1]"
+  ],
+  "tail": "1 failed, 318 passed in 22.49s",
+  "rc": 1
+ },
+ {
+  "id": "B10_conf_short_close_ends_the_search",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_users_second_overlap_example_two_confirmations_on_one_candle"
+  ],
+  "tail": "1 failed, 23 passed in 0.65s",
+  "rc": 1
+ },
+ {
+  "id": "B11_success_no_threshold_test",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 35.44s"
+ },
+ {
+  "id": "B12_confirmed_event_says_SUCCESS",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle"
+  ],
+  "tail": "1 failed, 2 passed in 0.66s",
+  "rc": 1
+ },
+ {
+  "id": "B13_confirmed_event_one_candle_late",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle"
+  ],
+  "tail": "1 failed, 2 passed in 0.59s",
+  "rc": 1
+ },
+ {
+  "id": "B14_forming_first_candle_already_reads_the_second",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_fails_on_its_second_candle_when_that_candle_breaks_a_must_have"
+  ],
+  "tail": "1 failed, 17 passed in 0.68s",
+  "rc": 1
+ },
+ {
+  "id": "B15_forming_first_candle_needs_a_shape_type",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 34.66s"
+ },
+ {
+  "id": "B16_forming_continuous_needs_no_break",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_fails_on_its_first_candle"
+  ],
+  "tail": "1 failed, 18 passed in 0.60s",
+  "rc": 1
+ },
+ {
+  "id": "B17_forming_two_candle_needs_no_break",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_two_candle_pattern_fails_on_its_first_candle[first2-1.148-one_maru_opposite]"
+  ],
+  "tail": "1 failed, 10 passed in 0.63s",
+  "rc": 1
+ },
+ {
+  "id": "B18_forming_first_candle_strict_both",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed, 324 passed in 22.44s",
+  "rc": 1
+ },
+ {
+  "id": "B19_forming_first_candle_volume_alone",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed, 324 passed in 22.82s",
+  "rc": 1
+ },
+ {
+  "id": "B20_forming_second_candle_strict_both",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed, 324 passed in 22.90s",
+  "rc": 1
+ },
+ {
+  "id": "B21_forming_second_candle_volume_alone",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed, 324 passed in 22.50s",
+  "rc": 1
+ },
+ {
+  "id": "B22_status_confirmed_one_candle_early",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle"
+  ],
+  "tail": "1 failed, 2 passed in 0.55s",
+  "rc": 1
+ },
+ {
+  "id": "B23_status_confirmed_one_candle_late",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle"
+  ],
+  "tail": "1 failed, 2 passed in 0.54s",
+  "rc": 1
+ },
+ {
+  "id": "B24_continuous_reads_one_candle_past_the_visible_end",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_winner_is_the_first_pattern_to_succeed_candle_by_candle"
+  ],
+  "tail": "1 failed, 31 passed in 5.98s",
+  "rc": 1
+ },
+ {
+  "id": "B25_continuous_needs_no_break",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_fails_on_its_first_candle"
+  ],
+  "tail": "1 failed, 18 passed in 0.55s",
+  "rc": 1
+ },
+ {
+  "id": "B26_continuous_break_read_on_the_third_candle",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_fails_on_its_first_candle"
+  ],
+  "tail": "1 failed, 18 passed in 0.50s",
+  "rc": 1
+ },
+ {
+  "id": "B27_continuous_break_read_on_the_second_candle",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_fails_on_its_first_candle"
+  ],
+  "tail": "1 failed, 18 passed in 0.48s",
+  "rc": 1
+ },
+ {
+  "id": "B28_continuous_threshold_without_first_candle",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 1, the third candle closes beyond the second only-1]"
+  ],
+  "tail": "1 failed, 47 passed in 18.83s",
+  "rc": 1
+ },
+ {
+  "id": "B29_continuous_threshold_without_second_candle",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 33.15s"
+ },
+ {
+  "id": "B30_continuous_threshold_without_third_candle",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 1, the first candle not big-1]"
+  ],
+  "tail": "1 failed, 39 passed in 18.36s",
+  "rc": 1
+ },
+ {
+  "id": "B31_continuous_third_at_the_extreme_counts_down_only",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 1, the third candle closes AT the first two's extreme--1]"
+  ],
+  "tail": "1 failed, 46 passed in 15.65s",
+  "rc": 1
+ },
+ {
+  "id": "B32_continuous_third_at_the_extreme_counts_up_only",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 1, the third candle closes AT the first two's extreme-1]"
+  ],
+  "tail": "1 failed, 45 passed in 15.51s",
+  "rc": 1
+ },
+ {
+  "id": "B33_shape2_near_is_2_pips_up",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 29.75s"
+ },
+ {
+  "id": "B34_shape2_near_is_1_pip_down",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 28.58s"
+ },
+ {
+  "id": "B35_shape2_near_only_beyond_the_extreme_up",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_is_its_own_shapes_count_on_random_frames"
+  ],
+  "tail": "1 failed, 101 passed in 16.62s",
+  "rc": 1
+ },
+ {
+  "id": "B36_shape2_near_only_short_of_the_extreme_up",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 2, all three, a normal second candle-1]"
+  ],
+  "tail": "1 failed, 53 passed in 14.93s",
+  "rc": 1
+ },
+ {
+  "id": "B37_continuous_third_candle_strict_both",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +1 volume +0-continuous candle 3-1]"
+  ],
+  "tail": "1 failed, 174 passed in 16.77s",
+  "rc": 1
+ },
+ {
+  "id": "B38_continuous_second_candle_volume_alone",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +1 volume +0-continuous candle 2-1]"
+  ],
+  "tail": "1 failed, 172 passed in 18.02s",
+  "rc": 1
+ },
+ {
+  "id": "B40_dm_second_longer_than_07_strictly",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 31.19s"
+ },
+ {
+  "id": "B41_dm_second_06_of_the_first",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.40s"
+ },
+ {
+  "id": "B42_dm_second_need_not_close_beyond",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 31.12s"
+ },
+ {
+  "id": "B43_dm_waits_only_when_the_first_is_big",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.50s"
+ },
+ {
+  "id": "B44_dm_waits_only_when_the_second_is_valid",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_two_confirmations_on_one_candle_follow_the_order"
+  ],
+  "tail": "1 failed, 24 passed in 0.42s",
+  "rc": 1
+ },
+ {
+  "id": "B45_dm_normal_second_waits_on_either",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 31.29s"
+ },
+ {
+  "id": "B46_dm_normal_second_never_waits",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_an_earlier_confirmation_wins_over_a_better_ranked_later_one"
+  ],
+  "tail": "1 failed, 25 passed in 0.39s",
+  "rc": 1
+ },
+ {
+  "id": "B47_dm_normal_second_needs_no_big_maru_flag",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.63s"
+ },
+ {
+  "id": "B48_dm_normal_second_may_be_shorter",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.67s"
+ },
+ {
+  "id": "B49_dm_maru_second_never_succeeds",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_two_successes_on_one_candle_follow_the_order"
+  ],
+  "tail": "1 failed, 21 passed in 0.41s",
+  "rc": 1
+ },
+ {
+  "id": "B50_dm_normal_second_never_succeeds",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.72s"
+ },
+ {
+  "id": "B51_dm_normal_second_has_no_pattern",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_an_earlier_confirmation_wins_over_a_better_ranked_later_one"
+  ],
+  "tail": "1 failed, 25 passed in 0.40s",
+  "rc": 1
+ },
+ {
+  "id": "B52_omc_second_low_at_the_mid_counts_up",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.85s"
+ },
+ {
+  "id": "B53_omc_second_high_at_the_mid_counts_down",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 31.61s"
+ },
+ {
+  "id": "B54_omc_waits_only_when_the_first_is_big",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle"
+  ],
+  "tail": "1 failed, 2 passed in 0.37s",
+  "rc": 1
+ },
+ {
+  "id": "B55_omc_waits_only_when_the_second_is_valid",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.64s"
+ },
+ {
+  "id": "B56_omc_alt_needs_no_big_second",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.49s"
+ },
+ {
+  "id": "B57_omc_alt_any_second_type",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.87s"
+ },
+ {
+  "id": "B58_omc_alt_needs_no_close_beyond",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.04s"
+ },
+ {
+  "id": "B59_omc_alt_never",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.88s"
+ },
+ {
+  "id": "B60_omc_first_needs_no_body_beyond_the_edge",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.67s"
+ },
+ {
+  "id": "B61_omo_strong_opposing_maru_allowed",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 31.44s"
+ },
+ {
+  "id": "B62_omo_strong_maru_only_by_the_flag",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 29.39s"
+ },
+ {
+  "id": "B63_omo_strong_maru_only_by_the_length",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 28.91s"
+ },
+ {
+  "id": "B64_omo_second_length_at_the_limit_counts",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 28.90s"
+ },
+ {
+  "id": "B65_omo_second_need_not_be_small",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.51s"
+ },
+ {
+  "id": "B66_omo_second_need_not_stay_above_the_mid",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.87s"
+ },
+ {
+  "id": "B67_omo_alt_any_second_type",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.42s"
+ },
+ {
+  "id": "B68_omo_alt_never",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.71s"
+ },
+ {
+  "id": "B69_omo_waits_only_when_the_first_is_big",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 29.75s"
+ },
+ {
+  "id": "B70_omo_waits_only_when_the_second_is_valid",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 30.40s"
+ },
+ {
+  "id": "B71_omo_second_split_does_not_qualify",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_one_maru_opposites_second_candle_is_any_candle_not_in_the_breakout_direction[candle +1 volume -1-1]"
+  ],
+  "tail": "1 failed, 300 passed in 18.41s",
+  "rc": 1
+ },
+ {
+  "id": "B72_omo_second_flat_does_not_qualify",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_one_maru_opposites_second_candle_is_any_candle_not_in_the_breakout_direction[candle +0 volume +0-1]"
+  ],
+  "tail": "1 failed, 308 passed in 18.34s",
+  "rc": 1
+ },
+ {
+  "id": "B73_omo_second_low_at_the_mid_counts_up",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 31.43s"
+ },
+ {
+  "id": "B74_best_reads_the_confirmed_events",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle"
+  ],
+  "tail": "1 failed, 2 passed in 0.35s",
+  "rc": 1
+ },
+ {
+  "id": "B75_best_reach_one_long",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 31.31s"
+ },
+ {
+  "id": "B76_double_maru_beats_continuous_in_a_tie",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_winner_is_the_first_pattern_to_succeed_candle_by_candle"
+  ],
+  "tail": "1 failed, 31 passed in 5.26s",
+  "rc": 1
+ },
+ {
+  "id": "B77_one_maru_continuous_beats_continuous_in_a_tie",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_users_first_overlap_example_continuous_before_a_confirmed_two_candle_pattern"
+  ],
+  "tail": "1 failed, 22 passed in 0.37s",
+  "rc": 1
+ },
+ {
+  "id": "B78_order_omc_first",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_order_and_the_reach_are_the_users"
+  ],
+  "tail": "1 failed in 0.36s",
+  "rc": 1
+ },
+ {
+  "id": "B79_order_dm_first",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_order_and_the_reach_are_the_users"
+  ],
+  "tail": "1 failed in 0.32s",
+  "rc": 1
+ },
+ {
+  "id": "B80_order_omo_first",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_order_and_the_reach_are_the_users"
+  ],
+  "tail": "1 failed in 0.36s",
+  "rc": 1
+ },
+ {
+  "id": "B81_order_omo_last",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_order_and_the_reach_are_the_users"
+  ],
+  "tail": "1 failed in 0.37s",
+  "rc": 1
+ },
+ {
+  "id": "B82_break_close_at_the_edge_counts_down",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 32.60s"
+ },
+ {
+  "id": "B83_break_close_at_the_edge_counts_up",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_two_candle_pattern_fails_on_its_first_candle[first2-1.148-one_maru_opposite]"
+  ],
+  "tail": "1 failed, 10 passed in 0.39s",
+  "rc": 1
+ },
+ {
+  "id": "B84_pattern_extreme_without_the_confirming_candle",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_true_first_breakout.py::test_confirmed_pattern_est_idx_is_confirmation_idx_and_extreme_includes_confirm_candle"
+  ],
+  "tail": "1 failed, 334 passed in 32.63s",
+  "rc": 1
+ },
+ {
+  "id": "B85_tfb_first_success_closes_the_anchor",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_true_first_breakout.py::test_strict_new_extreme_accepts_strictly_greater"
+  ],
+  "tail": "1 failed, 325 passed in 32.79s",
+  "rc": 1
+ },
+ {
+  "id": "B86_tfb_effect_on_the_bound_rejected",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_true_first_breakout.py::test_strict_new_extreme_accepts_strictly_greater"
+  ],
+  "tail": "1 failed, 325 passed in 32.58s",
+  "rc": 1
+ },
+ {
+  "id": "B87_tfb_stops_at_the_first_anchor_with_a_candidate",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_true_first_breakout.py::test_earliest_est_wins_across_anchors_not_first_anchor"
+  ],
+  "tail": "1 failed, 330 passed in 32.97s",
+  "rc": 1
+ },
+ {
+  "id": "B88_tfb_no_new_extreme_needed",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_true_first_breakout.py::test_strict_new_extreme_rejects_a_tie"
+  ],
+  "tail": "1 failed, 326 passed in 32.31s",
+  "rc": 1
+ },
+ {
+  "id": "B90_tfb_a_tie_is_a_new_extreme_up",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_true_first_breakout.py::test_strict_new_extreme_rejects_a_tie"
+  ],
+  "tail": "1 failed, 326 passed in 33.33s",
+  "rc": 1
+ },
+ {
+  "id": "B91_tfb_a_tie_is_a_new_extreme_down",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 33.38s"
+ },
+ {
+  "id": "B93_clw_known_at_strict",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_cross_limit_watch_on_the_whole_frame_as_of_a_candle_is_the_watch_on_the_frame_cut_there"
+  ],
+  "tail": "1 failed, 33 passed in 9.17s",
+  "rc": 1
+ },
+ {
+  "id": "B94_clw_first_found_wins",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_cross_limit_watch_on_the_whole_frame_as_of_a_candle_is_the_watch_on_the_frame_cut_there"
+  ],
+  "tail": "1 failed, 33 passed in 10.77s",
+  "rc": 1
+ },
+ {
+  "id": "B95_clw_close_at_the_limit_opens",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 36.21s"
+ },
+ {
+  "id": "B96_clw_stops_one_anchor_late",
+  "verdict": "SURVIVED",
+  "tail": "343 passed in 36.81s"
+ },
+ {
+  "id": "B97_clw_stops_at_the_first_break",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_cross_limit_watch_on_the_whole_frame_as_of_a_candle_is_the_watch_on_the_frame_cut_there"
+  ],
+  "tail": "1 failed, 33 passed in 13.42s",
+  "rc": 1
+ },
+ {
+  "id": "B98_agreed_a_doji_takes_no_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_a_candle_is_in_a_direction_when_candle_and_volume_agree_on_it[candle +0 volume +1]"
+  ],
+  "tail": "1 failed, 138 passed in 22.11s",
+  "rc": 1
+ },
+ {
+  "id": "B99_agreed_flat_volume_is_split",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_a_candle_is_in_a_direction_when_candle_and_volume_agree_on_it[candle +1 volume +0]"
+  ],
+  "tail": "1 failed, 137 passed in 21.10s",
+  "rc": 1
+ }
+]

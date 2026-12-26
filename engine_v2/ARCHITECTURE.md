@@ -171,7 +171,7 @@ callers import the MODULE and call it qualified (`from engine_v2.structure impor
 **Bound and frequency (CTS_ESTABLISHED):** `meta["pattern_anchor_idx"]` (pattern anchor) `<= meta["cts_anchor_idx"]`
 (CTS anchor) `<= meta["confirmed_at"]` (moment, `== ev.idx` since Plan E E4a) `<= meta["pattern_anchor_idx"] +
 range_max_k (5)`. The CTS anchor (the pattern's extreme candle) precedes the moment whenever an
-earlier pattern candle (SUCCESS path) or a candle the confirmation search SKIPPED (CONFIRMED path, `_price_confirmation` / `_price_confirmation_1step` (continuous) — wrong direction,
+earlier pattern candle (SUCCESS path) or a candle the confirmation search SKIPPED (CONFIRMED path, `_confirming_idx` (one test for every pattern since PLAN_Y stage 2 S4) — wrong direction,
 wrong candle type (e.g. a pinbar), or a close just short of the threshold) holds the extreme. CTS anchor == apply
 candle is the COMMON case, not luck: on the reference window 31 of 34 CSV rows (the events CSV `idx` column holds the
 moment since E4a; the anchor is meta `cts_anchor_idx`); the 3 others are 2 unique M15 cycles (sub 3 is mirrored into

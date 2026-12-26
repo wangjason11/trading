@@ -1,0 +1,21 @@
+[
+ {
+  "id": "B104_clw_a_tie_goes_to_the_later_anchor",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 140,
+   "T2": 78,
+   "G": 201
+  },
+  "clw_n": 8186
+ }
+]

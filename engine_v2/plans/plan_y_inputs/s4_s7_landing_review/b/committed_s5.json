@@ -1,0 +1,461 @@
+[
+ {
+  "id": "shape_pinbar_first_is_1",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 2, all three, a pinbar second candle-1]"
+  ],
+  "tail": "1 failed, 51 passed in 15.19s",
+  "rc": 1
+ },
+ {
+  "id": "shape_pinbar_first_is_3",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 2, all three, a pinbar second candle-1]"
+  ],
+  "tail": "1 failed, 51 passed in 15.01s",
+  "rc": 1
+ },
+ {
+  "id": "shape_pinbar_first_has_no_shape",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_fails_on_its_second_candle_when_that_candle_breaks_a_must_have"
+  ],
+  "tail": "1 failed, 17 passed in 0.55s",
+  "rc": 1
+ },
+ {
+  "id": "shape_first_pinbar_only",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third"
+  ],
+  "tail": "1 failed, 14 passed in 0.55s",
+  "rc": 1
+ },
+ {
+  "id": "shape_first_maru_has_no_shape",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_two_candle_pattern_on_the_second_candle_wins_over_a_continuous_on_the_third"
+  ],
+  "tail": "1 failed, 20 passed in 0.47s",
+  "rc": 1
+ },
+ {
+  "id": "shape_first_normal_has_no_shape",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third"
+  ],
+  "tail": "1 failed, 14 passed in 0.51s",
+  "rc": 1
+ },
+ {
+  "id": "shape_first_any_type",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_the_shape_is_fixed_by_the_first_two_candles[doji-pinbar-None]"
+  ],
+  "tail": "1 failed, 94 passed in 14.68s",
+  "rc": 1
+ },
+ {
+  "id": "shape_pinbar_second_is_3",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third"
+  ],
+  "tail": "1 failed, 14 passed in 0.53s",
+  "rc": 1
+ },
+ {
+  "id": "shape_pinbar_second_is_2",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_two_candle_pattern_on_the_second_candle_wins_over_a_continuous_on_the_third"
+  ],
+  "tail": "1 failed, 20 passed in 0.53s",
+  "rc": 1
+ },
+ {
+  "id": "shape_pinbar_second_has_no_shape",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third"
+  ],
+  "tail": "1 failed, 14 passed in 0.56s",
+  "rc": 1
+ },
+ {
+  "id": "shape_second_any_is_3",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_fails_on_its_second_candle_when_that_candle_breaks_a_must_have"
+  ],
+  "tail": "1 failed, 17 passed in 0.54s",
+  "rc": 1
+ },
+ {
+  "id": "shape_normal_second_has_no_shape",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_fails_on_its_second_candle_when_that_candle_breaks_a_must_have"
+  ],
+  "tail": "1 failed, 17 passed in 0.48s",
+  "rc": 1
+ },
+ {
+  "id": "shape_normal_second_is_1",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 3, all three-1]"
+  ],
+  "tail": "1 failed, 67 passed in 14.55s",
+  "rc": 1
+ },
+ {
+  "id": "shape_normal_second_is_2",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_an_earlier_confirmation_wins_over_a_better_ranked_later_one"
+  ],
+  "tail": "1 failed, 25 passed in 0.56s",
+  "rc": 1
+ },
+ {
+  "id": "gate_third_candle_any_type",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[the third candle is not a maru (shape 1)-1]"
+  ],
+  "tail": "1 failed, 79 passed in 15.61s",
+  "rc": 1
+ },
+ {
+  "id": "gate_no_shape_passes",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_fails_on_its_second_candle_when_that_candle_breaks_a_must_have"
+  ],
+  "tail": "1 failed, 17 passed in 0.48s",
+  "rc": 1
+ },
+ {
+  "id": "gate_third_candle_a_normal_one",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third"
+  ],
+  "tail": "1 failed, 14 passed in 0.40s",
+  "rc": 1
+ },
+ {
+  "id": "big0_always",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_an_earlier_confirmation_wins_over_a_better_ranked_later_one"
+  ],
+  "tail": "1 failed, 25 passed in 0.49s",
+  "rc": 1
+ },
+ {
+  "id": "big0_reads_the_second_candles_flag",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third"
+  ],
+  "tail": "1 failed, 14 passed in 0.48s",
+  "rc": 1
+ },
+ {
+  "id": "big0_reads_the_third_candles_flag",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third"
+  ],
+  "tail": "1 failed, 14 passed in 0.47s",
+  "rc": 1
+ },
+ {
+  "id": "c2_need_not_be_big",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_waits_and_succeeds_on_its_confirming_candle"
+  ],
+  "tail": "1 failed, 15 passed in 0.47s",
+  "rc": 1
+ },
+ {
+  "id": "c2_reads_the_first_candles_flag",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third"
+  ],
+  "tail": "1 failed, 14 passed in 0.48s",
+  "rc": 1
+ },
+ {
+  "id": "c2_need_not_close_beyond",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 1, the third candle closes inside-1]"
+  ],
+  "tail": "1 failed, 43 passed in 15.46s",
+  "rc": 1
+ },
+ {
+  "id": "c2_at_the_extreme_counts",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 1, the third candle closes AT the first two's extreme-1]"
+  ],
+  "tail": "1 failed, 45 passed in 14.87s",
+  "rc": 1
+ },
+ {
+  "id": "c2_beyond_the_first_candle_only",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 1, the third candle closes inside-1]"
+  ],
+  "tail": "1 failed, 43 passed in 15.62s",
+  "rc": 1
+ },
+ {
+  "id": "c2_beyond_the_second_candle_only",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 1, the third candle closes beyond the second only-1]"
+  ],
+  "tail": "1 failed, 47 passed in 14.53s",
+  "rc": 1
+ },
+ {
+  "id": "c2_up_reads_the_lows",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 1, the third candle closes inside-1]"
+  ],
+  "tail": "1 failed, 43 passed in 15.51s",
+  "rc": 1
+ },
+ {
+  "id": "c2_down_reads_the_highs",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 1, the third candle closes inside--1]"
+  ],
+  "tail": "1 failed, 44 passed in 15.43s",
+  "rc": 1
+ },
+ {
+  "id": "shape1_first_need_not_be_big",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 1, the first candle not big-1]"
+  ],
+  "tail": "1 failed, 39 passed in 14.51s",
+  "rc": 1
+ },
+ {
+  "id": "shape1_second_never_counts",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third"
+  ],
+  "tail": "1 failed, 14 passed in 0.41s",
+  "rc": 1
+ },
+ {
+  "id": "shape1_third_always_counts",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_waits_and_succeeds_on_its_confirming_candle"
+  ],
+  "tail": "1 failed, 15 passed in 0.44s",
+  "rc": 1
+ },
+ {
+  "id": "shape2_first_need_not_be_big",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 2, the first candle not big-1]"
+  ],
+  "tail": "1 failed, 61 passed in 15.02s",
+  "rc": 1
+ },
+ {
+  "id": "shape2_second_always_counts",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 2, the second candle closes far-1]"
+  ],
+  "tail": "1 failed, 57 passed in 15.17s",
+  "rc": 1
+ },
+ {
+  "id": "shape2_second_never_counts",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 2, all three, a pinbar second candle-1]"
+  ],
+  "tail": "1 failed, 51 passed in 15.03s",
+  "rc": 1
+ },
+ {
+  "id": "shape2_third_always_counts",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_is_its_own_shapes_count_on_random_frames"
+  ],
+  "tail": "1 failed, 101 passed in 15.18s",
+  "rc": 1
+ },
+ {
+  "id": "shape2_near_is_3_pips_up",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 2, the second candle closes 2.5 pips away-1]"
+  ],
+  "tail": "1 failed, 59 passed in 15.05s",
+  "rc": 1
+ },
+ {
+  "id": "shape2_near_is_half_a_pip_up",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 2, all three, a normal second candle-1]"
+  ],
+  "tail": "1 failed, 53 passed in 14.92s",
+  "rc": 1
+ },
+ {
+  "id": "shape2_near_reads_the_low_up",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 2, all three, a pinbar second candle-1]"
+  ],
+  "tail": "1 failed, 51 passed in 14.41s",
+  "rc": 1
+ },
+ {
+  "id": "shape2_near_is_3_pips_down",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 2, the second candle closes 2.5 pips away--1]"
+  ],
+  "tail": "1 failed, 60 passed in 14.00s",
+  "rc": 1
+ },
+ {
+  "id": "shape2_near_is_half_a_pip_down",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 2, all three, a normal second candle--1]"
+  ],
+  "tail": "1 failed, 54 passed in 14.77s",
+  "rc": 1
+ },
+ {
+  "id": "shape2_near_reads_the_high_down",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 2, all three, a pinbar second candle--1]"
+  ],
+  "tail": "1 failed, 52 passed in 14.35s",
+  "rc": 1
+ },
+ {
+  "id": "shape3_first_need_not_be_big",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_an_earlier_confirmation_wins_over_a_better_ranked_later_one"
+  ],
+  "tail": "1 failed, 25 passed in 0.39s",
+  "rc": 1
+ },
+ {
+  "id": "shape3_first_never_counts",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 3, all three-1]"
+  ],
+  "tail": "1 failed, 67 passed in 14.04s",
+  "rc": 1
+ },
+ {
+  "id": "shape3_second_always_counts",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 3, the second candle not big-1]"
+  ],
+  "tail": "1 failed, 69 passed in 13.96s",
+  "rc": 1
+ },
+ {
+  "id": "shape3_second_reads_the_first_candles_flag",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_an_earlier_confirmation_wins_over_a_better_ranked_later_one"
+  ],
+  "tail": "1 failed, 25 passed in 0.38s",
+  "rc": 1
+ },
+ {
+  "id": "shape3_second_reads_the_third_candles_flag",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_an_earlier_confirmation_wins_over_a_better_ranked_later_one"
+  ],
+  "tail": "1 failed, 25 passed in 0.43s",
+  "rc": 1
+ },
+ {
+  "id": "success_on_two_of_three",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_waits_and_succeeds_on_its_confirming_candle"
+  ],
+  "tail": "1 failed, 15 passed in 0.41s",
+  "rc": 1
+ },
+ {
+  "id": "success_never",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third"
+  ],
+  "tail": "1 failed, 14 passed in 0.40s",
+  "rc": 1
+ },
+ {
+  "id": "waits_on_one_of_three",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 1, one condition only-1]"
+  ],
+  "tail": "1 failed, 49 passed in 13.49s",
+  "rc": 1
+ },
+ {
+  "id": "waits_never",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_waits_and_succeeds_on_its_confirming_candle"
+  ],
+  "tail": "1 failed, 15 passed in 0.38s",
+  "rc": 1
+ },
+ {
+  "id": "variant_label_fixed",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 2, all three, a pinbar second candle-1]"
+  ],
+  "tail": "1 failed, 51 passed in 12.73s",
+  "rc": 1
+ }
+]

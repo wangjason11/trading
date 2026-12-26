@@ -1,0 +1,38 @@
+SURVIVED  B11_success_no_threshold_test                           2601 passed, 459 warnings in 391.25s (0:06:31)
+SURVIVED  B15_forming_first_candle_needs_a_shape_type             2601 passed, 459 warnings in 411.03s (0:06:51)
+SURVIVED  B29_continuous_threshold_without_second_candle          2601 passed, 459 warnings in 415.41s (0:06:55)
+SURVIVED  B33_shape2_near_is_2_pips_up                            2601 passed, 459 warnings in 408.39s (0:06:48)
+SURVIVED  B34_shape2_near_is_1_pip_down                           2601 passed, 459 warnings in 403.29s (0:06:43)
+SURVIVED  B40_dm_second_longer_than_07_strictly                   2601 passed, 459 warnings in 388.29s (0:06:28)
+SURVIVED  B41_dm_second_06_of_the_first                           2601 passed, 459 warnings in 408.62s (0:06:48)
+SURVIVED  B42_dm_second_need_not_close_beyond                     2601 passed, 459 warnings in 398.67s (0:06:38)
+KILLED    B43_dm_waits_only_when_the_first_is_big                 test_the_earliest_confirmation_wins_over_the_first_anchor  | 1 failed, 1133 passed, 356 warnings in 293.29s (0:04:53)
+SURVIVED  B45_dm_normal_second_waits_on_either                    2601 passed, 459 warnings in 407.03s (0:06:47)
+KILLED    B47_dm_normal_second_needs_no_big_maru_flag             test_the_cap_ends_a_never_established_cycles_fib_and_builds_no_poi  | 1 failed, 222 passed, 31 warnings in 35.63s
+SURVIVED  B48_dm_normal_second_may_be_shorter                     2601 passed, 459 warnings in 394.44s (0:06:34)
+KILLED    B50_dm_normal_second_never_succeeds                     test_l5_bos_inner_is_derived_from_candles_inside_the_bound  | 1 failed, 716 passed, 246 warnings in 251.69s (0:04:11)
+SURVIVED  B52_omc_second_low_at_the_mid_counts_up                 2601 passed, 459 warnings in 332.20s (0:05:32)
+SURVIVED  B53_omc_second_high_at_the_mid_counts_down              2601 passed, 459 warnings in 332.06s (0:05:32)
+KILLED    B55_omc_waits_only_when_the_second_is_valid             test_302_167_the_void_breakout_and_the_one_the_scan_finds  | 1 failed, 1114 passed, 356 warnings in 222.52s (0:03:42)
+KILLED    B56_omc_alt_needs_no_big_second                         test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_reverses[1]  | 1 failed, 744 passed, 259 warnings in 192.97s (0:03:12)
+SURVIVED  B57_omc_alt_any_second_type                             2601 passed, 459 warnings in 330.41s (0:05:30)
+SURVIVED  B58_omc_alt_needs_no_close_beyond                       2601 passed, 459 warnings in 325.53s (0:05:25)
+KILLED    B59_omc_alt_never                                       test_a_reversal_ends_it_the_same_way  | 1 failed, 224 passed, 31 warnings in 27.70s
+KILLED    B60_omc_first_needs_no_body_beyond_the_edge             test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_reverses[1]  | 1 failed, 744 passed, 259 warnings in 189.11s (0:03:09)
+KILLED    B61_omo_strong_opposing_maru_allowed                    test_real_emitter_stamps_the_moment[CTS_ESTABLISHED-_make_second_cts_m  | 1 failed, 89 passed, 4 warnings in 8.35s
+SURVIVED  B62_omo_strong_maru_only_by_the_flag                    2601 passed, 459 warnings in 323.58s (0:05:23)
+KILLED    B63_omo_strong_maru_only_by_the_length                  test_real_emitter_stamps_the_moment[CTS_ESTABLISHED-_make_second_cts_m  | 1 failed, 89 passed, 4 warnings in 8.46s
+SURVIVED  B64_omo_second_length_at_the_limit_counts               2601 passed, 459 warnings in 321.76s (0:05:21)
+KILLED    B65_omo_second_need_not_be_small                        test_a_real_run_emits_only_the_new_keys[1]  | 1 failed, 660 passed, 46 warnings in 37.15s
+SURVIVED  B66_omo_second_need_not_stay_above_the_mid              2601 passed, 459 warnings in 324.98s (0:05:24)
+KILLED    B67_omo_alt_any_second_type                             test_a_real_run_emits_only_the_new_keys[1]  | 1 failed, 660 passed, 46 warnings in 37.56s
+KILLED    B68_omo_alt_never                                       test_a_reversal_winner_before_the_pending_leaves_no_pending_on_its_row  | 1 failed, 768 passed, 286 warnings in 195.01s (0:03:15)
+KILLED    B69_omo_waits_only_when_the_first_is_big                test_kl_expansion_lives_in_bounds_steps_only[1]  | 1 failed, 667 passed, 49 warnings in 36.64s
+KILLED    B70_omo_waits_only_when_the_second_is_valid             TestBoundedStructureParity::test_first_segment_events_match  | 1 failed, 5 passed, 4 warnings in 4.28s
+SURVIVED  B73_omo_second_low_at_the_mid_counts_up                 2601 passed, 459 warnings in 323.70s (0:05:23)
+SURVIVED  B75_best_reach_one_long                                 2601 passed, 459 warnings in 317.22s (0:05:17)
+SURVIVED  B82_break_close_at_the_edge_counts_down                 2601 passed, 459 warnings in 314.60s (0:05:14)
+SURVIVED  B91_tfb_a_tie_is_a_new_extreme_down                     2601 passed, 459 warnings in 307.96s (0:05:07)
+SURVIVED  B95_clw_close_at_the_limit_opens                        2601 passed, 459 warnings in 306.64s (0:05:06)
+SURVIVED  B96_clw_stops_one_anchor_late                           2601 passed, 459 warnings in 307.48s (0:05:07)
+{'KILLED': 14, 'SURVIVED': 23}

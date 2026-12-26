@@ -1,0 +1,117 @@
+[
+ {
+  "id": "B11_success_no_threshold_test",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 104.25s (0:01:44)"
+ },
+ {
+  "id": "B15_forming_first_candle_needs_a_shape_type",
+  "verdict": "BAD",
+  "detail": "old occurs 0x"
+ },
+ {
+  "id": "B29_continuous_threshold_without_second_candle",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 103.70s (0:01:43)"
+ },
+ {
+  "id": "B33_shape2_near_is_2_pips_up",
+  "verdict": "BAD",
+  "detail": "old occurs 0x"
+ },
+ {
+  "id": "B34_shape2_near_is_1_pip_down",
+  "verdict": "BAD",
+  "detail": "old occurs 0x"
+ },
+ {
+  "id": "B40_dm_second_longer_than_07_strictly",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 104.30s (0:01:44)"
+ },
+ {
+  "id": "B41_dm_second_06_of_the_first",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 103.71s (0:01:43)"
+ },
+ {
+  "id": "B42_dm_second_need_not_close_beyond",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 103.89s (0:01:43)"
+ },
+ {
+  "id": "B45_dm_normal_second_waits_on_either",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 111.13s (0:01:51)"
+ },
+ {
+  "id": "B48_dm_normal_second_may_be_shorter",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 110.96s (0:01:50)"
+ },
+ {
+  "id": "B52_omc_second_low_at_the_mid_counts_up",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 111.01s (0:01:51)"
+ },
+ {
+  "id": "B53_omc_second_high_at_the_mid_counts_down",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 111.08s (0:01:51)"
+ },
+ {
+  "id": "B57_omc_alt_any_second_type",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 110.67s (0:01:50)"
+ },
+ {
+  "id": "B58_omc_alt_needs_no_close_beyond",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 107.23s (0:01:47)"
+ },
+ {
+  "id": "B62_omo_strong_maru_only_by_the_flag",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 107.38s (0:01:47)"
+ },
+ {
+  "id": "B64_omo_second_length_at_the_limit_counts",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 107.38s (0:01:47)"
+ },
+ {
+  "id": "B66_omo_second_need_not_stay_above_the_mid",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 107.27s (0:01:47)"
+ },
+ {
+  "id": "B73_omo_second_low_at_the_mid_counts_up",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 106.95s (0:01:46)"
+ },
+ {
+  "id": "B75_best_reach_one_long",
+  "verdict": "BAD",
+  "detail": "old occurs 0x"
+ },
+ {
+  "id": "B82_break_close_at_the_edge_counts_down",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 139.81s (0:02:19)"
+ },
+ {
+  "id": "B91_tfb_a_tie_is_a_new_extreme_down",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 139.92s (0:02:19)"
+ },
+ {
+  "id": "B95_clw_close_at_the_limit_opens",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 140.26s (0:02:20)"
+ },
+ {
+  "id": "B96_clw_stops_one_anchor_late",
+  "verdict": "SURVIVED",
+  "tail": "167 passed, 226 warnings in 140.23s (0:02:20)"
+ }
+]

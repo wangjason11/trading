@@ -1,0 +1,165 @@
+the pattern rules of the working tree against commit 874bb62's
+== 2025-11-15_2026-01-20_s3b
+   pattern reads: 22156 (804 with a pattern); answered otherwise: 19
+         2  continuous confirmed -> no pattern
+            e.g. H1 first candle 48 (2025-11-18 22:00) direction -1: ('continuous', 51, 'confirmed') -> None; candles pinbar -1/+1 / pinbar -1/-1 / maru -1/-1 / normal -1/-1
+            e.g. M15 first candle 2173 (2025-12-17 13:15) direction +1: ('continuous', 2176, 'confirmed') -> None; candles pinbar +1/+1 / pinbar +1/-1 / maru +1/+1 / normal +1/+1
+         3  continuous on its last candle -> no pattern
+            e.g. H1 first candle 335 (2025-12-04 21:00) direction -1: ('continuous', 337, 'on its last candle') -> None; candles maru -1/-1 / pinbar -1/+1 / maru -1/-1
+            e.g. M15 first candle 1315 (2025-12-04 14:45) direction +1: ('continuous', 1317, 'on its last candle') -> None; candles pinbar +1/-1 / pinbar +1/+1 / maru +1/+1
+            e.g. M15 first candle 3548 (2026-01-08 21:00) direction +1: ('continuous', 3550, 'on its last candle') -> None; candles pinbar +1/+1 / pinbar +1/-1 / maru +1/+1
+         3  no pattern -> continuous confirmed
+            e.g. H1 first candle 807 (2026-01-05 13:00) direction +1: None -> ('continuous', 810, 'confirmed'); candles pinbar +0/+1 / maru +1/+1 / maru +1/+1 / maru +1/+1
+            e.g. M15 first candle 2023 (2025-12-15 23:45) direction -1: None -> ('continuous', 2026, 'confirmed'); candles pinbar +0/-1 / pinbar -1/-1 / maru -1/-1 / maru -1/-1
+            e.g. M15 first candle 2434 (2025-12-22 06:30) direction +1: None -> ('continuous', 2437, 'confirmed'); candles pinbar +1/+1 / pinbar +0/+1 / maru +1/+1 / maru +1/+1
+         7  no pattern -> continuous on its last candle
+            e.g. M15 first candle 1505 (2025-12-08 14:15) direction -1: None -> ('continuous', 1507, 'on its last candle'); candles pinbar +0/-1 / normal -1/-1 / maru -1/-1
+            e.g. M15 first candle 1571 (2025-12-09 06:45) direction -1: None -> ('continuous', 1573, 'on its last candle'); candles pinbar +0/-1 / pinbar -1/-1 / maru -1/-1
+            e.g. M15 first candle 2609 (2025-12-24 02:15) direction -1: None -> ('continuous', 2611, 'on its last candle'); candles pinbar -1/-1 / pinbar +0/-1 / maru -1/-1
+            e.g. M15 first candle 2610 (2025-12-24 02:30) direction -1: None -> ('continuous', 2612, 'on its last candle'); candles pinbar +0/-1 / maru -1/-1 / maru -1/-1
+            e.g. M15 first candle 3996 (2026-01-15 13:00) direction -1: None -> ('continuous', 3998, 'on its last candle'); candles normal -1/-1 / pinbar +0/-1 / maru -1/-1
+            e.g. M15 first candle 294 (2025-12-24 02:15) direction -1: None -> ('continuous', 296, 'on its last candle'); candles pinbar -1/-1 / pinbar +0/-1 / maru -1/-1
+            e.g. M15 first candle 295 (2025-12-24 02:30) direction -1: None -> ('continuous', 297, 'on its last candle'); candles pinbar +0/-1 / maru -1/-1 / maru -1/-1
+         1  no pattern -> one_maru_continuous confirmed
+            e.g. M15 first candle 1013 (2025-12-01 11:15) direction +1: None -> ('one_maru_continuous', 1018, 'confirmed'); candles maru +1/+1 / pinbar +0/+1 / pinbar +1/+1 / pinbar -1/-1 / pinbar +1/+1 / maru +1/+1
+         1  one_maru_continuous confirmed -> no pattern
+            e.g. M15 first candle 3648 (2026-01-11 22:00) direction +1: ('one_maru_continuous', 3650, 'confirmed') -> None; candles maru +1/-1 / maru +1/+1 / maru +1/+1
+         1  one_maru_opposite confirmed -> one_maru_continuous on its last candle, 1 candle(s) EARLIER
+            e.g. M15 first candle 3401 (2026-01-07 08:15) direction +1: ('one_maru_opposite', 3403, 'confirmed') -> ('one_maru_continuous', 3402, 'on its last candle'); candles maru +1/+1 / pinbar +0/+1 / maru +1/+1
+         1  one_maru_opposite confirmed -> one_maru_continuous on its last candle, 3 candle(s) EARLIER
+            e.g. M15 first candle 3454 (2026-01-07 21:30) direction +1: ('one_maru_opposite', 3458, 'confirmed') -> ('one_maru_continuous', 3455, 'on its last candle'); candles maru +1/+1 / pinbar +0/+1 / pinbar +1/+1 / normal -1/-1 / maru +1/+1
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 30; changed: 0
+   output tables changed: 2
+      confluence events: 1386 -> 1387 rows; 3 only before, 4 only after
+         - RANGE_STARTED @2612 price=None sub_id=2 cts_anchor_idx=2609 reason=pullback_created_range
+         - CTS_CONFIRMED @2612 price=0.58534 sub_id=2 cycle_id=1 via=one_maru_continuous pattern_anchor_idx=2611 cts_anchor_idx=2609
+         - STATE_CHANGED @2612 price=None sub_id=2 to=pullback reason=pullback_pattern
+         + RANGE_STARTED @2611 price=None sub_id=2 cts_anchor_idx=2609 reason=pullback_created_range
+         + CTS_CONFIRMED @2611 price=0.58534 sub_id=2 cycle_id=1 via=continuous pattern_anchor_idx=2609 cts_anchor_idx=2609
+         + STATE_CHANGED @2611 price=None sub_id=2 to=pullback reason=pullback_pattern
+         + RANGE_UPDATED @2612 price=None sub_id=2
+      confluence kl: 41 -> 41 rows; 1 only before, 1 only after
+== 2025-06-01_2025-07-20_s0b
+   pattern reads: 12959 (662 with a pattern); answered otherwise: 9
+         1  continuous confirmed -> no pattern
+            e.g. H1 first candle 432 (2025-06-25 21:00) direction +1: ('continuous', 437, 'confirmed') -> None; candles pinbar +1/-1 / maru +1/+1 / maru +1/+1 / maru -1/-1 / pinbar -1/-1 / maru +1/+1
+         1  continuous on its last candle -> no pattern
+            e.g. M15 first candle 995 (2025-06-16 05:45) direction -1: ('continuous', 997, 'on its last candle') -> None; candles pinbar -1/-1 / pinbar -1/+1 / maru -1/-1
+         1  double_maru on its last candle -> no pattern
+            e.g. M15 first candle 1345 (2025-06-19 21:15) direction +1: ('double_maru', 1346, 'on its last candle') -> None; candles maru +1/-1 / normal +1/+1 / maru +1/+1
+         1  no pattern -> one_maru_continuous on its last candle
+            e.g. M15 first candle 1568 (2025-06-24 05:00) direction -1: None -> ('one_maru_continuous', 1569, 'on its last candle'); candles maru -1/-1 / pinbar +0/-1 / normal +1/+1
+         1  one_maru_continuous confirmed -> no pattern
+            e.g. M15 first candle 1537 (2025-06-23 21:15) direction +1: ('one_maru_continuous', 1540, 'confirmed') -> None; candles maru +1/+1 / pinbar +1/-1 / pinbar -1/+0 / maru +1/+1
+         2  one_maru_continuous confirmed -> one_maru_opposite confirmed, the same candle
+            e.g. M15 first candle 287 (2025-06-04 20:45) direction -1: ('one_maru_continuous', 290, 'confirmed') -> ('one_maru_opposite', 290, 'confirmed'); candles maru -1/-1 / pinbar -1/+1 / pinbar +0/-1 / maru -1/-1
+            e.g. M15 first candle 2950 (2025-07-14 14:30) direction -1: ('one_maru_continuous', 2955, 'confirmed') -> ('one_maru_opposite', 2955, 'confirmed'); candles maru -1/-1 / pinbar -1/+1 / pinbar +1/+1 / pinbar +1/+1 / normal +1/+1 / maru -1/-1
+         1  one_maru_continuous on its last candle -> no pattern
+            e.g. M15 first candle 2065 (2025-07-01 09:15) direction +1: ('one_maru_continuous', 2066, 'on its last candle') -> None; candles maru +1/+1 / pinbar +1/-1 / maru -1/-1
+         1  one_maru_continuous on its last candle -> one_maru_opposite confirmed, 1 candle(s) LATER
+            e.g. M15 first candle 1992 (2025-06-30 15:00) direction +1: ('one_maru_continuous', 1993, 'on its last candle') -> ('one_maru_opposite', 1994, 'confirmed'); candles maru +1/+1 / pinbar +1/-1 / maru +1/+1
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 15; changed: 0
+   output tables changed: 0
+== 2025-08-01_2025-09-20_s0b
+   pattern reads: 18795 (950 with a pattern); answered otherwise: 21
+         2  continuous confirmed -> no pattern
+            e.g. M15 first candle 2933 (2025-09-12 13:15) direction +1: ('continuous', 2937, 'confirmed') -> None; candles pinbar +1/-1 / pinbar +1/+1 / maru +1/+1 / pinbar +1/+1 / normal +1/+1
+            e.g. M15 first candle 1204 (2025-09-12 13:15) direction +1: ('continuous', 1208, 'confirmed') -> None; candles pinbar +1/-1 / pinbar +1/+1 / maru +1/+1 / pinbar +1/+1 / normal +1/+1
+         2  double_maru confirmed -> no pattern
+            e.g. H1 first candle 572 (2025-09-03 20:00) direction +1: ('double_maru', 575, 'confirmed') -> None; candles maru +1/+1 / maru +1/-1 / pinbar -1/-1 / maru +1/+1
+            e.g. M15 first candle 1619 (2025-08-25 20:45) direction -1: ('double_maru', 1621, 'confirmed') -> None; candles maru -1/-1 / maru -1/+1 / normal -1/-1
+         1  no pattern -> one_maru_continuous confirmed
+            e.g. M15 first candle 20 (2025-08-01 05:00) direction -1: None -> ('one_maru_continuous', 25, 'confirmed'); candles maru -1/-1 / pinbar +0/-1 / pinbar +1/+1 / pinbar +1/+1 / pinbar +1/+1 / maru -1/-1
+         1  no pattern -> one_maru_opposite on its last candle
+            e.g. M15 first candle 1234 (2025-09-12 20:45) direction +1: None -> ('one_maru_opposite', 1235, 'on its last candle'); candles maru +1/+1 / pinbar +1/-1 / normal +1/-1
+         2  one_maru_continuous confirmed -> no pattern
+            e.g. H1 first candle 453 (2025-08-27 21:00) direction +1: ('one_maru_continuous', 458, 'confirmed') -> None; candles maru +1/-1 / pinbar +1/+1 / pinbar +1/+1 / pinbar -1/-1 / normal -1/-1 / maru +1/+1
+            e.g. H1 first candle 597 (2025-09-04 21:00) direction +1: ('one_maru_continuous', 599, 'confirmed') -> None; candles maru +1/-1 / pinbar +1/+1 / maru +1/+1
+         4  one_maru_continuous on its last candle -> no pattern
+            e.g. M15 first candle 1332 (2025-08-20 21:00) direction +1: ('one_maru_continuous', 1333, 'on its last candle') -> None; candles maru +1/-1 / pinbar +1/+1 / pinbar +1/+1
+            e.g. M15 first candle 1620 (2025-08-25 21:00) direction -1: ('one_maru_continuous', 1621, 'on its last candle') -> None; candles maru -1/+1 / normal -1/-1 / pinbar +1/+1
+            e.g. M15 first candle 1941 (2025-08-29 05:15) direction -1: ('one_maru_continuous', 1942, 'on its last candle') -> None; candles maru -1/-1 / pinbar -1/+1 / maru +1/+1
+            e.g. M15 first candle 2828 (2025-09-11 11:00) direction +1: ('one_maru_continuous', 2829, 'on its last candle') -> None; candles maru +1/+1 / pinbar +1/-1 / maru -1/-1
+         1  one_maru_continuous on its last candle -> one_maru_opposite confirmed, 3 candle(s) LATER
+            e.g. M15 first candle 150 (2025-08-04 13:30) direction -1: ('one_maru_continuous', 151, 'on its last candle') -> ('one_maru_opposite', 154, 'confirmed'); candles maru -1/-1 / pinbar -1/+1 / pinbar -1/-1 / pinbar +1/+1 / normal -1/-1
+         1  one_maru_continuous on its last candle -> one_maru_opposite confirmed, 4 candle(s) LATER
+            e.g. M15 first candle 1248 (2025-08-20 00:00) direction -1: ('one_maru_continuous', 1249, 'on its last candle') -> ('one_maru_opposite', 1253, 'confirmed'); candles maru -1/-1 / pinbar -1/+1 / pinbar +1/+1 / pinbar -1/-1 / pinbar -1/-1 / maru -1/-1
+         2  one_maru_continuous on its last candle -> one_maru_opposite on its last candle, the same candle
+            e.g. M15 first candle 565 (2025-08-10 21:15) direction -1: ('one_maru_continuous', 566, 'on its last candle') -> ('one_maru_opposite', 566, 'on its last candle'); candles maru -1/-1 / pinbar -1/+1 / pinbar +1/+1
+            e.g. M15 first candle 1099 (2025-09-11 11:00) direction +1: ('one_maru_continuous', 1100, 'on its last candle') -> ('one_maru_opposite', 1100, 'on its last candle'); candles maru +1/+1 / pinbar +1/-1 / maru -1/-1
+         3  one_maru_opposite confirmed -> no pattern
+            e.g. M15 first candle 3156 (2025-09-16 21:00) direction +1: ('one_maru_opposite', 3159, 'confirmed') -> None; candles maru +1/-1 / pinbar +0/-1 / normal +1/+1 / normal +1/+1
+            e.g. M15 first candle 3156 (2025-09-16 21:00) direction +1: ('one_maru_opposite', 3159, 'confirmed') -> None; candles maru +1/-1 / pinbar +0/-1 / normal +1/+1 / normal +1/+1
+            e.g. M15 first candle 372 (2025-09-16 21:00) direction +1: ('one_maru_opposite', 375, 'confirmed') -> None; candles maru +1/-1 / pinbar +0/-1 / normal +1/+1 / normal +1/+1
+         2  one_maru_opposite on its last candle -> no pattern
+            e.g. M15 first candle 1812 (2025-08-27 21:00) direction +1: ('one_maru_opposite', 1813, 'on its last candle') -> None; candles maru +1/-1 / pinbar +0/+1 / pinbar +1/+1
+            e.g. M15 first candle 1427 (2025-09-16 21:00) direction +1: ('one_maru_opposite', 1428, 'on its last candle') -> None; candles maru +1/-1 / pinbar +0/-1 / normal +1/+1
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 19; changed: 0
+   output tables changed: 0
+== 2025-10-01_2025-11-15_s0b
+   pattern reads: 14815 (803 with a pattern); answered otherwise: 12
+         1  no pattern -> continuous confirmed
+            e.g. M15 first candle 2787 (2025-11-11 01:45) direction +1: None -> ('continuous', 2792, 'confirmed'); candles pinbar +1/+1 / pinbar +0/+1 / maru +1/+1 / pinbar -1/-1 / pinbar -1/-1 / maru +1/+1
+         1  no pattern -> continuous on its last candle
+            e.g. M15 first candle 2145 (2025-10-31 08:15) direction +1: None -> ('continuous', 2147, 'on its last candle'); candles pinbar +0/+1 / pinbar +1/+1 / maru +1/+1
+         6  one_maru_continuous on its last candle -> no pattern
+            e.g. M15 first candle 2388 (2025-11-04 22:00) direction -1: ('one_maru_continuous', 2389, 'on its last candle') -> None; candles maru -1/+1 / pinbar -1/-1 / pinbar -1/-1
+            e.g. M15 first candle 276 (2025-10-05 21:00) direction +1: ('one_maru_continuous', 277, 'on its last candle') -> None; candles maru +1/-1 / maru +1/+1 / pinbar -1/-1
+            e.g. M15 first candle 2388 (2025-11-04 22:00) direction -1: ('one_maru_continuous', 2389, 'on its last candle') -> None; candles maru -1/+1 / pinbar -1/-1 / pinbar -1/-1
+            e.g. M15 first candle 2772 (2025-11-10 22:00) direction -1: ('one_maru_continuous', 2773, 'on its last candle') -> None; candles maru -1/+1 / pinbar -1/-1 / pinbar +1/+1
+            e.g. M15 first candle 455 (2025-11-04 22:00) direction -1: ('one_maru_continuous', 456, 'on its last candle') -> None; candles maru -1/+1 / pinbar -1/-1 / pinbar -1/-1
+            e.g. M15 first candle 839 (2025-11-10 22:00) direction -1: ('one_maru_continuous', 840, 'on its last candle') -> None; candles maru -1/+1 / pinbar -1/-1 / pinbar +1/+1
+         1  one_maru_opposite confirmed -> one_maru_continuous confirmed, the same candle
+            e.g. M15 first candle 568 (2025-10-08 22:00) direction +1: ('one_maru_opposite', 571, 'confirmed') -> ('one_maru_continuous', 571, 'confirmed'); candles maru +1/+1 / pinbar +0/+1 / pinbar -1/-1 / maru +1/+1
+         1  one_maru_opposite confirmed -> one_maru_continuous on its last candle, 1 candle(s) EARLIER
+            e.g. M15 first candle 1942 (2025-10-29 05:30) direction +1: ('one_maru_opposite', 1944, 'confirmed') -> ('one_maru_continuous', 1943, 'on its last candle'); candles maru +1/+1 / pinbar +0/+1 / maru +1/+1
+         1  one_maru_opposite confirmed -> one_maru_continuous on its last candle, 2 candle(s) EARLIER
+            e.g. M15 first candle 1882 (2025-10-28 14:30) direction +1: ('one_maru_opposite', 1885, 'confirmed') -> ('one_maru_continuous', 1883, 'on its last candle'); candles maru +1/+1 / pinbar +0/+1 / pinbar +1/+1 / maru +1/+1
+         1  one_maru_opposite confirmed -> one_maru_continuous on its last candle, 4 candle(s) EARLIER
+            e.g. H1 first candle 241 (2025-10-15 01:00) direction +1: ('one_maru_opposite', 246, 'confirmed') -> ('one_maru_continuous', 242, 'on its last candle'); candles maru +1/+1 / pinbar +0/+1 / pinbar +1/+1 / pinbar -1/-1 / maru -1/-1 / maru +1/+1
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 6; changed: 0
+   output tables changed: 0
+== 2026-02-01_2026-03-20_s0b
+   pattern reads: 16229 (846 with a pattern); answered otherwise: 7
+         3  continuous on its last candle -> no pattern
+            e.g. H1 first candle 499 (2026-03-02 17:00) direction +1: ('continuous', 501, 'on its last candle') -> None; candles maru +1/+1 / pinbar +1/-1 / maru +1/+1
+            e.g. M15 first candle 3156 (2026-03-18 18:00) direction -1: ('continuous', 3158, 'on its last candle') -> None; candles normal -1/+1 / normal -1/-1 / maru -1/-1
+            e.g. M15 first candle 1447 (2026-03-18 18:00) direction -1: ('continuous', 1449, 'on its last candle') -> None; candles normal -1/+1 / normal -1/-1 / maru -1/-1
+         1  one_maru_continuous confirmed -> no pattern
+            e.g. M15 first candle 1999 (2026-03-02 17:45) direction +1: ('one_maru_continuous', 2004, 'confirmed') -> None; candles maru +1/+1 / normal +1/-1 / normal -1/-1 / pinbar -1/-1 / maru +1/+1 / maru +1/+1
+         3  one_maru_opposite on its last candle -> one_maru_continuous on its last candle, the same candle
+            e.g. M15 first candle 450 (2026-02-06 14:30) direction +1: ('one_maru_opposite', 451, 'on its last candle') -> ('one_maru_continuous', 451, 'on its last candle'); candles maru +1/+1 / pinbar +0/+1 / maru -1/-1
+            e.g. M15 first candle 760 (2026-02-11 20:00) direction -1: ('one_maru_opposite', 761, 'on its last candle') -> ('one_maru_continuous', 761, 'on its last candle'); candles maru -1/-1 / pinbar +0/-1 / pinbar -1/-1
+            e.g. M15 first candle 3076 (2026-03-17 22:00) direction +1: ('one_maru_opposite', 3077, 'on its last candle') -> ('one_maru_continuous', 3077, 'on its last candle'); candles maru +1/+1 / pinbar +0/+1 / pinbar -1/-1
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 16; changed: 0
+   output tables changed: 0
+== all windows: 84954 pattern reads, 68 answered otherwise; 0 of them applied before; first-breakout answers 86, 0 changed; 2 output tables changed
+      5  continuous confirmed -> no pattern
+      7  continuous on its last candle -> no pattern
+      2  double_maru confirmed -> no pattern
+      1  double_maru on its last candle -> no pattern
+      4  no pattern -> continuous confirmed
+      8  no pattern -> continuous on its last candle
+      2  no pattern -> one_maru_continuous confirmed
+      1  no pattern -> one_maru_continuous on its last candle
+      1  no pattern -> one_maru_opposite on its last candle
+      5  one_maru_continuous confirmed -> no pattern
+      2  one_maru_continuous confirmed -> one_maru_opposite confirmed, the same candle
+     11  one_maru_continuous on its last candle -> no pattern
+      1  one_maru_continuous on its last candle -> one_maru_opposite confirmed, 1 candle(s) LATER
+      1  one_maru_continuous on its last candle -> one_maru_opposite confirmed, 3 candle(s) LATER
+      1  one_maru_continuous on its last candle -> one_maru_opposite confirmed, 4 candle(s) LATER
+      2  one_maru_continuous on its last candle -> one_maru_opposite on its last candle, the same candle
+      3  one_maru_opposite confirmed -> no pattern
+      1  one_maru_opposite confirmed -> one_maru_continuous confirmed, the same candle
+      2  one_maru_opposite confirmed -> one_maru_continuous on its last candle, 1 candle(s) EARLIER
+      1  one_maru_opposite confirmed -> one_maru_continuous on its last candle, 2 candle(s) EARLIER
+      1  one_maru_opposite confirmed -> one_maru_continuous on its last candle, 3 candle(s) EARLIER
+      1  one_maru_opposite confirmed -> one_maru_continuous on its last candle, 4 candle(s) EARLIER
+      2  one_maru_opposite on its last candle -> no pattern
+      3  one_maru_opposite on its last candle -> one_maru_continuous on its last candle, the same candle

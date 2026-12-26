@@ -1,0 +1,40 @@
+[
+ {
+  "id": "B29_continuous_threshold_without_second_candle",
+  "pattern": {
+   "T1": 22,
+   "T2": 12,
+   "G": 65
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 99,
+   "statuses": 16,
+   "winner": 54,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 8,
+   "T2": 4,
+   "G": 24
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B75_best_reach_one_long",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ }
+]

@@ -1,0 +1,3 @@
+KILLED    B101_two_candle_threshold_without_first_candle          test_the_early_stop_never_skips_an_anchor_that_can_still_confirm_first  | 1 failed, 1189 passed, 368 warnings in 112.85s (0:01:52)
+KILLED    B102_two_candle_threshold_down_is_the_higher_low        test_p3_one_watch_where_an_expiry_made_two[1]  | 1 failed, 760 passed, 272 warnings in 93.38s (0:01:33)
+{'KILLED': 2}

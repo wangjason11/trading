@@ -741,7 +741,35 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   pattern's legs + IC and for wave candles + WVMI (`candles_v2.agreed_direction`). NOT audited: every other read of a
   candle `direction` (market structure, the imbalance and zone code, the triggers). Next: a read-site table (each
   `direction ==` read: needs the rule / already has it / not a direction condition), then the user picks. An ENGINE
-  change per site group (`/compare`). OPEN (a note; not before stage 2 lands).
+  change per site group (`/compare`). OPEN (a note; not before stage 2 lands). One site measured by the S4–S7 landing
+  review (reviewer A 6): the market structure's range-candle test (`market_structure.py` ~1089, `(pinbar and
+  direction == sd) or (direction != sd)`) — the one raw read left in MS; on the reference window's H1 frame the raw
+  and the agreed reading differ on 1 candle (sd +1), none of them carrying the range label.
+- **From the S4–S7 landing review (2026-12-26; PLAN_Y §10.8.4 "The S4–S7 landing review", reports in
+  `engine_v2/plans/plan_y_inputs/s4_s7_landing_review/`):**
+  - **`continuous` shape 2 at EXACTLY 1.5 pips** — "the second candle closes within 1.5 pips of the first candle's
+    extreme" is `abs(close − extreme) <= 0.00015` on floats; exactly 15 ticks apart reads "within" or "not within" by
+    the price (about one five-decimal price in seven: not within). Made exact, ONE market read changes on five windows
+    (08–09 2025, M15 2025-09-18 05:30: the pattern succeeds on 06:00 instead of being confirmed on 06:45; a sub's
+    cycle 0 CTS confirmation 07:15 → 07:30; `plan_y_inputs/shape2_float_boundary.txt`). An ENGINE change (`/compare`),
+    its own landing. OPEN (the user's go; the constant is NZD_USD price units — another pip size with "other pairs").
+  - **A first breakout's "new extreme" from a candle the confirmation skipped** — `pattern_extreme` spans the pattern's
+    first candle … its confirming candle, so a wick of a candle in between (neither a pattern candle nor the
+    confirming one) can make the pattern "a new extreme"; the user's rule ("a pattern that makes no new extreme is
+    not a breakout") does not say. 0 of 86 first-breakout reads on five windows depend on it. OPEN (the user's rule;
+    no rush — nothing moves today).
+  - **A frame's first candle has no volume direction** (`vol_dir` 0 on H1 row 0 and M15 row 0: no previous close; the
+    floor seed holds that candle but feeds the floor windows only) — it is read on its candle direction alone. One
+    candle per frame; a sub's slice keeps the frame's values. An ENGINE change if the seed's last close is used. OPEN
+    (a note).
+  - **An MS assertion called unreached fires on synthetic candles** — `_select_bos_on_breakout`: "the new CTS anchor …
+    precedes the BOS window start" (the F17 (i) shape, PLAN_J J2), 2 of 20,000 random-walk frames (seeds 302 / trial
+    3868 and 99 / trial 2332 of `plan_e_inputs/review_scripts/random_tail_search.py`'s WAVES stream; the same on
+    `6764bde` and every commit since — not S4–S7's). The state: a proximity confirmation, then a range sync writes
+    `cts_threshold` back to the breakout's own detection threshold, the re-read at the apply is skipped, and the next
+    cycle is established on the previous cycle's CTS candle. Repro: `s4_s7_landing_review/a/a2_void_corpus.py`,
+    `a12_assert_state.txt`. Never seen on a real window (it would crash the replay). OPEN (MS; before the backtests
+    run on many windows).
 - **The replay viewer → the guided replay + the case library** (Part 2a; the user 2026-12-19: "show, don't tell", then
   the vision — `strategy/BUILD_REMINDERS.md` addenda) — `engine_v2/plans/PLAN_Y_replay_viewer.md`: stage 1 BUILT +
   reviewed 2026-12-19; §6 AGREED 2026-12-20 (+ two additions: a case records how it was chosen; the scenario's tape

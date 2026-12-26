@@ -1,0 +1,2 @@
+closes exactly 1.5 pips from the first candle's extreme, 0.55000..0.61999: within = 11917, NOT within = 2083
+  example within: high 0.55 close 0.55015;  example not within: high 0.55 close 0.54985 (abs diff 0.0001500000000000945)

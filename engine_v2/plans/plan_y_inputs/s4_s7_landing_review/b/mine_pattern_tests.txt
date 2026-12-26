@@ -1,0 +1,97 @@
+KILLED    B01_missing_voldir_and_direction_defaults_to_one        test_the_reader_needs_the_volume_direction  | 1 failed, 145 passed in 22.11s
+KILLED    B02_reader_sees_one_candle_past_end_idx                 test_a_status_is_asked_about_a_visible_candle_at_or_after_the_first  | 1 failed, 19 passed in 0.71s
+KILLED    B03_conf_down_side_strictly_beyond                      test_the_confirming_candle_is_the_first_normal_or_maru_candle_in_the_d  | 1 failed, 26 passed in 0.68s
+KILLED    B04_conf_up_side_strictly_beyond                        test_the_confirming_candle_is_the_first_normal_or_maru_candle_in_the_d  | 1 failed, 26 passed in 0.74s
+KILLED    B05_conf_wrong_type_ends_the_search                     test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle  | 1 failed, 2 passed in 0.58s
+KILLED    B06_conf_wrong_direction_ends_the_search                test_the_confirming_candle_is_the_first_normal_or_maru_candle_in_the_d  | 1 failed, 26 passed in 0.71s
+KILLED    B07_conf_starts_two_after_the_last_candle               test_the_users_first_overlap_example_continuous_before_a_confirmed_two  | 1 failed, 22 passed in 0.72s
+KILLED    B08_conf_on_the_volume_direction_alone                  test_the_confirming_candle_is_in_the_direction_by_candle_and_volume[1]  | 1 failed, 318 passed in 22.53s
+KILLED    B09_conf_strict_both_directions                         test_the_confirming_candle_is_in_the_direction_by_candle_and_volume[1]  | 1 failed, 318 passed in 22.49s
+KILLED    B10_conf_short_close_ends_the_search                    test_the_users_second_overlap_example_two_confirmations_on_one_candle  | 1 failed, 23 passed in 0.65s
+SURVIVED  B11_success_no_threshold_test                           343 passed in 35.44s
+KILLED    B12_confirmed_event_says_SUCCESS                        test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle  | 1 failed, 2 passed in 0.66s
+KILLED    B13_confirmed_event_one_candle_late                     test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle  | 1 failed, 2 passed in 0.59s
+KILLED    B14_forming_first_candle_already_reads_the_second       test_continuous_fails_on_its_second_candle_when_that_candle_breaks_a_m  | 1 failed, 17 passed in 0.68s
+SURVIVED  B15_forming_first_candle_needs_a_shape_type             343 passed in 34.66s
+KILLED    B16_forming_continuous_needs_no_break                   test_continuous_fails_on_its_first_candle  | 1 failed, 18 passed in 0.60s
+KILLED    B17_forming_two_candle_needs_no_break                   test_a_two_candle_pattern_fails_on_its_first_candle[first2-1.148-one_m  | 1 failed, 10 passed in 0.63s
+KILLED    B18_forming_first_candle_strict_both                    test_the_patterns_read_the_two_columns_only_through_the_agreed_directi  | 1 failed, 324 passed in 22.44s
+KILLED    B19_forming_first_candle_volume_alone                   test_the_patterns_read_the_two_columns_only_through_the_agreed_directi  | 1 failed, 324 passed in 22.82s
+KILLED    B20_forming_second_candle_strict_both                   test_the_patterns_read_the_two_columns_only_through_the_agreed_directi  | 1 failed, 324 passed in 22.90s
+KILLED    B21_forming_second_candle_volume_alone                  test_the_patterns_read_the_two_columns_only_through_the_agreed_directi  | 1 failed, 324 passed in 22.50s
+KILLED    B22_status_confirmed_one_candle_early                   test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle  | 1 failed, 2 passed in 0.55s
+KILLED    B23_status_confirmed_one_candle_late                    test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle  | 1 failed, 2 passed in 0.54s
+KILLED    B24_continuous_reads_one_candle_past_the_visible_end    test_the_winner_is_the_first_pattern_to_succeed_candle_by_candle  | 1 failed, 31 passed in 5.98s
+KILLED    B25_continuous_needs_no_break                           test_continuous_fails_on_its_first_candle  | 1 failed, 18 passed in 0.55s
+KILLED    B26_continuous_break_read_on_the_third_candle           test_continuous_fails_on_its_first_candle  | 1 failed, 18 passed in 0.50s
+KILLED    B27_continuous_break_read_on_the_second_candle          test_continuous_fails_on_its_first_candle  | 1 failed, 18 passed in 0.48s
+KILLED    B28_continuous_threshold_without_first_candle           test_continuous_reads_only_its_own_shapes_conditions[shape 1, the thir  | 1 failed, 47 passed in 18.83s
+SURVIVED  B29_continuous_threshold_without_second_candle          343 passed in 33.15s
+KILLED    B30_continuous_threshold_without_third_candle           test_continuous_reads_only_its_own_shapes_conditions[shape 1, the firs  | 1 failed, 39 passed in 18.36s
+KILLED    B31_continuous_third_at_the_extreme_counts_down_only    test_continuous_reads_only_its_own_shapes_conditions[shape 1, the thir  | 1 failed, 46 passed in 15.65s
+KILLED    B32_continuous_third_at_the_extreme_counts_up_only      test_continuous_reads_only_its_own_shapes_conditions[shape 1, the thir  | 1 failed, 45 passed in 15.51s
+SURVIVED  B33_shape2_near_is_2_pips_up                            343 passed in 29.75s
+SURVIVED  B34_shape2_near_is_1_pip_down                           343 passed in 28.58s
+KILLED    B35_shape2_near_only_beyond_the_extreme_up              test_continuous_is_its_own_shapes_count_on_random_frames  | 1 failed, 101 passed in 16.62s
+KILLED    B36_shape2_near_only_short_of_the_extreme_up            test_continuous_reads_only_its_own_shapes_conditions[shape 2, all thre  | 1 failed, 53 passed in 14.93s
+KILLED    B37_continuous_third_candle_strict_both                 test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_  | 1 failed, 174 passed in 16.77s
+KILLED    B38_continuous_second_candle_volume_alone               test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_  | 1 failed, 172 passed in 18.02s
+SURVIVED  B40_dm_second_longer_than_07_strictly                   343 passed in 31.19s
+SURVIVED  B41_dm_second_06_of_the_first                           343 passed in 30.40s
+SURVIVED  B42_dm_second_need_not_close_beyond                     343 passed in 31.12s
+SURVIVED  B43_dm_waits_only_when_the_first_is_big                 343 passed in 30.50s
+KILLED    B44_dm_waits_only_when_the_second_is_valid              test_two_confirmations_on_one_candle_follow_the_order  | 1 failed, 24 passed in 0.42s
+SURVIVED  B45_dm_normal_second_waits_on_either                    343 passed in 31.29s
+KILLED    B46_dm_normal_second_never_waits                        test_an_earlier_confirmation_wins_over_a_better_ranked_later_one  | 1 failed, 25 passed in 0.39s
+SURVIVED  B47_dm_normal_second_needs_no_big_maru_flag             343 passed in 30.63s
+SURVIVED  B48_dm_normal_second_may_be_shorter                     343 passed in 30.67s
+KILLED    B49_dm_maru_second_never_succeeds                       test_two_successes_on_one_candle_follow_the_order  | 1 failed, 21 passed in 0.41s
+SURVIVED  B50_dm_normal_second_never_succeeds                     343 passed in 30.72s
+KILLED    B51_dm_normal_second_has_no_pattern                     test_an_earlier_confirmation_wins_over_a_better_ranked_later_one  | 1 failed, 25 passed in 0.40s
+SURVIVED  B52_omc_second_low_at_the_mid_counts_up                 343 passed in 30.85s
+SURVIVED  B53_omc_second_high_at_the_mid_counts_down              343 passed in 31.61s
+KILLED    B54_omc_waits_only_when_the_first_is_big                test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle  | 1 failed, 2 passed in 0.37s
+SURVIVED  B55_omc_waits_only_when_the_second_is_valid             343 passed in 30.64s
+SURVIVED  B56_omc_alt_needs_no_big_second                         343 passed in 30.49s
+SURVIVED  B57_omc_alt_any_second_type                             343 passed in 30.87s
+SURVIVED  B58_omc_alt_needs_no_close_beyond                       343 passed in 30.04s
+SURVIVED  B59_omc_alt_never                                       343 passed in 30.88s
+SURVIVED  B60_omc_first_needs_no_body_beyond_the_edge             343 passed in 30.67s
+SURVIVED  B61_omo_strong_opposing_maru_allowed                    343 passed in 31.44s
+SURVIVED  B62_omo_strong_maru_only_by_the_flag                    343 passed in 29.39s
+SURVIVED  B63_omo_strong_maru_only_by_the_length                  343 passed in 28.91s
+SURVIVED  B64_omo_second_length_at_the_limit_counts               343 passed in 28.90s
+SURVIVED  B65_omo_second_need_not_be_small                        343 passed in 30.51s
+SURVIVED  B66_omo_second_need_not_stay_above_the_mid              343 passed in 30.87s
+SURVIVED  B67_omo_alt_any_second_type                             343 passed in 30.42s
+SURVIVED  B68_omo_alt_never                                       343 passed in 30.71s
+SURVIVED  B69_omo_waits_only_when_the_first_is_big                343 passed in 29.75s
+SURVIVED  B70_omo_waits_only_when_the_second_is_valid             343 passed in 30.40s
+KILLED    B71_omo_second_split_does_not_qualify                   test_one_maru_opposites_second_candle_is_any_candle_not_in_the_breakou  | 1 failed, 300 passed in 18.41s
+KILLED    B72_omo_second_flat_does_not_qualify                    test_one_maru_opposites_second_candle_is_any_candle_not_in_the_breakou  | 1 failed, 308 passed in 18.34s
+SURVIVED  B73_omo_second_low_at_the_mid_counts_up                 343 passed in 31.43s
+KILLED    B74_best_reads_the_confirmed_events                     test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle  | 1 failed, 2 passed in 0.35s
+SURVIVED  B75_best_reach_one_long                                 343 passed in 31.31s
+KILLED    B76_double_maru_beats_continuous_in_a_tie               test_the_winner_is_the_first_pattern_to_succeed_candle_by_candle  | 1 failed, 31 passed in 5.26s
+KILLED    B77_one_maru_continuous_beats_continuous_in_a_tie       test_the_users_first_overlap_example_continuous_before_a_confirmed_two  | 1 failed, 22 passed in 0.37s
+KILLED    B78_order_omc_first                                     test_the_order_and_the_reach_are_the_users  | 1 failed in 0.36s
+KILLED    B79_order_dm_first                                      test_the_order_and_the_reach_are_the_users  | 1 failed in 0.32s
+KILLED    B80_order_omo_first                                     test_the_order_and_the_reach_are_the_users  | 1 failed in 0.36s
+KILLED    B81_order_omo_last                                      test_the_order_and_the_reach_are_the_users  | 1 failed in 0.37s
+SURVIVED  B82_break_close_at_the_edge_counts_down                 343 passed in 32.60s
+KILLED    B83_break_close_at_the_edge_counts_up                   test_a_two_candle_pattern_fails_on_its_first_candle[first2-1.148-one_m  | 1 failed, 10 passed in 0.39s
+KILLED    B84_pattern_extreme_without_the_confirming_candle       test_confirmed_pattern_est_idx_is_confirmation_idx_and_extreme_include  | 1 failed, 334 passed in 32.63s
+KILLED    B85_tfb_first_success_closes_the_anchor                 test_strict_new_extreme_accepts_strictly_greater  | 1 failed, 325 passed in 32.79s
+KILLED    B86_tfb_effect_on_the_bound_rejected                    test_strict_new_extreme_accepts_strictly_greater  | 1 failed, 325 passed in 32.58s
+KILLED    B87_tfb_stops_at_the_first_anchor_with_a_candidate      test_earliest_est_wins_across_anchors_not_first_anchor  | 1 failed, 330 passed in 32.97s
+KILLED    B88_tfb_no_new_extreme_needed                           test_strict_new_extreme_rejects_a_tie  | 1 failed, 326 passed in 32.31s
+KILLED    B90_tfb_a_tie_is_a_new_extreme_up                       test_strict_new_extreme_rejects_a_tie  | 1 failed, 326 passed in 33.33s
+SURVIVED  B91_tfb_a_tie_is_a_new_extreme_down                     343 passed in 33.38s
+KILLED    B93_clw_known_at_strict                                 test_the_cross_limit_watch_on_the_whole_frame_as_of_a_candle_is_the_wa  | 1 failed, 33 passed in 9.17s
+KILLED    B94_clw_first_found_wins                                test_the_cross_limit_watch_on_the_whole_frame_as_of_a_candle_is_the_wa  | 1 failed, 33 passed in 10.77s
+SURVIVED  B95_clw_close_at_the_limit_opens                        343 passed in 36.21s
+SURVIVED  B96_clw_stops_one_anchor_late                           343 passed in 36.81s
+KILLED    B97_clw_stops_at_the_first_break                        test_the_cross_limit_watch_on_the_whole_frame_as_of_a_candle_is_the_wa  | 1 failed, 33 passed in 13.42s
+KILLED    B98_agreed_a_doji_takes_no_direction                    test_a_candle_is_in_a_direction_when_candle_and_volume_agree_on_it[can  | 1 failed, 138 passed in 22.11s
+KILLED    B99_agreed_flat_volume_is_split                         test_a_candle_is_in_a_direction_when_candle_and_volume_agree_on_it[can  | 1 failed, 137 passed in 21.10s
+{'KILLED': 59, 'SURVIVED': 37}

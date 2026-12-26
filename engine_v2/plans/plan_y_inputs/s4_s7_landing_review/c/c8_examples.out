@@ -1,0 +1,17 @@
+1. `continuous` pending on its second candle with its third-candle FAIL already certain - H1 first candle 6, up
+                       time        o        h        l        c candle_type  direction  vol_dir  is_big_normal_as0  is_big_normal_as1  is_big_normal_as2  is_big_maru_as0
+6 2025-11-17 04:00:00+00:00  0.56623  0.56674  0.56622  0.56674        maru          1        1              False              False              False            False
+7 2025-11-17 05:00:00+00:00  0.56674  0.56723  0.56674  0.56708        maru          1        1              False              False              False            False
+8 2025-11-17 06:00:00+00:00  0.56710  0.56746  0.56672  0.56740      normal          1        1               True               True               True             True
+   status at k=6,7,8: ['pending', 'pending', 'fail']  continuous(6,+1): None
+   shape: 3
+
+2. a later first candle succeeds first (S10's shape) - M15 first candle 860 vs 861, up, T=None
+                         time        o        h        l        c candle_type  direction  vol_dir  is_big_normal_as0  is_big_normal_as1  is_big_normal_as2  is_big_maru_as0
+859 2025-11-27 20:45:00+00:00  0.57220  0.57228  0.57208  0.57214      pinbar         -1       -1              False              False              False            False
+860 2025-11-27 21:00:00+00:00  0.57214  0.57238  0.57214  0.57234        maru          1        1              False              False              False            False
+861 2025-11-27 21:15:00+00:00  0.57232  0.57262  0.57232  0.57261        maru          1        1               True              False              False             True
+862 2025-11-27 21:30:00+00:00  0.57260  0.57268  0.57252  0.57265      pinbar          1        1              False              False              False            False
+863 2025-11-27 21:45:00+00:00  0.57265  0.57294  0.57262  0.57294        maru          1        1               True               True               True             True
+   watch from 860: ('one_maru_continuous', 'CONFIRMED', 'end', 861, 'confirm', 863) {'continuous': ['pending', 'pending', 'fail', 'fail'], 'one_maru_opposite': ['pending', 'fail', 'fail', 'fail'], 'one_maru_continuous': ['pending', 'wait', 'wait', 'success'], 'double_maru': ['pending', 'wait', 'wait', 'success']}
+   watch from 861: ('one_maru_continuous', 'SUCCESS', 'end', 862, 'confirm', None) {'continuous': ['pending', 'pending', 'success'], 'one_maru_opposite': ['pending', 'fail', 'fail'], 'one_maru_continuous': ['pending', 'success', 'success'], 'double_maru': ['pending', 'fail', 'fail']}

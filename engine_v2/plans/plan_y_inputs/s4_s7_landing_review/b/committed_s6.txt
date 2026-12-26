@@ -1,0 +1,11 @@
+KILLED    shape_maru_second_has_no_shape                          test_continuous_fails_on_its_second_candle_when_that_candle_breaks_a_m  | 1 failed, 17 passed in 0.36s
+KILLED    shape_only_a_maru_second_is_3                           test_an_earlier_confirmation_wins_over_a_better_ranked_later_one  | 1 failed, 25 passed in 0.44s
+KILLED    shape_maru_second_is_1                                  test_continuous_reads_only_its_own_shapes_conditions[shape 3, a maru s  | 1 failed, 77 passed in 12.49s
+KILLED    shape3_a_maru_first_candle_does_not_count               test_continuous_reads_only_its_own_shapes_conditions[shape 3, a maru f  | 1 failed, 73 passed in 11.98s
+KILLED    shape3_a_normal_first_candle_does_not_count             test_continuous_reads_only_its_own_shapes_conditions[shape 3, all thre  | 1 failed, 67 passed in 12.43s
+KILLED    big0_reads_the_big_maru_flag                            test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third  | 1 failed, 14 passed in 0.43s
+KILLED    shape3_a_maru_second_candle_does_not_count              test_continuous_is_its_own_shapes_count_on_random_frames  | 1 failed, 101 passed in 12.33s
+KILLED    shape3_a_normal_second_candle_does_not_count            test_an_earlier_confirmation_wins_over_a_better_ranked_later_one  | 1 failed, 25 passed in 0.44s
+KILLED    shape3_second_reads_the_big_maru_flag                   test_continuous_reads_only_its_own_shapes_conditions[shape 3, all thre  | 1 failed, 67 passed in 12.43s
+KILLED    shape3_a_maru_second_candle_always_counts               test_continuous_reads_only_its_own_shapes_conditions[shape 3, a maru s  | 1 failed, 77 passed in 12.18s
+{'KILLED': 10}

@@ -1,0 +1,3 @@
+ERROR trial 2332 sd -1 tf M15 base mc9 n 25: AssertionError: cycle >= 1 BOS at breakout apply 24: the new CTS anchor 21 precedes the BOS window start 22 (the F17 (i) shape, unreached since PLAN_J J2)
+        bos_anchor_idx, bos_price = self._select_bos_on_breakout(apply_idx, cts_anchor_idx) |                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "<repo>\engine_v2\structure\market_structure.py", line 2132, in _select_bos_on_breakout |     raise AssertionError( |         f"cycle >= 1 BOS at breakout apply {breakout_apply_idx}: the new CTS anchor {e} precedes the BOS " |         f"window start {s} (the F17 (i) shape, unreached since PLAN_J J2)")
+seed 99, 5000 trials, 1 errors; J2 re-reads by kind: {'genuine': 10}

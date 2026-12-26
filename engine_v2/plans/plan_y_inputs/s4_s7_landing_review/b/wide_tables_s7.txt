@@ -1,0 +1,102 @@
+== 2025-11-15_2026-01-20_s3b: 228 tables / columns compared
+   H1 column:pat: 3 cells
+   H1 column:pat_confirm_idx: 2 cells
+   H1 column:pat_dir: 1 cells
+   H1 column:pat_end_idx: 3 cells
+   H1 column:pat_start_idx: 3 cells
+   H1 column:pat_status: 3 cells
+   H1(meta) first_confluence_results: 8 -> 8 rows; 1 only before, 1 only after   <-- NOT among the tool's tables
+   confluence column:market_state: 1 cells
+   confluence column:pat: 16 cells
+   confluence column:pat_confirm_idx: 7 cells
+   confluence column:pat_dir: 12 cells
+   confluence column:pat_end_idx: 15 cells
+   confluence column:pat_start_idx: 16 cells
+   confluence column:pat_status: 15 cells
+   confluence column:range_hi: 1 cells
+   confluence column:range_lo: 1 cells
+   confluence events: 1386 -> 1387 rows; 3 only before, 4 only after
+   confluence fib_states: 21 -> 21 rows; 1 only before, 1 only after   <-- NOT among the tool's tables
+   confluence kl: 41 -> 41 rows; 1 only before, 1 only after
+   counter column:pat: 16 cells
+   counter column:pat_confirm_idx: 7 cells
+   counter column:pat_dir: 12 cells
+   counter column:pat_end_idx: 15 cells
+   counter column:pat_start_idx: 16 cells
+   counter column:pat_status: 15 cells
+== 2025-06-01_2025-07-20_s0b: 228 tables / columns compared
+   H1 column:pat: 1 cells
+   H1 column:pat_confirm_idx: 1 cells
+   H1 column:pat_dir: 1 cells
+   H1 column:pat_end_idx: 1 cells
+   H1 column:pat_start_idx: 1 cells
+   H1 column:pat_status: 1 cells
+   confluence column:pat: 8 cells
+   confluence column:pat_confirm_idx: 1 cells
+   confluence column:pat_dir: 6 cells
+   confluence column:pat_end_idx: 6 cells
+   confluence column:pat_start_idx: 6 cells
+   confluence column:pat_status: 6 cells
+   counter column:pat: 8 cells
+   counter column:pat_confirm_idx: 1 cells
+   counter column:pat_dir: 6 cells
+   counter column:pat_end_idx: 6 cells
+   counter column:pat_start_idx: 6 cells
+   counter column:pat_status: 6 cells
+== 2025-08-01_2025-09-20_s0b: 228 tables / columns compared
+   H1 column:pat: 2 cells
+   H1 column:pat_confirm_idx: 2 cells
+   H1 column:pat_dir: 2 cells
+   H1 column:pat_end_idx: 2 cells
+   H1 column:pat_start_idx: 2 cells
+   H1 column:pat_status: 2 cells
+   confluence column:pat: 13 cells
+   confluence column:pat_confirm_idx: 6 cells
+   confluence column:pat_dir: 11 cells
+   confluence column:pat_end_idx: 12 cells
+   confluence column:pat_start_idx: 12 cells
+   confluence column:pat_status: 12 cells
+   counter column:pat: 13 cells
+   counter column:pat_confirm_idx: 6 cells
+   counter column:pat_dir: 11 cells
+   counter column:pat_end_idx: 12 cells
+   counter column:pat_start_idx: 12 cells
+   counter column:pat_status: 12 cells
+== 2025-10-01_2025-11-15_s0b: 214 tables / columns compared
+   H1 column:pat: 2 cells
+   H1 column:pat_confirm_idx: 1 cells
+   H1 column:pat_dir: 2 cells
+   H1 column:pat_end_idx: 2 cells
+   H1 column:pat_start_idx: 2 cells
+   H1 column:pat_status: 2 cells
+   confluence column:pat: 9 cells
+   confluence column:pat_confirm_idx: 3 cells
+   confluence column:pat_dir: 8 cells
+   confluence column:pat_end_idx: 8 cells
+   confluence column:pat_start_idx: 8 cells
+   confluence column:pat_status: 8 cells
+   counter column:pat: 9 cells
+   counter column:pat_confirm_idx: 3 cells
+   counter column:pat_dir: 8 cells
+   counter column:pat_end_idx: 8 cells
+   counter column:pat_start_idx: 8 cells
+   counter column:pat_status: 8 cells
+== 2026-02-01_2026-03-20_s0b: 214 tables / columns compared
+   H1 column:pat: 1 cells
+   H1 column:pat_dir: 1 cells
+   H1 column:pat_end_idx: 1 cells
+   H1 column:pat_start_idx: 1 cells
+   H1 column:pat_status: 1 cells
+   confluence column:pat: 5 cells
+   confluence column:pat_confirm_idx: 1 cells
+   confluence column:pat_dir: 2 cells
+   confluence column:pat_end_idx: 2 cells
+   confluence column:pat_start_idx: 2 cells
+   confluence column:pat_status: 2 cells
+   counter column:pat: 5 cells
+   counter column:pat_confirm_idx: 1 cells
+   counter column:pat_dir: 2 cells
+   counter column:pat_end_idx: 2 cells
+   counter column:pat_start_idx: 2 cells
+   counter column:pat_status: 2 cells
+done

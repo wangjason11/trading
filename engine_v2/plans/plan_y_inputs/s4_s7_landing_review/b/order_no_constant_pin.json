@@ -1,0 +1,101 @@
+[
+ {
+  "id": "order_continuous_last",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_users_first_overlap_example_continuous_before_a_confirmed_two_candle_pattern"
+  ],
+  "tail": "1 failed, 21 passed, 1 deselected in 0.55s",
+  "rc": 1
+ },
+ {
+  "id": "order_omc_before_omo",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_true_first_breakout.py::test_tie_break_full_priority_order"
+  ],
+  "tail": "1 failed, 332 passed, 1 deselected in 33.98s",
+  "rc": 1
+ },
+ {
+  "id": "order_dm_before_omc",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_two_successes_on_one_candle_follow_the_order"
+  ],
+  "tail": "1 failed, 20 passed, 1 deselected in 0.54s",
+  "rc": 1
+ },
+ {
+  "id": "reach_4",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_two_candle_pattern_is_pending_then_succeeds_on_its_second_candle"
+  ],
+  "tail": "1 failed, 1 deselected in 0.49s",
+  "rc": 1
+ },
+ {
+  "id": "reach_6",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_a_two_candle_pattern_that_is_never_confirmed_fails_on_the_last_candle_of_its_watch"
+  ],
+  "tail": "1 failed, 2 passed, 1 deselected in 0.48s",
+  "rc": 1
+ },
+ {
+  "id": "B78_order_omc_first",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_users_first_overlap_example_continuous_before_a_confirmed_two_candle_pattern"
+  ],
+  "tail": "1 failed, 21 passed, 1 deselected in 0.59s",
+  "rc": 1
+ },
+ {
+  "id": "B79_order_dm_first",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_two_successes_on_one_candle_follow_the_order"
+  ],
+  "tail": "1 failed, 20 passed, 1 deselected in 0.48s",
+  "rc": 1
+ },
+ {
+  "id": "B80_order_omo_first",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_true_first_breakout.py::test_tie_break_full_priority_order"
+  ],
+  "tail": "1 failed, 332 passed, 1 deselected in 33.45s",
+  "rc": 1
+ },
+ {
+  "id": "B81_order_omo_last",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_true_first_breakout.py::test_tie_break_full_priority_order"
+  ],
+  "tail": "1 failed, 332 passed, 1 deselected in 33.21s",
+  "rc": 1
+ },
+ {
+  "id": "C01_candles_double_maru_3",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_the_winner_is_the_first_pattern_to_succeed_candle_by_candle"
+  ],
+  "tail": "1 failed, 30 passed, 1 deselected in 5.68s",
+  "rc": 1
+ },
+ {
+  "id": "C02_candles_continuous_2",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third"
+  ],
+  "tail": "1 failed, 13 passed, 1 deselected in 0.51s",
+  "rc": 1
+ }
+]

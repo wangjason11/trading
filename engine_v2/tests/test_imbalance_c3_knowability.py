@@ -59,6 +59,11 @@ def _ip_ready(df):
     frame raises `ICSelectionError`."""
     from engine_v2.features.candle_classifier import apply_candle_classification
     out = apply_candle_classification(df).df
+    # `_df`'s candles do not follow one another in price (single candles on a flat 1.50 base), so their volume
+    # direction - the close against the previous close - is STATED flat: every candle is read on its candle direction
+    # alone. (Until the S4-S7 landing review of PLAN_Y stage 2 the feature step wrote 0 on a frame without a
+    # `volume` column, which these fixtures rested on without saying so; a case about `vol_dir` sets it after.)
+    out["vol_dir"] = 0
     out.attrs["imbalances"] = df.attrs["imbalances"]
     out.attrs["pair"] = "NZD_USD"
     return out

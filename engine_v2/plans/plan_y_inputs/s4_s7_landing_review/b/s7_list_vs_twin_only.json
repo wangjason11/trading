@@ -1,0 +1,242 @@
+[
+ {
+  "id": "rule_reads_the_candle_direction_alone",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.34s",
+  "rc": 1
+ },
+ {
+  "id": "rule_reads_the_volume_direction_alone",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.40s",
+  "rc": 1
+ },
+ {
+  "id": "rule_strict_both_equal",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.32s",
+  "rc": 1
+ },
+ {
+  "id": "rule_no_doji_takes_its_volume_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.35s",
+  "rc": 1
+ },
+ {
+  "id": "rule_no_flat_volume",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.40s",
+  "rc": 1
+ },
+ {
+  "id": "rule_a_flat_candle_is_in_both_directions",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.42s",
+  "rc": 1
+ },
+ {
+  "id": "rule_a_split_candle_is_in_both_directions",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.40s",
+  "rc": 1
+ },
+ {
+  "id": "rule_a_split_candle_takes_its_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.38s",
+  "rc": 1
+ },
+ {
+  "id": "rule_a_split_candle_takes_its_volume_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.38s",
+  "rc": 1
+ },
+ {
+  "id": "agreed_is_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.32s",
+  "rc": 1
+ },
+ {
+  "id": "agreed_is_the_volume_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.37s",
+  "rc": 1
+ },
+ {
+  "id": "a_missing_volume_direction_defaults_to_flat",
+  "verdict": "SURVIVED",
+  "tail": "1 passed in 10.72s"
+ },
+ {
+  "id": "confirming_candle_on_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.49s",
+  "rc": 1
+ },
+ {
+  "id": "forming_first_candle_on_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.45s",
+  "rc": 1
+ },
+ {
+  "id": "forming_second_candle_on_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.41s",
+  "rc": 1
+ },
+ {
+  "id": "continuous_on_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.32s",
+  "rc": 1
+ },
+ {
+  "id": "continuous_first_candle_on_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.47s",
+  "rc": 1
+ },
+ {
+  "id": "continuous_second_candle_on_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.34s",
+  "rc": 1
+ },
+ {
+  "id": "continuous_third_candle_on_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.63s",
+  "rc": 1
+ },
+ {
+  "id": "double_maru_first_candle_on_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.37s",
+  "rc": 1
+ },
+ {
+  "id": "double_maru_second_candle_on_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.56s",
+  "rc": 1
+ },
+ {
+  "id": "one_maru_continuous_first_candle_on_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.38s",
+  "rc": 1
+ },
+ {
+  "id": "one_maru_continuous_second_candle_on_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.31s",
+  "rc": 1
+ },
+ {
+  "id": "one_maru_opposite_first_candle_on_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.69s",
+  "rc": 1
+ },
+ {
+  "id": "opposite_second_on_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.32s",
+  "rc": 1
+ },
+ {
+  "id": "opposite_second_must_be_against_the_direction",
+  "verdict": "SURVIVED",
+  "tail": "1 passed in 10.40s"
+ },
+ {
+  "id": "opposite_second_also_not_the_candle_direction",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s7_direction_rule.py::test_the_patterns_read_the_two_columns_only_through_the_agreed_direction"
+  ],
+  "tail": "1 failed in 0.72s",
+  "rc": 1
+ },
+ {
+  "id": "opposite_second_any_candle",
+  "verdict": "SURVIVED",
+  "tail": "1 passed in 10.53s"
+ }
+]

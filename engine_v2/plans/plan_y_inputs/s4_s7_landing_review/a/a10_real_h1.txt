@@ -1,0 +1,8 @@
+H1 final.csv: 1058 candles; has vol_dir True, direction True
+(1) row 0: time 2025-11-16 22:00:00+00:00 direction 1 vol_dir 0
+    split candles 20, volume-only dojis 8, true dojis 5
+(2) the range-candle test `(pinbar and direction == sd) or (direction != sd)`: raw candle direction vs agreed direction
+    sd +1: candles where the two readings differ: 1 of 1058; of them with the range label (is_range = 1): 0
+    sd -1: candles where the two readings differ: 0 of 1058; of them with the range label (is_range = 1): 0
+(3) shape 2's second condition on real H1 candles
+    shape-2 triples (three candles in the direction, pinbar first, maru third): 23; second close exactly 1.5 pips away: 0; judged NOT within by float: 0

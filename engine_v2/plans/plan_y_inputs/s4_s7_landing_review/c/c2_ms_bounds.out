@@ -1,0 +1,66 @@
+seeds [500, 501, 502, 503, 504, 505, 506]
+  reversing: bounds so far 228, bounded!=truncated 0, raised 0+0  (67s)
+  multicycle: bounds so far 308, bounded!=truncated 0, raised 0+0  (77s)
+  rand500: bounds so far 476, bounded!=truncated 0, raised 0+0  (104s)
+  adv500: bounds so far 644, bounded!=truncated 0, raised 0+0  (128s)
+  rand501: bounds so far 812, bounded!=truncated 0, raised 0+0  (153s)
+  adv501: bounds so far 980, bounded!=truncated 0, raised 0+0  (177s)
+  rand502: bounds so far 1148, bounded!=truncated 0, raised 0+0  (207s)
+  adv502: bounds so far 1316, bounded!=truncated 0, raised 0+0  (231s)
+  rand503: bounds so far 1484, bounded!=truncated 0, raised 0+0  (253s)
+  adv503: bounds so far 1652, bounded!=truncated 0, raised 0+0  (277s)
+  rand504: bounds so far 1820, bounded!=truncated 0, raised 0+0  (310s)
+  adv504: bounds so far 1988, bounded!=truncated 0, raised 0+0  (347s)
+  rand505: bounds so far 2156, bounded!=truncated 0, raised 0+0  (384s)
+  adv505: bounds so far 2324, bounded!=truncated 0, raised 0+0  (403s)
+  rand506: bounds so far 2492, bounded!=truncated 0, raised 0+0  (443s)
+  adv506: bounds so far 2660, bounded!=truncated 0, raised 0+0  (478s)
+
+(A) bounds 2660  bounded != truncated: 0  raised: 0 0
+examples: none
+
+(B) first-knowable lag of the natural run's events, by (type, via/reason): {lag: count}  (None = at no bound)
+   ('BOS_CONFIRMED', '') {0: 57}
+   ('BOS_THRESHOLD_UPDATED', 'probe_no_break') {0: 4}
+   ('BOS_THRESHOLD_UPDATED', 'rv_anchor_failed') {0: 5}
+   ('CTS_CONFIRMED', 'continuous') {0: 3}
+   ('CTS_CONFIRMED', 'double_maru') {0: 5}
+   ('CTS_CONFIRMED', 'one_maru_continuous') {0: 38}
+   ('CTS_CONFIRMED', 'sd_zone_proximity') {0: 8}
+   ('CTS_ESTABLISHED', 'continuous') {0: 10}
+   ('CTS_ESTABLISHED', 'double_maru') {0: 3}
+   ('CTS_ESTABLISHED', 'one_maru_continuous') {0: 42}
+   ('CTS_ESTABLISHED', 'one_maru_opposite') {0: 2}
+   ('CTS_RECONFIRMED', 'continuous') {0: 3}
+   ('CTS_RECONFIRMED', 'one_maru_continuous') {0: 1}
+   ('CTS_RECONFIRMED', 'one_maru_opposite') {0: 1}
+   ('CTS_THRESHOLD_UPDATED', 'range_sync') {0: 9}
+   ('CTS_UPDATED', 'continuous') {0: 8}
+   ('CTS_UPDATED', 'double_maru') {0: 32}
+   ('CTS_UPDATED', 'one_maru_continuous') {0: 108}
+   ('CTS_UPDATED', 'one_maru_opposite') {0: 21}
+   ('CTS_UPDATED', 'replay_raw') {0: 387}
+   ('RANGE_RESET', 'range_breakout') {0: 48}
+   ('RANGE_STARTED', '') {0: 33}
+   ('RANGE_STARTED', 'proximity_created_range') {0: 6}
+   ('RANGE_STARTED', 'pullback_created_range') {0: 40}
+   ('RANGE_UPDATED', '') {0: 293, 1: 20, 2: 11, 3: 2}
+        e.g. ('reversing', 1, 'plain', ('RANGE_UPDATED', 16, None, None, None, None, None, None, None), 'first B', 18)
+        e.g. ('reversing', 1, 'plain', ('RANGE_UPDATED', 17, None, None, None, None, None, None, None), 'first B', 18)
+        e.g. ('reversing', 1, 'scan', ('RANGE_UPDATED', 16, None, None, None, None, None, None, None), 'first B', 18)
+   ('RANGE_UPDATED', 'pullback_expand') {0: 10}
+   ('REVERSAL_CANDIDATE', '') {1: 17, 2: 3, 4: 1}
+        e.g. ('reversing', 1, 'plain', ('REVERSAL_CANDIDATE', 51, 0.59977, None, None, None, 'double_maru', 51, None), 'first B', 52)
+        e.g. ('reversing', 1, 'scan', ('REVERSAL_CANDIDATE', 51, 0.59977, None, None, None, 'double_maru', 51, None), 'first B', 52)
+        e.g. ('reversing', -1, 'plain', ('REVERSAL_CANDIDATE', 10, 0.6134, None, None, None, 'one_maru_continuous', 10, None), 'first B', 11)
+   ('REVERSAL_WATCH_START', '') {0: 26}
+   ('STATE_CHANGED', 'breakout_pattern') {0: 80}
+   ('STATE_CHANGED', 'proximity_created_range') {0: 6}
+   ('STATE_CHANGED', 'pullback_pattern') {0: 51}
+   ('STATE_CHANGED', 'range_confirmed') {0: 33}
+   ('STATE_CHANGED', 'replay_expand_pullback_side') {0: 26}
+   ('STATE_CHANGED', 'replay_no_expand_pullback_side') {0: 57}
+   ('STATE_CHANGED', 'reversal_pattern') {0: 21}
+
+    events of a bounded run at idx <= B-6 that the natural run never has, by (type, via/reason):
+elapsed 478s

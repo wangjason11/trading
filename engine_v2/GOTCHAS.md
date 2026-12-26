@@ -2266,6 +2266,30 @@ closing 0.59411 above candle 7's close 0.59399).
 **Rule:** (1) a frame handed to `BreakoutPatterns` needs `vol_dir` whenever it has `direction` (it raises otherwise);
 frames built through `_prepare_df` / `compute_candle_features` get it from the prices. (2) When writing OHLC rows by
 hand, check each pattern candle's close against the PREVIOUS close, not only against its own open — print
-`direction` and `vol_dir` side by side. (3) Helper rows that state the columns directly (`_k` in
-`test_plan_y_s4_first_success.py` / `test_plan_k_landing_a.py`) default `vol_dir` to the candle's own direction; a
-case about the rule states both (`test_plan_y_s7_direction_rule._dirs`).
+`direction` and `vol_dir` side by side. (3) The pattern tests' helper (`test_plan_y_s4_first_success._k` / `_frame`)
+leaves `vol_dir` open and DERIVES it from the closes of the rows it is given, as the feature step does (since the
+S4–S7 landing review: stated as "the candle's own direction", ten tests held a candle no market could make — an "up"
+confirming candle that closed under the filler before it); a case about the rule states both
+(`test_plan_y_s7_direction_rule._dirs`). Two older helpers STATE it and say so: `test_plan_k_landing_a._k` (the
+candle's own direction) and `test_imbalance_c3_knowability._ip_ready` (flat: single candles on a flat base).
+
+---
+
+## A Test Rewritten for a Behaviour Change Can Lose a Pin That Was Not About the Change; a "Zero-Change" Fix Is Zero Only Once Measured (the S4–S7 landing review, 2026-12-26)
+
+**Symptom:** (1) the cross-limit watch's tie rule (two first candles taking effect on one candle → the earlier one)
+could be flipped with the whole suite passing. Before S4 a PLAN_K test killed that mutant. (2) A fix that "only makes
+a boundary exact" (shape 2's 1.5 pips against float noise) was about to land with the review's zero-change fixes; the
+five-window tool showed one real M15 read changing, and a sub's first CTS confirmation with it.
+
+**Cause:** (1) S4 changed the answers of two PLAN_K fixtures, and their assertions were re-written to the new answers
+(`(a, a + 3)` "the tie … goes to the earlier anchor" → `(a + 1, a + 2)`). The new answers hold no tie, so the comment's
+rule was no longer exercised; the random test beside it compares the code with itself. (2) "Exact" and "as today" are
+two behaviours on every real price that sits on the boundary.
+
+**Rule:** (1) when a behaviour change forces a new expected value into an older test, read the old assertion's
+COMMENT: every rule it names still needs a case that exercises it — add one if the changed fixture no longer does.
+Cheap check: run the older tests' mutants (or the reviewer's `extra2_mutants.py` style one-liners) against the
+pre-change and post-change test files and compare the kills. (2) A fix is called zero-change after
+`pattern_reads_between.py BASE …` on the five windows prints 0, never before; a non-zero count makes it its own
+landing (one cause per `/compare`).

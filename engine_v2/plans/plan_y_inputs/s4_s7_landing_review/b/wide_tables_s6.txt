@@ -1,0 +1,85 @@
+== 2025-11-15_2026-01-20_s3b: 228 tables / columns compared
+   confluence column:pat: 12 cells
+   confluence column:pat_confirm_idx: 6 cells
+   confluence column:pat_end_idx: 6 cells
+   confluence column:pat_start_idx: 8 cells
+   confluence column:pat_status: 6 cells
+   counter column:pat: 12 cells
+   counter column:pat_confirm_idx: 6 cells
+   counter column:pat_end_idx: 6 cells
+   counter column:pat_start_idx: 8 cells
+   counter column:pat_status: 6 cells
+== 2025-06-01_2025-07-20_s0b: 228 tables / columns compared
+   H1 column:pat: 2 cells
+   H1 column:pat_confirm_idx: 2 cells
+   H1 column:pat_end_idx: 2 cells
+   H1 column:pat_status: 2 cells
+   H1(meta) first_confluence_results: 3 -> 3 rows; 3 only before, 3 only after   <-- NOT among the tool's tables
+   confluence column:pat: 12 cells
+   confluence column:pat_confirm_idx: 2 cells
+   confluence column:pat_end_idx: 3 cells
+   confluence column:pat_start_idx: 10 cells
+   confluence column:pat_status: 2 cells
+   confluence events: 503 -> 502 rows; 12 only before, 11 only after
+   counter column:pat: 12 cells
+   counter column:pat_confirm_idx: 2 cells
+   counter column:pat_end_idx: 3 cells
+   counter column:pat_start_idx: 10 cells
+   counter column:pat_status: 2 cells
+   counter events: 352 -> 352 rows; 6 only before, 6 only after
+== 2025-08-01_2025-09-20_s0b: 228 tables / columns compared
+   H1 column:pat: 2 cells
+   H1 column:pat_start_idx: 2 cells
+   H1(meta) first_confluence_results: 4 -> 4 rows; 1 only before, 1 only after   <-- NOT among the tool's tables
+   confluence column:pat: 8 cells
+   confluence column:pat_confirm_idx: 1 cells
+   confluence column:pat_dir: 1 cells
+   confluence column:pat_end_idx: 2 cells
+   confluence column:pat_start_idx: 8 cells
+   confluence column:pat_status: 1 cells
+   confluence events: 437 -> 437 rows; 2 only before, 2 only after
+   counter column:pat: 8 cells
+   counter column:pat_confirm_idx: 1 cells
+   counter column:pat_dir: 1 cells
+   counter column:pat_end_idx: 2 cells
+   counter column:pat_start_idx: 8 cells
+   counter column:pat_status: 1 cells
+   counter events: 396 -> 396 rows; 2 only before, 2 only after
+== 2025-10-01_2025-11-15_s0b: 214 tables / columns compared
+   H1 column:pat: 5 cells
+   H1 column:pat_confirm_idx: 1 cells
+   H1 column:pat_end_idx: 1 cells
+   H1 column:pat_start_idx: 4 cells
+   H1 column:pat_status: 1 cells
+   H1 events: 151 -> 151 rows; 3 only before, 3 only after
+   H1(meta) first_confluence_results: 2 -> 2 rows; 1 only before, 1 only after   <-- NOT among the tool's tables
+   confluence column:pat: 16 cells
+   confluence column:pat_confirm_idx: 6 cells
+   confluence column:pat_dir: 1 cells
+   confluence column:pat_end_idx: 6 cells
+   confluence column:pat_start_idx: 11 cells
+   confluence column:pat_status: 6 cells
+   confluence events: 509 -> 509 rows; 1 only before, 1 only after
+   counter column:pat: 16 cells
+   counter column:pat_confirm_idx: 6 cells
+   counter column:pat_dir: 1 cells
+   counter column:pat_end_idx: 6 cells
+   counter column:pat_start_idx: 11 cells
+   counter column:pat_status: 6 cells
+== 2026-02-01_2026-03-20_s0b: 214 tables / columns compared
+   H1 events: 146 -> 145 rows; 4 only before, 3 only after
+   H1(meta) first_confluence_results: 5 -> 5 rows; 1 only before, 1 only after   <-- NOT among the tool's tables
+   confluence column:pat: 13 cells
+   confluence column:pat_confirm_idx: 3 cells
+   confluence column:pat_dir: 1 cells
+   confluence column:pat_end_idx: 3 cells
+   confluence column:pat_start_idx: 11 cells
+   confluence column:pat_status: 3 cells
+   confluence events: 611 -> 611 rows; 1 only before, 1 only after
+   counter column:pat: 13 cells
+   counter column:pat_confirm_idx: 3 cells
+   counter column:pat_dir: 1 cells
+   counter column:pat_end_idx: 3 cells
+   counter column:pat_start_idx: 11 cells
+   counter column:pat_status: 3 cells
+done

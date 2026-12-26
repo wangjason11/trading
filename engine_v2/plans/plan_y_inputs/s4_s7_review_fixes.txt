@@ -1,0 +1,27 @@
+the pattern rules of the working tree against commit 5cb8579's
+== 2025-11-15_2026-01-20_s3b
+   pattern reads: 22153 (807 with a pattern); answered otherwise: 0
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 30; changed: 0
+   output tables changed: 0
+== 2025-06-01_2025-07-20_s0b
+   pattern reads: 12959 (658 with a pattern); answered otherwise: 0
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 15; changed: 0
+   output tables changed: 0
+== 2025-08-01_2025-09-20_s0b
+   pattern reads: 18795 (937 with a pattern); answered otherwise: 0
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 19; changed: 0
+   output tables changed: 0
+== 2025-10-01_2025-11-15_s0b
+   pattern reads: 14815 (799 with a pattern); answered otherwise: 0
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 6; changed: 0
+   output tables changed: 0
+== 2026-02-01_2026-03-20_s0b
+   pattern reads: 16229 (842 with a pattern); answered otherwise: 0
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 16; changed: 0
+   output tables changed: 0
+== all windows: 84951 pattern reads, 0 answered otherwise; 0 of them applied before; first-breakout answers 86, 0 changed; 0 output tables changed

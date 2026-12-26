@@ -1,0 +1,243 @@
+[
+ {
+  "id": "B11_success_no_threshold_test",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 391.25s (0:06:31)"
+ },
+ {
+  "id": "B15_forming_first_candle_needs_a_shape_type",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 411.03s (0:06:51)"
+ },
+ {
+  "id": "B29_continuous_threshold_without_second_candle",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 415.41s (0:06:55)"
+ },
+ {
+  "id": "B33_shape2_near_is_2_pips_up",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 408.39s (0:06:48)"
+ },
+ {
+  "id": "B34_shape2_near_is_1_pip_down",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 403.29s (0:06:43)"
+ },
+ {
+  "id": "B40_dm_second_longer_than_07_strictly",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 388.29s (0:06:28)"
+ },
+ {
+  "id": "B41_dm_second_06_of_the_first",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 408.62s (0:06:48)"
+ },
+ {
+  "id": "B42_dm_second_need_not_close_beyond",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 398.67s (0:06:38)"
+ },
+ {
+  "id": "B43_dm_waits_only_when_the_first_is_big",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_k_landing_a.py::test_the_earliest_confirmation_wins_over_the_first_anchor"
+  ],
+  "tail": "1 failed, 1133 passed, 356 warnings in 293.29s (0:04:53)",
+  "rc": 1
+ },
+ {
+  "id": "B45_dm_normal_second_waits_on_either",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 407.03s (0:06:47)"
+ },
+ {
+  "id": "B47_dm_normal_second_needs_no_big_maru_flag",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_fib_never_established_cap.py::test_the_cap_ends_a_never_established_cycles_fib_and_builds_no_poi"
+  ],
+  "tail": "1 failed, 222 passed, 31 warnings in 35.63s",
+  "rc": 1
+ },
+ {
+  "id": "B48_dm_normal_second_may_be_shorter",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 394.44s (0:06:34)"
+ },
+ {
+  "id": "B50_dm_normal_second_never_succeeds",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_ms_bounded_equals_truncated.py::test_l5_bos_inner_is_derived_from_candles_inside_the_bound"
+  ],
+  "tail": "1 failed, 716 passed, 246 warnings in 251.69s (0:04:11)",
+  "rc": 1
+ },
+ {
+  "id": "B52_omc_second_low_at_the_mid_counts_up",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 332.20s (0:05:32)"
+ },
+ {
+  "id": "B53_omc_second_high_at_the_mid_counts_down",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 332.06s (0:05:32)"
+ },
+ {
+  "id": "B55_omc_waits_only_when_the_second_is_valid",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_j_j2_new_cycle_break.py::test_302_167_the_void_breakout_and_the_one_the_scan_finds"
+  ],
+  "tail": "1 failed, 1114 passed, 356 warnings in 222.52s (0:03:42)",
+  "rc": 1
+ },
+ {
+  "id": "B56_omc_alt_needs_no_big_second",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_ms_new_cycle_ends_watch.py::test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_reverses[1]"
+  ],
+  "tail": "1 failed, 744 passed, 259 warnings in 192.97s (0:03:12)",
+  "rc": 1
+ },
+ {
+  "id": "B57_omc_alt_any_second_type",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 330.41s (0:05:30)"
+ },
+ {
+  "id": "B58_omc_alt_needs_no_close_beyond",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 325.53s (0:05:25)"
+ },
+ {
+  "id": "B59_omc_alt_never",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_fib_never_established_cap.py::test_a_reversal_ends_it_the_same_way"
+  ],
+  "tail": "1 failed, 224 passed, 31 warnings in 27.70s",
+  "rc": 1
+ },
+ {
+  "id": "B60_omc_first_needs_no_body_beyond_the_edge",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_ms_new_cycle_ends_watch.py::test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_reverses[1]"
+  ],
+  "tail": "1 failed, 744 passed, 259 warnings in 189.11s (0:03:09)",
+  "rc": 1
+ },
+ {
+  "id": "B61_omo_strong_opposing_maru_allowed",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_e4_simulation.py::test_real_emitter_stamps_the_moment[CTS_ESTABLISHED-_make_second_cts_moment_after_anchor_data-lagging0]"
+  ],
+  "tail": "1 failed, 89 passed, 4 warnings in 8.35s",
+  "rc": 1
+ },
+ {
+  "id": "B62_omo_strong_maru_only_by_the_flag",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 323.58s (0:05:23)"
+ },
+ {
+  "id": "B63_omo_strong_maru_only_by_the_length",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_e4_simulation.py::test_real_emitter_stamps_the_moment[CTS_ESTABLISHED-_make_second_cts_moment_after_anchor_data-lagging0]"
+  ],
+  "tail": "1 failed, 89 passed, 4 warnings in 8.46s",
+  "rc": 1
+ },
+ {
+  "id": "B64_omo_second_length_at_the_limit_counts",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 321.76s (0:05:21)"
+ },
+ {
+  "id": "B65_omo_second_need_not_be_small",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_meta_key_renames.py::test_a_real_run_emits_only_the_new_keys[1]"
+  ],
+  "tail": "1 failed, 660 passed, 46 warnings in 37.15s",
+  "rc": 1
+ },
+ {
+  "id": "B66_omo_second_need_not_stay_above_the_mid",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 324.98s (0:05:24)"
+ },
+ {
+  "id": "B67_omo_alt_any_second_type",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_meta_key_renames.py::test_a_real_run_emits_only_the_new_keys[1]"
+  ],
+  "tail": "1 failed, 660 passed, 46 warnings in 37.56s",
+  "rc": 1
+ },
+ {
+  "id": "B68_omo_alt_never",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_ms_reversal_on_expiry.py::test_a_reversal_winner_before_the_pending_leaves_no_pending_on_its_row[1]"
+  ],
+  "tail": "1 failed, 768 passed, 286 warnings in 195.01s (0:03:15)",
+  "rc": 1
+ },
+ {
+  "id": "B69_omo_waits_only_when_the_first_is_big",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_meta_key_renames.py::test_kl_expansion_lives_in_bounds_steps_only[1]"
+  ],
+  "tail": "1 failed, 667 passed, 49 warnings in 36.64s",
+  "rc": 1
+ },
+ {
+  "id": "B70_omo_waits_only_when_the_second_is_valid",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_bounded_structure.py::TestBoundedStructureParity::test_first_segment_events_match"
+  ],
+  "tail": "1 failed, 5 passed, 4 warnings in 4.28s",
+  "rc": 1
+ },
+ {
+  "id": "B73_omo_second_low_at_the_mid_counts_up",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 323.70s (0:05:23)"
+ },
+ {
+  "id": "B75_best_reach_one_long",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 317.22s (0:05:17)"
+ },
+ {
+  "id": "B82_break_close_at_the_edge_counts_down",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 314.60s (0:05:14)"
+ },
+ {
+  "id": "B91_tfb_a_tie_is_a_new_extreme_down",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 307.96s (0:05:07)"
+ },
+ {
+  "id": "B95_clw_close_at_the_limit_opens",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 306.64s (0:05:06)"
+ },
+ {
+  "id": "B96_clw_stops_one_anchor_late",
+  "verdict": "SURVIVED",
+  "tail": "2601 passed, 459 warnings in 307.48s (0:05:07)"
+ }
+]

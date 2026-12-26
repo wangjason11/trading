@@ -1,0 +1,110 @@
+[
+ {
+  "id": "B100_two_candle_threshold_without_second_candle",
+  "pattern": {
+   "T1": 800,
+   "T2": 659,
+   "G": 2084
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 3543,
+   "statuses": 500,
+   "winner": 2739,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 268,
+   "T2": 178,
+   "G": 532
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 157,
+   "T2": 122,
+   "G": 61
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B101_two_candle_threshold_without_first_candle",
+  "pattern": {
+   "T1": 192,
+   "T2": 174,
+   "G": 701
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 1067,
+   "statuses": 161,
+   "winner": 670,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 134,
+   "T2": 137,
+   "G": 286
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 56,
+   "T2": 55,
+   "G": 99
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B102_two_candle_threshold_down_is_the_higher_low",
+  "pattern": {
+   "T1": 464,
+   "T2": 400,
+   "G": 1418
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 2282,
+   "statuses": 333,
+   "winner": 1702,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 273,
+   "T2": 172,
+   "G": 382
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 114,
+   "T2": 84,
+   "G": 37
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B103_two_candle_threshold_up_is_the_lower_high",
+  "pattern": {
+   "T1": 528,
+   "T2": 433,
+   "G": 1367
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 2328,
+   "statuses": 328,
+   "winner": 1707,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 121,
+   "T2": 142,
+   "G": 402
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 95,
+   "T2": 89,
+   "G": 119
+  },
+  "clw_n": 8186
+ }
+]

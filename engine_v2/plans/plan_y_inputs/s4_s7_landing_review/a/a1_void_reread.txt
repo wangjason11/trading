@@ -1,0 +1,10 @@
+HEAD:
+  picked at the anchor (threshold None): continuous SUCCESS apply 3
+  the same pattern against T=1.11:        continuous SUCCESS apply 3  -> 'the same pattern (name, apply) qualifies': True
+  line 1364 `again` against T=1.11:       one_maru_continuous SUCCESS apply 2
+  line 1365 -> VOID: True
+pre-S4 (38d51d0):
+  picked at the anchor (threshold None): one_maru_continuous CONFIRMED apply 3
+  the same pattern against T=1.11:        one_maru_continuous SUCCESS apply 2  -> 'the same pattern (name, apply) qualifies': False
+  line 1364 `again` against T=1.11:       one_maru_continuous SUCCESS apply 2
+  line 1365 -> VOID: True

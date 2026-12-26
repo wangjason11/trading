@@ -1,0 +1,1 @@
+seed 7, 5000 trials, 0 errors; J2 re-reads by kind: {'genuine': 3}

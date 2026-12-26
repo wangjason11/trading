@@ -1,0 +1,184 @@
+{
+ "frames": 407,
+ "frames_changed": 126,
+ "rows_changed": 165,
+ "rows_that_became_split": 17,
+ "tests_run": 325,
+ "tests_failed": 10,
+ "tests_with_a_changed_frame": 72,
+ "failed_with_a_changed_frame": 10,
+ "passed_with_a_changed_frame": [
+  "test_a_continuous_that_succeeds_on_the_candle_a_two_candle_pattern_is_confirmed_on_wins[-1]",
+  "test_a_continuous_that_succeeds_on_the_candle_a_two_candle_pattern_is_confirmed_on_wins[1]",
+  "test_a_pattern_fails_on_the_first_candle_that_is_not_in_the_direction[-1]",
+  "test_a_pattern_fails_on_the_first_candle_that_is_not_in_the_direction[1]",
+  "test_a_two_candle_pattern_fails_on_its_first_candle[first1-None-double_maru]",
+  "test_a_two_candle_pattern_fails_on_its_first_candle[first1-None-one_maru_continuous]",
+  "test_a_two_candle_pattern_fails_on_its_first_candle[first1-None-one_maru_opposite]",
+  "test_a_two_candle_pattern_is_pending_then_succeeds_on_its_second_candle",
+  "test_a_two_candle_pattern_on_the_second_candle_wins_over_a_continuous_on_the_third",
+  "test_a_two_candle_pattern_that_is_never_confirmed_fails_on_the_last_candle_of_its_watch",
+  "test_a_two_candle_pattern_that_succeeds_on_the_second_candle_still_wins_over_shape_3[-1]",
+  "test_a_two_candle_pattern_that_succeeds_on_the_second_candle_still_wins_over_shape_3[1]",
+  "test_a_waiting_pattern_is_not_confirmed_by_a_split_candle[-1]",
+  "test_a_waiting_pattern_is_not_confirmed_by_a_split_candle[1]",
+  "test_continuous_fails_on_its_first_candle",
+  "test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third",
+  "test_continuous_that_is_never_confirmed_fails_on_the_last_candle_of_its_watch",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +0 volume +0-one_maru_opposite candle 1--1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +0 volume +0-one_maru_opposite candle 1-1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +0 volume +1-one_maru_opposite candle 1--1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +0 volume +1-one_maru_opposite candle 1-1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +0 volume -1-one_maru_opposite candle 1--1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +0 volume -1-one_maru_opposite candle 1-1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +1 volume +0-one_maru_opposite candle 1--1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +1 volume +0-one_maru_opposite candle 1-1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +1 volume +1-one_maru_opposite candle 1--1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +1 volume +1-one_maru_opposite candle 1-1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +1 volume -1-one_maru_opposite candle 1--1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle +1 volume -1-one_maru_opposite candle 1-1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle -1 volume +0-one_maru_opposite candle 1--1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle -1 volume +0-one_maru_opposite candle 1-1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle -1 volume +1-one_maru_opposite candle 1--1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle -1 volume +1-one_maru_opposite candle 1-1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle -1 volume -1-one_maru_opposite candle 1--1]",
+  "test_every_candle_that_must_be_in_the_direction_is_read_on_candle_and_volume[candle -1 volume -1-one_maru_opposite candle 1-1]",
+  "test_one_maru_opposites_second_candle_is_any_candle_not_in_the_breakout_direction[candle -1 volume -1--1]",
+  "test_one_maru_opposites_second_candle_is_any_candle_not_in_the_breakout_direction[candle -1 volume -1-1]",
+  "test_the_base_candles_succeed[one_maru_opposite--1]",
+  "test_the_base_candles_succeed[one_maru_opposite-1]",
+  "test_the_confirming_candle_is_in_the_direction_by_candle_and_volume[-1]",
+  "test_the_confirming_candle_is_in_the_direction_by_candle_and_volume[1]",
+  "test_the_confirming_candle_is_the_first_normal_or_maru_candle_in_the_direction_that_reaches_the_threshold",
+  "test_the_shape_is_fixed_by_the_first_two_candles[doji-normal-None]",
+  "test_the_shape_is_fixed_by_the_first_two_candles[doji-pinbar-None]",
+  "test_the_shape_is_fixed_by_the_first_two_candles[maru-maru-3]",
+  "test_the_shape_is_fixed_by_the_first_two_candles[maru-normal-3]",
+  "test_the_shape_is_fixed_by_the_first_two_candles[maru-pinbar-1]",
+  "test_the_shape_is_fixed_by_the_first_two_candles[normal-doji-None]",
+  "test_the_shape_is_fixed_by_the_first_two_candles[normal-maru-3]",
+  "test_the_shape_is_fixed_by_the_first_two_candles[normal-normal-3]",
+  "test_the_shape_is_fixed_by_the_first_two_candles[normal-pinbar-1]",
+  "test_the_shape_is_fixed_by_the_first_two_candles[pinbar-maru-2]",
+  "test_the_shape_is_fixed_by_the_first_two_candles[pinbar-normal-2]",
+  "test_the_shape_is_fixed_by_the_first_two_candles[pinbar-pinbar-2]",
+  "test_the_status_candle_by_candle_on_the_cases_s5_changes[-1]",
+  "test_the_status_candle_by_candle_on_the_cases_s5_changes[1]",
+  "test_the_status_candle_by_candle_with_a_maru_second_candle[-1]",
+  "test_the_status_candle_by_candle_with_a_maru_second_candle[1]",
+  "test_the_users_first_overlap_example_continuous_before_a_confirmed_two_candle_pattern",
+  "test_the_winner_of_a_watch_on_the_cases_s5_changes[-1]",
+  "test_the_winner_of_a_watch_on_the_cases_s5_changes[1]",
+  "test_two_successes_on_one_candle_follow_the_order"
+ ],
+ "failed": [
+  "test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle",
+  "test_continuous_reads_only_its_own_shapes_conditions[shape 1, the third candle closes beyond the second only--1]",
+  "test_continuous_reads_only_its_own_shapes_conditions[shape 1, the third candle closes beyond the second only-1]",
+  "test_continuous_waits_and_succeeds_on_its_confirming_candle",
+  "test_every_pattern_is_confirmed_by_its_first_candle_plus_the_reach_at_the_latest[continuous-frame1-3]",
+  "test_every_pattern_is_confirmed_by_its_first_candle_plus_the_reach_at_the_latest[one_maru_continuous-frame0-2]",
+  "test_shape_3_takes_a_maru_first_or_second_candle[a maru second candle, the third candle closes inside--1]",
+  "test_shape_3_takes_a_maru_first_or_second_candle[a maru second candle, the third candle closes inside-1]",
+  "test_the_users_second_overlap_example_two_confirmations_on_one_candle",
+  "test_two_confirmations_on_one_candle_follow_the_order"
+ ],
+ "failed_without_a_changed_frame": [],
+ "detail": {
+  "test_a_two_candle_pattern_waits_and_succeeds_on_its_confirming_candle": [
+   [
+    [
+     4,
+     1,
+     -1
+    ],
+    [
+     6,
+     -1,
+     0
+    ]
+   ]
+  ],
+  "test_continuous_waits_and_succeeds_on_its_confirming_candle": [
+   [
+    [
+     5,
+     1,
+     -1
+    ]
+   ]
+  ],
+  "test_the_users_second_overlap_example_two_confirmations_on_one_candle": [
+   [
+    [
+     5,
+     1,
+     -1
+    ]
+   ]
+  ],
+  "test_two_confirmations_on_one_candle_follow_the_order": [
+   [
+    [
+     4,
+     1,
+     -1
+    ]
+   ]
+  ],
+  "test_every_pattern_is_confirmed_by_its_first_candle_plus_the_reach_at_the_latest[one_maru_continuous-frame0-2]": [
+   [
+    [
+     4,
+     1,
+     -1
+    ]
+   ]
+  ],
+  "test_every_pattern_is_confirmed_by_its_first_candle_plus_the_reach_at_the_latest[continuous-frame1-3]": [
+   [
+    [
+     5,
+     1,
+     -1
+    ]
+   ]
+  ],
+  "test_continuous_reads_only_its_own_shapes_conditions[shape 1, the third candle closes beyond the second only-1]": [
+   [
+    [
+     2,
+     1,
+     -1
+    ]
+   ]
+  ],
+  "test_continuous_reads_only_its_own_shapes_conditions[shape 1, the third candle closes beyond the second only--1]": [
+   [
+    [
+     2,
+     -1,
+     1
+    ]
+   ]
+  ],
+  "test_shape_3_takes_a_maru_first_or_second_candle[a maru second candle, the third candle closes inside-1]": [
+   [
+    [
+     3,
+     1,
+     -1
+    ]
+   ]
+  ],
+  "test_shape_3_takes_a_maru_first_or_second_candle[a maru second candle, the third candle closes inside--1]": [
+   [
+    [
+     3,
+     -1,
+     1
+    ]
+   ]
+  ]
+ }
+}

@@ -1,0 +1,61 @@
+H1 rows 1058  M15 rows 4228
+  H1 prepared 2s
+  M15 prepared 11s
+  [H1] row 0: o 0.56794 c 0.56801 type pinbar direction 1 vol_dir 0; candles: split 20, candle-dir with vol 0 10, doji with a vol dir 8, doji+0 5 of 1058; first row with any big flag: 2
+  [H1] `continuous` pending on its 2nd candle (T=None, both directions): 476; of them already unable to reach 2 of 3: 108  e.g. [(1, -1, 'shape', 3), (6, 1, 'shape', 3)]
+  [M15] row 0: o 0.56794 c 0.56787 type maru direction -1 vol_dir 0; candles: split 50, candle-dir with vol 0 62, doji with a vol dir 59, doji+0 41 of 4228; first row with any big flag: 1
+  [M15] `continuous` pending on its 2nd candle (T=None, both directions): 1928; of them already unable to reach 2 of 3: 260  e.g. [(10, -1, 'shape', 2), (23, 1, 'shape', 3)]
+  H1 runs done 30s  runs 84
+  M15 runs done 67s  runs 154
+  random runs done 139s  runs 634  (seeds 2000..2119, plain + adversarial)
+
+step winners (kind, pattern, status):
+    ('breakout', 'continuous', 'CONFIRMED') 69
+    ('breakout', 'continuous', 'SUCCESS') 214
+    ('breakout', 'double_maru', 'CONFIRMED') 59
+    ('breakout', 'double_maru', 'SUCCESS') 230
+    ('breakout', 'one_maru_continuous', 'CONFIRMED') 434
+    ('breakout', 'one_maru_continuous', 'SUCCESS') 1154
+    ('breakout', 'one_maru_opposite', 'CONFIRMED') 219
+    ('breakout', 'one_maru_opposite', 'SUCCESS') 191
+    ('pullback', 'continuous', 'CONFIRMED') 46
+    ('pullback', 'continuous', 'SUCCESS') 44
+    ('pullback', 'double_maru', 'CONFIRMED') 16
+    ('pullback', 'double_maru', 'SUCCESS') 65
+    ('pullback', 'one_maru_continuous', 'CONFIRMED') 146
+    ('pullback', 'one_maru_continuous', 'SUCCESS') 242
+    ('pullback', 'one_maru_opposite', 'CONFIRMED') 21
+    ('pullback', 'one_maru_opposite', 'SUCCESS') 25
+    ('reversal', 'continuous', 'CONFIRMED') 22
+    ('reversal', 'continuous', 'SUCCESS') 27
+    ('reversal', 'double_maru', 'CONFIRMED') 3
+    ('reversal', 'double_maru', 'SUCCESS') 25
+    ('reversal', 'one_maru_continuous', 'CONFIRMED') 13
+    ('reversal', 'one_maru_continuous', 'SUCCESS') 153
+    ('reversal', 'one_maru_opposite', 'CONFIRMED') 15
+    ('reversal', 'one_maru_opposite', 'SUCCESS') 44
+apply - first candle: {1: 2129, 2: 851, 3: 249, 4: 132, 5: 116}
+
+the re-ask at a breakout's apply: entered 10 times; `again` not None: 0
+    ('rand2017 start 0 sd 1', 'first ask T', None, ('one_maru_opposite', 3, 7), 're-ask T', 0.61364, None, 'c0 close', 0.61324, 'cts', (4, 0.61364), 'confirmed by', 'sd_zone_proximity', 'at', 5)
+    ('rand2022 start 0 sd 1', 'first ask T', None, ('double_maru', 3, 4), 're-ask T', 0.60475, None, 'c0 close', 0.60458, 'cts', (2, 0.60475), 'confirmed by', 'sd_zone_proximity', 'at', 3)
+    ('rand2023 start 0 sd 1', 'first ask T', None, ('one_maru_opposite', 3, 5), 're-ask T', 0.60518, None, 'c0 close', 0.60508, 'cts', (3, 0.60518), 'confirmed by', 'sd_zone_proximity', 'at', 4)
+    ('rand2026 start 0 sd 1', 'first ask T', None, ('continuous', 3, 5), 're-ask T', 0.60638, None, 'c0 close', 0.60518, 'cts', (3, 0.60638), 'confirmed by', 'sd_zone_proximity', 'at', 4)
+    ('rand2026 start 0 sd 1', 'first ask T', None, ('one_maru_continuous', 4, 5), 're-ask T', 0.60638, None, 'c0 close', 0.60636, 'cts', (3, 0.60638), 'confirmed by', 'sd_zone_proximity', 'at', 4)
+    ('rand2027 start 0 sd 1', 'first ask T', None, ('one_maru_opposite', 4, 9), 're-ask T', 0.60757, None, 'c0 close', 0.60637, 'cts', (5, 0.60757), 'confirmed by', 'sd_zone_proximity', 'at', 6)
+    ('rand2033 start 0 sd -1', 'first ask T', None, ('one_maru_continuous', 25, 28), 're-ask T', 0.6325, None, 'c0 close', 0.63362, 'cts', (24, 0.6325), 'confirmed by', 'sd_zone_proximity', 'at', 25)
+    ('rand2064adv start 0 sd 1', 'first ask T', None, ('one_maru_opposite', 3, 6), 're-ask T', 0.60979, None, 'c0 close', 0.60979, 'cts', (3, 0.60979), 'confirmed by', 'sd_zone_proximity', 'at', 4)
+VOID lines: 10
+
+winners (breakout/pullback, outside the first-breakout routine) applying >= 2 candles after their first candle: 1268
+  a later first candle with a pattern (same direction, same threshold) succeeding BEFORE the winner: 36; on the same candle: 480
+    ('M15 start 840 sd 1', 'breakout', 'winner', 'one_maru_continuous', 860, 863, 'hidden', 'one_maru_continuous', 861, 862, 'T', None)
+    ('M15 start 1560 sd -1', 'breakout', 'winner', 'continuous', 1566, 1569, 'hidden', 'one_maru_continuous', 1567, 1568, 'T', None)
+    ('M15 start 2400 sd 1', 'breakout', 'winner', 'continuous', 2465, 2470, 'hidden', 'one_maru_continuous', 2467, 2468, 'T', 0.57926)
+    ('M15 start 2640 sd -1', 'pullback', 'winner', 'one_maru_continuous', 2749, 2752, 'hidden', 'one_maru_opposite', 2750, 2751, 'T', 0.5827)
+    ('rand2002adv start 0 sd 1', 'breakout', 'winner', 'one_maru_continuous', 0, 3, 'hidden', 'one_maru_continuous', 1, 2, 'T', None)
+    ('rand2014adv start 0 sd 1', 'breakout', 'winner', 'one_maru_continuous', 0, 5, 'hidden', 'one_maru_opposite', 1, 2, 'T', None)
+    ('rand2019 start 0 sd 1', 'pullback', 'winner', 'continuous', 33, 36, 'hidden', 'one_maru_continuous', 34, 35, 'T', None)
+    ('rand2019 start 0 sd -1', 'breakout', 'winner', 'continuous', 33, 36, 'hidden', 'one_maru_continuous', 34, 35, 'T', None)
+raised: [] 0
+elapsed 139s

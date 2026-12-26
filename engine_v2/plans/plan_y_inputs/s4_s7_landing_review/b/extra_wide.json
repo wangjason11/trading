@@ -1,0 +1,20 @@
+[
+ {
+  "id": "B101_two_candle_threshold_without_first_candle",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_k_landing_a_review_pins.py::test_the_early_stop_never_skips_an_anchor_that_can_still_confirm_first"
+  ],
+  "tail": "1 failed, 1189 passed, 368 warnings in 112.85s (0:01:52)",
+  "rc": 1
+ },
+ {
+  "id": "B102_two_candle_threshold_down_is_the_higher_low",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_ms_reversal_on_expiry.py::test_p3_one_watch_where_an_expiry_made_two[1]"
+  ],
+  "tail": "1 failed, 760 passed, 272 warnings in 93.38s (0:01:33)",
+  "rc": 1
+ }
+]

@@ -154,8 +154,9 @@ A breakout that would ESTABLISH cycle T >= 1 must break cycle T−1's `cts_thres
 mirror of the reversal's frozen BOS barrier (PLAN_I R3-1 / R9-2 (i)). The winner is picked at its anchor against the
 detection threshold of that moment (`winner_break_th` — the range's breakout bound, None when no range is active, and
 `check_break` then passes anything); its frozen back-fill can CONFIRM the cycle in between (a proximity hit) and set the
-threshold. At the apply, when the two differ, the pattern is re-detected at its anchor against `cts_threshold`; unless
-the same pattern (name, apply) qualifies, the breakout is **VOID** (`_apply_pattern_at_apply_idx` returns True; the log
+threshold. At the apply, when the two differ, the WATCH is read again from its first candle against `cts_threshold`
+(`detect_best_for_anchor` — its winner, not the one pattern's own function); unless that winner is the same pattern
+(name, apply), the breakout is **VOID** (`_apply_pattern_at_apply_idx` returns True; the log
 line `[ms] breakout VOID: …`): nothing is applied — no event, no range reset — and `_step_anchor` undoes the winner's
 back-fill (`_restore_state`, the snapshot it took before it), steps the anchor candle and continues at anchor + 1, so
 the anchors the void winner skipped are scanned, each with the state as of itself (user decision PLAN_J J2-Q1 (a),
@@ -606,7 +607,7 @@ reads every pattern the way it would be read live:
   | `pending` | its candles do not all exist yet (`PATTERN_CANDLES`: `continuous` 3, the others 2) and the ones that do break none of its must-haves — all re-read from the first candle |
   | `wait` | its candles exist, it is short of a success and it may still get a confirming candle |
   | `success` | it has succeeded by `k`: on its own last candle, or on a confirming candle |
-  | `fail` | it cannot succeed any more |
+  | `fail` | it cannot succeed any more: a must-have is broken, its candles are complete and it neither succeeded nor waits, or its confirmation did not come by `i + WATCH_REACH`. (A `continuous` whose shape's first two conditions are both false is still `pending` on its second candle — conditions are counted on the third; PLAN_Y §10.8.4 "The S4–S7 landing review", for S8) |
 
   `fail` and `success` are final: no later `k` changes them. A status at `k` reads no candle after `k` (the frame cut
   at `k` gives the same status — pinned on random frames).
@@ -665,11 +666,16 @@ reads every pattern the way it would be read live:
   both of `double_maru` and `one_maru_continuous`, the first of `one_maru_opposite` — and so is the confirming
   candle. **`one_maru_opposite`'s second candle is any candle NOT in the breakout direction** (`not in_direction`;
   the user, PLAN_Y §10.8.10 item 3: against it, a split candle either way, a doji closing against it, "0+0"). So
-  for a maru first candle in the direction, every second candle belongs to exactly one of `one_maru_continuous`
-  (in the direction) and `one_maru_opposite` (not in it). Until S7 every test read the candle direction alone
+  for a maru first candle in the direction, every second candle passes the DIRECTION test of exactly one of
+  `one_maru_continuous` (in the direction) and `one_maru_opposite` (not in it) — each pattern's other tests still
+  apply (a strong opposing maru is in neither). Until S7 every test read the candle direction alone
   (`one_maru_opposite`'s second candle: its candle direction is not d). `vol_dir` is a REQUIRED column of a frame
-  that has a `direction` column: `BreakoutPatterns` raises without it (no silent default — that would switch the
-  rule off); a frame with neither column has no candle in any direction. Five windows
+  that has a `direction` column, and `direction` of a frame that has `vol_dir`: `BreakoutPatterns` raises on one
+  without the other (no silent default — that would switch the rule off); a frame with neither column has no
+  candle in any direction. The feature step writes `vol_dir` from the closes whether or not the frame has a
+  `volume` column (since the S4–S7 landing review; until then a frame without one got 0 everywhere). A frame's
+  FIRST candle has no previous close: `vol_dir` 0, so it is read on its candle direction alone (H1 / M15 row 0;
+  a sub's slice keeps the frame's values — register §D.3). Five windows
   (`plans/plan_y_inputs/s7_direction_rule.txt`): 68 of 84,954 pattern reads — 36 patterns gone (a split candle in
   them, or their confirming candle), 16 new (15 through a doji that takes its volume direction, 1 `one_maru_opposite`
   with a split second candle), 9 `one_maru_opposite` → `one_maru_continuous` (the second candle a doji closing in
@@ -702,7 +708,12 @@ reads every pattern the way it would be read live:
   the worked example `plans/plan_y_inputs/s4_first_breakout_case.txt`). This is the one place where "the first
   success wins" is not the pattern watch's result alone: a first breakout's threshold is FIXED (the BOS 0 inner), and
   price can already have traded beyond it through candles that are in no valid pattern.
-- **Still to come** (PLAN_Y §10.8.5–§10.8.6): the reversal watch sets (S8).
+- **Still to come** (PLAN_Y §10.8.5–§10.8.6): the reversal watch sets (S8); outside a reversal watch, every candle
+  watched side by side — today the market structure asks one first candle at a time, and the candles up to a
+  winner's apply are never first candles (S9, S10).
+- **Shape 2's "within 1.5 pips" at EXACTLY 1.5 pips is decided by float noise** (`abs(close − extreme) <= 0.00015`:
+  0.0001500000000000945 at some prices) — open, its own landing (register §D.3; PLAN_Y §10.8.4 "The S4–S7 landing
+  review").
 
 ---
 

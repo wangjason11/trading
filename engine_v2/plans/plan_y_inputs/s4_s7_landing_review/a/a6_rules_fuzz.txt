@@ -1,0 +1,15 @@
+124200 watches on 300 random frames (11088 with a winner): the winner differs from the rule 0; a cut frame's answer differs 0; a status (complete patterns) differs 0
+cross-limit watch: 6000 asks, whole frame as of t != the frame cut at t: 0
+
+one_maru_opposite's second candle, PLAN_Y §10.8.10 item 3 (breakout up; first candle a big maru up):
+  candle -1 volume -1: the table says yes | one_maru_opposite yes | one_maru_continuous no 
+  candle -1 volume +0: the table says yes | one_maru_opposite yes | one_maru_continuous no 
+  candle +0 volume -1: the table says yes | one_maru_opposite yes | one_maru_continuous no 
+  candle +0 volume +0: the table says yes | one_maru_opposite yes | one_maru_continuous no 
+  candle -1 volume +1: the table says yes | one_maru_opposite yes | one_maru_continuous no 
+  candle +1 volume -1: the table says yes | one_maru_opposite yes | one_maru_continuous no 
+  candle +1 volume +0: the table says no  | one_maru_opposite no  | one_maru_continuous yes
+  candle +0 volume +1: the table says no  | one_maru_opposite no  | one_maru_continuous yes
+  candle +1 volume +1: the table says no  | one_maru_opposite no  | one_maru_continuous yes
+
+[exited with code 0]

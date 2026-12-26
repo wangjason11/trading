@@ -1,0 +1,2159 @@
+[
+ {
+  "id": "B01_missing_voldir_and_direction_defaults_to_one",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B02_reader_sees_one_candle_past_end_idx",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B03_conf_down_side_strictly_beyond",
+  "pattern": {
+   "T1": 6,
+   "T2": 4,
+   "G": 97
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 107,
+   "statuses": 107,
+   "winner": 89,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 24,
+   "T2": 10,
+   "G": 191
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 13,
+   "T2": 13,
+   "G": 69
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B04_conf_up_side_strictly_beyond",
+  "pattern": {
+   "T1": 15,
+   "T2": 4,
+   "G": 91
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 110,
+   "statuses": 110,
+   "winner": 99,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 16,
+   "T2": 6,
+   "G": 158
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "G": 22
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B05_conf_wrong_type_ends_the_search",
+  "pattern": {
+   "T1": 143,
+   "T2": 97,
+   "G": 307
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 547,
+   "statuses": 547,
+   "winner": 420,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 356,
+   "T2": 278,
+   "G": 682
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 40,
+   "T2": 49,
+   "G": 109
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B06_conf_wrong_direction_ends_the_search",
+  "pattern": {
+   "T1": 111,
+   "T2": 109,
+   "G": 431
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 651,
+   "statuses": 651,
+   "winner": 517,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 308,
+   "T2": 393,
+   "G": 902
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 38,
+   "T2": 59,
+   "G": 228
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B07_conf_starts_two_after_the_last_candle",
+  "pattern": {
+   "T1": 305,
+   "T2": 202,
+   "G": 663
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 1170,
+   "statuses": 1170,
+   "winner": 788,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 810,
+   "T2": 698,
+   "G": 1464
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 163,
+   "T2": 164,
+   "G": 199
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B08_conf_on_the_volume_direction_alone",
+  "pattern": {
+   "T2": 39,
+   "G": 30
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 69,
+   "statuses": 69,
+   "winner": 50,
+   "raises": 0
+  },
+  "tfb": {
+   "T2": 160,
+   "G": 80
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T2": 62,
+   "G": 48
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B09_conf_strict_both_directions",
+  "pattern": {
+   "T2": 81,
+   "G": 48
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 129,
+   "statuses": 129,
+   "winner": 82,
+   "raises": 0
+  },
+  "tfb": {
+   "T2": 215,
+   "G": 74
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T2": 89,
+   "G": 9
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B10_conf_short_close_ends_the_search",
+  "pattern": {
+   "T1": 103,
+   "T2": 67,
+   "G": 235
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 405,
+   "statuses": 405,
+   "winner": 323,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 307,
+   "T2": 251,
+   "G": 443
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 75,
+   "T2": 72,
+   "G": 158
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B11_success_no_threshold_test",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B12_confirmed_event_says_SUCCESS",
+  "pattern": {
+   "T1": 537,
+   "T2": 391,
+   "G": 1349
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 2277,
+   "statuses": 0,
+   "winner": 1700,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 1959,
+   "T2": 1750,
+   "G": 3539
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 407,
+   "T2": 417,
+   "G": 651
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B13_confirmed_event_one_candle_late",
+  "pattern": {
+   "T1": 537,
+   "T2": 391,
+   "G": 1349
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 2277,
+   "statuses": 0,
+   "winner": 1700,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 1463,
+   "T2": 1357,
+   "G": 2974
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 302,
+   "T2": 307,
+   "G": 495
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B14_forming_first_candle_already_reads_the_second",
+  "pattern": {
+   "T1": 1038,
+   "T2": 1110,
+   "G": 4847
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 6995,
+   "winner": 0,
+   "raises": 206
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B15_forming_first_candle_needs_a_shape_type",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B16_forming_continuous_needs_no_break",
+  "pattern": {
+   "T1": 1400,
+   "T2": 1217,
+   "G": 2697
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 5314,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B17_forming_two_candle_needs_no_break",
+  "pattern": {
+   "T1": 731,
+   "T2": 634,
+   "G": 1227
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 2592,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B18_forming_first_candle_strict_both",
+  "pattern": {
+   "T2": 472,
+   "G": 986
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 1458,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B19_forming_first_candle_volume_alone",
+  "pattern": {
+   "T2": 484,
+   "G": 854
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 1338,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B20_forming_second_candle_strict_both",
+  "pattern": {
+   "T2": 254,
+   "G": 507
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 761,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B21_forming_second_candle_volume_alone",
+  "pattern": {
+   "T2": 168,
+   "G": 416
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 584,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B22_status_confirmed_one_candle_early",
+  "pattern": {
+   "T1": 537,
+   "T2": 391,
+   "G": 1349
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 2277,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B23_status_confirmed_one_candle_late",
+  "pattern": {
+   "T1": 537,
+   "T2": 391,
+   "G": 1349
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 2277,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B24_continuous_reads_one_candle_past_the_visible_end",
+  "pattern": {
+   "T1": 120,
+   "T2": 120,
+   "G": 352
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 592,
+   "statuses": 0,
+   "winner": 592,
+   "raises": 592
+  },
+  "tfb": {
+   "T1": 1754,
+   "T2": 1901,
+   "G": 4640
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 320,
+   "T2": 374,
+   "G": 800
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B25_continuous_needs_no_break",
+  "pattern": {
+   "T1": 217,
+   "T2": 145,
+   "G": 184
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 546,
+   "statuses": 546,
+   "winner": 399,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 676,
+   "T2": 455,
+   "G": 556
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B26_continuous_break_read_on_the_third_candle",
+  "pattern": {
+   "T1": 206,
+   "T2": 137,
+   "G": 184
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 527,
+   "statuses": 527,
+   "winner": 386,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 626,
+   "T2": 423,
+   "G": 477
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B27_continuous_break_read_on_the_second_candle",
+  "pattern": {
+   "T1": 112,
+   "T2": 72,
+   "G": 175
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 359,
+   "statuses": 359,
+   "winner": 236,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 404,
+   "T2": 263,
+   "G": 310
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B28_continuous_threshold_without_first_candle",
+  "pattern": {
+   "T1": 8,
+   "T2": 6,
+   "G": 16
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 30,
+   "statuses": 12,
+   "winner": 16,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 14,
+   "T2": 14,
+   "G": 13
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "G": 18
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B29_continuous_threshold_without_second_candle",
+  "pattern": {
+   "T1": 22,
+   "T2": 12,
+   "G": 65
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 99,
+   "statuses": 16,
+   "winner": 54,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 8,
+   "T2": 4,
+   "G": 24
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B30_continuous_threshold_without_third_candle",
+  "pattern": {
+   "T1": 216,
+   "T2": 152,
+   "G": 410
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 778,
+   "statuses": 179,
+   "winner": 344,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 68,
+   "T2": 36,
+   "G": 151
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 2,
+   "T2": 2,
+   "G": 3
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B31_continuous_third_at_the_extreme_counts_down_only",
+  "pattern": {
+   "T1": 6,
+   "T2": 2,
+   "G": 32
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 40,
+   "statuses": 40,
+   "winner": 16,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 13,
+   "T2": 4,
+   "G": 19
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "G": 2
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B32_continuous_third_at_the_extreme_counts_up_only",
+  "pattern": {
+   "T1": 6,
+   "T2": 2,
+   "G": 31
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 39,
+   "statuses": 39,
+   "winner": 21,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 6,
+   "T2": 2,
+   "G": 44
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 18,
+   "T2": 18,
+   "G": 6
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B33_shape2_near_is_2_pips_up",
+  "pattern": {
+   "G": 21
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 21,
+   "statuses": 21,
+   "winner": 11,
+   "raises": 0
+  },
+  "tfb": {
+   "G": 45
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "G": 1
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B34_shape2_near_is_1_pip_down",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B35_shape2_near_only_beyond_the_extreme_up",
+  "pattern": {
+   "T1": 2,
+   "T2": 2,
+   "G": 4
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 8,
+   "statuses": 8,
+   "winner": 8,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 24,
+   "T2": 29,
+   "G": 88
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 3,
+   "T2": 3
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B36_shape2_near_only_short_of_the_extreme_up",
+  "pattern": {
+   "G": 7
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 7,
+   "statuses": 7,
+   "winner": 7,
+   "raises": 0
+  },
+  "tfb": {
+   "G": 10
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B37_continuous_third_candle_strict_both",
+  "pattern": {
+   "T2": 60,
+   "G": 44
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 104,
+   "statuses": 104,
+   "winner": 58,
+   "raises": 0
+  },
+  "tfb": {
+   "T2": 138,
+   "G": 50
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T2": 15,
+   "G": 6
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B38_continuous_second_candle_volume_alone",
+  "pattern": {
+   "T2": 28,
+   "G": 51
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 79,
+   "statuses": 79,
+   "winner": 33,
+   "raises": 0
+  },
+  "tfb": {
+   "T2": 50,
+   "G": 95
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T2": 3,
+   "G": 3
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B40_dm_second_longer_than_07_strictly",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B41_dm_second_06_of_the_first",
+  "pattern": {
+   "T1": 12,
+   "T2": 10,
+   "G": 59
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 81,
+   "statuses": 81,
+   "winner": 36,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 18,
+   "T2": 12,
+   "G": 36
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T2": 5,
+   "G": 12
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B42_dm_second_need_not_close_beyond",
+  "pattern": {
+   "G": 37
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 37,
+   "statuses": 37,
+   "winner": 27,
+   "raises": 0
+  },
+  "tfb": {
+   "G": 26
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B43_dm_waits_only_when_the_first_is_big",
+  "pattern": {
+   "T1": 110,
+   "T2": 86,
+   "G": 262
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 458,
+   "statuses": 458,
+   "winner": 86,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 44,
+   "T2": 36,
+   "G": 80
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "G": 18
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B44_dm_waits_only_when_the_second_is_valid",
+  "pattern": {
+   "T1": 98,
+   "T2": 68,
+   "G": 333
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 499,
+   "statuses": 499,
+   "winner": 27,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 39,
+   "T2": 21,
+   "G": 47
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B45_dm_normal_second_waits_on_either",
+  "pattern": {
+   "T1": 76,
+   "T2": 52,
+   "G": 229
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 357,
+   "statuses": 357,
+   "winner": 2,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 21,
+   "T2": 30,
+   "G": 78
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B46_dm_normal_second_never_waits",
+  "pattern": {
+   "T1": 30,
+   "T2": 20,
+   "G": 102
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 152,
+   "statuses": 152,
+   "winner": 53,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 43,
+   "T2": 14,
+   "G": 110
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 12,
+   "G": 34
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B47_dm_normal_second_needs_no_big_maru_flag",
+  "pattern": {
+   "T1": 54,
+   "T2": 40,
+   "G": 126
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 220,
+   "statuses": 220,
+   "winner": 99,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 61,
+   "T2": 60,
+   "G": 245
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 6,
+   "T2": 41,
+   "G": 35
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B48_dm_normal_second_may_be_shorter",
+  "pattern": {
+   "T1": 52,
+   "T2": 34,
+   "G": 150
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 236,
+   "statuses": 236,
+   "winner": 75,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 66,
+   "T2": 67,
+   "G": 29
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 35,
+   "T2": 47
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B49_dm_maru_second_never_succeeds",
+  "pattern": {
+   "T1": 162,
+   "T2": 120,
+   "G": 295
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 577,
+   "statuses": 577,
+   "winner": 409,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 356,
+   "T2": 301,
+   "G": 435
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 102,
+   "T2": 84,
+   "G": 116
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B50_dm_normal_second_never_succeeds",
+  "pattern": {
+   "T1": 36,
+   "T2": 30,
+   "G": 162
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 228,
+   "statuses": 228,
+   "winner": 134,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 39,
+   "T2": 58,
+   "G": 109
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 6,
+   "T2": 18,
+   "G": 40
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B51_dm_normal_second_has_no_pattern",
+  "pattern": {
+   "T1": 66,
+   "T2": 50,
+   "G": 264
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 380,
+   "statuses": 380,
+   "winner": 187,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 82,
+   "T2": 72,
+   "G": 219
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 18,
+   "T2": 18,
+   "G": 74
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B52_omc_second_low_at_the_mid_counts_up",
+  "pattern": {
+   "T1": 26,
+   "T2": 18,
+   "G": 42
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 86,
+   "statuses": 86,
+   "winner": 63,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 77,
+   "T2": 58,
+   "G": 71
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 15,
+   "G": 36
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B53_omc_second_high_at_the_mid_counts_down",
+  "pattern": {
+   "T1": 24,
+   "T2": 17,
+   "G": 27
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 68,
+   "statuses": 68,
+   "winner": 54,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 95,
+   "T2": 52,
+   "G": 105
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 9,
+   "G": 4
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B54_omc_waits_only_when_the_first_is_big",
+  "pattern": {
+   "T1": 265,
+   "T2": 210,
+   "G": 715
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 1190,
+   "statuses": 1190,
+   "winner": 547,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 411,
+   "T2": 449,
+   "G": 927
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 42,
+   "T2": 55,
+   "G": 149
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B55_omc_waits_only_when_the_second_is_valid",
+  "pattern": {
+   "T1": 202,
+   "T2": 142,
+   "G": 491
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 835,
+   "statuses": 835,
+   "winner": 271,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 274,
+   "T2": 227,
+   "G": 425
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 12,
+   "T2": 49,
+   "G": 16
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B56_omc_alt_needs_no_big_second",
+  "pattern": {
+   "T1": 20,
+   "T2": 17,
+   "G": 40
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 77,
+   "statuses": 77,
+   "winner": 77,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 77,
+   "T2": 81,
+   "G": 49
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 16,
+   "T2": 36,
+   "G": 40
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B57_omc_alt_any_second_type",
+  "pattern": {
+   "T1": 63,
+   "T2": 50,
+   "G": 24
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 137,
+   "statuses": 137,
+   "winner": 137,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 96,
+   "T2": 31,
+   "G": 144
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 48,
+   "T2": 33,
+   "G": 21
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B58_omc_alt_needs_no_close_beyond",
+  "pattern": {
+   "T1": 11,
+   "T2": 8,
+   "G": 20
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 39,
+   "statuses": 39,
+   "winner": 39,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 44,
+   "T2": 34,
+   "G": 42
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 43,
+   "T2": 51
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B59_omc_alt_never",
+  "pattern": {
+   "T1": 34,
+   "T2": 21,
+   "G": 60
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 115,
+   "statuses": 115,
+   "winner": 115,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 88,
+   "T2": 96,
+   "G": 107
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 39,
+   "T2": 21,
+   "G": 72
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B60_omc_first_needs_no_body_beyond_the_edge",
+  "pattern": {
+   "T1": 128,
+   "T2": 101,
+   "G": 211
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 440,
+   "statuses": 440,
+   "winner": 361,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 44,
+   "T2": 43,
+   "G": 99
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 58,
+   "T2": 33,
+   "G": 24
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B61_omo_strong_opposing_maru_allowed",
+  "pattern": {
+   "T1": 131,
+   "T2": 129,
+   "G": 501
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 761,
+   "statuses": 761,
+   "winner": 309,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 206,
+   "T2": 336,
+   "G": 728
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 75,
+   "T2": 97,
+   "G": 277
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B62_omo_strong_maru_only_by_the_flag",
+  "pattern": {
+   "T1": 44,
+   "T2": 42,
+   "G": 99
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 185,
+   "statuses": 185,
+   "winner": 64,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 65,
+   "T2": 103,
+   "G": 66
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 36,
+   "T2": 37,
+   "G": 2
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B63_omo_strong_maru_only_by_the_length",
+  "pattern": {
+   "T1": 38,
+   "T2": 44,
+   "G": 205
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 287,
+   "statuses": 287,
+   "winner": 172,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 89,
+   "T2": 121,
+   "G": 515
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 3,
+   "T2": 18,
+   "G": 269
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B64_omo_second_length_at_the_limit_counts",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B65_omo_second_need_not_be_small",
+  "pattern": {
+   "T1": 44,
+   "T2": 52,
+   "G": 145
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 241,
+   "statuses": 241,
+   "winner": 158,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 213,
+   "T2": 272,
+   "G": 268
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 88,
+   "T2": 112,
+   "G": 98
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B66_omo_second_need_not_stay_above_the_mid",
+  "pattern": {
+   "T1": 14,
+   "T2": 12,
+   "G": 81
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 107,
+   "statuses": 107,
+   "winner": 72,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 51,
+   "T2": 16,
+   "G": 224
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 22,
+   "T2": 22,
+   "G": 10
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B67_omo_alt_any_second_type",
+  "pattern": {
+   "T1": 4,
+   "T2": 6,
+   "G": 63
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 73,
+   "statuses": 73,
+   "winner": 73,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 191,
+   "T2": 240,
+   "G": 436
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 201,
+   "T2": 237,
+   "G": 320
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B68_omo_alt_never",
+  "pattern": {
+   "T1": 1,
+   "T2": 5,
+   "G": 41
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 47,
+   "statuses": 47,
+   "winner": 47,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 93,
+   "T2": 162,
+   "G": 302
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 85,
+   "T2": 79,
+   "G": 341
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B69_omo_waits_only_when_the_first_is_big",
+  "pattern": {
+   "T1": 31,
+   "T2": 43,
+   "G": 130
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 204,
+   "statuses": 204,
+   "winner": 93,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 47,
+   "T2": 62,
+   "G": 135
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 33,
+   "T2": 33,
+   "G": 36
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B70_omo_waits_only_when_the_second_is_valid",
+  "pattern": {
+   "T1": 140,
+   "T2": 152,
+   "G": 605
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 897,
+   "statuses": 897,
+   "winner": 277,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 248,
+   "T2": 298,
+   "G": 447
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 74,
+   "T2": 100,
+   "G": 130
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B71_omo_second_split_does_not_qualify",
+  "pattern": {
+   "T2": 57,
+   "G": 52
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 109,
+   "statuses": 109,
+   "winner": 70,
+   "raises": 0
+  },
+  "tfb": {
+   "T2": 192,
+   "G": 204
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T2": 48,
+   "G": 35
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B72_omo_second_flat_does_not_qualify",
+  "pattern": {
+   "T2": 22,
+   "G": 87
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 109,
+   "statuses": 109,
+   "winner": 69,
+   "raises": 0
+  },
+  "tfb": {
+   "T2": 127,
+   "G": 89
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T2": 51,
+   "G": 57
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B73_omo_second_low_at_the_mid_counts_up",
+  "pattern": {
+   "T2": 2
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 2,
+   "statuses": 2,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B74_best_reads_the_confirmed_events",
+  "pattern": {
+   "T1": 346,
+   "T2": 267,
+   "G": 1087
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 1700,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 302,
+   "T2": 307,
+   "G": 495
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B75_best_reach_one_long",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B76_double_maru_beats_continuous_in_a_tie",
+  "pattern": {
+   "T1": 10,
+   "T2": 8,
+   "G": 20
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 38,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B77_one_maru_continuous_beats_continuous_in_a_tie",
+  "pattern": {
+   "T1": 77,
+   "T2": 52,
+   "G": 45
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 174,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B78_order_omc_first",
+  "pattern": {
+   "T1": 77,
+   "T2": 52,
+   "G": 45
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 174,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 136,
+   "T2": 91,
+   "G": 197
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B79_order_dm_first",
+  "pattern": {
+   "T1": 143,
+   "T2": 97,
+   "G": 386
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 626,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 676,
+   "T2": 544,
+   "G": 865
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B80_order_omo_first",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B81_order_omo_last",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B82_break_close_at_the_edge_counts_down",
+  "pattern": {
+   "G": 1397
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 376,
+   "statuses": 1397,
+   "winner": 258,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 160,
+   "T2": 117,
+   "G": 354
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B83_break_close_at_the_edge_counts_up",
+  "pattern": {
+   "G": 1300
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 304,
+   "statuses": 1300,
+   "winner": 208,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 190,
+   "T2": 134,
+   "G": 278
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B84_pattern_extreme_without_the_confirming_candle",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 1405,
+   "T2": 1297,
+   "G": 2740
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B85_tfb_first_success_closes_the_anchor",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 307,
+   "T2": 237,
+   "G": 174
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B86_tfb_effect_on_the_bound_rejected",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 138,
+   "T2": 124,
+   "G": 211
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B87_tfb_stops_at_the_first_anchor_with_a_candidate",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 187,
+   "T2": 172,
+   "G": 154
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B88_tfb_no_new_extreme_needed",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 1185,
+   "T2": 1233,
+   "G": 2827
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B90_tfb_a_tie_is_a_new_extreme_up",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 41,
+   "T2": 41,
+   "G": 57
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B91_tfb_a_tie_is_a_new_extreme_down",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {
+   "T1": 24,
+   "T2": 6,
+   "G": 68
+  },
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B93_clw_known_at_strict",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 37,
+   "T2": 46,
+   "G": 49
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B94_clw_first_found_wins",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 85,
+   "T2": 89,
+   "G": 118
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B95_clw_close_at_the_limit_opens",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B96_clw_stops_one_anchor_late",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {},
+  "clw_n": 8186
+ },
+ {
+  "id": "B97_clw_stops_at_the_first_break",
+  "pattern": {},
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 0,
+   "statuses": 0,
+   "winner": 0,
+   "raises": 0
+  },
+  "tfb": {},
+  "tfb_n": 32712,
+  "clw": {
+   "T1": 85,
+   "T2": 89,
+   "G": 118
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B98_agreed_a_doji_takes_no_direction",
+  "pattern": {
+   "T2": 442,
+   "G": 600
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 466,
+   "statuses": 1042,
+   "winner": 343,
+   "raises": 0
+  },
+  "tfb": {
+   "T2": 822,
+   "G": 523
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T2": 156,
+   "G": 121
+  },
+  "clw_n": 8186
+ },
+ {
+  "id": "B99_agreed_flat_volume_is_split",
+  "pattern": {
+   "T2": 360,
+   "G": 961
+  },
+  "pattern_n": 44672,
+  "parts": {
+   "functions": 603,
+   "statuses": 1321,
+   "winner": 448,
+   "raises": 0
+  },
+  "tfb": {
+   "T2": 859,
+   "G": 697
+  },
+  "tfb_n": 32712,
+  "clw": {
+   "T2": 267,
+   "G": 96
+  },
+  "clw_n": 8186
+ }
+]

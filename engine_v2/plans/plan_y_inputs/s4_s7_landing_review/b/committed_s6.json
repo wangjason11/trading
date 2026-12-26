@@ -1,0 +1,92 @@
+[
+ {
+  "id": "shape_maru_second_has_no_shape",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_fails_on_its_second_candle_when_that_candle_breaks_a_must_have"
+  ],
+  "tail": "1 failed, 17 passed in 0.36s",
+  "rc": 1
+ },
+ {
+  "id": "shape_only_a_maru_second_is_3",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_an_earlier_confirmation_wins_over_a_better_ranked_later_one"
+  ],
+  "tail": "1 failed, 25 passed in 0.44s",
+  "rc": 1
+ },
+ {
+  "id": "shape_maru_second_is_1",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 3, a maru second candle that is not big (since S6; S5: no shape)-1]"
+  ],
+  "tail": "1 failed, 77 passed in 12.49s",
+  "rc": 1
+ },
+ {
+  "id": "shape3_a_maru_first_candle_does_not_count",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 3, a maru first candle counts (since S6; S5: it waited)-1]"
+  ],
+  "tail": "1 failed, 73 passed in 11.98s",
+  "rc": 1
+ },
+ {
+  "id": "shape3_a_normal_first_candle_does_not_count",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 3, all three-1]"
+  ],
+  "tail": "1 failed, 67 passed in 12.43s",
+  "rc": 1
+ },
+ {
+  "id": "big0_reads_the_big_maru_flag",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third"
+  ],
+  "tail": "1 failed, 14 passed in 0.43s",
+  "rc": 1
+ },
+ {
+  "id": "shape3_a_maru_second_candle_does_not_count",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_is_its_own_shapes_count_on_random_frames"
+  ],
+  "tail": "1 failed, 101 passed in 12.33s",
+  "rc": 1
+ },
+ {
+  "id": "shape3_a_normal_second_candle_does_not_count",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s4_first_success.py::test_an_earlier_confirmation_wins_over_a_better_ranked_later_one"
+  ],
+  "tail": "1 failed, 25 passed in 0.44s",
+  "rc": 1
+ },
+ {
+  "id": "shape3_second_reads_the_big_maru_flag",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 3, all three-1]"
+  ],
+  "tail": "1 failed, 67 passed in 12.43s",
+  "rc": 1
+ },
+ {
+  "id": "shape3_a_maru_second_candle_always_counts",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_plan_y_s5_own_shape.py::test_continuous_reads_only_its_own_shapes_conditions[shape 3, a maru second candle that is not big (since S6; S5: no shape)-1]"
+  ],
+  "tail": "1 failed, 77 passed in 12.18s",
+  "rc": 1
+ }
+]

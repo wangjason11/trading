@@ -46,18 +46,28 @@ ALL_BIG = {f: 1 for f in _FLAGS}
 
 
 def _k(o, h, l, c, candle_type, **flags):
-    """One hand-built candle. `vol_dir` (the close against the previous close) = the candle's own direction unless
-    the case gives it: these frames' candles do not follow one another in price, so it is stated, not derived."""
+    """One hand-built candle. Its `vol_dir` (the close against the previous close) is left open (None) unless the
+    case states it: `_frame` derives it from the closes of the rows it is given, as the feature step does - so a
+    frame of these candles is a sequence real candles can make (the S4-S7 landing review: with `vol_dir` stated as
+    the candle's own direction, eleven tests held a confirming candle that closed UNDER the candle before it)."""
     row = dict(o=o, h=h, l=l, c=c, candle_type=candle_type, direction=int(np.sign(c - o)), candle_len=h - l,
                body_len=abs(c - o), mid_price=(h + l) / 2.0)
-    row["vol_dir"] = row["direction"]
+    row["vol_dir"] = None
     row.update({f: 0 for f in _FLAGS})
     row.update(flags)
     return row
 
 
 def _frame(*rows):
-    return pd.DataFrame(list(rows))
+    """The rows as a frame; an open `vol_dir` = sign(close - the previous row's close), 0 on the first row
+    (`candles_v2.compute_volume_features`)."""
+    rows = [dict(r) for r in rows]
+    for j, r in enumerate(rows):
+        if r.get("vol_dir") is None:
+            r["vol_dir"] = 0 if j == 0 else int(np.sign(round(r["c"] - rows[j - 1]["c"], 9)))
+    df = pd.DataFrame(rows)
+    df["vol_dir"] = df["vol_dir"].astype(int)
+    return df
 
 
 def _statuses(df, pattern, i, d=1, T=None):
@@ -67,7 +77,7 @@ def _statuses(df, pattern, i, d=1, T=None):
 
 # a pinbar that does nothing: against the direction, far from any threshold
 _REST = _k(1.000, 1.001, 0.990, 0.992, "pinbar")
-_UP_PIN = _k(1.200, 1.206, 1.199, 1.201, "pinbar")           # up, closes far below any confirmation threshold
+_UP_PIN = _k(1.200, 1.206, 1.199, 1.201, "pinbar")           # up and beyond every threshold here: only its TYPE keeps it from confirming
 
 
 # ---- the constants -------------------------------------------------------------------------------------------------
@@ -85,7 +95,7 @@ def test_the_order_and_the_reach_are_the_users():
 _C0_BIG = _k(1.100, 1.150, 1.098, 1.148, "maru", is_big_maru_as0=1, is_big_normal_as0=1)     # mid 1.124
 _C0_SMALL = _k(1.100, 1.150, 1.098, 1.148, "maru")
 _C1_ABOVE_MID = _k(1.148, 1.156, 1.140, 1.152, "pinbar")                                     # low 1.140 > mid 1.124
-_CONFIRMS = _k(1.152, 1.170, 1.150, 1.160, "normal")                                         # closes >= 1.156
+_CONFIRMS = _k(1.202, 1.215, 1.200, 1.210, "normal")       # closes >= 1.156 - and above `_UP_PIN`'s close (up by both directions)
 
 
 def test_a_two_candle_pattern_is_pending_then_succeeds_on_its_second_candle():
@@ -132,7 +142,7 @@ _N0 = _k(1.100, 1.112, 1.099, 1.110, "normal", is_big_normal_as0=1)
 _P1 = _k(1.110, 1.116, 1.108, 1.112, "pinbar")
 _M2 = _k(1.112, 1.140, 1.111, 1.138, "maru", is_big_normal_as2=1)        # closes above both highs
 _M2_SMALL = _k(1.112, 1.140, 1.111, 1.138, "maru")                        # the third condition fails: 2 of 3
-_CONT_CONFIRMS = _k(1.138, 1.150, 1.136, 1.141, "normal")                 # closes >= the three candles' high 1.140
+_CONT_CONFIRMS = _k(1.202, 1.215, 1.200, 1.211, "normal")                 # closes >= the three candles' high 1.140, above `_UP_PIN`'s close
 
 
 def test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third():
@@ -234,7 +244,7 @@ def test_the_users_second_overlap_example_two_confirmations_on_one_candle():
     candle wants a pinbar — the three-way tie of the user's example needs S6's maru.)"""
     c0 = _k(1.100, 1.150, 1.098, 1.148, "maru", is_big_normal_as0=1)                 # not a big maru: omc waits
     c2 = _k(1.152, 1.156, 1.150, 1.155, "maru")                                      # under c1's high: confirms nothing
-    conf = _k(1.155, 1.170, 1.153, 1.160, "normal")                                  # >= 1.156, both thresholds
+    conf = _k(1.202, 1.215, 1.200, 1.210, "normal")                                  # >= 1.156, both thresholds
     df = _frame(_REST, c0, _C1_ABOVE_MID, c2, _UP_PIN, conf, _REST)
     bp = BreakoutPatterns(df)
     each = {p: getattr(bp, p)(1, 1) for p in ("continuous", "one_maru_continuous")}

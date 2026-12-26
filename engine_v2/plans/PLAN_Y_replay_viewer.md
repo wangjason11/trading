@@ -2554,8 +2554,9 @@ edge (S8–S10), and "final means final" would freeze whatever that gives.
 #### 10.8.4 S4–S7 — the patterns (`patterns/structure_patterns.py`)
 
 One real-time evaluator, built in S4 and extended by S5–S7. The four pattern functions (`continuous`,
-`double_maru`, `one_maru_continuous`, `one_maru_opposite`) are rewritten ON it, so every caller of either level gets
-the same rules:
+`double_maru`, `one_maru_continuous`, `one_maru_opposite`) keep their rules and the evaluator is built ON THEM
+(`status_at` reads each function's answer on its own candles; the pending phase, `_first_candles_hold`, re-states
+their gates — as built; the plan said the reverse), so every caller of either level gets the same rules:
 
 - `status_at(pattern, i, d, T, k)` → `pending` / `wait` / `success` / `fail` for the pattern whose first candle is i,
   against the edge T, read with the candles up to k only. `pending` = its candles do not all exist and the ones that
@@ -2576,8 +2577,8 @@ the same rules:
 | S6 | shape 3: a maru second candle passes the must-haves; its first and second condition read "normal or maru, and big" | 91: 67 new, 24 win the same candle as a two-candle pattern |
 | S7 | `vol_dir` joins the pattern row as a REQUIRED column (no silent default: a missing column would switch the rule off); one helper `in_direction(candle, d)`; every `direction == d` read goes through it: the candles of the four patterns and both confirmation loops | agreed reading 67: 43 lost, 15 new through a doji, 9 `one_maru_opposite` → `one_maru_continuous`; + 8 new `one_maru_opposite` by the user's second-candle rule (§10.8.10 item 3: the agreed direction alone) = 68 distinct reads (written "75" until the build: 7 of the 8 are among the 43 lost — "S7 as built"); strict reading 60 more lost |
 
-- **Callers:** `market_structure.py` — the reversal anchor (793), the breakout (996), the pullback (1008), the
-  reversal inside a watch (1029), the re-read at a breakout's apply (1357); `patterns/pattern_engine.py` (the `pat`
+- **Callers:** `market_structure.py` — the reversal anchor (800), the breakout (1003), the pullback (1015), the
+  reversal inside a watch (1036), the re-read at a breakout's apply (1364) (line numbers as of S7); `patterns/pattern_engine.py` (the `pat`
   columns); `patterns/cross_limit_watch.py` (S4 can move a cross-limit break moment → the IC reference and a POI can
   move in S4's `/compare`; **to decide here, from the S1–S3 landing review (reviewer A 4):** its callers — the POI
   pick's as-of asks and MS's own POI read — hand it the WHOLE frame and count a break once its confirmation ≤ the
@@ -2676,7 +2677,9 @@ the same rules:
     15:15. Now: `continuous`, taking effect 12:30 — 11 M15 candles earlier; the sub's cycle 0 is established at M15
     2078 (was 2089), and what was cycle 1's establishment at 2171 is a CTS update of cycle 0, so the sub has one
     cycle fewer (both lenses: events 508 → 503 and 357 → 352 rows, KL 22 → 20 and 16 → 14, 3 POI rows each).
-    Output tables that change: 1 (reference) + 6 (06–07) + 0 + 0 + 3 (02–03) = 10.
+    Output tables that change: 1 (reference) + 6 (06–07) + 0 + 0 + 3 (02–03) = 10 — of the 11 tables per window the
+    tool compares (events, KL, POI, subs); on 06–07 2025 and 02–03 2026 fib, WVMI, wave-candle, IC and one
+    trigger record change with them ("The S4–S7 landing review", below).
   - **The reference window's `/compare`** (`plan_y_inputs/s5_compare.py` / `.txt`; gate PASS, skip grep 33 — the
     S4 replay's lines): vs the S4 replay 27 of 30 CSVs byte-equal. `*_final.csv` 64 cells: the pattern columns of
     5 rows (333–335 succeeds on 335, was confirmed on 337; 335–337 on 337 and 626–628 on 628 are new; 707–709
@@ -2797,11 +2800,111 @@ the same rules:
     helpers (`_k`) state `vol_dir` = the candle's own direction, the five flat helper frames carry `vol_dir` 0, and
     two market-structure fixtures each held ONE split candle that their test did not mean
     (`test_ms_bounded_equals_truncated._make_l3_priority_preemption` candle 6, `test_ms_reversal_on_expiry.
-    _p3_review_rows` candle 8) — each moved by a few tenths of a pip so the fixture tests what it was written for
+    _p3_review_rows` candle 8) — moved so the fixture tests what it was written for (candle 6: open and close up by
+    6.3 pips, high and low by 1.5; candle 8: its close down by 1.6 pips; the landing review ran old fixture / old
+    rules against new fixture / new rules: the same patterns and events)
     (GOTCHAS "A Hand-Built Candle Needs a Volume Direction"). Suite 2,770. Mutants (`plan_y_inputs/mutants_s7.py`):
     28 / 28 KILLED on the first run (the rule read on the candle direction alone, on the volume direction alone, strict, without a doji or a flat volume, a flat or split candle counted; the row's agreed direction built from one column; the missing column defaulting; each of the eleven read sites back on the candle direction; four other readings of `one_maru_opposite`'s second candle); re-run on S7's code: `mutants_s4.py` 47 / 47 (four anchors re-pointed at `in_direction`), `mutants_s5.py` 51 / 51, `mutants_s6.py` 10 / 10.
   - **The tool:** `pattern_reads_between.py` prints each example read's candles with candle / volume direction, from
     the first candle to the candle the later answer takes effect on.
+
+- **The S4–S7 landing review (2026-12-26; three read-only reviewers — A the rules against the code 109k tokens, B the
+  evidence 290k, C real-time semantics 345k = 744k; their reports, scripts and outputs:
+  `plan_y_inputs/s4_s7_landing_review/`) and its fixes — ZERO change of any output.**
+  - **No rule broken, no look-ahead (A, C).** A's own statement of the user's rules, written from §10.6b–§10.6e and
+    §10.8.10 and not from the code, gives the code's answer on 124,200 watches (winner, cut-frame answer, statuses);
+    the first-breakout routine equals a brute-force statement of its rule on 5,280 calls (359 answers are not their
+    first candle's watch winner — in all 359 that winner made no strict new extreme). C: 2,550,528 status reads on the
+    full frame, the frame cut and RE-COMPUTED at `k`, and `end_idx = k`: 0 differ; `fail` / `success` never change
+    (442,368 rows); the winner is the first success on 110,592 watches; 2,660 bounded market-structure runs equal the
+    run on the truncated frame; every pattern-applied event is stamped at its apply candle (lag 0 on all of
+    `CTS_ESTABLISHED`, `CTS_CONFIRMED` / `CTS_UPDATED` via a pattern, `BOS_CONFIRMED`, `STATE_CHANGED`,
+    `RANGE_STARTED` — the two that are not: `REVERSAL_CANDIDATE`, S8's, and `RANGE_UPDATED` inside a range label's
+    look-ahead, documented). Every five-window number of "S4 … S7 as built" equals its evidence file, each
+    committed output is reproduced byte for byte, and the tool's "before" run equals a real run of the base
+    commit's tree for S4, S5, S6 and S7 on 5 of 5 windows (B; the check had been recorded for S4 only).
+  - **Fixed — the volume direction could default without a word (A1, C1).** `candles_v2.compute_volume_features`
+    wrote `vol_dir = 0` on every candle of a frame without a `volume` column, although it reads closes only: on such
+    a frame the direction rule was off and nothing said so (no frame the pipeline builds: the provider requires
+    `volume`). Now written from the closes either way; and `BreakoutPatterns` also refuses a frame with `vol_dir`
+    and no `direction` (every candle would be read on its volume direction alone). The PLAN_H fixture family
+    (`test_imbalance_c3_knowability._ip_ready`: single candles on a flat base, no volume) rested on that 0 and now
+    STATES it.
+  - **Fixed — a pin S4's rewrite had removed (B1).** The cross-limit watch's tie (two first candles taking effect on
+    one candle → the EARLIER first candle; `cross_limit_watch.py`) was pinned by two PLAN_K assertions whose fixtures
+    stopped holding a tie when S4 changed their answers; the tie going to the later first candle survived the
+    suite and changed 419 of 8,186 cross-limit answers on random frames. Pinned again by hand (both directions)
+    and against a reading that asks every first candle.
+  - **Pinned — behaviour no test held (B3, B4, B5, B7):** a waiting `continuous`'s confirmation threshold takes its
+    SECOND candle's wick too; shape 2's "within 1.5 pips" at 1.4 and 1.6 pips on 190 prices, both directions (it was
+    pinned to [1.0, 2.5) only); a first candle closing AT the edge does not break it and a tie with the earlier low
+    is not a first breakout, going DOWN (both were pinned going up); eleven rules of the three two-candle patterns
+    (older than S4 — "the four pattern functions keep their rules" rested on an md5 check, not on tests).
+    `tests/test_plan_y_s4_s7_review.py` (30 tests).
+  - **Fixed — hand-built candles that real candles cannot make (B10).** With `vol_dir` stated as the candle's own
+    direction, ten tests of the S4–S6 files held a candle that closed UNDER the candle before it while read as "up"
+    (a confirming candle after a higher filler; a second / third candle under the previous close). The helper
+    (`test_plan_y_s4_first_success._frame`) now derives an open `vol_dir` from the closes of its rows, as the
+    feature step does; five fixture candles were moved (`_CONFIRMS`, `_CONT_CONFIRMS`, a confirming candle,
+    `P1_UNDER` / `M2_BETWEEN`, a new `M2_INSIDE_M1`) and all ten tests pin what they pinned. `test_plan_k_landing_a`
+    keeps its own stated helper (1 of its 64 tests would read otherwise on derived values — `voldir_recomputed_k.py`).
+  - **Corrected in this section:** "each moved by a few tenths of a pip" (B2 — S7's two fixture candles moved by 6.3
+    and 1.6 pips); "rewritten ON it" (A7); the callers' line numbers (A8); S5's list of changed tables (B6, below).
+  - **What the tool's tables cover (B6).** `pattern_reads_between.py` compares 11 tables per window (H1 events / KL /
+    POI; per lens events / KL / POI / `sids`) — not fib, WVMI, wave candles, IC candidates or the trigger tables.
+    Measured with every table and frame column (`s4_s7_landing_review/b/wide_tables.py`, 214–228 per window): S4 and
+    S6 — nothing outside the event tables changes on any window (their "no … trigger table" sentences hold); S7 —
+    only the `pat*` columns on the four other windows; **S5 changes more than its list said**: on 06–07 2025 (the
+    sub that loses a cycle) also fib states 11 → 10 and 8 → 7 rows, WVMI 10 → 9 and 7 → 6 (cycle 0's record: `lb_idx`
+    2090 → 2172, sell momentum 1.06 → 1.24, buy 0.72 → 0.24), wave candles 22 → 20 and 16 → 14, IC candidates
+    1233 → 1229 and 993 → 989, and the H1 `zone_proximity_triggers` record's `prox_ref_cycle` 5 → 4 (the same usable
+    candle 785); on 02–03 2026 one fib row (`reactivated_at`, `ic_ref_break_confirmed_idx` 2933 → 2932) and one
+    WVMI row. From S8 on a landing's five-window statement names the tables it was counted over.
+  - **What the tool's counts count (B11):** "N pattern reads" = distinct (timeframe, frame, first candle, direction,
+    edge, visible end) of the BEFORE run — one market read on several frames counts once per frame (S7's 68 = 57
+    distinct market reads); "applied before" tracks what the OLD run applied. The tool writes `pick.json` into its
+    work folder (B12).
+  - **The compare scripts (B9):** `s4_compare.py` … `s7_compare.py` assert the CSVs exactly and, on the charts, only
+    that the changed traces are pattern-marker traces — the gone / new marker counts are printed, not asserted (the
+    M15 `pat` columns are in no CSV). Kept as they are (the landings are closed); from S8 on a compare script
+    asserts the counts it prints.
+  - **NOT a zero-change fix, so NOT in this commit — `continuous` shape 2 at EXACTLY 1.5 pips (A4).** The test is
+    `abs(close − extreme) <= 0.00015` on floats: a close exactly 15 ticks from the extreme measures
+    0.0001500000000000945 or 0.00014999… by the price (2,083 of 14,000 five-decimal prices on the "not within"
+    side). Made exact (a margin of 1e-8), three pattern reads change on five windows — ONE market read, 08–09 2025,
+    M15 2025-09-18, a sub's cycle 0 (`plan_y_inputs/shape2_float_boundary.txt`): 05:30 a down pinbar, low 0.59091;
+    05:45 closes 0.59076, exactly 1.5 pips under it; 06:00 a big maru closing 0.58982 under both lows. Today the
+    second condition reads "not within", the pattern waits and is confirmed on 06:45; exact, it succeeds on 06:00 —
+    the sub's cycle 0 CTS is then confirmed at 07:30 (`double_maru`) instead of 07:15 (`one_maru_continuous`), 4
+    tables. Its own landing, the user's call (register §D.3).
+  - **For the user (register §D.3), no change today:** (A2) in the first-breakout search a wick of a candle BETWEEN
+    a pattern's last candle and its confirming candle counts as "the pattern's new extreme" (`pattern_extreme` spans
+    first candle … confirming candle); the rule (§10.8.10 item 8) does not say. Measured
+    (`s4_s7_landing_review/main/tfb_skipped_extreme.py`): 86 calls on five windows, 13 confirmed answers, 7 with a
+    skipped candle, 0 whose extreme sits on one — either reading gives today's answers.
+  - **For S8's step 0:** (C3) `continuous` reads `pending` on its second candle when its shape's first two
+    conditions are both false — at most 1 of 3 can hold, so its fail on the third candle is certain (108 of 476
+    second-candle `pending` reads on H1, 260 of 1,928 on M15, the reference window's candles). The user's words:
+    "If c1 does not break a must have, then status remains pending until we evaluate c2" (§10.6d) — conditions are
+    not must-haves, so the code is the rule as said; but a watch whose last live pattern is such a `continuous`
+    holds its lock one candle longer. Step 0 measures both readings on the 26 sets and asks. (A7) `status_at` has no
+    engine caller until S8; its pending phase (`_first_candles_hold`) is a second copy of the four functions' gates
+    — equal today on 603,000 statuses, to be pinned equal by S8. (A9) `WATCH_REACH` and `range_max_k` are two values
+    pinned equal on the default only. (C5) a watch asked with no edge is not the loosest reading: the "second way"
+    of `one_maru_continuous` / `one_maru_opposite` exists only with an edge (for S9).
+  - **Outside the four landings, filed (register §D.3):** (A11) the assertion at `market_structure.py`
+    `_select_bos_on_breakout` ("the new CTS anchor … precedes the BOS window start", called unreached since PLAN_J
+    J2) fires on 2 of 20,000 synthetic frames — the same on `6764bde` (2026-10-28) and every commit since; (A5, C2)
+    a frame's FIRST candle has no previous close, so `vol_dir` 0 (H1 row 0 / M15 row 0 only; sub slices keep the
+    frame's values); (A6) the one raw candle-direction read left in the market structure, the range-candle test.
+  - **Checks:** suite 2,800 (2,770 + the 30 new). Five windows (`plan_y_inputs/s4_s7_review_fixes.txt`, base
+    `5cb8579`): 0 pattern reads answered otherwise, 0 first-breakout answers, 0 tables. The reference window's
+    replay vs the S7 replay: 30 of 30 CSVs byte-equal, the three charts equal (`fig_named_diff.py`); gate PASS,
+    skip grep 33. Hourly check: 323 of 998 cuts differ, the S7 report line for line
+    (`plan_y_inputs/check_tape_s7_review_2025-11-15_2026-01-20.txt`; exit 1 = expected until S13). Mutants:
+    `plan_y_inputs/mutants_s4_s7_review.py` 21 / 21 KILLED (17 of them survived the suite as S7 left it; 2 are the
+    fixes'), and the four landings' lists re-run on the fixed code: `mutants_s4.py` 47 / 47, `mutants_s5.py`
+    51 / 51, `mutants_s6.py` 10 / 10, `mutants_s7.py` 28 / 28.
 
 #### 10.8.5 S8 — the reversal watch sets (`structure/market_structure.py`)
 

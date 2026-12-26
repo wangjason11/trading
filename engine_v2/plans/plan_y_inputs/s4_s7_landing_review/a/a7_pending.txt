@@ -1,0 +1,1 @@
+pending-phase statuses: 7742 PENDING, 32458 FAIL; FAIL but the pattern function is not None: 0; PENDING but no ideal continuation gives a pattern: 508

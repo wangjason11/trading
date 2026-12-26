@@ -1,0 +1,23 @@
+seeds 1000 .. 1023
+candles: split 126  candle-dir with vol 0 342  doji with a vol dir 153
+statuses seen {'pending': 82344, 'wait': 22474, 'success': 29464, 'fail': 2416246}
+wins {'continuous': 279, 'one_maru_opposite': 2228, 'one_maru_continuous': 3174, 'double_maru': 375} confirmed 2527
+  frames                 144
+  feat_cut_checks        9216
+  feat_cut_mismatch      0
+  status_checks          2550528
+  status_mismatch        0
+  finality_rows          442368
+  finality_broken        0
+  winner_checks          110592
+  winner_mismatch        0
+  cut_winner_checks      1672704
+  cut_winner_mismatch    0
+  event_checks           6056
+  event_bad              0
+  past_reach_checks      1181952
+  past_reach_bad         0
+examples of failures: none
+elapsed 764.5s
+
+[exited with code 0]

@@ -1074,6 +1074,11 @@ applied pattern is the reference window's. A later delta that traces to a patter
 against the previous close disagree (a split candle — in no direction), or to a doji that closed beyond the
 previous close (in that direction), is this landing. `BreakoutPatterns` raises on a frame with `direction` and no
 `vol_dir`.
+**The S4–S7 landing review's fixes (2026-12-26; PLAN_Y §10.8.4 "The S4–S7 landing review") — ZERO CHANGE:** vs the
+S7 replay 30 / 30 CSVs byte-equal, the three charts equal (`fig_named_diff.py`), skip grep 33; five windows
+(`s4_s7_review_fixes.txt`, base `5cb8579`): 0 reads, 0 tables. (`vol_dir` is written from the closes on a frame
+without `volume`; the reader refuses a frame with one of the two direction columns; tests.) NOT in it: shape 2's
+exact 1.5-pip boundary — one real read on 08–09 2025, its own landing (`shape2_float_boundary.txt`).
 
 **M15.counter** and **M15.confluence** (9 files each — 7 per-lens debug CSVs
 with the same filename suffixes prefixed `*_M15_counter_` /

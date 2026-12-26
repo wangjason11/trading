@@ -1,0 +1,35 @@
+#### pattern module: HEAD; has in_direction: True
+  (a) L3 OLD fixture (candle 6 = 1.00940 1.01000 1.00880 1.00950)
+      5: o 1.00600 h 1.01020 l 1.00580 c 1.01000  maru   dir +1 vol_dir +1  big_n0 1 big_n1 1 big_n2 1 big_m0 1 big_m1 1
+      6: o 1.00940 h 1.01000 l 1.00880 c 1.00950  pinbar dir +1 vol_dir -1  big_n0 0 big_n1 1 big_n2 1 big_m0 0 big_m1 1
+      7: o 1.00950 h 1.01420 l 1.00930 c 1.01400  maru   dir +1 vol_dir +1  big_n0 1 big_n1 1 big_n2 1 big_m0 1 big_m1 1
+      patterns from candle 5, up, no edge: {'continuous': None, 'one_maru_continuous': None, 'one_maru_opposite': ('SUCCESS', 6, None), 'double_maru': None, 'WINNER': ('one_maru_opposite', 'SUCCESS', 6, None)}
+      MS bound 6: [('CTS_ESTABLISHED', 6, 'one_maru_opposite', 6)] []
+      MS bound 7: [('CTS_ESTABLISHED', 6, 'one_maru_opposite', 6)] [('CTS_UPDATED', 7, 'replay_raw')]
+      MS bound 9: [('CTS_ESTABLISHED', 6, 'one_maru_opposite', 6)] [('CTS_UPDATED', 7, 'replay_raw'), ('CTS_UPDATED', 8, 'one_maru_continuous'), ('CTS_UPDATED', 9, 'replay_raw')]
+  (a) L3 NEW fixture (candle 6 = 1.01003 1.01015 1.00895 1.01013)
+      5: o 1.00600 h 1.01020 l 1.00580 c 1.01000  maru   dir +1 vol_dir +1  big_n0 1 big_n1 1 big_n2 1 big_m0 1 big_m1 1
+      6: o 1.01003 h 1.01015 l 1.00895 c 1.01013  pinbar dir +1 vol_dir +1  big_n0 0 big_n1 1 big_n2 1 big_m0 0 big_m1 1
+      7: o 1.00950 h 1.01420 l 1.00930 c 1.01400  maru   dir +1 vol_dir +1  big_n0 1 big_n1 1 big_n2 1 big_m0 1 big_m1 1
+      patterns from candle 5, up, no edge: {'continuous': ('SUCCESS', 7, None), 'one_maru_continuous': ('SUCCESS', 6, None), 'one_maru_opposite': None, 'double_maru': None, 'WINNER': ('one_maru_continuous', 'SUCCESS', 6, None)}
+      MS bound 6: [('CTS_ESTABLISHED', 6, 'one_maru_continuous', 6)] []
+      MS bound 7: [('CTS_ESTABLISHED', 6, 'one_maru_continuous', 6)] [('CTS_UPDATED', 7, 'replay_raw')]
+      MS bound 9: [('CTS_ESTABLISHED', 6, 'one_maru_continuous', 6)] [('CTS_UPDATED', 7, 'replay_raw'), ('CTS_UPDATED', 8, 'one_maru_continuous'), ('CTS_UPDATED', 9, 'replay_raw')]
+  (b) P3 review OLD fixture (candle 8 closes .59411)
+      6: o 0.60048 h 0.60068 l 0.59728 c 0.59748  maru   dir -1 vol_dir -1  big_n0 1 big_n1 1 big_n2 1 big_m0 1 big_m1 1
+      7: o 0.59739 h 0.59759 l 0.59379 c 0.59399  maru   dir -1 vol_dir -1  big_n0 1 big_n1 1 big_n2 1 big_m0 1 big_m1 1
+      8: o 0.59511 h 0.59531 l 0.59391 c 0.59411  maru   dir -1 vol_dir +1  big_n0 0 big_n1 0 big_n2 0 big_m0 0 big_m1 0
+      9: o 0.59345 h 0.60278 l 0.59327 c 0.60259  maru   dir +1 vol_dir +1  big_n0 1 big_n1 1 big_n2 1 big_m0 1 big_m1 1
+      10: o 0.60254 h 0.60618 l 0.60190 c 0.60556  maru   dir +1 vol_dir +1  big_n0 0 big_n1 1 big_n2 1 big_m0 0 big_m1 1
+      patterns from candle 7, down, no edge: {'continuous': None, 'one_maru_continuous': None, 'one_maru_opposite': ('FAIL_NEEDS_CONFIRM', 8, None), 'double_maru': None, 'WINNER': None}
+      MS sd -1: [('CTS_ESTABLISHED', 2, 'one_maru_continuous'), ('BOS_CONFIRMED', 2, None), ('CTS_CONFIRMED', 3, 'sd_zone_proximity'), ('REVERSAL_WATCH_START', 4, None), ('REVERSAL_WATCH_START', 9, None), ('REVERSAL_CANDIDATE', 9, None), ('STATE_CHANGED', 14, 'one_maru_continuous')]
+      watches [(4, 9), (9, 14)] reversals [(14, 'one_maru_continuous', 0.60207)]
+  (b) P3 review NEW fixture (candle 8 closes .59395)
+      6: o 0.60048 h 0.60068 l 0.59728 c 0.59748  maru   dir -1 vol_dir -1  big_n0 1 big_n1 1 big_n2 1 big_m0 1 big_m1 1
+      7: o 0.59739 h 0.59759 l 0.59379 c 0.59399  maru   dir -1 vol_dir -1  big_n0 1 big_n1 1 big_n2 1 big_m0 1 big_m1 1
+      8: o 0.59511 h 0.59531 l 0.59391 c 0.59395  maru   dir -1 vol_dir -1  big_n0 0 big_n1 0 big_n2 0 big_m0 0 big_m1 0
+      9: o 0.59345 h 0.60278 l 0.59327 c 0.60259  maru   dir +1 vol_dir +1  big_n0 1 big_n1 1 big_n2 1 big_m0 1 big_m1 1
+      10: o 0.60254 h 0.60618 l 0.60190 c 0.60556  maru   dir +1 vol_dir +1  big_n0 0 big_n1 1 big_n2 1 big_m0 0 big_m1 1
+      patterns from candle 7, down, no edge: {'continuous': None, 'one_maru_continuous': ('SUCCESS', 8, None), 'one_maru_opposite': None, 'double_maru': ('FAIL_NEEDS_CONFIRM', 8, None), 'WINNER': ('one_maru_continuous', 'SUCCESS', 8, None)}
+      MS sd -1: [('CTS_ESTABLISHED', 2, 'one_maru_continuous'), ('BOS_CONFIRMED', 2, None), ('CTS_CONFIRMED', 3, 'sd_zone_proximity'), ('REVERSAL_WATCH_START', 4, None), ('CTS_ESTABLISHED', 8, 'one_maru_continuous'), ('BOS_CONFIRMED', 8, None), ('REVERSAL_WATCH_START', 9, None), ('REVERSAL_CANDIDATE', 9, None), ('CTS_CONFIRMED', 10, 'one_maru_continuous'), ('STATE_CHANGED', 14, 'one_maru_continuous')]
+      watches [(4, 9), (9, 14)] reversals [(14, 'one_maru_continuous', 0.60207)]

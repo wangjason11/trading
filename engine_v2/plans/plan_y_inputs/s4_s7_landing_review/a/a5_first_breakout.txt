@@ -1,0 +1,7 @@
+(A) a skipped candle's wick as the pattern's extreme
+  routine: one_maru_continuous CONFIRMED first candle 2 takes effect 5; pattern_extreme_idx 4 price 1.31
+  the pattern's own candles 2, 3 + its confirming candle 5: highest high 1.18 (the prior high is 1.300 at candle 1) -> a new extreme by its own candles: False
+  candle 4 is type pinbar: not a pattern candle, not the confirming candle
+(B) random frames
+  5280 calls, 3846 with a first breakout; the routine's answer != the brute-force minimum over the patterns with a new extreme: 0
+  answers that are not their first candle's watch winner: 359; of them the watch winner DID make a strict new extreme (would break 'first success wins'): 0

@@ -1,0 +1,2 @@
+SURVIVED  confirm_reach_from_the_last_candle                      343 passed in 30.92s
+{'SURVIVED': 1}

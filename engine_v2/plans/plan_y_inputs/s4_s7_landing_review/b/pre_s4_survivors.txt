@@ -1,0 +1,24 @@
+SURVIVED  B11_success_no_threshold_test                           167 passed, 226 warnings in 104.25s (0:01:44)
+BAD       B15_forming_first_candle_needs_a_shape_type             old occurs 0x
+SURVIVED  B29_continuous_threshold_without_second_candle          167 passed, 226 warnings in 103.70s (0:01:43)
+BAD       B33_shape2_near_is_2_pips_up                            old occurs 0x
+BAD       B34_shape2_near_is_1_pip_down                           old occurs 0x
+SURVIVED  B40_dm_second_longer_than_07_strictly                   167 passed, 226 warnings in 104.30s (0:01:44)
+SURVIVED  B41_dm_second_06_of_the_first                           167 passed, 226 warnings in 103.71s (0:01:43)
+SURVIVED  B42_dm_second_need_not_close_beyond                     167 passed, 226 warnings in 103.89s (0:01:43)
+SURVIVED  B45_dm_normal_second_waits_on_either                    167 passed, 226 warnings in 111.13s (0:01:51)
+SURVIVED  B48_dm_normal_second_may_be_shorter                     167 passed, 226 warnings in 110.96s (0:01:50)
+SURVIVED  B52_omc_second_low_at_the_mid_counts_up                 167 passed, 226 warnings in 111.01s (0:01:51)
+SURVIVED  B53_omc_second_high_at_the_mid_counts_down              167 passed, 226 warnings in 111.08s (0:01:51)
+SURVIVED  B57_omc_alt_any_second_type                             167 passed, 226 warnings in 110.67s (0:01:50)
+SURVIVED  B58_omc_alt_needs_no_close_beyond                       167 passed, 226 warnings in 107.23s (0:01:47)
+SURVIVED  B62_omo_strong_maru_only_by_the_flag                    167 passed, 226 warnings in 107.38s (0:01:47)
+SURVIVED  B64_omo_second_length_at_the_limit_counts               167 passed, 226 warnings in 107.38s (0:01:47)
+SURVIVED  B66_omo_second_need_not_stay_above_the_mid              167 passed, 226 warnings in 107.27s (0:01:47)
+SURVIVED  B73_omo_second_low_at_the_mid_counts_up                 167 passed, 226 warnings in 106.95s (0:01:46)
+BAD       B75_best_reach_one_long                                 old occurs 0x
+SURVIVED  B82_break_close_at_the_edge_counts_down                 167 passed, 226 warnings in 139.81s (0:02:19)
+SURVIVED  B91_tfb_a_tie_is_a_new_extreme_down                     167 passed, 226 warnings in 139.92s (0:02:19)
+SURVIVED  B95_clw_close_at_the_limit_opens                        167 passed, 226 warnings in 140.26s (0:02:20)
+SURVIVED  B96_clw_stops_one_anchor_late                           167 passed, 226 warnings in 140.23s (0:02:20)
+{'BAD': 4, 'SURVIVED': 19}

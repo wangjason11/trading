@@ -1,0 +1,52 @@
+KILLED    shape_pinbar_first_is_1                                 test_continuous_reads_only_its_own_shapes_conditions[shape 2, all thre  | 1 failed, 51 passed in 15.19s
+KILLED    shape_pinbar_first_is_3                                 test_continuous_reads_only_its_own_shapes_conditions[shape 2, all thre  | 1 failed, 51 passed in 15.01s
+KILLED    shape_pinbar_first_has_no_shape                         test_continuous_fails_on_its_second_candle_when_that_candle_breaks_a_m  | 1 failed, 17 passed in 0.55s
+KILLED    shape_first_pinbar_only                                 test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third  | 1 failed, 14 passed in 0.55s
+KILLED    shape_first_maru_has_no_shape                           test_a_two_candle_pattern_on_the_second_candle_wins_over_a_continuous_  | 1 failed, 20 passed in 0.47s
+KILLED    shape_first_normal_has_no_shape                         test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third  | 1 failed, 14 passed in 0.51s
+KILLED    shape_first_any_type                                    test_the_shape_is_fixed_by_the_first_two_candles[doji-pinbar-None]  | 1 failed, 94 passed in 14.68s
+KILLED    shape_pinbar_second_is_3                                test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third  | 1 failed, 14 passed in 0.53s
+KILLED    shape_pinbar_second_is_2                                test_a_two_candle_pattern_on_the_second_candle_wins_over_a_continuous_  | 1 failed, 20 passed in 0.53s
+KILLED    shape_pinbar_second_has_no_shape                        test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third  | 1 failed, 14 passed in 0.56s
+KILLED    shape_second_any_is_3                                   test_continuous_fails_on_its_second_candle_when_that_candle_breaks_a_m  | 1 failed, 17 passed in 0.54s
+KILLED    shape_normal_second_has_no_shape                        test_continuous_fails_on_its_second_candle_when_that_candle_breaks_a_m  | 1 failed, 17 passed in 0.48s
+KILLED    shape_normal_second_is_1                                test_continuous_reads_only_its_own_shapes_conditions[shape 3, all thre  | 1 failed, 67 passed in 14.55s
+KILLED    shape_normal_second_is_2                                test_an_earlier_confirmation_wins_over_a_better_ranked_later_one  | 1 failed, 25 passed in 0.56s
+KILLED    gate_third_candle_any_type                              test_continuous_reads_only_its_own_shapes_conditions[the third candle   | 1 failed, 79 passed in 15.61s
+KILLED    gate_no_shape_passes                                    test_continuous_fails_on_its_second_candle_when_that_candle_breaks_a_m  | 1 failed, 17 passed in 0.48s
+KILLED    gate_third_candle_a_normal_one                          test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third  | 1 failed, 14 passed in 0.40s
+KILLED    big0_always                                             test_an_earlier_confirmation_wins_over_a_better_ranked_later_one  | 1 failed, 25 passed in 0.49s
+KILLED    big0_reads_the_second_candles_flag                      test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third  | 1 failed, 14 passed in 0.48s
+KILLED    big0_reads_the_third_candles_flag                       test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third  | 1 failed, 14 passed in 0.47s
+KILLED    c2_need_not_be_big                                      test_continuous_waits_and_succeeds_on_its_confirming_candle  | 1 failed, 15 passed in 0.47s
+KILLED    c2_reads_the_first_candles_flag                         test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third  | 1 failed, 14 passed in 0.48s
+KILLED    c2_need_not_close_beyond                                test_continuous_reads_only_its_own_shapes_conditions[shape 1, the thir  | 1 failed, 43 passed in 15.46s
+KILLED    c2_at_the_extreme_counts                                test_continuous_reads_only_its_own_shapes_conditions[shape 1, the thir  | 1 failed, 45 passed in 14.87s
+KILLED    c2_beyond_the_first_candle_only                         test_continuous_reads_only_its_own_shapes_conditions[shape 1, the thir  | 1 failed, 43 passed in 15.62s
+KILLED    c2_beyond_the_second_candle_only                        test_continuous_reads_only_its_own_shapes_conditions[shape 1, the thir  | 1 failed, 47 passed in 14.53s
+KILLED    c2_up_reads_the_lows                                    test_continuous_reads_only_its_own_shapes_conditions[shape 1, the thir  | 1 failed, 43 passed in 15.51s
+KILLED    c2_down_reads_the_highs                                 test_continuous_reads_only_its_own_shapes_conditions[shape 1, the thir  | 1 failed, 44 passed in 15.43s
+KILLED    shape1_first_need_not_be_big                            test_continuous_reads_only_its_own_shapes_conditions[shape 1, the firs  | 1 failed, 39 passed in 14.51s
+KILLED    shape1_second_never_counts                              test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third  | 1 failed, 14 passed in 0.41s
+KILLED    shape1_third_always_counts                              test_continuous_waits_and_succeeds_on_its_confirming_candle  | 1 failed, 15 passed in 0.44s
+KILLED    shape2_first_need_not_be_big                            test_continuous_reads_only_its_own_shapes_conditions[shape 2, the firs  | 1 failed, 61 passed in 15.02s
+KILLED    shape2_second_always_counts                             test_continuous_reads_only_its_own_shapes_conditions[shape 2, the seco  | 1 failed, 57 passed in 15.17s
+KILLED    shape2_second_never_counts                              test_continuous_reads_only_its_own_shapes_conditions[shape 2, all thre  | 1 failed, 51 passed in 15.03s
+KILLED    shape2_third_always_counts                              test_continuous_is_its_own_shapes_count_on_random_frames  | 1 failed, 101 passed in 15.18s
+KILLED    shape2_near_is_3_pips_up                                test_continuous_reads_only_its_own_shapes_conditions[shape 2, the seco  | 1 failed, 59 passed in 15.05s
+KILLED    shape2_near_is_half_a_pip_up                            test_continuous_reads_only_its_own_shapes_conditions[shape 2, all thre  | 1 failed, 53 passed in 14.92s
+KILLED    shape2_near_reads_the_low_up                            test_continuous_reads_only_its_own_shapes_conditions[shape 2, all thre  | 1 failed, 51 passed in 14.41s
+KILLED    shape2_near_is_3_pips_down                              test_continuous_reads_only_its_own_shapes_conditions[shape 2, the seco  | 1 failed, 60 passed in 14.00s
+KILLED    shape2_near_is_half_a_pip_down                          test_continuous_reads_only_its_own_shapes_conditions[shape 2, all thre  | 1 failed, 54 passed in 14.77s
+KILLED    shape2_near_reads_the_high_down                         test_continuous_reads_only_its_own_shapes_conditions[shape 2, all thre  | 1 failed, 52 passed in 14.35s
+KILLED    shape3_first_need_not_be_big                            test_an_earlier_confirmation_wins_over_a_better_ranked_later_one  | 1 failed, 25 passed in 0.39s
+KILLED    shape3_first_never_counts                               test_continuous_reads_only_its_own_shapes_conditions[shape 3, all thre  | 1 failed, 67 passed in 14.04s
+KILLED    shape3_second_always_counts                             test_continuous_reads_only_its_own_shapes_conditions[shape 3, the seco  | 1 failed, 69 passed in 13.96s
+KILLED    shape3_second_reads_the_first_candles_flag              test_an_earlier_confirmation_wins_over_a_better_ranked_later_one  | 1 failed, 25 passed in 0.38s
+KILLED    shape3_second_reads_the_third_candles_flag              test_an_earlier_confirmation_wins_over_a_better_ranked_later_one  | 1 failed, 25 passed in 0.43s
+KILLED    success_on_two_of_three                                 test_continuous_waits_and_succeeds_on_its_confirming_candle  | 1 failed, 15 passed in 0.41s
+KILLED    success_never                                           test_continuous_is_pending_for_two_candles_then_succeeds_on_its_third  | 1 failed, 14 passed in 0.40s
+KILLED    waits_on_one_of_three                                   test_continuous_reads_only_its_own_shapes_conditions[shape 1, one cond  | 1 failed, 49 passed in 13.49s
+KILLED    waits_never                                             test_continuous_waits_and_succeeds_on_its_confirming_candle  | 1 failed, 15 passed in 0.38s
+KILLED    variant_label_fixed                                     test_continuous_reads_only_its_own_shapes_conditions[shape 2, all thre  | 1 failed, 51 passed in 12.73s
+{'KILLED': 51}

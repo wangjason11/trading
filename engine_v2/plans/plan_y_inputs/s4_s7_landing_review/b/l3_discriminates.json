@@ -1,0 +1,29 @@
+[
+ {
+  "id": "best_rank_before_the_success_candle",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_ms_bounded_equals_truncated.py::test_l3_the_first_success_wins_at_every_bound"
+  ],
+  "tail": "1 failed, 34 passed, 206 warnings in 116.43s (0:01:56)",
+  "rc": 1
+ },
+ {
+  "id": "best_first_in_the_order_wins",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_ms_bounded_equals_truncated.py::test_l3_the_first_success_wins_at_every_bound"
+  ],
+  "tail": "1 failed, 34 passed, 206 warnings in 113.96s (0:01:53)",
+  "rc": 1
+ },
+ {
+  "id": "best_latest_success_wins",
+  "verdict": "KILLED",
+  "fails": [
+   "engine_v2/tests/test_ms_bounded_equals_truncated.py::test_l3_the_first_success_wins_at_every_bound"
+  ],
+  "tail": "1 failed, 34 passed, 206 warnings in 116.42s (0:01:56)",
+  "rc": 1
+ }
+]

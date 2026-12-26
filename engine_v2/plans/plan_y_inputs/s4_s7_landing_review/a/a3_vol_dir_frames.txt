@@ -1,0 +1,10 @@
+(i) the same candles with and without a `volume` column
+  volume column: True   vol_dir unique = [-1, 0, 1]  candle 7: direction +1 vol_dir -1 agreed 2 in_direction(up) False  ->  watch from 6 (up): ('one_maru_opposite', 'SUCCESS', 7, None)
+  volume column: False  vol_dir unique = [0]  candle 7: direction +1 vol_dir +0 agreed 1 in_direction(up) True  ->  watch from 6 (up): ('one_maru_continuous', 'SUCCESS', 7, None)
+(ii) the frame's first row
+  row 0: direction +1 vol_dir 0 -> agreed 1 (its candle direction, whatever the close before the frame was)
+  the SPLIT candle 7 as the first row of a frame built from candle 7 on: vol_dir 0 agreed 1 in_direction(up) True
+  the same candle as the first row of a SLICE of the prepared frame (how sub frames are built): vol_dir -1 agreed 2
+(iii) `vol_dir` without `direction`
+  no error; agreed = [1, 1, 1, 1, 1]; watch from 1 (up): ('one_maru_continuous', 'SUCCESS')
+  with candle 2's body down (o 1.152 c 1.148) and vol_dir +1: watch from 1 (up): ('one_maru_continuous', 'SUCCESS')  <- read as a continuation candle
