@@ -111,7 +111,10 @@ def compute_main_cross_fib_limit(events: List, sid: int) -> CrossFibLimit:
     watches = [ev for ev in events
                if getattr(ev, "type", None) == "REVERSAL_WATCH_START"
                and int(ev.meta["structure_id"]) == sid - 1 and int(ev.idx) <= int(rev.idx)]
-    assert watches and float(watches[-1].meta["bos_frozen"]) == float(frozen), (
+    # watch sets (PLAN_Y stage 2 S8): the reversal's barrier = the knowable edge = the lock of an open watch of the
+    # LAST set (its watches carry `set_start_idx`); without sets: the last watch's own
+    _set_of = lambda w: w.meta.get("set_start_idx", int(w.idx))   # noqa: E731
+    assert watches and float(frozen) in [float(w.meta["bos_frozen"]) for w in watches if _set_of(w) == _set_of(watches[-1])], (
         f"[cross_fib_limit] sid {sid - 1}'s reversal at {int(rev.idx)}: bos_frozen {frozen} != the open watch's "
         f"{[(int(w.idx), float(w.meta['bos_frozen'])) for w in watches[-1:]]}")
     boses = [ev for ev in events

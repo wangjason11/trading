@@ -131,6 +131,8 @@ _EVENT_META_IDX_KEYS = (
     "last_pullback_apply_idx",  # BOS_CONFIRMED (the last pullback pattern's apply candle since the previous
                                 # cycle; None before any — `pb_start` until Post-E·4, 2026-09-29d)
     "ended_watch_pattern_anchor_idx",  # BOS_CONFIRMED (the reversal watch a new cycle ended; 2026-09-29)
+    "set_start_idx",        # watch sets (PLAN_Y stage 2 S8): REVERSAL_WATCH_START / REVERSAL_CANDIDATE, and the
+                            # BOS_THRESHOLD_UPDATED of a released lock / a failed set - the set's first candle
 )
 
 # Zone-meta keys with entity-df indices (KL and POI zones).

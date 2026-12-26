@@ -1,0 +1,288 @@
+
+================ 2025-11-15_2026-01-20_s3b
+  H1 structure 0 (starts 115, direction +1): set 897..902, 1 watch(es) [(897, 0.5736)], reversal by continuous from 897, barrier 0.5736
+      new   inside: ['RANGE_UPDATED@898', 'STATE_CHANGED@899(replay_no_expand_pullback_side)', 'RANGE_UPDATED@900', 'STATE_CHANGED@900(replay_expand_pullback_side)', 'RANGE_UPDATED@901', 'RANGE_UPDATED@902', 'STATE_CHANGED@902(reversal_pattern)']
+      today inside: ['REVERSAL_WATCH_START@897', 'REVERSAL_CANDIDATE@897', 'STATE_CHANGED@902(reversal_pattern)', 'RANGE_UPDATED@902']
+  M15 sub 0 (starts 458, direction +1): set 1936..1940, 2 watch(es) [(1936, 0.57877), (1937, 0.57828)], reversal by one_maru_continuous from 1936, barrier 0.57877
+      new   inside: ['RANGE_UPDATED@1937', 'RANGE_UPDATED@1938', 'STATE_CHANGED@1939(replay_no_expand_pullback_side)', 'RANGE_UPDATED@1940', 'STATE_CHANGED@1940(replay_expand_pullback_side)', 'STATE_CHANGED@1940(reversal_pattern)']
+      today inside: ['REVERSAL_WATCH_START@1936', 'REVERSAL_CANDIDATE@1936', 'STATE_CHANGED@1940(reversal_pattern)', 'RANGE_UPDATED@1940']
+  M15 sub 1 (starts 1816, direction -1): set 2455..2456, 1 watch(es) [(2455, 0.57884)], failed, the edge -> 0.57897
+      new   inside: ['RANGE_UPDATED@2456', 'BOS_THRESHOLD_UPDATED@2456(watch_set_failed)']
+      today inside: ['RANGE_UPDATED@2455', 'REVERSAL_WATCH_START@2455', 'BOS_THRESHOLD_UPDATED@2455(rv_anchor_failed)', 'RANGE_UPDATED@2456', 'BOS_THRESHOLD_UPDATED@2456(probe_no_break)']
+  M15 sub 1 (starts 1816, direction -1): set 2460..2461, 1 watch(es) [(2460, 0.57897)], failed, the edge -> 0.57926
+      new   inside: ['STATE_CHANGED@2461(replay_no_expand_pullback_side)', 'BOS_THRESHOLD_UPDATED@2461(watch_set_failed)']
+      today inside: ['RANGE_UPDATED@2460', 'STATE_CHANGED@2460(replay_expand_pullback_side)', 'REVERSAL_WATCH_START@2460', 'BOS_THRESHOLD_UPDATED@2460(rv_anchor_failed)', 'STATE_CHANGED@2461(replay_no_expand_pullback_side)']
+  M15 sub 1 (starts 1816, direction -1): set 2465..2470, 1 watch(es) [(2465, 0.57926)], reversal by continuous from 2465, barrier 0.57926
+      new   inside: ['RANGE_UPDATED@2466', 'STATE_CHANGED@2467(replay_no_expand_pullback_side)', 'RANGE_UPDATED@2468', 'STATE_CHANGED@2468(replay_expand_pullback_side)', 'STATE_CHANGED@2469(replay_no_expand_pullback_side)', 'STATE_CHANGED@2470(reversal_pattern)']
+      today inside: ['REVERSAL_WATCH_START@2465', 'REVERSAL_CANDIDATE@2465', 'STATE_CHANGED@2470(reversal_pattern)', 'RANGE_UPDATED@2470']
+  M15 sub 2 (starts 2368, direction +1): set 2816..2817, 1 watch(es) [(2816, 0.5818)], failed, the edge -> 0.58166
+      new   inside: ['RANGE_UPDATED@2817', 'BOS_THRESHOLD_UPDATED@2817(watch_set_failed)']
+      today inside: ['RANGE_UPDATED@2816', 'STATE_CHANGED@2816(replay_expand_pullback_side)', 'REVERSAL_WATCH_START@2816', 'BOS_THRESHOLD_UPDATED@2816(rv_anchor_failed)', 'RANGE_UPDATED@2817', 'BOS_THRESHOLD_UPDATED@2817(probe_no_break)']
+  M15 sub 2 (starts 2368, direction +1): set 2824..2829, 1 watch(es) [(2824, 0.58156)], reversal by one_maru_opposite from 2824, barrier 0.58156
+      new   inside: ['STATE_CHANGED@2825(replay_no_expand_pullback_side)', 'RANGE_UPDATED@2828', 'STATE_CHANGED@2828(replay_expand_pullback_side)', 'STATE_CHANGED@2829(replay_no_expand_pullback_side)', 'STATE_CHANGED@2829(reversal_pattern)']
+      today inside: ['REVERSAL_WATCH_START@2824', 'REVERSAL_CANDIDATE@2824', 'STATE_CHANGED@2829(reversal_pattern)', 'RANGE_UPDATED@2829']
+  M15 sub 4 (starts 3232, direction +1): set 3588..3589, 1 watch(es) [(3588, 0.57376)], reversal by one_maru_continuous from 3588, barrier 0.57376
+      new   inside: ['RANGE_UPDATED@3589', 'STATE_CHANGED@3589(reversal_pattern)']
+      today inside: ['REVERSAL_WATCH_START@3588', 'REVERSAL_CANDIDATE@3588', 'STATE_CHANGED@3589(reversal_pattern)', 'RANGE_UPDATED@3589']
+  M15 sub 7 (starts 3786, direction -1): set 4196..4200, 1 watch(es) [(4196, 0.57898)], reversal by one_maru_opposite from 4196, barrier 0.57898
+      new   inside: ['STATE_CHANGED@4197(replay_no_expand_pullback_side)', 'RANGE_UPDATED@4200', 'STATE_CHANGED@4200(replay_expand_pullback_side)', 'STATE_CHANGED@4200(reversal_pattern)']
+      today inside: ['REVERSAL_WATCH_START@4196', 'REVERSAL_CANDIDATE@4196', 'STATE_CHANGED@4200(reversal_pattern)', 'RANGE_UPDATED@4200']
+  -- tally
+     candles a lock holds the edge after the set's first candle: 27
+     failed sets: the edge they end on = today's edge on that candle: 3
+     reversals: the same as today's (candle, first candle, pattern, barrier): 6
+     sets: 9
+     sets ending: failed: 3
+     sets ending: reversal: 6
+     sets of more than one candle: 9
+     watches: 10
+  -- tables: 51 compared, 4 differ
+     H1 events: 325 -> 332 rows; 1 only today, 8 only with sets
+        +4 RANGE_UPDATED, +4 STATE_CHANGED, -1 STATE_CHANGED
+        - STATE_CHANGED @902 price=None structure_id=0 pat=continuous pattern_anchor_idx=897 to=reversal reason=reversal_pattern bos_frozen=0.5736
+        + RANGE_UPDATED @897 price=None structure_id=0
+        + STATE_CHANGED @897 price=None structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + RANGE_UPDATED @898 price=None structure_id=0
+        + STATE_CHANGED @899 price=None structure_id=0 to=pullback_range reason=replay_no_expand_pullback_side
+        + RANGE_UPDATED @900 price=None structure_id=0
+        + STATE_CHANGED @900 price=None structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + RANGE_UPDATED @901 price=None structure_id=0
+        + STATE_CHANGED @902 price=None structure_id=0 pat=continuous pattern_anchor_idx=897 to=reversal reason=reversal_pattern bos_frozen=0.5736
+     H1(meta) first_confluence_results: 8 -> 8 rows; 5 only today, 5 only with sets
+     confluence events: 1387 -> 1408 rows; 9 only today, 30 only with sets
+        +3 BOS_THRESHOLD_UPDATED, -5 BOS_THRESHOLD_UPDATED, +10 RANGE_UPDATED, -2 RANGE_UPDATED, +1 REVERSAL_WATCH_START, +16 STATE_CHANGED, -2 STATE_CHANGED
+        - STATE_CHANGED @1940 price=None sub_id=0 structure_id=0 pat=one_maru_continuous pattern_anchor_idx=1936 to=reversal reason=reversal_pattern bos_frozen=0.57877
+        - BOS_THRESHOLD_UPDATED @2455 price=0.57886 sub_id=1 structure_id=0 cycle_id=4 reason=rv_anchor_failed prev=0.57884
+        - BOS_THRESHOLD_UPDATED @2456 price=0.57897 sub_id=1 structure_id=0 cycle_id=4 reason=probe_no_break prev=0.57886
+        - BOS_THRESHOLD_UPDATED @2460 price=0.57926 sub_id=1 structure_id=0 cycle_id=4 reason=rv_anchor_failed prev=0.57897
+        - RANGE_UPDATED @2470 price=None sub_id=1 structure_id=0
+        - BOS_THRESHOLD_UPDATED @2816 price=0.58178 sub_id=2 structure_id=0 cycle_id=1 reason=rv_anchor_failed prev=0.5818
+        - BOS_THRESHOLD_UPDATED @2817 price=0.58166 sub_id=2 structure_id=0 cycle_id=1 reason=probe_no_break prev=0.58178
+        - RANGE_UPDATED @2829 price=None sub_id=2 structure_id=0
+        - STATE_CHANGED @3589 price=None sub_id=4 structure_id=0 pat=one_maru_continuous pattern_anchor_idx=3588 to=reversal reason=reversal_pattern bos_frozen=0.57376
+        + RANGE_UPDATED @1936 price=None sub_id=0 structure_id=0
+        + STATE_CHANGED @1936 price=None sub_id=0 structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + RANGE_UPDATED @1937 price=None sub_id=0 structure_id=0
+        + REVERSAL_WATCH_START @1937 price=0.57828 sub_id=0 structure_id=0 pattern_anchor_idx=1937 bos_frozen=0.57828
+        + RANGE_UPDATED @1938 price=None sub_id=0 structure_id=0
+        + STATE_CHANGED @1939 price=None sub_id=0 structure_id=0 to=pullback_range reason=replay_no_expand_pullback_side
+        + STATE_CHANGED @1940 price=None sub_id=0 structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + STATE_CHANGED @1940 price=None sub_id=0 structure_id=0 pat=one_maru_continuous pattern_anchor_idx=1936 to=reversal reason=reversal_pattern bos_frozen=0.57877
+        + BOS_THRESHOLD_UPDATED @2456 price=0.57897 sub_id=1 structure_id=0 cycle_id=4 reason=watch_set_failed prev=0.57884
+        + BOS_THRESHOLD_UPDATED @2461 price=0.57926 sub_id=1 structure_id=0 cycle_id=4 reason=watch_set_failed prev=0.57897
+        + RANGE_UPDATED @2465 price=None sub_id=1 structure_id=0
+        + STATE_CHANGED @2465 price=None sub_id=1 structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + RANGE_UPDATED @2466 price=None sub_id=1 structure_id=0
+        + STATE_CHANGED @2467 price=None sub_id=1 structure_id=0 to=pullback_range reason=replay_no_expand_pullback_side
+        + RANGE_UPDATED @2468 price=None sub_id=1 structure_id=0
+        + STATE_CHANGED @2468 price=None sub_id=1 structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + STATE_CHANGED @2469 price=None sub_id=1 structure_id=0 to=pullback_range reason=replay_no_expand_pullback_side
+        + BOS_THRESHOLD_UPDATED @2817 price=0.58166 sub_id=2 structure_id=0 cycle_id=1 reason=watch_set_failed prev=0.5818
+        + RANGE_UPDATED @2824 price=None sub_id=2 structure_id=0
+        + STATE_CHANGED @2824 price=None sub_id=2 structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + STATE_CHANGED @2825 price=None sub_id=2 structure_id=0 to=pullback_range reason=replay_no_expand_pullback_side
+        + RANGE_UPDATED @2828 price=None sub_id=2 structure_id=0
+        + STATE_CHANGED @2828 price=None sub_id=2 structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + STATE_CHANGED @2829 price=None sub_id=2 structure_id=0 to=pullback_range reason=replay_no_expand_pullback_side
+        + RANGE_UPDATED @3588 price=None sub_id=4 structure_id=0
+        + STATE_CHANGED @3588 price=None sub_id=4 structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + STATE_CHANGED @3589 price=None sub_id=4 structure_id=0 pat=one_maru_continuous pattern_anchor_idx=3588 to=reversal reason=reversal_pattern bos_frozen=0.57376
+        + RANGE_UPDATED @4196 price=None sub_id=7 structure_id=0
+        + STATE_CHANGED @4197 price=None sub_id=7 structure_id=0 to=pullback_range reason=replay_no_expand_pullback_side
+        + STATE_CHANGED @4200 price=None sub_id=7 structure_id=0 to=pullback reason=replay_expand_pullback_side
+     confluence kl_zones: 41 -> 41 rows; 2 only today, 2 only with sets
+  -- H1 state columns that differ: 0
+
+================ 2025-06-01_2025-07-20_s0b
+  M15 sub 0 (starts 1507, direction +1): set 2174..2179, 1 watch(es) [(2174, 0.60559)], failed, the edge -> 0.605
+      new   inside: ['STATE_CHANGED@2175(replay_no_expand_pullback_side)', 'BOS_THRESHOLD_UPDATED@2179(watch_set_failed)']
+      today inside: ['RANGE_UPDATED@2174', 'STATE_CHANGED@2174(replay_expand_pullback_side)', 'REVERSAL_WATCH_START@2174', 'BOS_THRESHOLD_UPDATED@2174(rv_anchor_failed)', 'STATE_CHANGED@2175(replay_no_expand_pullback_side)']
+  M15 sub 0 (starts 1507, direction +1): set 2270..2271, 1 watch(es) [(2270, 0.605)], reversal by one_maru_opposite from 2270, barrier 0.605
+      new   inside: ['STATE_CHANGED@2271(replay_no_expand_pullback_side)', 'STATE_CHANGED@2271(reversal_pattern)']
+      today inside: ['REVERSAL_WATCH_START@2270', 'REVERSAL_CANDIDATE@2270', 'STATE_CHANGED@2271(reversal_pattern)', 'RANGE_UPDATED@2271']
+  M15 sub 3 (starts 3204, direction -1): set 3270..3271, 1 watch(es) [(3270, 0.5936)], reversal by one_maru_continuous from 3270, barrier 0.5936
+      new   inside: ['RANGE_UPDATED@3271', 'STATE_CHANGED@3271(reversal_pattern)']
+      today inside: ['REVERSAL_WATCH_START@3270', 'REVERSAL_CANDIDATE@3270', 'STATE_CHANGED@3271(reversal_pattern)', 'RANGE_UPDATED@3271']
+  -- tally
+     candles a lock holds the edge after the set's first candle: 7
+     failed sets: the edge they end on = today's edge on that candle: 1
+     reversals: the same as today's (candle, first candle, pattern, barrier): 2
+     sets: 3
+     sets ending: failed: 1
+     sets ending: reversal: 2
+     sets of more than one candle: 3
+     watches: 3
+  -- tables: 51 compared, 4 differ
+     H1(meta) first_confluence_results: 3 -> 3 rows; 1 only today, 1 only with sets
+     confluence events: 502 -> 504 rows; 2 only today, 4 only with sets
+        +1 BOS_THRESHOLD_UPDATED, -1 BOS_THRESHOLD_UPDATED, +1 RANGE_UPDATED, -1 RANGE_UPDATED, +2 STATE_CHANGED
+        - BOS_THRESHOLD_UPDATED @2174 price=0.605 sub_id=0 structure_id=0 cycle_id=2 reason=rv_anchor_failed prev=0.60559
+        - RANGE_UPDATED @2271 price=None sub_id=0 structure_id=0
+        + BOS_THRESHOLD_UPDATED @2179 price=0.605 sub_id=0 structure_id=0 cycle_id=2 reason=watch_set_failed prev=0.60559
+        + RANGE_UPDATED @2270 price=None sub_id=0 structure_id=0
+        + STATE_CHANGED @2270 price=None sub_id=0 structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + STATE_CHANGED @2271 price=None sub_id=0 structure_id=0 to=pullback_range reason=replay_no_expand_pullback_side
+     confluence kl_zones: 20 -> 20 rows; 1 only today, 1 only with sets
+     counter events: 352 -> 354 rows; 1 only today, 3 only with sets
+        +1 RANGE_UPDATED, +2 STATE_CHANGED, -1 STATE_CHANGED
+        - STATE_CHANGED @3271 price=None sub_id=3 structure_id=0 pat=one_maru_continuous pattern_anchor_idx=3270 to=reversal reason=reversal_pattern bos_frozen=0.5936
+        + RANGE_UPDATED @3270 price=None sub_id=3 structure_id=0
+        + STATE_CHANGED @3270 price=None sub_id=3 structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + STATE_CHANGED @3271 price=None sub_id=3 structure_id=0 pat=one_maru_continuous pattern_anchor_idx=3270 to=reversal reason=reversal_pattern bos_frozen=0.5936
+  -- H1 state columns that differ: 0
+
+================ 2025-08-01_2025-09-20_s0b
+  H1 structure 0 (starts 375, direction +1): set 821..823, 2 watch(es) [(821, 0.59108), (822, 0.59054)], failed, the edge -> 0.5894
+      new   inside: ['RANGE_UPDATED@822', 'RANGE_UPDATED@823', 'BOS_THRESHOLD_UPDATED@823(watch_set_failed)']
+      today inside: ['RANGE_UPDATED@821', 'REVERSAL_WATCH_START@821', 'BOS_THRESHOLD_UPDATED@821(rv_anchor_failed)', 'RANGE_UPDATED@822', 'REVERSAL_WATCH_START@822', 'BOS_THRESHOLD_UPDATED@822(rv_anchor_failed)', 'RANGE_UPDATED@823', 'BOS_THRESHOLD_UPDATED@823(probe_no_break)']
+  H1 structure 0 (starts 375, direction +1): set 824..825, 1 watch(es) [(824, 0.5894)], failed, the edge -> 0.58918
+      new   inside: ['RANGE_UPDATED@825', 'BOS_THRESHOLD_UPDATED@825(watch_set_failed)']
+      today inside: ['RANGE_UPDATED@824', 'REVERSAL_WATCH_START@824', 'BOS_THRESHOLD_UPDATED@824(rv_anchor_failed)', 'RANGE_UPDATED@825', 'BOS_THRESHOLD_UPDATED@825(probe_no_break)']
+  H1 structure 0 (starts 375, direction +1): set 829..830, 1 watch(es) [(829, 0.58918)], failed, the edge -> 0.58723
+      new   inside: ['STATE_CHANGED@830(replay_no_expand_pullback_side)', 'BOS_THRESHOLD_UPDATED@830(watch_set_failed)']
+      today inside: ['RANGE_UPDATED@829', 'STATE_CHANGED@829(replay_expand_pullback_side)', 'REVERSAL_WATCH_START@829', 'BOS_THRESHOLD_UPDATED@829(rv_anchor_failed)', 'STATE_CHANGED@830(replay_no_expand_pullback_side)']
+  H1 structure 0 (starts 375, direction +1): set 844..847, 2 watch(es) [(844, 0.58723), (846, 0.5867)], failed, the edge -> 0.58546; locks released: [(846, 0.58723, 0.5867)]
+      new   inside: ['RANGE_UPDATED@845', 'RANGE_UPDATED@846', 'BOS_THRESHOLD_UPDATED@846(watch_lock_released)', 'STATE_CHANGED@847(replay_no_expand_pullback_side)', 'BOS_THRESHOLD_UPDATED@847(watch_set_failed)']
+      today inside: ['RANGE_UPDATED@844', 'STATE_CHANGED@844(replay_expand_pullback_side)', 'REVERSAL_WATCH_START@844', 'BOS_THRESHOLD_UPDATED@844(rv_anchor_failed)', 'RANGE_UPDATED@845', 'BOS_THRESHOLD_UPDATED@845(probe_no_break)', 'RANGE_UPDATED@846', 'REVERSAL_WATCH_START@846', 'BOS_THRESHOLD_UPDATED@846(rv_anchor_failed)', 'STATE_CHANGED@847(replay_no_expand_pullback_side)']
+  M15 sub 1 (starts 1598, direction -1): set 1881..1882, 1 watch(es) [(1881, 0.58783)], reversal by one_maru_continuous from 1881, barrier 0.58783
+      new   inside: ['RANGE_UPDATED@1882', 'STATE_CHANGED@1882(reversal_pattern)']
+      today inside: ['REVERSAL_WATCH_START@1881', 'REVERSAL_CANDIDATE@1881', 'STATE_CHANGED@1882(reversal_pattern)', 'RANGE_UPDATED@1882']
+  M15 sub 3 (starts 2839, direction +1): set 3260..3261, 1 watch(es) [(3260, 0.594)], failed, the edge -> 0.59336
+      new   inside: ['RANGE_UPDATED@3261', 'BOS_THRESHOLD_UPDATED@3261(watch_set_failed)']
+      today inside: ['RANGE_UPDATED@3260', 'REVERSAL_WATCH_START@3260', 'BOS_THRESHOLD_UPDATED@3260(rv_anchor_failed)', 'RANGE_UPDATED@3261', 'BOS_THRESHOLD_UPDATED@3261(probe_no_break)']
+  M15 sub 3 (starts 2839, direction +1): set 3264..3269, 3 watch(es) [(3264, 0.59322), (3265, 0.59272), (3268, 0.59211)], failed, the edge -> 0.59114
+      new   inside: ['RANGE_UPDATED@3265', 'RANGE_UPDATED@3267', 'RANGE_UPDATED@3268', 'RANGE_UPDATED@3269', 'BOS_THRESHOLD_UPDATED@3269(watch_set_failed)']
+      today inside: ['RANGE_UPDATED@3264', 'REVERSAL_WATCH_START@3264', 'BOS_THRESHOLD_UPDATED@3264(rv_anchor_failed)', 'RANGE_UPDATED@3265', 'REVERSAL_WATCH_START@3265', 'BOS_THRESHOLD_UPDATED@3265(rv_anchor_failed)', 'RANGE_UPDATED@3267', 'BOS_THRESHOLD_UPDATED@3267(probe_no_break)', 'RANGE_UPDATED@3268', 'REVERSAL_WATCH_START@3268', 'BOS_THRESHOLD_UPDATED@3268(rv_anchor_failed)', 'RANGE_UPDATED@3269', 'BOS_THRESHOLD_UPDATED@3269(probe_no_break)']
+  M15 sub 3 (starts 2839, direction +1): set 3284..3285, 1 watch(es) [(3284, 0.59108)], failed, the edge -> 0.59081
+      new   inside: ['RANGE_UPDATED@3285', 'BOS_THRESHOLD_UPDATED@3285(watch_set_failed)']
+      today inside: ['RANGE_UPDATED@3284', 'REVERSAL_WATCH_START@3284', 'BOS_THRESHOLD_UPDATED@3284(rv_anchor_failed)', 'RANGE_UPDATED@3285', 'BOS_THRESHOLD_UPDATED@3285(probe_no_break)']
+  M15 sub 3 (starts 2839, direction +1): set 3287..3291, 2 watch(es) [(3287, 0.59081), (3288, 0.59054)], reversal by one_maru_opposite from 3288, barrier 0.59054; locks released: [(3289, 0.59081, 0.59054)]
+      new   inside: ['BOS_THRESHOLD_UPDATED@3289(watch_lock_released)', 'RANGE_UPDATED@3291', 'STATE_CHANGED@3291(reversal_pattern)']
+      today inside: ['RANGE_UPDATED@3287', 'REVERSAL_WATCH_START@3287', 'BOS_THRESHOLD_UPDATED@3287(rv_anchor_failed)', 'REVERSAL_WATCH_START@3288', 'REVERSAL_CANDIDATE@3288', 'STATE_CHANGED@3291(reversal_pattern)', 'RANGE_UPDATED@3291']
+  -- tally
+     candles a lock holds the edge after the set's first candle: 19
+     failed sets: the edge they end on = today's edge on that candle: 7
+     reversals: the same as today's (candle, first candle, pattern, barrier): 2
+     sets: 9
+     sets ending: failed: 7
+     sets ending: reversal: 2
+     sets of more than one candle: 9
+     watches: 14
+  -- tables: 51 compared, 9 differ
+     H1 events: 173 -> 169 rows; 9 only today, 5 only with sets
+        +5 BOS_THRESHOLD_UPDATED, -9 BOS_THRESHOLD_UPDATED
+        - BOS_THRESHOLD_UPDATED @821 price=0.59054 structure_id=0 cycle_id=2 reason=rv_anchor_failed prev=0.59108
+        - BOS_THRESHOLD_UPDATED @822 price=0.58954 structure_id=0 cycle_id=2 reason=rv_anchor_failed prev=0.59054
+        - BOS_THRESHOLD_UPDATED @823 price=0.5894 structure_id=0 cycle_id=2 reason=probe_no_break prev=0.58954
+        - BOS_THRESHOLD_UPDATED @824 price=0.58929 structure_id=0 cycle_id=2 reason=rv_anchor_failed prev=0.5894
+        - BOS_THRESHOLD_UPDATED @825 price=0.58918 structure_id=0 cycle_id=2 reason=probe_no_break prev=0.58929
+        - BOS_THRESHOLD_UPDATED @829 price=0.58723 structure_id=0 cycle_id=2 reason=rv_anchor_failed prev=0.58918
+        - BOS_THRESHOLD_UPDATED @844 price=0.5868 structure_id=0 cycle_id=2 reason=rv_anchor_failed prev=0.58723
+        - BOS_THRESHOLD_UPDATED @845 price=0.5867 structure_id=0 cycle_id=2 reason=probe_no_break prev=0.5868
+        - BOS_THRESHOLD_UPDATED @846 price=0.58546 structure_id=0 cycle_id=2 reason=rv_anchor_failed prev=0.5867
+        + BOS_THRESHOLD_UPDATED @823 price=0.5894 structure_id=0 cycle_id=2 reason=watch_set_failed prev=0.59108
+        + BOS_THRESHOLD_UPDATED @825 price=0.58918 structure_id=0 cycle_id=2 reason=watch_set_failed prev=0.5894
+        + BOS_THRESHOLD_UPDATED @830 price=0.58723 structure_id=0 cycle_id=2 reason=watch_set_failed prev=0.58918
+        + BOS_THRESHOLD_UPDATED @846 price=0.5867 structure_id=0 cycle_id=2 reason=watch_lock_released prev=0.58723
+        + BOS_THRESHOLD_UPDATED @847 price=0.58546 structure_id=0 cycle_id=2 reason=watch_set_failed prev=0.5867
+     H1 kl_zones: 6 -> 6 rows; 1 only today, 1 only with sets
+     H1(meta) first_confluence_results: 4 -> 4 rows; 2 only today, 2 only with sets
+     H1(meta) kl_zones: 6 -> 6 rows; 1 only today, 1 only with sets
+     confluence events: 437 -> 431 rows; 10 only today, 4 only with sets
+        +4 BOS_THRESHOLD_UPDATED, -10 BOS_THRESHOLD_UPDATED
+        - BOS_THRESHOLD_UPDATED @3260 price=0.59356 sub_id=3 structure_id=0 cycle_id=1 reason=rv_anchor_failed prev=0.594
+        - BOS_THRESHOLD_UPDATED @3261 price=0.59336 sub_id=3 structure_id=0 cycle_id=1 reason=probe_no_break prev=0.59356
+        - BOS_THRESHOLD_UPDATED @3264 price=0.59272 sub_id=3 structure_id=0 cycle_id=1 reason=rv_anchor_failed prev=0.59322
+        - BOS_THRESHOLD_UPDATED @3265 price=0.59212 sub_id=3 structure_id=0 cycle_id=1 reason=rv_anchor_failed prev=0.59272
+        - BOS_THRESHOLD_UPDATED @3267 price=0.59211 sub_id=3 structure_id=0 cycle_id=1 reason=probe_no_break prev=0.59212
+        - BOS_THRESHOLD_UPDATED @3268 price=0.5912 sub_id=3 structure_id=0 cycle_id=1 reason=rv_anchor_failed prev=0.59211
+        - BOS_THRESHOLD_UPDATED @3269 price=0.59114 sub_id=3 structure_id=0 cycle_id=1 reason=probe_no_break prev=0.5912
+        - BOS_THRESHOLD_UPDATED @3284 price=0.59087 sub_id=3 structure_id=0 cycle_id=1 reason=rv_anchor_failed prev=0.59108
+        - BOS_THRESHOLD_UPDATED @3285 price=0.59081 sub_id=3 structure_id=0 cycle_id=1 reason=probe_no_break prev=0.59087
+        - BOS_THRESHOLD_UPDATED @3287 price=0.59054 sub_id=3 structure_id=0 cycle_id=1 reason=rv_anchor_failed prev=0.59081
+        + BOS_THRESHOLD_UPDATED @3261 price=0.59336 sub_id=3 structure_id=0 cycle_id=1 reason=watch_set_failed prev=0.594
+        + BOS_THRESHOLD_UPDATED @3269 price=0.59114 sub_id=3 structure_id=0 cycle_id=1 reason=watch_set_failed prev=0.59322
+        + BOS_THRESHOLD_UPDATED @3285 price=0.59081 sub_id=3 structure_id=0 cycle_id=1 reason=watch_set_failed prev=0.59108
+        + BOS_THRESHOLD_UPDATED @3289 price=0.59054 sub_id=3 structure_id=0 cycle_id=1 reason=watch_lock_released prev=0.59081
+     confluence fib_states: 7 -> 7 rows; 2 only today, 2 only with sets
+     confluence kl_zones: 11 -> 11 rows; 1 only today, 1 only with sets
+     counter events: 396 -> 398 rows; 1 only today, 3 only with sets
+        +1 RANGE_UPDATED, +2 STATE_CHANGED, -1 STATE_CHANGED
+        - STATE_CHANGED @1882 price=None sub_id=1 structure_id=0 pat=one_maru_continuous pattern_anchor_idx=1881 to=reversal reason=reversal_pattern bos_frozen=0.58783
+        + RANGE_UPDATED @1881 price=None sub_id=1 structure_id=0
+        + STATE_CHANGED @1881 price=None sub_id=1 structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + STATE_CHANGED @1882 price=None sub_id=1 structure_id=0 pat=one_maru_continuous pattern_anchor_idx=1881 to=reversal reason=reversal_pattern bos_frozen=0.58783
+     counter fib_states: 6 -> 6 rows; 2 only today, 2 only with sets
+  -- H1 state columns that differ: 3
+     bos_threshold: 7 candle(s) [821, 822, 824, 829, 844, 845, 846]
+     reversal_watch_active: 7 candle(s) [821, 822, 824, 829, 844, 845, 846]
+     reversal_bos_th_frozen: 7 candle(s) [821, 822, 824, 829, 844, 845, 846]
+
+================ 2025-10-01_2025-11-15_s0b
+  -- tally
+  -- tables: 43 compared, 0 differ
+  -- H1 state columns that differ: 0
+
+================ 2026-02-01_2026-03-20_s0b
+  M15 sub 1 (starts 1764, direction -1): set 2938..2939, 1 watch(es) [(2938, 0.58426)], failed, the edge -> 0.58444
+      new   inside: ['RANGE_UPDATED@2939', 'BOS_THRESHOLD_UPDATED@2939(watch_set_failed)']
+      today inside: ['RANGE_UPDATED@2938', 'REVERSAL_WATCH_START@2938', 'BOS_THRESHOLD_UPDATED@2938(rv_anchor_failed)', 'RANGE_UPDATED@2939', 'BOS_THRESHOLD_UPDATED@2939(probe_no_break)']
+  M15 sub 1 (starts 1764, direction -1): set 2940..2941, 1 watch(es) [(2940, 0.58444)], failed, the edge -> 0.58458
+      new   inside: ['STATE_CHANGED@2941(replay_no_expand_pullback_side)', 'BOS_THRESHOLD_UPDATED@2941(watch_set_failed)']
+      today inside: ['RANGE_UPDATED@2940', 'REVERSAL_WATCH_START@2940', 'BOS_THRESHOLD_UPDATED@2940(rv_anchor_failed)', 'STATE_CHANGED@2941(replay_no_expand_pullback_side)']
+  M15 sub 1 (starts 1764, direction -1): set 2946..2947, 1 watch(es) [(2946, 0.58486)], reversal by one_maru_continuous from 2946, barrier 0.58486
+      new   inside: ['RANGE_UPDATED@2947', 'STATE_CHANGED@2947(reversal_pattern)']
+      today inside: ['REVERSAL_WATCH_START@2946', 'REVERSAL_CANDIDATE@2946', 'STATE_CHANGED@2947(reversal_pattern)', 'RANGE_UPDATED@2947']
+  M15 sub 2 (starts 2892, direction +1): set 3165..3166, 1 watch(es) [(3165, 0.57948)], reversal by one_maru_opposite from 3165, barrier 0.57948
+      new   inside: ['STATE_CHANGED@3166(replay_no_expand_pullback_side)', 'STATE_CHANGED@3166(reversal_pattern)']
+      today inside: ['REVERSAL_WATCH_START@3165', 'REVERSAL_CANDIDATE@3165', 'STATE_CHANGED@3166(reversal_pattern)', 'RANGE_UPDATED@3166']
+  M15 sub 3 (starts 3126, direction -1): set 3255..3256, 1 watch(es) [(3255, 0.58528)], reversal by one_maru_continuous from 3255, barrier 0.58528
+      new   inside: ['RANGE_UPDATED@3256', 'STATE_CHANGED@3256(reversal_pattern)']
+      today inside: ['REVERSAL_WATCH_START@3255', 'REVERSAL_CANDIDATE@3255', 'STATE_CHANGED@3256(reversal_pattern)', 'RANGE_UPDATED@3256']
+  -- tally
+     candles a lock holds the edge after the set's first candle: 5
+     failed sets: the edge they end on = today's edge on that candle: 2
+     reversals: the same as today's (candle, first candle, pattern, barrier): 3
+     sets: 5
+     sets ending: failed: 2
+     sets ending: reversal: 3
+     sets of more than one candle: 5
+     watches: 5
+  -- tables: 43 compared, 3 differ
+     H1(meta) first_confluence_results: 5 -> 5 rows; 3 only today, 3 only with sets
+     confluence events: 611 -> 615 rows; 7 only today, 11 only with sets
+        +2 BOS_THRESHOLD_UPDATED, -3 BOS_THRESHOLD_UPDATED, +3 RANGE_UPDATED, -1 RANGE_UPDATED, +6 STATE_CHANGED, -3 STATE_CHANGED
+        - BOS_THRESHOLD_UPDATED @2938 price=0.58442 sub_id=1 structure_id=0 cycle_id=4 reason=rv_anchor_failed prev=0.58426
+        - BOS_THRESHOLD_UPDATED @2939 price=0.58444 sub_id=1 structure_id=0 cycle_id=4 reason=probe_no_break prev=0.58442
+        - BOS_THRESHOLD_UPDATED @2940 price=0.58458 sub_id=1 structure_id=0 cycle_id=4 reason=rv_anchor_failed prev=0.58444
+        - STATE_CHANGED @2947 price=None sub_id=1 structure_id=0 pat=one_maru_continuous pattern_anchor_idx=2946 to=reversal reason=reversal_pattern bos_frozen=0.58486
+        - STATE_CHANGED @3166 price=None sub_id=2 structure_id=0 pat=one_maru_opposite pattern_anchor_idx=3165 to=reversal reason=reversal_pattern bos_frozen=0.57948
+        - RANGE_UPDATED @3166 price=None sub_id=2 structure_id=0
+        - STATE_CHANGED @3256 price=None sub_id=3 structure_id=0 pat=one_maru_continuous pattern_anchor_idx=3255 to=reversal reason=reversal_pattern bos_frozen=0.58528
+        + BOS_THRESHOLD_UPDATED @2939 price=0.58444 sub_id=1 structure_id=0 cycle_id=4 reason=watch_set_failed prev=0.58426
+        + BOS_THRESHOLD_UPDATED @2941 price=0.58458 sub_id=1 structure_id=0 cycle_id=4 reason=watch_set_failed prev=0.58444
+        + RANGE_UPDATED @2946 price=None sub_id=1 structure_id=0
+        + STATE_CHANGED @2946 price=None sub_id=1 structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + STATE_CHANGED @2947 price=None sub_id=1 structure_id=0 pat=one_maru_continuous pattern_anchor_idx=2946 to=reversal reason=reversal_pattern bos_frozen=0.58486
+        + RANGE_UPDATED @3165 price=None sub_id=2 structure_id=0
+        + STATE_CHANGED @3166 price=None sub_id=2 structure_id=0 to=pullback_range reason=replay_no_expand_pullback_side
+        + STATE_CHANGED @3166 price=None sub_id=2 structure_id=0 pat=one_maru_opposite pattern_anchor_idx=3165 to=reversal reason=reversal_pattern bos_frozen=0.57948
+        + RANGE_UPDATED @3255 price=None sub_id=3 structure_id=0
+        + STATE_CHANGED @3255 price=None sub_id=3 structure_id=0 to=pullback reason=replay_expand_pullback_side
+        + STATE_CHANGED @3256 price=None sub_id=3 structure_id=0 pat=one_maru_continuous pattern_anchor_idx=3255 to=reversal reason=reversal_pattern bos_frozen=0.58528
+     confluence kl_zones: 22 -> 22 rows; 1 only today, 1 only with sets
+  -- H1 state columns that differ: 0
+
+================ all windows
+   H1 rows differing: bos_threshold: 7
+   H1 rows differing: reversal_bos_th_frozen: 7
+   H1 rows differing: reversal_watch_active: 7
+   candles a lock holds the edge after the set's first candle: 58
+   failed sets: the edge they end on = today's edge on that candle: 13
+   reversals: the same as today's (candle, first candle, pattern, barrier): 13
+   sets: 26
+   sets ending: failed: 13
+   sets ending: reversal: 13
+   sets of more than one candle: 26
+   tables that differ: 20
+   watches: 32

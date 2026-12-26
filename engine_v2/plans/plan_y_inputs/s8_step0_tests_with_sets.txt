@@ -1,0 +1,26 @@
+PLAN_Y stage 2 S8, step 0 (v): the full suite with market_structure.WATCH_SETS = True (in-process, serial; the OANDA smoke test deselected).
+42 failed, 2758 passed in 185.12s (0:03:05)
+the tests that fail with the sets on (parametrised cases counted):
+      1 test_bounded_structure.py::TestBoundedStructureParity::test_first_segment_events_match
+      2 test_meta_key_renames.py::test_kl_a_second_expansion_is_appended_as_the_last_step
+      2 test_meta_key_renames.py::test_kl_expansion_lives_in_bounds_steps_only
+      1 test_ms_bounded_equals_truncated.py::test_l4_reversal_watch_clamps_at_the_bound
+      2 test_ms_new_cycle_ends_watch.py::test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_reverses
+      4 test_ms_new_cycle_ends_watch.py::test_an_equal_apply_ends_the_watch_too
+      2 test_ms_reversal_on_expiry.py::test_a_reversal_winner_before_the_pending_leaves_no_pending_on_its_row
+      1 test_ms_reversal_on_expiry.py::test_a_watch_still_open_at_its_expiry_candle_raises
+      2 test_ms_reversal_on_expiry.py::test_p1_the_close_break_candles_own_winner_on_the_expiry_applies
+      2 test_ms_reversal_on_expiry.py::test_p2_a_later_anchors_reversal_winner_on_the_expiry_applies
+      2 test_ms_reversal_on_expiry.py::test_p3_one_watch_where_an_expiry_made_two
+      1 test_ms_reversal_on_expiry.py::test_the_reversal_candidate_is_capped_at_the_open_watchs_expiry
+      1 test_ms_reversal_terminal.py::test_a_reversal_winner_keeps_its_own_apply_row_rewrite
+      2 test_ms_reversal_terminal.py::test_a_reversal_winners_apply_step_confirms_nothing_after_the_terminal
+      2 test_orchestrator_reversal_source.py::test_a_discarded_reversal_candidate_ends_no_fib
+      1 test_orchestrator_reversal_source.py::test_every_reader_gets_the_realised_reversal_not_the_last_candidate
+      1 test_orchestrator_reversal_source.py::test_the_realised_reversal_still_ends_the_fib
+      2 test_plan_i_s2_cross_fib_limit.py::test_main_limit_holds_when_a_later_anchors_reversal_winner_applies_first
+      6 test_plan_k_landing_a.py::test_the_reversal_event_carries_its_realised_patterns_first_candle
+      2 test_plan_n_naming_audit.py::test_p5_kl_steps_carry_one_key_per_kind
+      1 test_plan_x_reversal_candidate_pattern.py::test_the_rv_schedule_and_rv_apply_lines_name_the_pattern
+      1 test_zone_proximity_reversal_cap.py::test_a_dead_candidate_at_the_last_cycles_confirmation_no_longer_skips_it
+      1 test_zone_proximity_reversal_cap.py::test_a_discarded_last_candidate_no_longer_skips_the_later_cycle

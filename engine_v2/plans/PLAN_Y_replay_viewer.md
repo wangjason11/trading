@@ -2964,6 +2964,50 @@ their gates — as built; the plan said the reverse), so every caller of either 
   `test_ms_reversal_on_expiry`, `test_ms_new_cycle_ends_watch`, `test_ms_invariant_watch_identity`,
   `test_ms_stop_after_cts`, `test_ms_reversal_terminal`, `test_plan_x_reversal_candidate_pattern`,
   `test_ms_bounded_equals_truncated` — keep / rewrite.
+- **Step 0 AS MEASURED (2026-12-26; `plan_y_inputs/s8_step0.py` → `s8_step0.txt`).** The set logic is written INTO
+  `market_structure.py` behind a module switch, `WATCH_SETS = False` (off: today's look-ahead scheduling, the suite
+  2,800 and the replay byte-equal to S_Y7 — 30 / 30 CSVs, the three charts; on: `_watch_set_step` replaces the
+  barrier step's look-ahead, the reversal is no step winner, case (b) in `_step_anchor`). Each window is run twice
+  on the same data, off against on, and every table the pipeline returns is compared (43–51 per window):
+  - **(i) the sets: 26, with 32 watches, on five windows** (9 / 3 / 9 / 0 / 5; every one longer than one candle — a
+    close beyond the edge leaves `continuous` pending on its own candle). **All 13 reversals = today's** (the same
+    candle, first candle, pattern and barrier); **all 13 failed sets end on today's edge** on their last candle.
+    Sets with more than one watch: reference M15 sub 0 1936–1940 (1936 + 1937; reversal from 1936, as today);
+    08–09 2025 H1 821–823 (821 + 822, failed), H1 844–847 (844 + 846, the lock 0.58723 released at 846 → 0.5867,
+    failed at 847 → 0.58546), M15 sub 3 3264–3269 (3 watches, failed) and 3287–3291 (3287 + 3288: 3287's lock
+    released at 3289, the reversal from 3288 by `one_maru_opposite` at 3291, barrier 0.59054 — today the watch at
+    3287 failed at once and 3288 opened its own: the same reversal, the same barrier).
+  - **(ii) nothing else takes effect inside a set:** no CTS / BOS event, no breakout or pullback pattern, in any of
+    the 26. What the candles of a set do get, now that they are stepped as themselves instead of being a reversal
+    winner's frozen back-fill: `RANGE_UPDATED` and the PULLBACK ↔ PULLBACK_RANGE `STATE_CHANGED` rows.
+  - **(iii) the expected `/compare` delta, reference window** (the new meta keys aside): H1 events 325 → 332 (H1
+    897–902: + 4 `RANGE_UPDATED`, + 3 `STATE_CHANGED`, the reversal row's own meta); confluence events 1387 → 1408
+    (+ 1 `REVERSAL_WATCH_START` at 1937; subs 1 and 2: three failed sets' `BOS_THRESHOLD_UPDATED` 5 → 3 — one per
+    set, on its last candle, `watch_set_failed`; + 10 − 2 `RANGE_UPDATED`, + 16 − 2 `STATE_CHANGED`); confluence
+    `kl_zones` 2 rows (the BOS zone's expansion steps follow those edge moves); the counter lens and every POI,
+    trigger, sub, fib, WVMI, wave-candle and IC table unchanged. Other windows: the same kinds; 08–09 2025 also the
+    H1 BOS zone's steps (9 → 5 edge moves) and `cross_fib_limit_move_count` 13 → 9 on two fib records of each lens
+    (a counter sub's limit follows the parent's BOS edge: fewer moves, the same prices); 10–11 2025 nothing.
+  - **(iv) who reads the edge while a lock holds it: 58 candles** (27 / 7 / 19 / 0 / 5; on H1 7 rows of
+    `bos_threshold` / `reversal_watch_active` / `reversal_bos_th_frozen`, all 08–09 2025). Read sites: the BOS KL
+    zone's expansion steps (move later — measured above); a counter sub's cross-fib limit (the move count only);
+    zone proximity, the reference ladders, the POI gate and the subs' parent floors — no trigger, POI or sub row
+    differs on any window; the tape (the build).
+  - **(v) the tests** (`s8_step0_tests_with_sets.txt`: the suite with the switch on — 42 cases of 23 tests fail,
+    2,758 pass): the plan's `test_ms_reversal_on_expiry` (7 tests), `test_ms_new_cycle_ends_watch` (2),
+    `test_ms_reversal_terminal` (2), `test_plan_x_reversal_candidate_pattern` (1),
+    `test_ms_bounded_equals_truncated` (1) — and, not on the plan's list: `test_orchestrator_reversal_source` (3),
+    `test_zone_proximity_reversal_cap` (2), `test_meta_key_renames` (2), `test_plan_k_landing_a` (1),
+    `test_plan_i_s2_cross_fib_limit` (1), `test_plan_n_naming_audit` (1), `test_bounded_structure` (1).
+    `test_ms_invariant_watch_identity` and `test_ms_stop_after_cts` pass as they are. Each is read at the build:
+    rewritten to the new behaviour, or a defect of the build.
+  - **The reading left open by the S4–S7 review** (`continuous` certain to fail, still `pending` on its second
+    candle): both readings with the sets on (`s8_step0_pending.py` → `.txt`) — 4 status reads differ inside the
+    runs, **0 sets and 0 tables differ**. Not asked of the user: the rule stays as they said it.
+  - **Columns (decided here):** with sets a reversal is decided and applied on one candle, so
+    `pending_reversal_pattern_anchor_idx` / `pending_reversal_apply_idx` are −1 on every row (until S8 they showed
+    a scheduled reversal before its candle — the look-ahead, in the output) → REMOVED at the build; `watch_tracker`
+    / `watch_tracker_idx` ADDED.
 - **Pins:** the two-watch set of `stage2-watch-set` (M15 1936–1940) candle by candle; the three close-breaks of
   `stage2-watch-rule`; H1 821–823 of the 08–09 2025 window (the edge moving to the second lock); the tie on a winning
   candle (window 02–03 2026); the three one-candle cases above; the snapshot round-trip of the set's state.
