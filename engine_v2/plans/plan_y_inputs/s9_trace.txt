@@ -1,0 +1,36 @@
+candle 633 2025-12-23 07:00  o 0.58112  h 0.58227  l 0.58099  c 0.58202  maru   direction +1 volume direction +1
+candle 634 2025-12-23 08:00  o 0.58203  h 0.58328  l 0.58196  c 0.58316  maru   direction +1 volume direction +1
+candle 635 2025-12-23 09:00  o 0.58318  h 0.58381  l 0.58304  c 0.58380  maru   direction +1 volume direction +1
+candle 636 2025-12-23 10:00  o 0.58381  h 0.58412  l 0.58373  c 0.58400  pinbar direction +1 volume direction +1
+candle 637 2025-12-23 11:00  o 0.58398  h 0.58415  l 0.58370  c 0.58373  pinbar direction -1 volume direction -1
+candle 638 2025-12-23 12:00  o 0.58371  h 0.58422  l 0.58367  c 0.58386  pinbar direction +1 volume direction +1
+candle 639 2025-12-23 13:00  o 0.58386  h 0.58434  l 0.58280  c 0.58286  maru   direction -1 volume direction -1
+candle 640 2025-12-23 14:00  o 0.58284  h 0.58310  l 0.58198  c 0.58232  normal direction -1 volume direction -1
+watch from candle 634 (2025-12-23 08:00), lock 0.58314:
+    with candles up to 634 (08:00): continuous pending, one_maru_opposite pending, one_maru_continuous pending, double_maru pending
+    with candles up to 635 (09:00): continuous pending, one_maru_opposite fail, one_maru_continuous wait, double_maru wait
+    with candles up to 636 (10:00): continuous fail, one_maru_opposite fail, one_maru_continuous wait, double_maru wait
+    with candles up to 637 (11:00): continuous fail, one_maru_opposite fail, one_maru_continuous wait, double_maru wait
+    with candles up to 638 (12:00): continuous fail, one_maru_opposite fail, one_maru_continuous wait, double_maru wait
+    with candles up to 639 (13:00): continuous fail, one_maru_opposite fail, one_maru_continuous fail, double_maru fail
+    with candles up to 640 (14:00): continuous fail, one_maru_opposite fail, one_maru_continuous fail, double_maru fail
+watch from candle 635 (2025-12-23 09:00), lock 0.58328:
+    with candles up to 635 (09:00): continuous pending, one_maru_opposite pending, one_maru_continuous pending, double_maru pending
+    with candles up to 636 (10:00): continuous pending, one_maru_opposite fail, one_maru_continuous wait, double_maru fail
+    with candles up to 637 (11:00): continuous fail, one_maru_opposite fail, one_maru_continuous wait, double_maru fail
+    with candles up to 638 (12:00): continuous fail, one_maru_opposite fail, one_maru_continuous wait, double_maru fail
+    with candles up to 639 (13:00): continuous fail, one_maru_opposite fail, one_maru_continuous wait, double_maru fail
+    with candles up to 640 (14:00): continuous fail, one_maru_opposite fail, one_maru_continuous fail, double_maru fail
+watch from candle 636 (2025-12-23 10:00), lock 0.58381:
+    with candles up to 636 (10:00): continuous pending, one_maru_opposite fail, one_maru_continuous fail, double_maru fail
+    with candles up to 637 (11:00): continuous fail, one_maru_opposite fail, one_maru_continuous fail, double_maru fail
+    with candles up to 638 (12:00): continuous fail, one_maru_opposite fail, one_maru_continuous fail, double_maru fail
+    with candles up to 639 (13:00): continuous fail, one_maru_opposite fail, one_maru_continuous fail, double_maru fail
+    with candles up to 640 (14:00): continuous fail, one_maru_opposite fail, one_maru_continuous fail, double_maru fail
+
+candle 650 2025-12-24 00:00  o 0.58432  h 0.58448  l 0.58372  c 0.58406  pinbar direction -1 volume direction -1
+candle 651 2025-12-24 01:00  o 0.58405  h 0.58488  l 0.58362  c 0.58488  maru   direction +1 volume direction +1
+candle 652 2025-12-24 02:00  o 0.58488  h 0.58534  l 0.58476  c 0.58478  pinbar direction -1 volume direction -1
+watch from candle 651 (2025-12-24 01:00), lock 0.58448:
+    with candles up to 651 (01:00): continuous pending, one_maru_opposite pending, one_maru_continuous pending, double_maru pending
+    with candles up to 652 (02:00): continuous fail, one_maru_opposite success, one_maru_continuous fail, double_maru fail

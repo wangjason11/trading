@@ -1,0 +1,420 @@
+window 2025-06-01 -> 2025-07-20
+  H1  trend-side watch sets (a close beyond the edge, a pattern still possible): 12
+  H1    decided by the rule: fail: 11
+  H1    decided by the rule: success: 1
+  H1    with 2 or more watches: 4
+  H1    today's run agrees on the outcome (fail): 11
+  H1    today's run agrees on the outcome (success): 1
+  H1    sets where today's edge differs from the rule's on at least one candle: 11
+  H1    candles on which today's edge differs from the rule's (all sets): 27
+  H1    failed sets that end on another edge than today's: 0
+  H1   sets on a CTS zone edge (the cycle's CTS confirmed: the viewer draws it): 0
+  H1     of them: today's edge differs from the rule's on at least one candle: 0
+  H1     of them: candles on which it differs: 0
+  H1   sets with a pullback taking effect inside them today: 0
+  H1    decided 1 candle(s) after the first (fail): 7
+  H1    decided 4 candle(s) after the first (success): 1
+  H1    decided 5 candle(s) after the first (fail): 4
+  H1  wick beyond the edge, no close: the edge moves on that candle (decided on its own candle): 8
+  H1  pullback side: a close beyond the range's other bound with a pattern still possible: 4
+  H1    decided: fail: 3
+  H1    decided: success: 1
+  H1    decided 1 candle(s) after the first (fail): 1
+  H1    decided 1 candle(s) after the first (success): 1
+  H1    decided 5 candle(s) after the first (fail): 2
+  H1    today's run applies that pullback on the same candle: 1
+  H1    a success today's run does NOT apply as that pullback: 0
+  M15  trend-side watch sets (a close beyond the edge, a pattern still possible): 47
+  M15    decided by the rule: fail: 30
+  M15    decided by the rule: success: 17
+  M15    with 2 or more watches: 12
+  M15    today's run agrees on the outcome (fail): 30
+  M15    today's run agrees on the outcome (success): 17
+  M15    sets where today's edge differs from the rule's on at least one candle: 33
+  M15    candles on which today's edge differs from the rule's (all sets): 57
+  M15    failed sets that end on another edge than today's: 0
+  M15   sets on a CTS zone edge (the cycle's CTS confirmed: the viewer draws it): 18
+  M15     of them: today's edge differs from the rule's on at least one candle: 13
+  M15     of them: candles on which it differs: 25
+  M15   sets with a pullback taking effect inside them today: 0
+  M15    decided 1 candle(s) after the first (fail): 18
+  M15    decided 1 candle(s) after the first (success): 9
+  M15    decided 2 candle(s) after the first (fail): 9
+  M15    decided 2 candle(s) after the first (success): 3
+  M15    decided 3 candle(s) after the first (success): 5
+  M15    decided 5 candle(s) after the first (fail): 3
+  M15  wick beyond the edge, no close: the edge moves on that candle (decided on its own candle): 61
+  M15  pullback side: a close beyond the range's other bound with a pattern still possible: 30
+  M15    decided: fail: 21
+  M15    decided: success: 9
+  M15    decided 1 candle(s) after the first (fail): 16
+  M15    decided 1 candle(s) after the first (success): 6
+  M15    decided 2 candle(s) after the first (fail): 3
+  M15    decided 2 candle(s) after the first (success): 2
+  M15    decided 3 candle(s) after the first (success): 1
+  M15    decided 5 candle(s) after the first (fail): 2
+  M15    today's run applies that pullback on the same candle: 9
+  M15    a success today's run does NOT apply as that pullback: 0
+
+sets listed (where today differs on the outcome or the final edge, with 2+ watches, or with a pullback inside): 16
+  H1 +1 | first candle 2025-06-23 22:00 lock 0.59808 (the range bound only) | watches [('2025-06-23 22:00', 0.59808), ('2025-06-23 23:00', 0.59919)] | the rule: success on 2025-06-24 02:00 (one_maru_continuous from 2025-06-23 22:00); edge moves [] | today: breakouts [('2025-06-23 22:00', 'one_maru_continuous', 'on 2025-06-24 02:00')]; edge moves [] | edge differs on 0 candle(s)
+  H1 +1 | first candle 2025-06-26 02:00 lock 0.60577 (the range bound only) | watches [('2025-06-26 02:00', 0.60577), ('2025-06-26 03:00', 0.60603)] | the rule: fail on 2025-06-26 07:00, tracker 0.60658; edge moves [('2025-06-26 07:00', 0.60658)] | today: breakouts []; edge moves [('2025-06-26 02:00', 0.60603), ('2025-06-26 03:00', 0.60658)] | edge differs on 5 candle(s)
+  H1 +1 | first candle 2025-06-30 18:00 lock 0.60942 (the range bound only) | watches [('2025-06-30 18:00', 0.60942), ('2025-06-30 19:00', 0.60951), ('2025-06-30 20:00', 0.60966)] | the rule: fail on 2025-06-30 23:00, tracker 0.60988; edge moves [('2025-06-30 23:00', 0.60988)] | today: breakouts []; edge moves [('2025-06-30 18:00', 0.60951), ('2025-06-30 19:00', 0.60966), ('2025-06-30 20:00', 0.60988)] | edge differs on 5 candle(s)
+  H1 +1 | first candle 2025-07-01 07:00 lock 0.61015 (the range bound only) | watches [('2025-07-01 07:00', 0.61015), ('2025-07-01 08:00', 0.61136)] | the rule: fail on 2025-07-01 12:00, tracker 0.61204; edge moves [('2025-07-01 12:00', 0.61204)] | today: breakouts []; edge moves [('2025-07-01 07:00', 0.61136), ('2025-07-01 08:00', 0.612), ('2025-07-01 10:00', 0.61204)] | edge differs on 5 candle(s)
+  M15 -1 | first candle 2025-07-02 11:15 lock 0.60707 (the range bound only) | watches [('2025-07-02 11:15', 0.60707), ('2025-07-02 11:30', 0.60702)] | the rule: success on 2025-07-02 11:45 (continuous from 2025-07-02 11:15); edge moves [] | today: breakouts [('2025-07-02 11:15', 'continuous', 'on 2025-07-02 11:45')]; edge moves [] | edge differs on 0 candle(s)
+  M15 -1 | first candle 2025-07-07 04:15 lock 0.60180 (a CTS zone edge) | watches [('2025-07-07 04:15', 0.6018), ('2025-07-07 04:30', 0.60162), ('2025-07-07 04:45', 0.60122)] | the rule: success on 2025-07-07 05:00 (one_maru_continuous from 2025-07-07 04:30); edge moves [('2025-07-07 04:45', 0.60162)] | today: breakouts [('2025-07-07 04:30', 'one_maru_continuous', 'on 2025-07-07 05:00')]; edge moves [('2025-07-07 04:15', 0.60162)] | edge differs on 2 candle(s) | the CTS zone's edge moved on ['2025-07-07 04:15']
+  M15 -1 | first candle 2025-07-07 08:00 lock 0.60040 (the range bound only) | watches [('2025-07-07 08:00', 0.6004), ('2025-07-07 08:15', 0.60016)] | the rule: success on 2025-07-07 08:45 (continuous from 2025-07-07 08:15); edge moves [('2025-07-07 08:30', 0.60016)] | today: breakouts [('2025-07-07 08:15', 'continuous', 'on 2025-07-07 08:45')]; edge moves [('2025-07-07 08:00', 0.60016)] | edge differs on 2 candle(s)
+  M15 -1 | first candle 2025-07-15 14:00 lock 0.59674 (a CTS zone edge) | watches [('2025-07-15 14:00', 0.59674), ('2025-07-15 14:15', 0.5958), ('2025-07-15 14:30', 0.59571)] | the rule: success on 2025-07-15 14:45 (one_maru_continuous from 2025-07-15 14:15); edge moves [('2025-07-15 14:30', 0.5958)] | today: breakouts [('2025-07-15 14:15', 'one_maru_continuous', 'on 2025-07-15 14:45')]; edge moves [('2025-07-15 14:00', 0.5958)] | edge differs on 2 candle(s) | the CTS zone's edge moved on ['2025-07-15 14:00']
+  M15 -1 | first candle 2025-07-16 13:15 lock 0.59347 (a CTS zone edge) | watches [('2025-07-16 13:15', 0.59347), ('2025-07-16 13:30', 0.59322)] | the rule: success on 2025-07-16 13:45 (one_maru_continuous from 2025-07-16 13:15); edge moves [] | today: breakouts [('2025-07-16 13:15', 'one_maru_continuous', 'on 2025-07-16 13:45')]; edge moves [] | edge differs on 0 candle(s)
+  M15 +1 | first candle 2025-06-23 17:15 lock 0.59552 (the range bound only) | watches [('2025-06-23 17:15', 0.59552), ('2025-06-23 17:30', 0.59624)] | the rule: success on 2025-06-23 18:00 (one_maru_continuous from 2025-06-23 17:15); edge moves [] | today: breakouts [('2025-06-23 17:15', 'one_maru_continuous', 'on 2025-06-23 18:00')]; edge moves [] | edge differs on 0 candle(s)
+  M15 +1 | first candle 2025-06-23 18:45 lock 0.59736 (the range bound only) | watches [('2025-06-23 18:45', 0.59736), ('2025-06-23 19:00', 0.59747)] | the rule: fail on 2025-06-23 19:15, tracker 0.59763; edge moves [('2025-06-23 19:15', 0.59763)] | today: breakouts []; edge moves [('2025-06-23 18:45', 0.59747), ('2025-06-23 19:00', 0.59763)] | edge differs on 2 candle(s)
+  M15 +1 | first candle 2025-06-23 20:00 lock 0.59765 (the range bound only) | watches [('2025-06-23 20:00', 0.59765), ('2025-06-23 20:15', 0.59792)] | the rule: fail on 2025-06-23 20:30, tracker 0.59808; edge moves [('2025-06-23 20:30', 0.59808)] | today: breakouts []; edge moves [('2025-06-23 20:00', 0.59792), ('2025-06-23 20:15', 0.59804), ('2025-06-23 20:30', 0.59808)] | edge differs on 2 candle(s)
+  M15 +1 | first candle 2025-06-26 08:15 lock 0.60658 (a CTS zone edge) | watches [('2025-06-26 08:15', 0.60658), ('2025-06-26 08:30', 0.60698)] | the rule: fail on 2025-06-26 08:45, tracker 0.60738; edge moves [('2025-06-26 08:45', 0.60738)] | today: breakouts []; edge moves [('2025-06-26 08:15', 0.60698), ('2025-06-26 08:30', 0.60738)] | edge differs on 2 candle(s) | the CTS zone's edge moved on ['2025-06-26 08:15', '2025-06-26 08:30']
+  M15 +1 | first candle 2025-07-01 07:00 lock 0.61015 (a CTS zone edge) | watches [('2025-07-01 07:00', 0.61015), ('2025-07-01 07:15', 0.61058)] | the rule: success on 2025-07-01 07:45 (one_maru_continuous from 2025-07-01 07:00); edge moves [] | today: breakouts [('2025-07-01 07:00', 'one_maru_continuous', 'on 2025-07-01 07:45')]; edge moves [] | edge differs on 0 candle(s)
+  M15 +1 | first candle 2025-07-17 15:15 lock 0.59261 (the range bound only) | watches [('2025-07-17 15:15', 0.59261), ('2025-07-17 15:30', 0.59282)] | the rule: fail on 2025-07-17 15:45, tracker 0.59324; edge moves [('2025-07-17 15:45', 0.59324)] | today: breakouts []; edge moves [('2025-07-17 15:15', 0.59282), ('2025-07-17 15:30', 0.59316), ('2025-07-17 15:45', 0.59324)] | edge differs on 2 candle(s)
+  M15 +1 | first candle 2025-07-17 21:15 lock 0.59324 (the range bound only) | watches [('2025-07-17 21:15', 0.59324), ('2025-07-17 21:30', 0.59326)] | the rule: fail on 2025-07-17 21:45, tracker 0.59338; edge moves [('2025-07-17 21:45', 0.59338)] | today: breakouts []; edge moves [('2025-07-17 21:15', 0.59326), ('2025-07-17 21:30', 0.59338)] | edge differs on 2 candle(s)
+
+pullback-side successes today's run does not apply as that pullback: 0
+exit 0 for 2025-06-01 2025-07-20
+
+window 2025-08-01 -> 2025-09-20
+  H1  trend-side watch sets (a close beyond the edge, a pattern still possible): 12
+  H1    decided by the rule: fail: 9
+  H1    decided by the rule: success: 3
+  H1    with 2 or more watches: 2
+  H1    today's run agrees on the outcome (fail): 9
+  H1    today's run agrees on the outcome (success): 3
+  H1    sets where today's edge differs from the rule's on at least one candle: 9
+  H1    candles on which today's edge differs from the rule's (all sets): 19
+  H1    failed sets that end on another edge than today's: 0
+  H1   sets on a CTS zone edge (the cycle's CTS confirmed: the viewer draws it): 9
+  H1     of them: today's edge differs from the rule's on at least one candle: 7
+  H1     of them: candles on which it differs: 13
+  H1   sets with a pullback taking effect inside them today: 0
+  H1    decided 1 candle(s) after the first (fail): 6
+  H1    decided 1 candle(s) after the first (success): 3
+  H1    decided 2 candle(s) after the first (fail): 1
+  H1    decided 5 candle(s) after the first (fail): 1
+  H1    decided 6 candle(s) after the first (fail): 1
+  H1  wick beyond the edge, no close: the edge moves on that candle (decided on its own candle): 12
+  H1  pullback side: a close beyond the range's other bound with a pattern still possible: 10
+  H1    decided: fail: 7
+  H1    decided: success: 3
+  H1    decided 1 candle(s) after the first (fail): 5
+  H1    decided 1 candle(s) after the first (success): 2
+  H1    decided 2 candle(s) after the first (fail): 1
+  H1    decided 2 candle(s) after the first (success): 1
+  H1    decided 5 candle(s) after the first (fail): 1
+  H1    today's run applies that pullback on the same candle: 3
+  H1    a success today's run does NOT apply as that pullback: 0
+  M15  trend-side watch sets (a close beyond the edge, a pattern still possible): 40
+  M15    decided by the rule: fail: 30
+  M15    decided by the rule: open at the run's last candle: 1
+  M15    decided by the rule: success: 9
+  M15    with 2 or more watches: 11
+  M15    today's run agrees on the outcome (fail): 30
+  M15    today's run agrees on the outcome (success): 9
+  M15    sets where today's edge differs from the rule's on at least one candle: 32
+  M15    candles on which today's edge differs from the rule's (all sets): 67
+  M15    failed sets that end on another edge than today's: 0
+  M15   sets on a CTS zone edge (the cycle's CTS confirmed: the viewer draws it): 10
+  M15     of them: today's edge differs from the rule's on at least one candle: 8
+  M15     of them: candles on which it differs: 19
+  M15   sets with a pullback taking effect inside them today: 0
+  M15    decided 0 candle(s) after the first (open at the run's last candle): 1
+  M15    decided 1 candle(s) after the first (fail): 17
+  M15    decided 1 candle(s) after the first (success): 5
+  M15    decided 2 candle(s) after the first (fail): 5
+  M15    decided 2 candle(s) after the first (success): 2
+  M15    decided 3 candle(s) after the first (fail): 1
+  M15    decided 3 candle(s) after the first (success): 1
+  M15    decided 4 candle(s) after the first (fail): 1
+  M15    decided 4 candle(s) after the first (success): 1
+  M15    decided 5 candle(s) after the first (fail): 6
+  M15  wick beyond the edge, no close: the edge moves on that candle (decided on its own candle): 30
+  M15  pullback side: a close beyond the range's other bound with a pattern still possible: 33
+  M15    decided: fail: 29
+  M15    decided: success: 4
+  M15    decided 1 candle(s) after the first (fail): 21
+  M15    decided 1 candle(s) after the first (success): 2
+  M15    decided 2 candle(s) after the first (fail): 4
+  M15    decided 3 candle(s) after the first (success): 1
+  M15    decided 5 candle(s) after the first (fail): 4
+  M15    decided 5 candle(s) after the first (success): 1
+  M15    today's run applies that pullback on the same candle: 4
+  M15    a success today's run does NOT apply as that pullback: 0
+
+sets listed (where today differs on the outcome or the final edge, with 2+ watches, or with a pullback inside): 13
+  H1 +1 | first candle 2025-09-08 11:00 lock 0.59320 (the range bound only) | watches [('2025-09-08 11:00', 0.5932), ('2025-09-08 12:00', 0.59383)] | the rule: fail on 2025-09-08 16:00, tracker 0.59457; edge moves [('2025-09-08 16:00', 0.59457)] | today: breakouts []; edge moves [('2025-09-08 11:00', 0.59383), ('2025-09-08 12:00', 0.59416), ('2025-09-08 13:00', 0.59457)] | edge differs on 5 candle(s)
+  H1 +1 | first candle 2025-09-11 15:00 lock 0.59640 (a CTS zone edge) | watches [('2025-09-11 15:00', 0.5964), ('2025-09-11 16:00', 0.59722), ('2025-09-11 19:00', 0.59758)] | the rule: fail on 2025-09-11 21:00, tracker 0.59799; edge moves [('2025-09-11 20:00', 0.59758), ('2025-09-11 21:00', 0.59799)] | today: breakouts []; edge moves [('2025-09-11 15:00', 0.59722), ('2025-09-11 16:00', 0.59758), ('2025-09-11 19:00', 0.59776), ('2025-09-11 20:00', 0.59799)] | edge differs on 6 candle(s) | the CTS zone's edge moved on ['2025-09-11 15:00', '2025-09-11 16:00', '2025-09-11 19:00', '2025-09-11 20:00']
+  M15 -1 | first candle 2025-08-25 18:15 lock 0.58548 (the range bound only) | watches [('2025-08-25 18:15', 0.58548), ('2025-08-25 18:30', 0.58534)] | the rule: success on 2025-08-25 18:45 (one_maru_continuous from 2025-08-25 18:30); edge moves [] | today: breakouts [('2025-08-25 18:30', 'one_maru_continuous', 'on 2025-08-25 18:45')]; edge moves [('2025-08-25 18:15', 0.58534)] | edge differs on 2 candle(s)
+  M15 -1 | first candle 2025-08-26 01:30 lock 0.58456 (the range bound only) | watches [('2025-08-26 01:30', 0.58456), ('2025-08-26 01:45', 0.58426)] | the rule: fail on 2025-08-26 02:45, tracker 0.58385; edge moves [('2025-08-26 02:45', 0.58385)] | today: breakouts []; edge moves [('2025-08-26 01:30', 0.58426), ('2025-08-26 01:45', 0.58385)] | edge differs on 5 candle(s)
+  M15 -1 | first candle 2025-08-27 10:15 lock 0.58248 (a CTS zone edge) | watches [('2025-08-27 10:15', 0.58248), ('2025-08-27 10:30', 0.58232)] | the rule: fail on 2025-08-27 11:30, tracker 0.58182; edge moves [('2025-08-27 11:30', 0.58182)] | today: breakouts []; edge moves [('2025-08-27 10:15', 0.58232), ('2025-08-27 10:30', 0.58206), ('2025-08-27 11:00', 0.58182)] | edge differs on 5 candle(s) | the CTS zone's edge moved on ['2025-08-27 10:15', '2025-08-27 10:30', '2025-08-27 11:00']
+  M15 -1 | first candle 2025-09-18 13:00 lock 0.58918 (a CTS zone edge) | watches [('2025-09-18 13:00', 0.58918), ('2025-09-18 13:15', 0.58876), ('2025-09-18 13:30', 0.58864)] | the rule: fail on 2025-09-18 13:45, tracker 0.58723; edge moves [('2025-09-18 13:30', 0.58876), ('2025-09-18 13:45', 0.58723)] | today: breakouts []; edge moves [('2025-09-18 13:00', 0.58876), ('2025-09-18 13:15', 0.58864), ('2025-09-18 13:30', 0.58723)] | edge differs on 3 candle(s) | the CTS zone's edge moved on ['2025-09-18 13:00', '2025-09-18 13:15', '2025-09-18 13:30']
+  M15 -1 | first candle 2025-09-19 06:00 lock 0.58670 (a CTS zone edge) | watches [('2025-09-19 06:00', 0.5867), ('2025-09-19 06:15', 0.58612)] | the rule: fail on 2025-09-19 06:30, tracker 0.58546; edge moves [('2025-09-19 06:30', 0.58546)] | today: breakouts []; edge moves [('2025-09-19 06:00', 0.58612), ('2025-09-19 06:15', 0.58595), ('2025-09-19 06:30', 0.58546)] | edge differs on 2 candle(s) | the CTS zone's edge moved on ['2025-09-19 06:00', '2025-09-19 06:15', '2025-09-19 06:30']
+  M15 +1 | first candle 2025-08-28 10:00 lock 0.58692 (the range bound only) | watches [('2025-08-28 10:00', 0.58692), ('2025-08-28 10:15', 0.58694)] | the rule: fail on 2025-08-28 11:15, tracker 0.58760; edge moves [('2025-08-28 11:15', 0.5876)] | today: breakouts []; edge moves [('2025-08-28 10:00', 0.58694), ('2025-08-28 10:15', 0.58748), ('2025-08-28 11:00', 0.5876)] | edge differs on 5 candle(s)
+  M15 +1 | first candle 2025-08-28 16:00 lock 0.58854 (a CTS zone edge) | watches [('2025-08-28 16:00', 0.58854), ('2025-08-28 16:15', 0.58865)] | the rule: success on 2025-08-28 17:00 (one_maru_continuous from 2025-08-28 16:00); edge moves [] | today: breakouts [('2025-08-28 16:00', 'one_maru_continuous', 'on 2025-08-28 17:00')]; edge moves [] | edge differs on 0 candle(s)
+  M15 +1 | first candle 2025-09-08 12:45 lock 0.59397 (the range bound only) | watches [('2025-09-08 12:45', 0.59397), ('2025-09-08 13:00', 0.59416)] | the rule: fail on 2025-09-08 13:15, tracker 0.59447; edge moves [('2025-09-08 13:15', 0.59447)] | today: breakouts []; edge moves [('2025-09-08 12:45', 0.59416), ('2025-09-08 13:00', 0.59447)] | edge differs on 2 candle(s)
+  M15 +1 | first candle 2025-09-09 00:00 lock 0.59457 (the range bound only) | watches [('2025-09-09 00:00', 0.59457), ('2025-09-09 00:15', 0.59466)] | the rule: fail on 2025-09-09 00:30, tracker 0.59490; edge moves [('2025-09-09 00:30', 0.5949)] | today: breakouts []; edge moves [('2025-09-09 00:00', 0.59466), ('2025-09-09 00:15', 0.5949)] | edge differs on 2 candle(s)
+  M15 +1 | first candle 2025-09-11 15:15 lock 0.59640 (the range bound only) | watches [('2025-09-11 15:15', 0.5964), ('2025-09-11 15:30', 0.59698), ('2025-09-11 16:00', 0.59722)] | the rule: fail on 2025-09-11 16:15, tracker 0.59758; edge moves [('2025-09-11 15:45', 0.59698), ('2025-09-11 16:00', 0.59722), ('2025-09-11 16:15', 0.59758)] | today: breakouts []; edge moves [('2025-09-11 15:15', 0.59698), ('2025-09-11 15:30', 0.59722), ('2025-09-11 16:00', 0.59746), ('2025-09-11 16:15', 0.59758)] | edge differs on 4 candle(s)
+  M15 +1 | first candle 2025-09-16 16:15 lock 0.59833 (the range bound only) | watches [('2025-09-16 16:15', 0.59833), ('2025-09-16 16:30', 0.5985)] | the rule: success on 2025-09-16 17:00 (one_maru_continuous from 2025-09-16 16:15); edge moves [] | today: breakouts [('2025-09-16 16:15', 'one_maru_continuous', 'on 2025-09-16 17:00')]; edge moves [] | edge differs on 0 candle(s)
+
+pullback-side successes today's run does not apply as that pullback: 0
+exit 0 for 2025-08-01 2025-09-20
+
+window 2025-10-01 -> 2025-11-15
+  H1  trend-side watch sets (a close beyond the edge, a pattern still possible): 8
+  H1    decided by the rule: fail: 4
+  H1    decided by the rule: success: 4
+  H1    with 2 or more watches: 6
+  H1    today's run agrees on the outcome (fail): 4
+  H1    today's run agrees on the outcome (success): 4
+  H1    sets where today's edge differs from the rule's on at least one candle: 4
+  H1    candles on which today's edge differs from the rule's (all sets): 17
+  H1    failed sets that end on another edge than today's: 0
+  H1   sets on a CTS zone edge (the cycle's CTS confirmed: the viewer draws it): 3
+  H1     of them: today's edge differs from the rule's on at least one candle: 2
+  H1     of them: candles on which it differs: 7
+  H1   sets with a pullback taking effect inside them today: 0
+  H1    decided 1 candle(s) after the first (success): 1
+  H1    decided 2 candle(s) after the first (fail): 1
+  H1    decided 2 candle(s) after the first (success): 1
+  H1    decided 4 candle(s) after the first (success): 2
+  H1    decided 5 candle(s) after the first (fail): 3
+  H1  wick beyond the edge, no close: the edge moves on that candle (decided on its own candle): 18
+  H1  pullback side: a close beyond the range's other bound with a pattern still possible: 5
+  H1    decided: fail: 3
+  H1    decided: success: 2
+  H1    decided 1 candle(s) after the first (fail): 2
+  H1    decided 2 candle(s) after the first (fail): 1
+  H1    decided 4 candle(s) after the first (success): 2
+  H1    today's run applies that pullback on the same candle: 2
+  H1    a success today's run does NOT apply as that pullback: 0
+  M15  trend-side watch sets (a close beyond the edge, a pattern still possible): 27
+  M15    decided by the rule: fail: 16
+  M15    decided by the rule: success: 11
+  M15    with 2 or more watches: 4
+  M15    today's run agrees on the outcome (fail): 16
+  M15    today's run agrees on the outcome (success): 11
+  M15    sets where today's edge differs from the rule's on at least one candle: 16
+  M15    candles on which today's edge differs from the rule's (all sets): 19
+  M15    failed sets that end on another edge than today's: 0
+  M15   sets on a CTS zone edge (the cycle's CTS confirmed: the viewer draws it): 10
+  M15     of them: today's edge differs from the rule's on at least one candle: 5
+  M15     of them: candles on which it differs: 7
+  M15   sets with a pullback taking effect inside them today: 0
+  M15    decided 1 candle(s) after the first (fail): 13
+  M15    decided 1 candle(s) after the first (success): 8
+  M15    decided 2 candle(s) after the first (fail): 3
+  M15    decided 3 candle(s) after the first (success): 2
+  M15    decided 5 candle(s) after the first (success): 1
+  M15  wick beyond the edge, no close: the edge moves on that candle (decided on its own candle): 33
+  M15  pullback side: a close beyond the range's other bound with a pattern still possible: 29
+  M15    decided: fail: 26
+  M15    decided: success: 3
+  M15    decided 1 candle(s) after the first (fail): 17
+  M15    decided 1 candle(s) after the first (success): 2
+  M15    decided 2 candle(s) after the first (fail): 4
+  M15    decided 4 candle(s) after the first (success): 1
+  M15    decided 5 candle(s) after the first (fail): 5
+  M15    today's run applies that pullback on the same candle: 3
+  M15    a success today's run does NOT apply as that pullback: 0
+
+sets listed (where today differs on the outcome or the final edge, with 2+ watches, or with a pullback inside): 10
+  H1 -1 | first candle 2025-10-07 05:00 lock 0.58241 (the range bound only) | watches [('2025-10-07 05:00', 0.58241), ('2025-10-07 06:00', 0.58196)] | the rule: success on 2025-10-07 07:00 (continuous from 2025-10-07 05:00); edge moves [] | today: breakouts [('2025-10-07 05:00', 'continuous', 'on 2025-10-07 07:00')]; edge moves [] | edge differs on 0 candle(s)
+  H1 -1 | first candle 2025-10-07 18:00 lock 0.58014 (the range bound only) | watches [('2025-10-07 18:00', 0.58014), ('2025-10-07 19:00', 0.57982)] | the rule: fail on 2025-10-07 23:00, tracker 0.57942; edge moves [('2025-10-07 23:00', 0.57942)] | today: breakouts []; edge moves [('2025-10-07 18:00', 0.57982), ('2025-10-07 19:00', 0.57942)] | edge differs on 5 candle(s)
+  H1 -1 | first candle 2025-10-10 15:00 lock 0.57340 (a CTS zone edge) | watches [('2025-10-10 15:00', 0.5734), ('2025-10-10 16:00', 0.57231)] | the rule: fail on 2025-10-10 17:00, tracker 0.57170; edge moves [('2025-10-10 17:00', 0.5717)] | today: breakouts []; edge moves [('2025-10-10 15:00', 0.57231), ('2025-10-10 16:00', 0.572), ('2025-10-10 17:00', 0.5717)] | edge differs on 2 candle(s) | the CTS zone's edge moved on ['2025-10-10 15:00', '2025-10-10 16:00', '2025-10-10 17:00']
+  H1 -1 | first candle 2025-10-14 03:00 lock 0.57142 (a CTS zone edge) | watches [('2025-10-14 03:00', 0.57142), ('2025-10-14 05:00', 0.57028), ('2025-10-14 06:00', 0.56955)] | the rule: fail on 2025-10-14 08:00, tracker 0.56848; edge moves [('2025-10-14 05:00', 0.57028), ('2025-10-14 07:00', 0.56955), ('2025-10-14 08:00', 0.56848)] | today: breakouts []; edge moves [('2025-10-14 03:00', 0.57068), ('2025-10-14 04:00', 0.57028), ('2025-10-14 05:00', 0.56955), ('2025-10-14 06:00', 0.56883), ('2025-10-14 07:00', 0.56848)] | edge differs on 5 candle(s) | the CTS zone's edge moved on ['2025-10-14 03:00', '2025-10-14 04:00', '2025-10-14 05:00', '2025-10-14 06:00', '2025-10-14 07:00']
+  H1 -1 | first candle 2025-11-04 18:00 lock 0.56551 (the range bound only) | watches [('2025-11-04 18:00', 0.56551), ('2025-11-04 19:00', 0.5654), ('2025-11-04 21:00', 0.56476)] | the rule: fail on 2025-11-04 23:00, tracker 0.56353; edge moves [('2025-11-04 20:00', 0.5654), ('2025-11-04 21:00', 0.56476), ('2025-11-04 23:00', 0.56353)] | today: breakouts []; edge moves [('2025-11-04 18:00', 0.5654), ('2025-11-04 19:00', 0.56477), ('2025-11-04 20:00', 0.56476), ('2025-11-04 21:00', 0.56353)] | edge differs on 5 candle(s)
+  H1 -1 | first candle 2025-11-07 02:00 lock 0.56254 (the range bound only) | watches [('2025-11-07 02:00', 0.56254), ('2025-11-07 03:00', 0.56229), ('2025-11-07 04:00', 0.56188)] | the rule: success on 2025-11-07 06:00 (one_maru_continuous from 2025-11-07 02:00); edge moves [] | today: breakouts [('2025-11-07 02:00', 'one_maru_continuous', 'on 2025-11-07 06:00')]; edge moves [] | edge differs on 0 candle(s)
+  M15 -1 | first candle 2025-10-14 03:15 lock 0.57142 (the range bound only) | watches [('2025-10-14 03:15', 0.57142), ('2025-10-14 03:30', 0.5711)] | the rule: fail on 2025-10-14 03:45, tracker 0.57068; edge moves [('2025-10-14 03:45', 0.57068)] | today: breakouts []; edge moves [('2025-10-14 03:15', 0.5711), ('2025-10-14 03:30', 0.57068)] | edge differs on 2 candle(s)
+  M15 -1 | first candle 2025-11-03 13:00 lock 0.57130 (a CTS zone edge) | watches [('2025-11-03 13:00', 0.5713), ('2025-11-03 13:15', 0.57115)] | the rule: success on 2025-11-03 13:45 (one_maru_continuous from 2025-11-03 13:00); edge moves [] | today: breakouts [('2025-11-03 13:00', 'one_maru_continuous', 'on 2025-11-03 13:45')]; edge moves [] | edge differs on 0 candle(s)
+  M15 -1 | first candle 2025-11-04 01:00 lock 0.56924 (a CTS zone edge) | watches [('2025-11-04 01:00', 0.56924), ('2025-11-04 01:15', 0.56904)] | the rule: fail on 2025-11-04 01:30, tracker 0.56858; edge moves [('2025-11-04 01:30', 0.56858)] | today: breakouts []; edge moves [('2025-11-04 01:00', 0.56904), ('2025-11-04 01:15', 0.56858)] | edge differs on 2 candle(s) | the CTS zone's edge moved on ['2025-11-04 01:00', '2025-11-04 01:15']
+  M15 -1 | first candle 2025-11-04 05:45 lock 0.56814 (a CTS zone edge) | watches [('2025-11-04 05:45', 0.56814), ('2025-11-04 06:00', 0.56792)] | the rule: fail on 2025-11-04 06:15, tracker 0.56730; edge moves [('2025-11-04 06:15', 0.5673)] | today: breakouts []; edge moves [('2025-11-04 05:45', 0.56792), ('2025-11-04 06:00', 0.5673)] | edge differs on 2 candle(s) | the CTS zone's edge moved on ['2025-11-04 05:45', '2025-11-04 06:00']
+
+pullback-side successes today's run does not apply as that pullback: 0
+exit 0 for 2025-10-01 2025-11-15
+
+window 2025-11-15 -> 2026-01-20
+  H1  trend-side watch sets (a close beyond the edge, a pattern still possible): 20
+  H1    decided by the rule: fail: 12
+  H1    decided by the rule: success: 8
+  H1    with 2 or more watches: 4
+  H1    today's run agrees on the outcome (fail): 12
+  H1    today's run agrees on the outcome (success): 8
+  H1    sets where today's edge differs from the rule's on at least one candle: 13
+  H1    candles on which today's edge differs from the rule's (all sets): 37
+  H1    failed sets that end on another edge than today's: 0
+  H1   sets on a CTS zone edge (the cycle's CTS confirmed: the viewer draws it): 5
+  H1     of them: today's edge differs from the rule's on at least one candle: 3
+  H1     of them: candles on which it differs: 9
+  H1   sets with a pullback taking effect inside them today: 0
+  H1    decided 1 candle(s) after the first (fail): 5
+  H1    decided 1 candle(s) after the first (success): 5
+  H1    decided 2 candle(s) after the first (fail): 2
+  H1    decided 2 candle(s) after the first (success): 2
+  H1    decided 5 candle(s) after the first (fail): 4
+  H1    decided 5 candle(s) after the first (success): 1
+  H1    decided 6 candle(s) after the first (fail): 1
+  H1  wick beyond the edge, no close: the edge moves on that candle (decided on its own candle): 20
+  H1  pullback side: a close beyond the range's other bound with a pattern still possible: 26
+  H1    decided: fail: 22
+  H1    decided: success: 4
+  H1    decided 1 candle(s) after the first (fail): 15
+  H1    decided 1 candle(s) after the first (success): 3
+  H1    decided 2 candle(s) after the first (fail): 6
+  H1    decided 3 candle(s) after the first (success): 1
+  H1    decided 5 candle(s) after the first (fail): 1
+  H1    today's run applies that pullback on the same candle: 4
+  H1    a success today's run does NOT apply as that pullback: 0
+  M15  trend-side watch sets (a close beyond the edge, a pattern still possible): 90
+  M15    decided by the rule: fail: 56
+  M15    decided by the rule: success: 34
+  M15    with 2 or more watches: 16
+  M15    today's run agrees on the outcome (fail): 56
+  M15    today's run agrees on the outcome (success): 34
+  M15    sets where today's edge differs from the rule's on at least one candle: 57
+  M15    candles on which today's edge differs from the rule's (all sets): 104
+  M15    failed sets that end on another edge than today's: 0
+  M15   sets on a CTS zone edge (the cycle's CTS confirmed: the viewer draws it): 24
+  M15     of them: today's edge differs from the rule's on at least one candle: 9
+  M15     of them: candles on which it differs: 17
+  M15   sets with a pullback taking effect inside them today: 0
+  M15    decided 1 candle(s) after the first (fail): 37
+  M15    decided 1 candle(s) after the first (success): 23
+  M15    decided 2 candle(s) after the first (fail): 10
+  M15    decided 2 candle(s) after the first (success): 3
+  M15    decided 3 candle(s) after the first (success): 3
+  M15    decided 4 candle(s) after the first (success): 2
+  M15    decided 5 candle(s) after the first (fail): 9
+  M15    decided 5 candle(s) after the first (success): 3
+  M15  wick beyond the edge, no close: the edge moves on that candle (decided on its own candle): 119
+  M15  pullback side: a close beyond the range's other bound with a pattern still possible: 68
+  M15    decided: fail: 53
+  M15    decided: success: 15
+  M15    decided 1 candle(s) after the first (fail): 33
+  M15    decided 1 candle(s) after the first (success): 11
+  M15    decided 2 candle(s) after the first (fail): 9
+  M15    decided 3 candle(s) after the first (success): 3
+  M15    decided 4 candle(s) after the first (success): 1
+  M15    decided 5 candle(s) after the first (fail): 11
+  M15    today's run applies that pullback on the same candle: 15
+  M15    a success today's run does NOT apply as that pullback: 0
+
+sets listed (where today differs on the outcome or the final edge, with 2+ watches, or with a pullback inside): 20
+  H1 -1 | first candle 2025-12-31 00:00 lock 0.57886 (a CTS zone edge) | watches [('2025-12-31 00:00', 0.57886), ('2025-12-31 01:00', 0.57856)] | the rule: success on 2025-12-31 02:00 (one_maru_opposite from 2025-12-31 01:00); edge moves [] | today: breakouts [('2025-12-31 01:00', 'one_maru_opposite', 'on 2025-12-31 02:00')]; edge moves [('2025-12-31 00:00', 0.57856)] | edge differs on 2 candle(s) | the CTS zone's edge moved on ['2025-12-31 00:00']
+  H1 +1 | first candle 2025-11-26 23:00 lock 0.57038 (the range bound only) | watches [('2025-11-26 23:00', 0.57038), ('2025-11-27 00:00', 0.57064)] | the rule: success on 2025-11-27 01:00 (one_maru_continuous from 2025-11-26 23:00); edge moves [] | today: breakouts [('2025-11-26 23:00', 'one_maru_continuous', 'on 2025-11-27 01:00')]; edge moves [] | edge differs on 0 candle(s)
+  H1 +1 | first candle 2025-12-03 04:00 lock 0.57525 (the range bound only) | watches [('2025-12-03 04:00', 0.57525), ('2025-12-03 05:00', 0.57532)] | the rule: fail on 2025-12-03 09:00, tracker 0.57557; edge moves [('2025-12-03 09:00', 0.57557)] | today: breakouts []; edge moves [('2025-12-03 04:00', 0.57532), ('2025-12-03 05:00', 0.57557)] | edge differs on 5 candle(s)
+  H1 +1 | first candle 2025-12-23 08:00 lock 0.58314 (a CTS zone edge) | watches [('2025-12-23 08:00', 0.58314), ('2025-12-23 09:00', 0.58328), ('2025-12-23 10:00', 0.58381)] | the rule: fail on 2025-12-23 14:00, tracker 0.58434; edge moves [('2025-12-23 13:00', 0.58328), ('2025-12-23 14:00', 0.58434)] | today: breakouts []; edge moves [('2025-12-23 08:00', 0.58328), ('2025-12-23 09:00', 0.58381), ('2025-12-23 10:00', 0.58412), ('2025-12-23 11:00', 0.58415), ('2025-12-23 12:00', 0.58422), ('2025-12-23 13:00', 0.58434)] | edge differs on 6 candle(s) | the CTS zone's edge moved on ['2025-12-23 08:00', '2025-12-23 09:00', '2025-12-23 10:00', '2025-12-23 11:00', '2025-12-23 12:00', '2025-12-23 13:00']
+  M15 -1 | first candle 2025-12-15 02:00 lock 0.57877 (a CTS zone edge) | watches [('2025-12-15 02:00', 0.57877), ('2025-12-15 02:15', 0.57828)] | the rule: success on 2025-12-15 03:00 (one_maru_continuous from 2025-12-15 02:00); edge moves [] | today: breakouts [('2025-12-15 02:00', 'one_maru_continuous', 'on 2025-12-15 03:00')]; edge moves [] | edge differs on 0 candle(s)
+  M15 -1 | first candle 2025-12-26 06:45 lock 0.58288 (the range bound only) | watches [('2025-12-26 06:45', 0.58288), ('2025-12-26 07:00', 0.58276)] | the rule: success on 2025-12-26 07:30 (continuous from 2025-12-26 07:00); edge moves [('2025-12-26 07:15', 0.58276)] | today: breakouts [('2025-12-26 07:00', 'continuous', 'on 2025-12-26 07:30')]; edge moves [('2025-12-26 06:45', 0.58276)] | edge differs on 2 candle(s)
+  M15 -1 | first candle 2025-12-26 09:00 lock 0.58211 (the range bound only) | watches [('2025-12-26 09:00', 0.58211), ('2025-12-26 09:15', 0.58207)] | the rule: fail on 2025-12-26 10:15, tracker 0.58180; edge moves [('2025-12-26 10:15', 0.5818)] | today: breakouts []; edge moves [('2025-12-26 09:00', 0.58207), ('2025-12-26 09:15', 0.58193), ('2025-12-26 09:30', 0.5819), ('2025-12-26 10:00', 0.5818)] | edge differs on 5 candle(s)
+  M15 -1 | first candle 2025-12-29 12:00 lock 0.57989 (the range bound only) | watches [('2025-12-29 12:00', 0.57989), ('2025-12-29 12:15', 0.57966)] | the rule: success on 2025-12-29 12:30 (one_maru_continuous from 2025-12-29 12:00); edge moves [] | today: breakouts [('2025-12-29 12:00', 'one_maru_continuous', 'on 2025-12-29 12:30')]; edge moves [] | edge differs on 0 candle(s)
+  M15 -1 | first candle 2026-01-06 12:30 lock 0.57860 (the range bound only) | watches [('2026-01-06 12:30', 0.5786), ('2026-01-06 12:45', 0.57839)] | the rule: fail on 2026-01-06 13:45, tracker 0.57816; edge moves [('2026-01-06 13:45', 0.57816)] | today: breakouts []; edge moves [('2026-01-06 12:30', 0.57839), ('2026-01-06 12:45', 0.57829), ('2026-01-06 13:00', 0.57816)] | edge differs on 5 candle(s)
+  M15 -1 | first candle 2026-01-06 15:15 lock 0.57816 (the range bound only) | watches [('2026-01-06 15:15', 0.57816), ('2026-01-06 15:30', 0.57785)] | the rule: fail on 2026-01-06 15:45, tracker 0.57718; edge moves [('2026-01-06 15:45', 0.57718)] | today: breakouts []; edge moves [('2026-01-06 15:15', 0.57785), ('2026-01-06 15:30', 0.57718)] | edge differs on 2 candle(s)
+  M15 -1 | first candle 2026-01-09 08:00 lock 0.57305 (the range bound only) | watches [('2026-01-09 08:00', 0.57305), ('2026-01-09 08:15', 0.57298)] | the rule: fail on 2026-01-09 09:15, tracker 0.57272; edge moves [('2026-01-09 09:15', 0.57272)] | today: breakouts []; edge moves [('2026-01-09 08:00', 0.57298), ('2026-01-09 08:15', 0.57282), ('2026-01-09 08:30', 0.57272)] | edge differs on 5 candle(s)
+  M15 -1 | first candle 2026-01-14 01:00 lock 0.57351 (the range bound only) | watches [('2026-01-14 01:00', 0.57351), ('2026-01-14 01:15', 0.57326)] | the rule: fail on 2026-01-14 01:30, tracker 0.57306; edge moves [('2026-01-14 01:30', 0.57306)] | today: breakouts []; edge moves [('2026-01-14 01:00', 0.57326), ('2026-01-14 01:15', 0.57316), ('2026-01-14 01:30', 0.57306)] | edge differs on 2 candle(s)
+  M15 +1 | first candle 2025-12-03 04:45 lock 0.57525 (a CTS zone edge) | watches [('2025-12-03 04:45', 0.57525), ('2025-12-03 05:00', 0.57532)] | the rule: fail on 2025-12-03 06:00, tracker 0.57557; edge moves [('2025-12-03 06:00', 0.57557)] | today: breakouts []; edge moves [('2025-12-03 04:45', 0.57532), ('2025-12-03 05:00', 0.57547), ('2025-12-03 05:15', 0.57557)] | edge differs on 5 candle(s) | the CTS zone's edge moved on ['2025-12-03 04:45', '2025-12-03 05:00', '2025-12-03 05:15']
+  M15 +1 | first candle 2025-12-03 15:15 lock 0.57572 (a CTS zone edge) | watches [('2025-12-03 15:15', 0.57572), ('2025-12-03 15:45', 0.57624)] | the rule: success on 2025-12-03 16:00 (one_maru_opposite from 2025-12-03 15:15); edge moves [] | today: breakouts [('2025-12-03 15:15', 'one_maru_opposite', 'on 2025-12-03 16:00')]; edge moves [] | edge differs on 0 candle(s)
+  M15 +1 | first candle 2025-12-22 11:30 lock 0.57866 (the range bound only) | watches [('2025-12-22 11:30', 0.57866), ('2025-12-22 11:45', 0.57871)] | the rule: fail on 2025-12-22 12:00, tracker 0.57897; edge moves [('2025-12-22 12:00', 0.57897)] | today: breakouts []; edge moves [('2025-12-22 11:30', 0.57871), ('2025-12-22 11:45', 0.57886), ('2025-12-22 12:00', 0.57897)] | edge differs on 2 candle(s)
+  M15 +1 | first candle 2026-01-13 00:45 lock 0.57750 (the range bound only) | watches [('2026-01-13 00:45', 0.5775), ('2026-01-13 01:00', 0.57758)] | the rule: success on 2026-01-13 02:00 (one_maru_continuous from 2026-01-13 00:45); edge moves [] | today: breakouts [('2026-01-13 00:45', 'one_maru_continuous', 'on 2026-01-13 02:00')]; edge moves [] | edge differs on 0 candle(s)
+  M15 +1 | first candle 2026-01-16 00:00 lock 0.57448 (the range bound only) | watches [('2026-01-16 00:00', 0.57448), ('2026-01-16 00:15', 0.57462)] | the rule: fail on 2026-01-16 00:30, tracker 0.57476; edge moves [('2026-01-16 00:30', 0.57476)] | today: breakouts []; edge moves [('2026-01-16 00:00', 0.57462), ('2026-01-16 00:15', 0.57466), ('2026-01-16 00:30', 0.57476)] | edge differs on 2 candle(s)
+  M15 +1 | first candle 2026-01-16 01:00 lock 0.57476 (the range bound only) | watches [('2026-01-16 01:00', 0.57476), ('2026-01-16 01:15', 0.57479)] | the rule: fail on 2026-01-16 02:15, tracker 0.57507; edge moves [('2026-01-16 02:15', 0.57507)] | today: breakouts []; edge moves [('2026-01-16 01:00', 0.57479), ('2026-01-16 01:15', 0.57499), ('2026-01-16 01:30', 0.57507)] | edge differs on 5 candle(s)
+  M15 +1 | first candle 2026-01-16 11:00 lock 0.57645 (the range bound only) | watches [('2026-01-16 11:00', 0.57645), ('2026-01-16 11:15', 0.5766)] | the rule: fail on 2026-01-16 12:15, tracker 0.57674; edge moves [('2026-01-16 12:15', 0.57674)] | today: breakouts []; edge moves [('2026-01-16 11:00', 0.5766), ('2026-01-16 11:15', 0.5767), ('2026-01-16 11:30', 0.57674)] | edge differs on 5 candle(s)
+  M15 +1 | first candle 2026-01-19 04:30 lock 0.57738 (a CTS zone edge) | watches [('2026-01-19 04:30', 0.57738), ('2026-01-19 04:45', 0.57756)] | the rule: success on 2026-01-19 05:15 (one_maru_continuous from 2026-01-19 04:30); edge moves [] | today: breakouts [('2026-01-19 04:30', 'one_maru_continuous', 'on 2026-01-19 05:15')]; edge moves [] | edge differs on 0 candle(s)
+
+pullback-side successes today's run does not apply as that pullback: 0
+exit 0 for 2025-11-15 2026-01-20
+
+window 2026-02-01 -> 2026-03-20
+  H1  trend-side watch sets (a close beyond the edge, a pattern still possible): 12
+  H1    decided by the rule: fail: 8
+  H1    decided by the rule: success: 4
+  H1    with 2 or more watches: 4
+  H1    today's run agrees on the outcome (fail): 8
+  H1    today's run agrees on the outcome (success): 4
+  H1    sets where today's edge differs from the rule's on at least one candle: 8
+  H1    candles on which today's edge differs from the rule's (all sets): 12
+  H1    failed sets that end on another edge than today's: 0
+  H1   sets on a CTS zone edge (the cycle's CTS confirmed: the viewer draws it): 4
+  H1     of them: today's edge differs from the rule's on at least one candle: 3
+  H1     of them: candles on which it differs: 3
+  H1   sets with a pullback taking effect inside them today: 0
+  H1    decided 1 candle(s) after the first (fail): 7
+  H1    decided 1 candle(s) after the first (success): 1
+  H1    decided 2 candle(s) after the first (success): 1
+  H1    decided 4 candle(s) after the first (success): 1
+  H1    decided 5 candle(s) after the first (fail): 1
+  H1    decided 5 candle(s) after the first (success): 1
+  H1  wick beyond the edge, no close: the edge moves on that candle (decided on its own candle): 6
+  H1  pullback side: a close beyond the range's other bound with a pattern still possible: 9
+  H1    decided: fail: 7
+  H1    decided: success: 2
+  H1    decided 1 candle(s) after the first (fail): 3
+  H1    decided 2 candle(s) after the first (fail): 3
+  H1    decided 2 candle(s) after the first (success): 1
+  H1    decided 5 candle(s) after the first (fail): 1
+  H1    decided 5 candle(s) after the first (success): 1
+  H1    today's run applies that pullback on the same candle: 2
+  H1    a success today's run does NOT apply as that pullback: 0
+  M15  trend-side watch sets (a close beyond the edge, a pattern still possible): 40
+  M15    decided by the rule: fail: 26
+  M15    decided by the rule: success: 14
+  M15    with 2 or more watches: 15
+  M15    today's run agrees on the outcome (fail): 26
+  M15    today's run agrees on the outcome (success): 14
+  M15    sets where today's edge differs from the rule's on at least one candle: 27
+  M15    candles on which today's edge differs from the rule's (all sets): 63
+  M15    failed sets that end on another edge than today's: 0
+  M15   sets on a CTS zone edge (the cycle's CTS confirmed: the viewer draws it): 23
+  M15     of them: today's edge differs from the rule's on at least one candle: 18
+  M15     of them: candles on which it differs: 51
+  M15   sets with a pullback taking effect inside them today: 0
+  M15    decided 1 candle(s) after the first (fail): 11
+  M15    decided 1 candle(s) after the first (success): 10
+  M15    decided 2 candle(s) after the first (fail): 9
+  M15    decided 2 candle(s) after the first (success): 1
+  M15    decided 3 candle(s) after the first (fail): 1
+  M15    decided 3 candle(s) after the first (success): 1
+  M15    decided 5 candle(s) after the first (fail): 4
+  M15    decided 5 candle(s) after the first (success): 2
+  M15    decided 6 candle(s) after the first (fail): 1
+  M15  wick beyond the edge, no close: the edge moves on that candle (decided on its own candle): 32
+  M15  pullback side: a close beyond the range's other bound with a pattern still possible: 26
+  M15    decided: fail: 21
+  M15    decided: open at the run's last candle: 1
+  M15    decided: success: 4
+  M15    decided 1 candle(s) after the first (fail): 12
+  M15    decided 1 candle(s) after the first (open at the run's last candle): 1
+  M15    decided 1 candle(s) after the first (success): 2
+  M15    decided 2 candle(s) after the first (fail): 7
+  M15    decided 4 candle(s) after the first (success): 1
+  M15    decided 5 candle(s) after the first (fail): 2
+  M15    decided 5 candle(s) after the first (success): 1
+  M15    today's run applies that pullback on the same candle: 4
+  M15    a success today's run does NOT apply as that pullback: 0
+
+sets listed (where today differs on the outcome or the final edge, with 2+ watches, or with a pullback inside): 19
+  H1 -1 | first candle 2026-02-18 02:00 lock 0.60043 (the range bound only) | watches [('2026-02-18 02:00', 0.60043), ('2026-02-18 03:00', 0.60026)] | the rule: fail on 2026-02-18 07:00, tracker 0.59894; edge moves [('2026-02-18 07:00', 0.59894)] | today: breakouts []; edge moves [('2026-02-18 02:00', 0.60026), ('2026-02-18 03:00', 0.59957), ('2026-02-18 06:00', 0.59948), ('2026-02-18 07:00', 0.59894)] | edge differs on 5 candle(s)
+  H1 -1 | first candle 2026-02-18 13:00 lock 0.59894 (the range bound only) | watches [('2026-02-18 13:00', 0.59894), ('2026-02-18 14:00', 0.59873)] | the rule: success on 2026-02-18 18:00 (one_maru_continuous from 2026-02-18 13:00); edge moves [] | today: breakouts [('2026-02-18 13:00', 'one_maru_continuous', 'on 2026-02-18 18:00')]; edge moves [] | edge differs on 0 candle(s)
+  H1 -1 | first candle 2026-03-13 04:00 lock 0.58361 (the range bound only) | watches [('2026-03-13 04:00', 0.58361), ('2026-03-13 05:00', 0.583)] | the rule: success on 2026-03-13 06:00 (continuous from 2026-03-13 04:00); edge moves [] | today: breakouts [('2026-03-13 04:00', 'continuous', 'on 2026-03-13 06:00')]; edge moves [] | edge differs on 0 candle(s)
+  H1 -1 | first candle 2026-03-13 15:00 lock 0.58032 (the range bound only) | watches [('2026-03-13 15:00', 0.58032), ('2026-03-13 16:00', 0.5801), ('2026-03-13 17:00', 0.57995), ('2026-03-13 18:00', 0.57952)] | the rule: success on 2026-03-13 19:00 (one_maru_continuous from 2026-03-13 15:00); edge moves [] | today: breakouts [('2026-03-13 15:00', 'one_maru_continuous', 'on 2026-03-13 19:00')]; edge moves [] | edge differs on 0 candle(s)
+  M15 -1 | first candle 2026-02-12 18:00 lock 0.60332 (the range bound only) | watches [('2026-02-12 18:00', 0.60332), ('2026-02-12 18:15', 0.60298)] | the rule: fail on 2026-02-12 18:30, tracker 0.60258; edge moves [('2026-02-12 18:30', 0.60258)] | today: breakouts []; edge moves [('2026-02-12 18:00', 0.60298), ('2026-02-12 18:15', 0.60258)] | edge differs on 2 candle(s)
+  M15 -1 | first candle 2026-02-13 06:15 lock 0.60225 (the range bound only) | watches [('2026-02-13 06:15', 0.60225), ('2026-02-13 06:30', 0.60213)] | the rule: success on 2026-02-13 07:00 (one_maru_continuous from 2026-02-13 06:15); edge moves [] | today: breakouts [('2026-02-13 06:15', 'one_maru_continuous', 'on 2026-02-13 07:00')]; edge moves [] | edge differs on 0 candle(s)
+  M15 -1 | first candle 2026-02-17 15:00 lock 0.60146 (a CTS zone edge) | watches [('2026-02-17 15:00', 0.60146), ('2026-02-17 15:15', 0.60096)] | the rule: fail on 2026-02-17 15:30, tracker 0.60043; edge moves [('2026-02-17 15:30', 0.60043)] | today: breakouts []; edge moves [('2026-02-17 15:00', 0.60096), ('2026-02-17 15:15', 0.60058), ('2026-02-17 15:30', 0.60043)] | edge differs on 2 candle(s) | the CTS zone's edge moved on ['2026-02-17 15:00', '2026-02-17 15:15', '2026-02-17 15:30']
+  M15 -1 | first candle 2026-02-18 07:00 lock 0.59948 (a CTS zone edge) | watches [('2026-02-18 07:00', 0.59948), ('2026-02-18 07:15', 0.59932)] | the rule: fail on 2026-02-18 08:15, tracker 0.59894; edge moves [('2026-02-18 08:15', 0.59894)] | today: breakouts []; edge moves [('2026-02-18 07:00', 0.59932), ('2026-02-18 07:15', 0.59902), ('2026-02-18 07:30', 0.59894)] | edge differs on 5 candle(s) | the CTS zone's edge moved on ['2026-02-18 07:00', '2026-02-18 07:15', '2026-02-18 07:30']
+  M15 -1 | first candle 2026-02-18 13:45 lock 0.59894 (a CTS zone edge) | watches [('2026-02-18 13:45', 0.59894), ('2026-02-18 14:00', 0.59873), ('2026-02-18 14:15', 0.59848)] | the rule: fail on 2026-02-18 15:30, tracker 0.59766; edge moves [('2026-02-18 15:00', 0.59848), ('2026-02-18 15:30', 0.59766)] | today: breakouts []; edge moves [('2026-02-18 13:45', 0.59873), ('2026-02-18 14:00', 0.59848), ('2026-02-18 14:15', 0.59766)] | edge differs on 7 candle(s) | the CTS zone's edge moved on ['2026-02-18 13:45', '2026-02-18 14:00', '2026-02-18 14:15']
+  M15 -1 | first candle 2026-02-18 18:30 lock 0.59762 (a CTS zone edge) | watches [('2026-02-18 18:30', 0.59762), ('2026-02-18 18:45', 0.59734), ('2026-02-18 19:00', 0.5972), ('2026-02-18 19:15', 0.59702), ('2026-02-18 19:30', 0.5967)] | the rule: fail on 2026-02-18 19:45, tracker 0.59620; edge moves [('2026-02-18 19:00', 0.59734), ('2026-02-18 19:15', 0.5972), ('2026-02-18 19:30', 0.59702), ('2026-02-18 19:45', 0.5962)] | today: breakouts []; edge moves [('2026-02-18 18:30', 0.59734), ('2026-02-18 18:45', 0.5972), ('2026-02-18 19:00', 0.59702), ('2026-02-18 19:15', 0.5967), ('2026-02-18 19:30', 0.59623), ('2026-02-18 19:45', 0.5962)] | edge differs on 5 candle(s) | the CTS zone's edge moved on ['2026-02-18 18:30', '2026-02-18 18:45', '2026-02-18 19:00', '2026-02-18 19:15', '2026-02-18 19:30', '2026-02-18 19:45']
+  M15 -1 | first candle 2026-03-02 15:45 lock 0.59282 (a CTS zone edge) | watches [('2026-03-02 15:45', 0.59282), ('2026-03-02 16:15', 0.59222)] | the rule: fail on 2026-03-02 16:30, tracker 0.59162; edge moves [('2026-03-02 16:15', 0.59222), ('2026-03-02 16:30', 0.59162)] | today: breakouts []; edge moves [('2026-03-02 15:45', 0.59235), ('2026-03-02 16:00', 0.59222), ('2026-03-02 16:15', 0.59162)] | edge differs on 3 candle(s) | the CTS zone's edge moved on ['2026-03-02 15:45', '2026-03-02 16:00', '2026-03-02 16:15']
+  M15 -1 | first candle 2026-03-03 08:30 lock 0.59029 (the range bound only) | watches [('2026-03-03 08:30', 0.59029), ('2026-03-03 08:45', 0.58984)] | the rule: fail on 2026-03-03 09:00, tracker 0.58951; edge moves [('2026-03-03 09:00', 0.58951)] | today: breakouts []; edge moves [('2026-03-03 08:30', 0.58984), ('2026-03-03 08:45', 0.58951)] | edge differs on 2 candle(s)
+  M15 -1 | first candle 2026-03-03 14:45 lock 0.58633 (the range bound only) | watches [('2026-03-03 14:45', 0.58633), ('2026-03-03 15:00', 0.58594)] | the rule: fail on 2026-03-03 15:15, tracker 0.58361; edge moves [('2026-03-03 15:15', 0.58361)] | today: breakouts []; edge moves [('2026-03-03 14:45', 0.58594), ('2026-03-03 15:00', 0.584), ('2026-03-03 15:15', 0.58361)] | edge differs on 2 candle(s)
+  M15 -1 | first candle 2026-03-13 18:00 lock 0.57952 (a CTS zone edge) | watches [('2026-03-13 18:00', 0.57952), ('2026-03-13 18:15', 0.5794)] | the rule: success on 2026-03-13 19:15 (one_maru_continuous from 2026-03-13 18:00); edge moves [] | today: breakouts [('2026-03-13 18:00', 'one_maru_continuous', 'on 2026-03-13 19:15')]; edge moves [] | edge differs on 0 candle(s)
+  M15 -1 | first candle 2026-03-18 19:00 lock 0.58132 (a CTS zone edge) | watches [('2026-03-18 19:00', 0.58132), ('2026-03-18 19:15', 0.58108)] | the rule: fail on 2026-03-18 19:30, tracker 0.58086; edge moves [('2026-03-18 19:30', 0.58086)] | today: breakouts []; edge moves [('2026-03-18 19:00', 0.58108), ('2026-03-18 19:15', 0.58086)] | edge differs on 2 candle(s) | the CTS zone's edge moved on ['2026-03-18 19:00', '2026-03-18 19:15']
+  M15 -1 | first candle 2026-03-18 19:45 lock 0.58086 (a CTS zone edge) | watches [('2026-03-18 19:45', 0.58086), ('2026-03-18 20:00', 0.58057)] | the rule: success on 2026-03-18 20:15 (one_maru_continuous from 2026-03-18 19:45); edge moves [] | today: breakouts [('2026-03-18 19:45', 'one_maru_continuous', 'on 2026-03-18 20:15')]; edge moves [] | edge differs on 0 candle(s)
+  M15 +1 | first candle 2026-03-16 02:15 lock 0.58072 (a CTS zone edge) | watches [('2026-03-16 02:15', 0.58072), ('2026-03-16 02:30', 0.58074)] | the rule: fail on 2026-03-16 02:45, tracker 0.58108; edge moves [('2026-03-16 02:45', 0.58108)] | today: breakouts []; edge moves [('2026-03-16 02:15', 0.58074), ('2026-03-16 02:30', 0.58106), ('2026-03-16 02:45', 0.58108)] | edge differs on 2 candle(s) | the CTS zone's edge moved on ['2026-03-16 02:15', '2026-03-16 02:30', '2026-03-16 02:45']
+  M15 +1 | first candle 2026-03-16 08:45 lock 0.58152 (a CTS zone edge) | watches [('2026-03-16 08:45', 0.58152), ('2026-03-16 09:00', 0.58178), ('2026-03-16 09:15', 0.5819), ('2026-03-16 09:30', 0.58212), ('2026-03-16 09:45', 0.58218)] | the rule: success on 2026-03-16 10:00 (continuous from 2026-03-16 09:30); edge moves [('2026-03-16 09:15', 0.58178), ('2026-03-16 09:30', 0.5819), ('2026-03-16 09:45', 0.58212)] | today: breakouts [('2026-03-16 09:30', 'continuous', 'on 2026-03-16 10:00')]; edge moves [('2026-03-16 08:45', 0.58178), ('2026-03-16 09:00', 0.5819), ('2026-03-16 09:15', 0.58212)] | edge differs on 4 candle(s) | the CTS zone's edge moved on ['2026-03-16 08:45', '2026-03-16 09:00', '2026-03-16 09:15']
+  M15 +1 | first candle 2026-03-18 06:00 lock 0.58692 (a CTS zone edge) | watches [('2026-03-18 06:00', 0.58692), ('2026-03-18 06:15', 0.58719)] | the rule: fail on 2026-03-18 06:30, tracker 0.58726; edge moves [('2026-03-18 06:30', 0.58726)] | today: breakouts []; edge moves [('2026-03-18 06:00', 0.58719), ('2026-03-18 06:15', 0.58724), ('2026-03-18 06:30', 0.58726)] | edge differs on 2 candle(s) | the CTS zone's edge moved on ['2026-03-18 06:00', '2026-03-18 06:15', '2026-03-18 06:30']
+
+pullback-side successes today's run does not apply as that pullback: 0
+exit 0 for 2026-02-01 2026-03-20
+

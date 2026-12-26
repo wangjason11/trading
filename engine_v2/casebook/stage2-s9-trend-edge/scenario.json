@@ -1,0 +1,153 @@
+{
+ "id": "stage2-s9-trend-edge",
+ "title": "Stage 2, S9 step 0: a candle closes beyond the TREND-side edge and its breakout is still forming (measured, nothing built)",
+ "tape": {
+  "kind": "save",
+  "save": "engine_v2/plans/plan_y_inputs/tapes/s8_2025-11-15_2026-01-20",
+  "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+ },
+ "start": "2025-12-23 07:00",
+ "end": "2025-12-24 04:00",
+ "view": {
+  "tf": "H1",
+  "step": "tf",
+  "speed": 16,
+  "pause_on_notes": true,
+  "zoom": 26
+ },
+ "cues": [
+  {
+   "id": "first-close-beyond",
+   "kind": "note",
+   "clock": "2025-12-23 09:00",
+   "pin": [
+    {
+     "zone": "H1 s0 c0 CTS"
+    },
+    {
+     "price": 0.58314,
+     "label": "the top before this candle 0.58314"
+    },
+    {
+     "price": 0.58328,
+     "label": "the top today, already 0.58328"
+    }
+   ],
+   "title": "The 08:00 candle closes above the CTS zone's top",
+   "text": "Settings (already set): Chart TF **H1**, Speed **16 / s**. Press Space to go from note to note.\n\nThis is the replay AS IT IS TODAY (the saved baseline). Nothing is built for this yet: the notes say what today's engine does and what your rule would do.\n\nA BUY structure. The top of the red CTS zone, 0.58314, is the trend-side edge: a breakout must close above it. The 08:00 candle, a maru up, closes at 0.58316, above it. All four breakout patterns can still form from this candle.\n\n**Today:** the top moves to this candle's high, 0.58328, at once. The engine looked ahead, saw that no pattern from this candle will complete, and treated it as a failed break on the spot. That is a decision made with candles that have not closed.\n\n**By your rule** (the one built for reversals): undecided. A watch opens, locked on 0.58314; the top stays at 0.58314; the tracker follows the high, 0.58328."
+  },
+  {
+   "id": "second-watch",
+   "kind": "note",
+   "clock": "2025-12-23 10:00",
+   "pin": [
+    {
+     "price": 0.58314,
+     "label": "by your rule the top is still 0.58314"
+    },
+    {
+     "price": 0.58381,
+     "label": "the top today 0.58381"
+    }
+   ],
+   "title": "The 09:00 candle closes above the tracker: a second watch",
+   "text": "The 09:00 candle, a maru up, closes at 0.58380, above the tracker's 0.58328.\n\n**Today:** the top moves again, to 0.58381.\n\n**By your rule:** a second watch opens with its own lock, 0.58328. The first watch is still open (two of its patterns wait for a confirming candle), so the top stays at its lock, 0.58314."
+  },
+  {
+   "id": "third-watch",
+   "kind": "note",
+   "clock": "2025-12-23 11:00",
+   "pin": [
+    {
+     "price": 0.58314,
+     "label": "by your rule the top is still 0.58314"
+    },
+    {
+     "price": 0.58412,
+     "label": "the top today 0.58412"
+    }
+   ],
+   "title": "The 10:00 candle: a third watch, which fails an hour later",
+   "text": "The 10:00 candle, a pinbar, closes at 0.58400, above the tracker's 0.58381: a third watch (lock 0.58381; from a pinbar only continuous can form). It fails on the next candle; nothing moves, because the first watch is still open.\n\n**Today:** the top keeps climbing with every high: 0.58412 now, then 0.58415 and 0.58422 on the next two candles."
+  },
+  {
+   "id": "first-watch-fails",
+   "kind": "note",
+   "clock": "2025-12-23 14:00",
+   "pin": [
+    {
+     "price": 0.58314,
+     "label": "the first watch's lock 0.58314: released on this candle"
+    },
+    {
+     "price": 0.58328,
+     "label": "by your rule the top now 0.58328"
+    },
+    {
+     "price": 0.58434,
+     "label": "the top today 0.58434"
+    }
+   ],
+   "title": "The 13:00 candle: the first watch fails on its last candle",
+   "text": "The 13:00 candle, a maru DOWN, closes at 0.58286. It is the first watch's last candle (the 08:00 candle + 5) and no confirming candle came: its patterns fail.\n\n**By your rule:** the first watch gives up its lock on this candle. The top moves to the next open lock, the second watch's 0.58328. For five hours it stood at 0.58314.\n\n**Today:** the top is at 0.58434, this candle's high."
+  },
+  {
+   "id": "set-fails",
+   "kind": "note",
+   "clock": "2025-12-23 15:00",
+   "pin": [
+    {
+     "zone": "H1 s0 c0 CTS"
+    },
+    {
+     "price": 0.58434,
+     "label": "both now 0.58434"
+    }
+   ],
+   "title": "The 14:00 candle: the last watch fails, both readings meet",
+   "text": "The second watch fails on its own last candle (09:00 + 5). The set is over without a breakout.\n\n**By your rule:** the top jumps to the tracker, 0.58434.\n\n**Today:** the top has been at 0.58434 since the last candle. Same edge in the end. Today it got there in six steps starting at 08:00; by your rule in two, at 13:00 and 14:00."
+  },
+  {
+   "id": "forming-breakout",
+   "kind": "note",
+   "clock": "2025-12-24 02:00",
+   "pin": [
+    {
+     "zone": "H1 s0 c0 CTS"
+    },
+    {
+     "price": 0.58448,
+     "label": "the top 0.58448: held, today too"
+    },
+    {
+     "price": 0.58488,
+     "label": "a run that stops here moves it to 0.58488"
+    }
+   ],
+   "title": "The other outcome: the 01:00 candle closes above the top, and this time a breakout is coming",
+   "text": "Overnight a wick lifted the top to 0.58448 (no close above it: that move is decided on its own candle and stays as it is).\n\nThe 01:00 candle, a maru up, closes at 0.58488, above the top.\n\n**Today:** the top stays at 0.58448. Not because the engine waits: it looked ahead and saw that the next candle completes a breakout. A run that stops at this candle cannot see that and moves the top to 0.58488. This is one of the hours where the no-look-ahead check finds the replay and a re-run on cut data disagree.\n\n**By your rule:** a watch, the top held. The same picture as today, for a reason the engine can know at this hour."
+  },
+  {
+   "id": "build-it",
+   "kind": "question",
+   "clock": "2025-12-24 03:00",
+   "pin": [
+    {
+     "price": 0.58448,
+     "label": "the edge the breakout broke 0.58448"
+    }
+   ],
+   "title": "The breakout completes. Build the trend side like the reversal side?",
+   "text": "The 02:00 candle confirms the pattern (one maru opposite): the breakout, a new cycle. Today and your rule agree on the candle, the pattern and the edge.\n\n**Measured on five windows** (H1 and every M15 structure; your rule played on today's candles, nothing built):\n\n- 308 times a candle closed beyond the trend-side edge with a breakout still possible (64 on H1, 244 on M15). 105 became a breakout, 202 failed, 1 was still open when the data ended.\n- **The outcome is the same as today in all 308:** the same breakouts, from the same candle, on the same candle, with the same pattern; and none where today has none.\n- Every failed attempt ends on the same edge as today.\n- What changes is WHEN the edge moves: on 422 candles the edge would still be held where today it has already moved. 151 of those are on a zone the replay draws (a CTS zone, as in this example).\n- In 78 of the 308 a later candle opened a watch of its own, as at 09:00 and 10:00 here.\n\n**What a build would change:** on a failed attempt the edge moves on the candle the failure is known, not on the first candle. The breakouts themselves do not move. The replay would also show a watch mark on the first candle, as it does for reversals. On this window it closes three of the hours where the check finds a difference (this one, 12-31 01:00 and 01-19 04:00; the other two are on M15 structures).\n\nOne thing I can only measure once it is built: in 40 of the 105 breakouts the pattern takes two or more candles to complete. Today the candles in between are skipped by the rest of the structure logic; built, they are ordinary candles. For reversals that added a few rows to the event tables and moved nothing else.\n\n**Shall I build it?**",
+   "options": [
+    "Yes: build it as the mirror of the reversal watches (behind a switch first; you see the build before it is committed)",
+    "Yes, but without a watch mark on the trend side",
+    "No: leave the trend side as it is"
+   ],
+   "recommend": {
+    "option": "Yes: build it as the mirror of the reversal watches (behind a switch first; you see the build before it is committed)",
+    "why": "it is your own rule from design point 4 applied to the other edge, it changes no breakout on five windows, and without it the replay still decides failed breaks with candles that have not closed"
+   }
+  }
+ ]
+}

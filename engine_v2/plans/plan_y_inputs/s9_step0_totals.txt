@@ -1,0 +1,80 @@
+five windows: 2025-06-01 -> 2025-07-20; 2025-08-01 -> 2025-09-20; 2025-10-01 -> 2025-11-15; 2025-11-15 -> 2026-01-20; 2026-02-01 -> 2026-03-20
+  H1  trend-side watch sets (a close beyond the edge, a pattern still possible): 64
+  H1    decided by the rule: fail: 44
+  H1    decided by the rule: success: 20
+  H1    with 2 or more watches: 20
+  H1    today's run agrees on the outcome (fail): 44
+  H1    today's run agrees on the outcome (success): 20
+  H1    sets where today's edge differs from the rule's on at least one candle: 45
+  H1    candles on which today's edge differs from the rule's (all sets): 112
+  H1    failed sets that end on another edge than today's: 0
+  H1   sets on a CTS zone edge (the cycle's CTS confirmed: the viewer draws it): 21
+  H1     of them: today's edge differs from the rule's on at least one candle: 15
+  H1     of them: candles on which it differs: 32
+  H1   sets with a pullback taking effect inside them today: 0
+  H1  wick beyond the edge, no close: the edge moves on that candle (decided on its own candle): 64
+  H1    decided 1 candle(s) after the first (fail): 25
+  H1    decided 1 candle(s) after the first (success): 10
+  H1    decided 2 candle(s) after the first (fail): 4
+  H1    decided 2 candle(s) after the first (success): 4
+  H1    decided 4 candle(s) after the first (success): 4
+  H1    decided 5 candle(s) after the first (fail): 13
+  H1    decided 5 candle(s) after the first (success): 2
+  H1    decided 6 candle(s) after the first (fail): 2
+  H1  pullback side: a close beyond the range's other bound with a pattern still possible: 54
+  H1    decided: fail: 42
+  H1    decided: success: 12
+  H1    today's run applies that pullback on the same candle: 12
+  H1    a success today's run does NOT apply as that pullback: 0
+  H1    pullback side, decided 1 candle(s) after the first (fail): 26
+  H1    pullback side, decided 1 candle(s) after the first (success): 6
+  H1    pullback side, decided 2 candle(s) after the first (fail): 11
+  H1    pullback side, decided 2 candle(s) after the first (success): 2
+  H1    pullback side, decided 3 candle(s) after the first (success): 1
+  H1    pullback side, decided 4 candle(s) after the first (success): 2
+  H1    pullback side, decided 5 candle(s) after the first (fail): 5
+  H1    pullback side, decided 5 candle(s) after the first (success): 1
+  M15  trend-side watch sets (a close beyond the edge, a pattern still possible): 244
+  M15    decided by the rule: fail: 158
+  M15    decided by the rule: success: 85
+  M15    with 2 or more watches: 58
+  M15    today's run agrees on the outcome (fail): 158
+  M15    today's run agrees on the outcome (success): 85
+  M15    sets where today's edge differs from the rule's on at least one candle: 165
+  M15    candles on which today's edge differs from the rule's (all sets): 310
+  M15    failed sets that end on another edge than today's: 0
+  M15   sets on a CTS zone edge (the cycle's CTS confirmed: the viewer draws it): 85
+  M15     of them: today's edge differs from the rule's on at least one candle: 53
+  M15     of them: candles on which it differs: 119
+  M15   sets with a pullback taking effect inside them today: 0
+  M15  wick beyond the edge, no close: the edge moves on that candle (decided on its own candle): 275
+  M15    decided 0 candle(s) after the first (open at the run's last candle): 1
+  M15    decided 1 candle(s) after the first (fail): 96
+  M15    decided 1 candle(s) after the first (success): 55
+  M15    decided 2 candle(s) after the first (fail): 36
+  M15    decided 2 candle(s) after the first (success): 9
+  M15    decided 3 candle(s) after the first (fail): 2
+  M15    decided 3 candle(s) after the first (success): 12
+  M15    decided 4 candle(s) after the first (fail): 1
+  M15    decided 4 candle(s) after the first (success): 3
+  M15    decided 5 candle(s) after the first (fail): 22
+  M15    decided 5 candle(s) after the first (success): 6
+  M15    decided 6 candle(s) after the first (fail): 1
+  M15  pullback side: a close beyond the range's other bound with a pattern still possible: 186
+  M15    decided: fail: 150
+  M15    decided: success: 35
+  M15    today's run applies that pullback on the same candle: 35
+  M15    a success today's run does NOT apply as that pullback: 0
+  M15    decided by the rule: open at the run's last candle: 1
+  M15    decided: open at the run's last candle: 1
+  M15    pullback side, decided 1 candle(s) after the first (fail): 99
+  M15    pullback side, decided 1 candle(s) after the first (open at the run's last candle): 1
+  M15    pullback side, decided 1 candle(s) after the first (success): 23
+  M15    pullback side, decided 2 candle(s) after the first (fail): 27
+  M15    pullback side, decided 2 candle(s) after the first (success): 2
+  M15    pullback side, decided 3 candle(s) after the first (success): 5
+  M15    pullback side, decided 4 candle(s) after the first (success): 3
+  M15    pullback side, decided 5 candle(s) after the first (fail): 24
+  M15    pullback side, decided 5 candle(s) after the first (success): 2
+
+both timeframes: 308 sets; success 105, fail 202, open at a run's last candle 1; today's run DIFFERS on the outcome: 0; failed sets ending on another edge: 0; candles on which the edge differs: 422, on a drawn CTS zone edge 151; sets with 2 or more watches 78

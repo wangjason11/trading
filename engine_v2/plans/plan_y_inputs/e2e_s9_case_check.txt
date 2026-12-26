@@ -1,0 +1,19 @@
+== stage2-s9-trend-edge
+PASS  the chart timeframe is H1  -> "H1"
+PASS  cue 1: the replay stops on it (Clock: M15 #2539 closed 2025-12-23 09:00 UTC · H1 #634 closed)  -> ["① 09:00 note · The 08:00 candle closes above the CTS zone's top ×"]
+PASS  cue 1: its price lines are drawn  -> 2
+PASS  cue 2: the replay stops on it (Clock: M15 #2543 closed 2025-12-23 10:00 UTC · H1 #635 closed)  -> ["② 10:00 note · The 09:00 candle closes above the tracker: a second watch ×"]
+PASS  cue 2: its price lines are drawn  -> 2
+PASS  cue 3: the replay stops on it (Clock: M15 #2547 closed 2025-12-23 11:00 UTC · H1 #636 closed)  -> ["③ 11:00 note · The 10:00 candle: a third watch, which fails an hour later ×"]
+PASS  cue 3: its price lines are drawn  -> 2
+PASS  cue 4: the replay stops on it (Clock: M15 #2559 closed 2025-12-23 14:00 UTC · H1 #639 closed)  -> ["④ 14:00 note · The 13:00 candle: the first watch fails on its last candle ×"]
+PASS  cue 4: its price lines are drawn  -> 3
+PASS  cue 5: the replay stops on it (Clock: M15 #2563 closed 2025-12-23 15:00 UTC · H1 #640 closed)  -> ["⑤ 15:00 note · The 14:00 candle: the last watch fails, both readings meet ×"]
+PASS  cue 5: its price lines are drawn  -> 1
+PASS  cue 6: the replay stops on it (Clock: M15 #2607 closed 2025-12-24 02:00 UTC · H1 #651 closed)  -> ["⑥ 02:00 note · The other outcome: the 01:00 candle closes above the top, and this time a breakout is coming ×"]
+PASS  cue 6: its price lines are drawn  -> 2
+PASS  cue 7: the replay stops on it (Clock: M15 #2611 closed 2025-12-24 03:00 UTC · H1 #652 closed)  -> ["⑦ 03:00 question · The breakout completes. Build the trend side like the reversal side? ×"]
+PASS  the last card is the question  -> "⑦\n03:00\nquestion · The breakout completes. Build the trend side like the reversa"
+PASS  no page errors  -> []
+
+ALL 16 PASSED — screenshots in artifacts/replay/shots/

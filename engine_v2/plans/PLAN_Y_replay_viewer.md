@@ -3160,6 +3160,44 @@ their gates — as built; the plan said the reverse), so every caller of either 
   run and a cut run each do, on five windows), then a case for the user BEFORE any code. If the measured design is
   the mirror of the watch sets, it is built as S9; if it needs the run to scan candle by candle instead of one first
   candle at a time, it is the per-candle live driver of register §F and is reported to the user as such.
+  - **Step 0 MEASURED 2026-12-26 — nothing built; ASKED of the user (the case `stage2-s9-trend-edge`).**
+    *The mechanism.* The trend-side edge = the active range's breakout bound (`range_hi` of a BUY structure,
+    `range_lo` of a SELL one; `_range_breakout_threshold`), the threshold every breakout pattern is read against.
+    Once the cycle's CTS is confirmed the CTS zone's outer follows it (`_sync_thresholds_from_range` →
+    `CTS_THRESHOLD_UPDATED`, reason `range_sync`); before that it is the range's bound only (`RANGE_UPDATED`, no
+    zone). At a first candle i `_step_anchor` looks ahead (`detect_best_for_anchor`): a breakout that WILL succeed
+    → candles i … a−1 are stepped with the range FROZEN (the edge held), the breakout applies at a; none → candle i
+    is stepped with the range live and the edge moves to its wick ON i, and candle i+1 is read against the moved
+    edge — which is the watch set's TRACKER. So today's thresholds for later candles already equal the set rule's
+    locks; what today decides early is only WHEN the edge moves. A run cut inside i … a−1 finds no pattern and
+    moves the edge (the hourly cuts 651 = 12-24 01:00 H1; 747 = 12-31 01:00 and 1038 = 01-19 04:00, M15 subs).
+    *The instrument* (`plan_y_inputs/s9_step0.py` → `s9_step0.txt`, totals `s9_step0_totals.py` / `.txt`; every
+    MarketStructure run, repeated probe runs counted once): from each first candle the scan reads with an active
+    range, the S8 watch-set rule is played on the trend side with `status_at` (candles up to k only) — a close
+    beyond the edge with a pattern still possible opens a watch locked on the edge, the tracker follows the wicks,
+    a later close beyond the tracker opens its own watch, the first success wins, a failed watch releases its lock
+    on its candle — and compared with what the run did. **Five windows: 308 sets (H1 64, M15 244) — 105 breakouts,
+    202 failed, 1 open at a run's last candle; 78 with two or more watches. Today's run agrees with the rule on
+    EVERY outcome (the same breakout: first candle, deciding candle, pattern; none where today has none); every
+    failed set ends on the same edge; the edge differs on 422 candles (H1 112, M15 310), 151 of them on a drawn CTS
+    zone edge (68 of the 106 sets that sit on one); no pullback takes effect inside a set.** A breakout is
+    decided 1 candle after its first in 65 of 105, 2 … 5 candles after in 40 (H1 10, M15 30): those in-between
+    candles are frozen today and would be ordinary candles (measured only once built — S8 added 7 event rows).
+    Also counted, not a set: 339 wick-only crosses (the edge moves on its own candle, as on the reversal side).
+    *The pullback side* (the range's other bound; no zone edge): 240 closes beyond it with a pattern still
+    possible — 47 pullbacks, each applied by today's run on the same candle, 192 failed, 1 open; undecided for
+    1 … 5 candles, while today's run, on a failure, has expanded the range and set the state on the first candle.
+    Not on the tape; S10's side (with the open question of §10.8.5's `stage2-s8-review-confirm-and-reverse`).
+    *The reading.* The measured design IS the mirror of the watch sets, outcome-neutral on five windows; it does
+    not need the per-candle live driver, with one knock-on to settle in the build: a breakout read candle by candle
+    inside the per-candle step (as S8 reads a reversal) can succeed inside a PULLBACK winner's frozen back-fill —
+    S10's first-success rule, 0 such sets on five windows.
+    *The example + the question* (`s9_trace.py` / `.txt`): H1 s0 c0 CTS, 12-23 08:00 — three watches (locks
+    0.58314 / 0.58328 / 0.58381); today the top moves on each candle 08:00 … 13:00 (0.58328 … 0.58434); by the rule
+    it is held, moves to 0.58328 when the first watch fails on its last candle (13:00) and to 0.58434 when the set
+    fails (14:00); then 12-24 01:00 → the breakout at 02:00 (the top held today by the look-ahead). Asked: build
+    it as the mirror (behind a switch first, shown before it is committed; a watch mark on the trend side)?
+    Recommended yes. The browser check of the case: `e2e_s9_case_check.mjs` (`.txt`: ALL 16 PASSED).
 - **S10 a pattern from a later candle that succeeds first.** Today a breakout or pullback chosen at candle i (taking
   effect at a) hides every breakout / pullback that starts on i+1 … a (reversals are read on every candle). First
   count (`anchor_overlap.py`, five windows, all MS runs incl. the probes'): of 242 applied patterns, 96 take effect
