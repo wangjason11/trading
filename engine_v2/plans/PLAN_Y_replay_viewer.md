@@ -2905,6 +2905,10 @@ their gates — as built; the plan said the reverse), so every caller of either 
     `plan_y_inputs/mutants_s4_s7_review.py` 21 / 21 KILLED (17 of them survived the suite as S7 left it; 2 are the
     fixes'), and the four landings' lists re-run on the fixed code: `mutants_s4.py` 47 / 47, `mutants_s5.py`
     51 / 51, `mutants_s6.py` 10 / 10, `mutants_s7.py` 28 / 28.
+  - **The save (the user: "yes run the landing review, save after"): S_Y7 `20261226_123446_252bf8a` (source `252bf8a`, save `d481ee6`, trunk `72b1ee5`)** —
+    S3, S3b, S4, S5, S6, S7 and these fixes; `LATEST_<branch>` and the `/compare` baseline from here (run mode,
+    gate PASS, skip grep 33, 30 / 30 CSVs = the S7 replay; replay 117.9 s). **From S8 on, "`/compare` against
+    S_Y2" in this plan reads "against S_Y7".**
 
 #### 10.8.5 S8 — the reversal watch sets (`structure/market_structure.py`)
 

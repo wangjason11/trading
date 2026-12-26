@@ -979,7 +979,7 @@ window's end; what changes is a run CUT before that confirmation — `replay_vie
 / `cmp_fig_full.py` flag both files across the boundary: compare them by column name; the three figures' full JSON
 and the PNGs equal; chart counts 79 / 232, 192 / 154, 424 / 372; the gate lines + skip grep 33 unchanged
 (`plan_y_inputs/s1_compare.txt`, `s2_compare.txt`). Suite 2299; mutants 11 / 11 + 16 / 16. S_Y2
-`20261225_054500_b3ac5ec` (source `b3ac5ec`, save `47d4a39`, trunk `07c0f93`; = `LATEST_<branch>` from 2026-12-25;
+`20261225_054500_b3ac5ec` (source `b3ac5ec`, save `47d4a39`, trunk `07c0f93`; = `LATEST_<branch>` from 2026-12-25 until S_Y7, below;
 run mode, gate PASS, the save = the S2 landing replay: the 30 CSVs + figures + PNGs checked against S_X1 again. Its
 commit message calls it "S_S2" — NOT PLAN_S step 2's save `20261021_081421_cbaed31`; the docs say S_Y2).
 
@@ -1079,6 +1079,12 @@ S7 replay 30 / 30 CSVs byte-equal, the three charts equal (`fig_named_diff.py`),
 (`s4_s7_review_fixes.txt`, base `5cb8579`): 0 reads, 0 tables. (`vol_dir` is written from the closes on a frame
 without `volume`; the reader refuses a frame with one of the two direction columns; tests.) NOT in it: shape 2's
 exact 1.5-pip boundary — one real read on 08–09 2025, its own landing (`shape2_float_boundary.txt`).
+**The save of S3 … S7 + these fixes: S_Y7 `20261226_123446_252bf8a` (source `252bf8a`, save `d481ee6`, trunk `72b1ee5`) = `LATEST_<branch>` from
+2026-12-26** (run mode, gate PASS, skip grep 33; the save replay = the S7 replay, 30 / 30 CSVs byte for byte; charts
+H1 81 / 235, counter 198 / 163, confluence 430 / 381). Against S_Y2 or older it holds FIVE landings: chain
+`s3_compare.py` (the three `*_poi_zones.csv` — S3's format boundary: + the `repicked` rows), `s4_compare.py`,
+`s5_compare.py`, `s6_compare.py`, `s7_compare.py` through the reference copies `artifacts/replay/s3b_ref` …
+`s7_ref` (git-ignored), or read the deltas from PLAN_Y §10.8.3–§10.8.4 "as built".
 
 **M15.counter** and **M15.confluence** (9 files each — 7 per-lens debug CSVs
 with the same filename suffixes prefixed `*_M15_counter_` /
