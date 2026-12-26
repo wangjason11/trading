@@ -261,7 +261,8 @@ class MarketStructure:
 
     Key properties:
       - Sequential (event-driven). No skipping.
-      - Pattern evaluation uses BreakoutPatterns.detect_first_success(...) with dynamic break_threshold.
+      - Pattern evaluation uses BreakoutPatterns.detect_best_for_anchor(...) with dynamic break_threshold: the
+        first pattern to succeed in real time (MARKET_STRUCTURE_SPEC "Patterns in real time").
       - Range candidate anchored at current candle i
       - Activates a range starting at candidate candle j (bounds = high[j], low[j]). Expansion occurs later via incremental updates; replay handles threshold-correct pattern evaluation between j and the decision point.
       - A candle cannot become a range starter if it is a pattern apply candle (end_idx or confirmation_idx).

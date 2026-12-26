@@ -705,9 +705,12 @@ structural retraces.
    CONFIRMED via the existing pattern-extreme confirmation;
 3. a **strict** new full-pattern extreme over `[current_start, pattern_extreme_idx)`
    (`>`/`<`; ties do NOT count);
-4. **earliest apply/confirm idx** wins, tie-break `continuous > double_maru >
-   one_maru_continuous > one_maru_opposite` (a cycle-0-specific order — the
-   global `detect_best_for_anchor` priority is unchanged).
+4. **earliest apply/confirm idx** wins; a tie → the earliest first candle, then the
+   one pattern order `continuous`, `one_maru_opposite`, `one_maru_continuous`,
+   `double_maru` (PLAN_Y stage 2 S4, 2026-12-25 — the user: the same rule "in all
+   instances where candle patterns are being used"; MARKET_STRUCTURE_SPEC "Patterns
+   in real time". Until S4: its own order `continuous > double_maru >
+   one_maru_continuous > one_maru_opposite`, read before the first candle).
 
 This is implemented ONCE in `engine_v2/structure/true_first_breakout.py::find_true_first_breakout`,
 called by both the probe and MS.

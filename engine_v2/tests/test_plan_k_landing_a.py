@@ -196,8 +196,9 @@ def test_the_earliest_confirmation_wins_over_the_first_anchor():
 def _flip_frame():
     """The cold review's constructed case (PLAN_K §9 C02 / K-Q6), a = 1:
     a    double_maru needing confirmation (c0 not big) -> confirmed at a+3;
-    a+1  big maru: on the FULL frame `continuous` (maru, pinbar, maru) SUCCEEDS at a+3 — checked first; on a frame cut
-         at a+2 it cannot be seen and `one_maru_continuous` SUCCEEDS at a+2;
+    a+1  big maru: `one_maru_continuous` SUCCEEDS at a+2, and `continuous` (maru, pinbar, maru) at a+3. Until PLAN_Y
+         stage 2 S4 the continuous was checked first on the FULL frame and the two-candle pattern won only on a frame
+         cut at a+2 (the flip K-Q6 was about); since S4 the first success wins on every frame;
     a+2  bull pinbar (closes past P, no pattern of its own); a+3 the continuous' big maru; a+4 a big bearish maru."""
     return _frame(
         _LOW,
@@ -210,19 +211,24 @@ def _flip_frame():
     )
 
 
-def test_the_watch_detects_by_ms_convention_and_the_anchor_flip_does_not_flip():
+def test_the_watch_reads_the_first_success_so_the_whole_frame_and_the_cut_frame_agree():
+    """PLAN_Y stage 2 S4 (was `test_the_watch_detects_by_ms_convention_and_the_anchor_flip_does_not_flip`): the
+    detector returns the first success in real time, so the whole frame read as of t (K-Q6, MS's convention) and the
+    frame cut at t give ONE answer — the case that made them differ (anchor a+1) reads `one_maru_continuous` at
+    a+2 on both."""
     df = _flip_frame()
     a = 1
     e0, e1 = _detect(df, a), _detect(df, a + 1)
     assert (e0.name, e0.status, e0.confirmation_idx) == ("double_maru", PatternStatus.CONFIRMED, a + 3)
-    assert (e1.name, e1.status, e1.end_idx) == ("continuous", PatternStatus.SUCCESS, a + 3)
+    assert (e1.name, e1.status, e1.end_idx) == ("one_maru_continuous", PatternStatus.SUCCESS, a + 2)
     cut = _detect(df, a + 1, end_idx=a + 2)
-    assert (cut.name, cut.status, cut.end_idx) == ("one_maru_continuous", PatternStatus.SUCCESS, a + 2)
+    assert (cut.name, cut.status, cut.end_idx) == (e1.name, e1.status, e1.end_idx)
     assert _detect(df, a, end_idx=a + 2) is None
-    # MS's convention (K-Q6): the full frame, a break counting once confirmed — none as of a+2 ...
-    assert find_cross_limit_break(df, P, 1, 0, known_at=a + 2) is None
-    # ... and from a+3 on the final answer: the tie at a+3 goes to the earlier anchor (K-Q1)
-    assert [find_cross_limit_break(df, P, 1, 0, known_at=t) for t in (a + 3, a + 6, None)] == [(a, a + 3)] * 3
+    # as of a+1 nothing has succeeded; from a+2 on the answer is final (a+1's break, the earliest confirmation)
+    assert find_cross_limit_break(df, P, 1, 0, known_at=a + 1) is None
+    assert [find_cross_limit_break(df, P, 1, 0, known_at=t) for t in (a + 2, a + 3, a + 6, None)] == [(a + 1, a + 2)] * 4
+    for t in range(len(df)):
+        assert find_cross_limit_break(df, P, 1, 0, known_at=t) == find_cross_limit_break(df, P, 1, 0, end_idx=t), t
     # the rejected reading (a frame CUT at the moment) would say a+1 as of a+2, then flip to a
     assert find_cross_limit_break(df, P, 1, 0, end_idx=a + 2) == (a + 1, a + 2)
 
@@ -408,9 +414,9 @@ def test_a_cross_limit_anchor_reference_breaks_where_the_watch_finds_p_broken(sd
 
 
 def _flip_watch_frame(sd):
-    """The s3 frame + `_flip_frame`'s candles 1–5 at 12–16 (a = 12; P = 1.10): on the WHOLE frame anchor 12's
-    double_maru confirms at 15 and anchor 13's `continuous` succeeds at 15; on a frame CUT at 14, anchor 13's
-    `one_maru_continuous` succeeds at 14."""
+    """The s3 frame + `_flip_frame`'s candles 1–5 at 12–16 (a = 12; P = 1.10): anchor 12's double_maru confirms at
+    15; anchor 13's `one_maru_continuous` succeeds at 14 (and its `continuous` at 15 — the winner on the whole frame
+    until PLAN_Y stage 2 S4)."""
     df = _watch_frame(sd, pair_at=())
     flip = _flip_frame()
     for j in range(1, 6):
@@ -424,21 +430,24 @@ def _flip_watch_frame(sd):
 @pytest.mark.parametrize("sd", [1, -1])
 def test_the_final_reference_is_the_as_of_reference_at_the_cap_on_the_whole_frame(sd):
     """PLAN_K §11.2 LA1 (RX1-K6): the FINAL reference (the stamp, the drawn selection) = the reference as of the
-    structure's lifecycle cap with the watch's detector on the WHOLE frame — MS's convention — never a frame cut at
-    the cap. Cap 14: the cut frame would export (13, 14); as of 14 on the whole frame nothing has confirmed."""
+    structure's lifecycle cap with the watch's detector on the WHOLE frame — MS's convention. Since PLAN_Y stage 2
+    S4 a frame cut at the cap gives the same answer (the first success in real time): until then the cut frame said
+    (13, 14) where the whole frame as of 14 said nothing and (12, 15) from 15 on."""
     df = _flip_watch_frame(sd)
     p = _m(P, sd)
-    assert find_cross_limit_break(df, p, sd, 10, end_idx=14) == (13, 14)        # the rejected reading (the fixture)
-    assert find_cross_limit_break(df, p, sd, 10, known_at=14) is None
-    assert find_cross_limit_break(df, p, sd, 10) == (12, 15)                    # the tie at 15 -> the earlier anchor
+    assert find_cross_limit_break(df, p, sd, 10, end_idx=14) == (13, 14)
+    assert find_cross_limit_break(df, p, sd, 10, known_at=14) == (13, 14)
+    assert find_cross_limit_break(df, p, sd, 10) == (13, 14)                    # the earliest confirmation
+    assert find_cross_limit_break(df, p, sd, 10, known_at=13) is None
     t, _ = _tracker_with(CrossFibLimit(p, "parent_cts_threshold", ref_anchor_price=_m(1.05, sd)), sd, upto=0, df=df)
-    t.stamp_ic_references(df, lifecycle_cap=14)
+    t.stamp_ic_references(df, lifecycle_cap=13)
     m = t._fibs[(0, 0)].meta
     assert (m["ic_ref_price"], m["ic_ref_source"]) == (_m(1.05, sd), "cross_limit_anchor")
     assert "ic_ref_break_pattern_anchor_idx" not in m and "ic_ref_break_confirmed_idx" not in m
-    t.stamp_ic_references(df, lifecycle_cap=15)
-    m = t._fibs[(0, 0)].meta
-    assert (m["ic_ref_break_pattern_anchor_idx"], m["ic_ref_break_confirmed_idx"]) == (12, 15)
+    for cap in (14, 15):
+        t.stamp_ic_references(df, lifecycle_cap=cap)
+        m = t._fibs[(0, 0)].meta
+        assert (m["ic_ref_break_pattern_anchor_idx"], m["ic_ref_break_confirmed_idx"]) == (13, 14), cap
 
 
 @pytest.mark.parametrize("sd", [1, -1])

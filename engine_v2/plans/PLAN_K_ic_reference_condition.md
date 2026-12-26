@@ -126,7 +126,8 @@ one_maru_opposite, one_maru_continuous, double_maru + confirmations), the break 
 The detector's latest confirmation is `A + 5` already — the reversal watch's window, no separate cap (a cap mutant
 would be equivalent, §9 C15). `P` never moves; every later close past it re-arms (W3). Two watches confirming → the
 EARLIEST confirmation wins, ties → the earlier anchor (K-Q1, RX1-K1). Detection by MS's convention (K-Q6, RX1-K6):
-`BreakoutPatterns(df, end_idx=<the frame end below>)` — its look-ahead, `continuous` first — and a break counts at a
+`BreakoutPatterns(df, end_idx=<the frame end below>)` — its look-ahead, `continuous` first (until PLAN_Y stage 2
+S4, 2026-12-25: the first success wins, and the whole-frame and cut-frame readings give the same break) — and a break counts at a
 moment `t` iff its confirmation ≤ `known_at = t` (None = retrospective); so the in-flight answer is the final answer
 cut by time and the bound never moves.
 - `start_idx` = the structure's first candle — its BOS_0 anchor (`_bos_by_cycle[(sid, 0)]`), NOT a sub's lifecycle

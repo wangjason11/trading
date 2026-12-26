@@ -138,8 +138,9 @@ def _make_l2_range_at_bound():
 
 def _make_l3_priority_preemption():
     """L3 — at anchor i=5 a 2-candle `one_maru_continuous` SUCCEEDs at i+1 AND a
-    3-candle `continuous` (variant 1) SUCCEEDs at i+2; `detect_best_for_anchor`
-    prefers the continuous.
+    3-candle `continuous` (variant 1) SUCCEEDs at i+2; until PLAN_Y stage 2 S4
+    `detect_best_for_anchor` preferred the continuous (since S4 the first success
+    in real time wins: the 2-candle pattern, at every bound).
 
     0..4   five small DOWN marus (prior-maru pool; direction -1 -> state stays NONE).
     5      c0: big UP maru (44 pips, body_pct .91) -> is_big_maru_as0 / as0; mid 1.0080.
@@ -149,9 +150,11 @@ def _make_l3_priority_preemption():
     8..9   filler UP normals closing above h7 (no range label). Anchor 7 would carry an omc
            SUCCESS applying at 8, but it is consumed by the continuous apply at 7 (next anchor 8).
     Base: bounded(B=6) returned the continuous (priority 1) and applied it at 7 > B.
-    Fixed == truncated: at B=6 the continuous does not exist (needs idx+2), so the
+    Plan A, fixed == truncated: at B=6 the continuous does not exist (needs idx+2), so the
     2-candle pattern establishes CTS_0 AT the bound (confirmed_at=6) — an L1-only fix
-    would establish nothing here. B>=7: continuous wins (confirmed_at=7), unchanged.
+    would establish nothing here; at B>=7 the continuous still won (confirmed_at=7): the
+    answer at candle 6 CHANGED one candle later. Since S4 the 2-candle pattern wins at
+    every bound (confirmed_at=6) and anchor 7's own `one_maru_continuous` is free to apply.
     """
     return [
         _R(1.01000, 1.01010, 1.00910, 1.00920),   # 0
@@ -366,17 +369,17 @@ def test_l2_range_confirmed_past_the_bound_is_not_started():
         assert rs[0][2]["range_anchor_idx"] == i and rs[0][2]["confirmed_at"] == i + 3
 
 
-def test_l3_two_candle_pattern_wins_when_continuous_needs_the_future():
+def test_l3_the_first_success_wins_at_every_bound():
+    """PLAN_Y stage 2 S4 (was `test_l3_two_candle_pattern_wins_when_continuous_needs_the_future`, which pinned the
+    continuous taking over from B = i + 2): the 2-candle pattern that succeeds on i + 1 establishes the CTS there
+    whatever comes after — the `continuous` succeeding on i + 2 no longer replaces it."""
     raw = _make_l3_priority_preemption()
     i = 5
     assert _events(raw, i) == []
-    est = _of_type(_events(raw, i + 1), "CTS_ESTABLISHED")
-    assert len(est) == 1, "an L1-only fix would drop the continuous and establish nothing"
-    assert est[0][2]["pattern_name"] == "one_maru_continuous" and est[0][2]["confirmed_at"] == i + 1
-    for B in (i + 2, i + 3):
+    for B in (i + 1, i + 2, i + 3, i + 4):
         est = _of_type(_events(raw, B), "CTS_ESTABLISHED")
-        assert len(est) == 1
-        assert est[0][2]["pattern_name"] == "continuous" and est[0][2]["confirmed_at"] == i + 2
+        assert len(est) == 1, f"B={B}"
+        assert est[0][2]["pattern_name"] == "one_maru_continuous" and est[0][2]["confirmed_at"] == i + 1, f"B={B}"
 
 
 def test_l4_reversal_watch_clamps_at_the_bound():

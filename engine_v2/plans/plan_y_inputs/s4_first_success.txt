@@ -1,0 +1,103 @@
+== 2025-11-15_2026-01-20_s3b
+   pattern reads: 22156 (784 with a pattern); S4 answers otherwise on 14: {'a two-candle pattern on the second candle, before the continuous on the third': 14}
+   of those, applied by the market structure before S4 (events): 0
+   first-breakout answers: 30; the new order changes 5; winners that are not their own first candle's watch result: 0
+      changed ('M15', '2025-11-21 03:00', 3824) start 1393: ('double_maru', 1410, 1412) -> ('one_maru_continuous', 1410, 1412)
+      changed ('M15', '2025-12-11 02:45', 2481) start 50: ('double_maru', 67, 69) -> ('one_maru_continuous', 67, 69)
+      changed ('M15', '2025-12-11 02:45', 2481) start 618: ('double_maru', 620, 621) -> ('one_maru_continuous', 620, 621)
+      changed ('M15', '2025-12-19 00:45', 1913) start 50: ('double_maru', 52, 53) -> ('one_maru_continuous', 52, 53)
+      changed ('M15', '2025-12-19 00:45', 1913) start 294: ('double_maru', 296, 297) -> ('one_maru_continuous', 296, 297)
+   output tables changed: 1
+      confluence events: 1386 -> 1386 rows; 4 only before, 4 only after
+         - CTS_ESTABLISHED @1816 price=0.58051 sub_id=1 cycle_id=0 via=double_maru pattern_name=double_maru pattern_anchor_idx=1814 cts_anchor_idx=1816
+         - STATE_CHANGED @1816 price=None sub_id=1 to=breakout reason=breakout_pattern
+         - CTS_ESTABLISHED @2368 price=0.57522 sub_id=2 cycle_id=0 via=double_maru pattern_name=double_maru pattern_anchor_idx=2367 cts_anchor_idx=2368
+         - STATE_CHANGED @2368 price=None sub_id=2 to=breakout reason=breakout_pattern
+         + CTS_ESTABLISHED @1816 price=0.58051 sub_id=1 cycle_id=0 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=1814 cts_anchor_idx=1816
+         + STATE_CHANGED @1816 price=None sub_id=1 to=breakout reason=breakout_pattern
+         + CTS_ESTABLISHED @2368 price=0.57522 sub_id=2 cycle_id=0 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=2367 cts_anchor_idx=2368
+         + STATE_CHANGED @2368 price=None sub_id=2 to=breakout reason=breakout_pattern
+== 2025-06-01_2025-07-20_s0b
+   pattern reads: 12884 (647 with a pattern); S4 answers otherwise on 12: {'a two-candle pattern on the second candle, before the continuous on the third': 12}
+   of those, applied by the market structure before S4 (events): 1
+      M15 2025-06-23 14:00 breakout: continuous taking effect on candle 58 -> one_maru_continuous on candle 57
+   first-breakout answers: 15; the new order changes 3; winners that are not their own first candle's watch result: 0
+      changed ('H1', '2025-06-01 21:00', 840) start 374: ('double_maru', 376, 377) -> ('one_maru_continuous', 376, 377)
+      changed ('M15', '2025-06-01 21:00', 3356) start 3142: ('double_maru', 3144, 3145) -> ('one_maru_continuous', 3144, 3145)
+      changed ('M15', '2025-07-16 02:00', 264) start 50: ('double_maru', 52, 53) -> ('one_maru_continuous', 52, 53)
+   output tables changed: 2
+      H1 events: 102 -> 102 rows; 2 only before, 2 only after
+         - CTS_ESTABLISHED @377 price=0.59498 cycle_id=0 via=double_maru pattern_name=double_maru pattern_anchor_idx=376 cts_anchor_idx=377
+         - STATE_CHANGED @377 price=None to=breakout reason=breakout_pattern
+         + CTS_ESTABLISHED @377 price=0.59498 cycle_id=0 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=376 cts_anchor_idx=377
+         + STATE_CHANGED @377 price=None to=breakout reason=breakout_pattern
+      confluence events: 510 -> 508 rows; 10 only before, 8 only after
+         - CTS_UPDATED @1509 price=0.59376 sub_id=0 cycle_id=0 via=replay_raw
+         - CTS_UPDATED @1510 price=0.59404 sub_id=0 cycle_id=0 via=continuous cts_anchor_idx=1510
+         - RANGE_STARTED @1514 price=None sub_id=0 cts_anchor_idx=1510
+         - STATE_CHANGED @1514 price=None sub_id=0 to=range reason=range_confirmed
+         - RANGE_UPDATED @1512 price=None sub_id=0
+         - RANGE_UPDATED @1513 price=None sub_id=0
+         - CTS_UPDATED @1513 price=0.59538 sub_id=0 cycle_id=0 via=replay_raw
+         - RANGE_UPDATED @1514 price=None sub_id=0
+         - CTS_ESTABLISHED @3145 price=0.59619 sub_id=2 cycle_id=0 via=double_maru pattern_name=double_maru pattern_anchor_idx=3144 cts_anchor_idx=3145
+         - STATE_CHANGED @3145 price=None sub_id=2 to=breakout reason=breakout_pattern
+         + CTS_UPDATED @1509 price=0.59376 sub_id=0 cycle_id=0 via=one_maru_continuous cts_anchor_idx=1509
+         + CTS_UPDATED @1510 price=0.59404 sub_id=0 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @1513 price=0.59538 sub_id=0 cycle_id=0 via=one_maru_continuous cts_anchor_idx=1513
+         + RANGE_STARTED @1517 price=None sub_id=0 cts_anchor_idx=1514
+         + STATE_CHANGED @1517 price=None sub_id=0 to=range reason=range_confirmed
+         + RANGE_UPDATED @1516 price=None sub_id=0
+         + CTS_ESTABLISHED @3145 price=0.59619 sub_id=2 cycle_id=0 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=3144 cts_anchor_idx=3145
+         + STATE_CHANGED @3145 price=None sub_id=2 to=breakout reason=breakout_pattern
+== 2025-08-01_2025-09-20_s0b
+   pattern reads: 18795 (935 with a pattern); S4 answers otherwise on 15: {'a two-candle pattern on the second candle, before the continuous on the third': 15}
+   of those, applied by the market structure before S4 (events): 0
+   first-breakout answers: 19; the new order changes 9; winners that are not their own first candle's watch result: 0
+      changed ('M15', '2025-08-01 00:00', 3440) start 1464: ('double_maru', 1464, 1468) -> ('one_maru_continuous', 1464, 1468)
+      changed ('M15', '2025-08-01 00:00', 3440) start 1561: ('double_maru', 1564, 1567) -> ('one_maru_continuous', 1564, 1567)
+      changed ('M15', '2025-08-01 00:00', 3440) start 1594: ('double_maru', 1597, 1598) -> ('one_maru_continuous', 1597, 1598)
+      changed ('M15', '2025-08-01 00:00', 3440) start 1779: ('double_maru', 1787, 1788) -> ('one_maru_continuous', 1787, 1788)
+      changed ('M15', '2025-08-25 02:00', 1896) start 50: ('double_maru', 53, 54) -> ('one_maru_continuous', 53, 54)
+      changed ('M15', '2025-08-25 02:00', 1896) start 103: ('double_maru', 105, 107) -> ('one_maru_continuous', 105, 107)
+      changed ('M15', '2025-08-25 02:00', 1896) start 235: ('double_maru', 243, 244) -> ('one_maru_continuous', 243, 244)
+      changed ('M15', '2025-08-27 00:15', 1711) start 50: ('double_maru', 58, 59) -> ('one_maru_continuous', 58, 59)
+      changed ('M15', '2025-09-17 06:45', 245) start 50: ('double_maru', 86, 88) -> ('one_maru_continuous', 86, 88)
+   output tables changed: 2
+      confluence events: 437 -> 437 rows; 4 only before, 4 only after
+         - CTS_ESTABLISHED @1788 price=0.58474 sub_id=2 cycle_id=0 via=double_maru pattern_name=double_maru pattern_anchor_idx=1787 cts_anchor_idx=1788
+         - STATE_CHANGED @1788 price=None sub_id=2 to=breakout reason=breakout_pattern
+         - CTS_ESTABLISHED @3283 price=0.59108 sub_id=4 cycle_id=0 via=double_maru pattern_name=double_maru pattern_anchor_idx=3281 cts_anchor_idx=3283
+         - STATE_CHANGED @3283 price=None sub_id=4 to=breakout reason=breakout_pattern
+         + CTS_ESTABLISHED @1788 price=0.58474 sub_id=2 cycle_id=0 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=1787 cts_anchor_idx=1788
+         + STATE_CHANGED @1788 price=None sub_id=2 to=breakout reason=breakout_pattern
+         + CTS_ESTABLISHED @3283 price=0.59108 sub_id=4 cycle_id=0 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=3281 cts_anchor_idx=3283
+         + STATE_CHANGED @3283 price=None sub_id=4 to=breakout reason=breakout_pattern
+      counter events: 396 -> 396 rows; 6 only before, 6 only after
+         - CTS_ESTABLISHED @1598 price=0.58652 sub_id=1 cycle_id=0 via=double_maru pattern_name=double_maru pattern_anchor_idx=1597 cts_anchor_idx=1598
+         - STATE_CHANGED @1598 price=None sub_id=1 to=breakout reason=breakout_pattern
+         - CTS_ESTABLISHED @1788 price=0.58474 sub_id=2 cycle_id=0 via=double_maru pattern_name=double_maru pattern_anchor_idx=1787 cts_anchor_idx=1788
+         - STATE_CHANGED @1788 price=None sub_id=2 to=breakout reason=breakout_pattern
+         - CTS_ESTABLISHED @3283 price=0.59108 sub_id=4 cycle_id=0 via=double_maru pattern_name=double_maru pattern_anchor_idx=3281 cts_anchor_idx=3283
+         - STATE_CHANGED @3283 price=None sub_id=4 to=breakout reason=breakout_pattern
+         + CTS_ESTABLISHED @1598 price=0.58652 sub_id=1 cycle_id=0 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=1597 cts_anchor_idx=1598
+         + STATE_CHANGED @1598 price=None sub_id=1 to=breakout reason=breakout_pattern
+         + CTS_ESTABLISHED @1788 price=0.58474 sub_id=2 cycle_id=0 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=1787 cts_anchor_idx=1788
+         + STATE_CHANGED @1788 price=None sub_id=2 to=breakout reason=breakout_pattern
+         + CTS_ESTABLISHED @3283 price=0.59108 sub_id=4 cycle_id=0 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=3281 cts_anchor_idx=3283
+         + STATE_CHANGED @3283 price=None sub_id=4 to=breakout reason=breakout_pattern
+== 2025-10-01_2025-11-15_s0b
+   pattern reads: 14817 (770 with a pattern); S4 answers otherwise on 17: {'a two-candle pattern on the second candle, before the continuous on the third': 17}
+   of those, applied by the market structure before S4 (events): 0
+   first-breakout answers: 6; the new order changes 1; winners that are not their own first candle's watch result: 2
+      changed ('M15', '2025-10-01 00:00', 3152) start 595: ('double_maru', 599, 600) -> ('one_maru_continuous', 599, 600)
+      not the watch's ('M15', '2025-10-01 00:00', 3152) start 367: routine ('continuous', 402, 404), the watch from 2025-10-07 04:30 gives ('one_maru_continuous', 403)
+      not the watch's ('M15', '2025-10-06 07:15', 2835) start 50: routine ('continuous', 85, 87), the watch from 2025-10-07 04:30 gives ('one_maru_continuous', 86)
+   output tables changed: 0
+== 2026-02-01_2026-03-20_s0b
+   pattern reads: 16227 (821 with a pattern); S4 answers otherwise on 16: {'a two-candle pattern on the second candle, before the continuous on the third': 16}
+   of those, applied by the market structure before S4 (events): 0
+   first-breakout answers: 16; the new order changes 1; winners that are not their own first candle's watch result: 0
+      changed ('M15', '2026-03-13 08:15', 443) start 139: ('double_maru', 178, 179) -> ('one_maru_continuous', 178, 179)
+   output tables changed: 0
+== all windows: 84879 pattern reads, S4 answers otherwise on 74 (0 of a kind other than the expected one); 1 of them applied before S4; first-breakout answers 86, 19 changed by the new order, 2 not their watch's result; 5 output tables changed

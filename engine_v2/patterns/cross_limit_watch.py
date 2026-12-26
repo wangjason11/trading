@@ -14,9 +14,11 @@ reversal against its frozen BOS threshold, but on the BREAKOUT wave (the user, 2
   the parent's BOS threshold (PLAN_M CL-7), so its caller (`FibTracker.ic_reference`) hands `P` as of the reading
   moment, and a break of a `P` the parent later moved past stops counting;
 - two watches confirming → the EARLIEST CONFIRMATION wins, ties → the earlier anchor (RX1-K1);
-- detection by MS's convention (RX1-K6): the detector sees the frame up to `end_idx` (its look-ahead, `continuous`
-  first), and a break COUNTS at a moment `t` iff its confirmation ≤ `known_at = t` — so the in-flight answer is the
-  final answer cut by time and, for one threshold, the bound never moves.
+- detection by MS's convention (RX1-K6): the detector sees the frame up to `end_idx`, and a break COUNTS at a moment
+  `t` iff its confirmation ≤ `known_at = t` — so the in-flight answer is the final answer cut by time and, for one
+  threshold, the bound never moves. Since PLAN_Y stage 2 S4 (2026-12-25) the detector returns the FIRST pattern to
+  succeed in real time, so `known_at=t` on the whole frame and the frame cut at `t` give the same break (pinned,
+  `tests/test_plan_y_s4_first_success.py`); until S4 `continuous` was read first and the two readings could differ.
 
 Pure: no MS state, no structure event. Positional indices (MS / sub frames are RangeIndex, `loc == iloc`).
 """

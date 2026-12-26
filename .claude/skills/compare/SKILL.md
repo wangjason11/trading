@@ -1012,11 +1012,26 @@ figures equal to the S3 landing replay. The hourly check `replay_viewer.check_ta
 POI read asked as of its candle (the selection on the candles up to it and the gaps formed by it) and asked again on
 the first candle after the CTS anchor that reads it — ZERO change, not a save-format boundary:** vs the S3
 review-fix replay 30 / 30 CSVs byte-equal and the three figures' `fig_hash.py` hashes equal; vs S_Y2 `s3_compare.py`
-= the committed S3 output; skip grep 33 (the pandas FutureWarning's line `market_structure.py:2495` → `:2510` — it
+= the committed S3 output; skip grep 33 (the pandas FutureWarning's line `market_structure.py:2495` → `:2512` at the commit — it
 moves with edits above it); chart counts 81 / 235, 198 / 163, 430 / 381. A delta in a later `/compare` that traces
 to a CTS confirmed by zone proximity on the candle after a CTS move: read `plan_y_inputs/s3b_ms_read.py` (it logs
 every read, every second ask and the POI edge each tested candle read, before / after). Replay cost: + ~1 s in
 `multi_tf_dual` (128 second asks on the reference window).
+**Landing S4 (2026-12-25; PLAN_Y §10.8.4 "S4 as built"; MARKET_STRUCTURE_SPEC "Patterns in real time") — the first
+pattern to succeed in real time wins (a two-candle pattern on its second candle before a `continuous` on the third;
+the first-breakout routine's order = the earliest effect, the earliest first candle, `PATTERN_ORDER`) — BEHAVIOUR,
+not a save-format boundary:** vs the S3b replay 28 / 30 CSVs byte-equal; `*_final.csv` (H1) 10 cells — the five
+`pat*` columns of rows 232 / 233 (`one_maru_continuous` on 232, was `continuous` on 233); the confluence
+`structure_events` 4 meta cells — subs 1 (1816) and 2 (2368), cycle 0's CTS_ESTABLISHED + its STATE_CHANGED, the
+name `double_maru` → `one_maru_continuous`; figures: counts 81 / 235, 198 / 163, 430 / 381 unchanged, layouts equal,
+only the pattern-marker traces `struct:SUCCESS:+1 / -1` differ (H1 1 marker moved; each M15 chart 11 gone, 13 new).
+Check: `PYTHONPATH=. python engine_v2/plans/plan_y_inputs/s4_compare.py BASE_DEBUG CUR_DEBUG [BASE_CHARTS
+CUR_CHARTS]` (expected `s4_compare.txt`, `AS PREDICTED`; with BASE = S_Y2 it leaves the three POI tables to
+`s3_compare.py` and takes no charts). Skip grep 33 (the same lines; the pandas FutureWarning's line is
+`market_structure.py:2513` since S4's comment edit). Five windows: `plan_y_inputs/s4_first_success.py` / `.txt`
+(74 of 84,879 pattern reads, 1 reached an event — 06–07 2025; 19 of 86 first breakouts change their pattern name).
+A later delta that traces to a pattern NAME on a structure's first breakout, or to a two-candle pattern applied one
+candle before a `continuous`, is this landing.
 
 **M15.counter** and **M15.confluence** (9 files each — 7 per-lens debug CSVs
 with the same filename suffixes prefixed `*_M15_counter_` /

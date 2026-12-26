@@ -1,0 +1,18 @@
+28 of 30 CSVs byte-equal; differ: 2
+  NZD_USD_H1_2025-11-15_2026-01-20_final.csv: 10 cells, columns ['pat', 'pat_dir', 'pat_end_idx', 'pat_start_idx', 'pat_status']
+    row 232 2025-11-28 14:00:00+00:00: pat '' -> 'one_maru_continuous' (start -1 -> 231, end -1 -> 232)
+    row 233 2025-11-28 15:00:00+00:00: pat 'continuous' -> '' (start 231 -> -1, end 233 -> -1)
+    row 294 idx 1816 CTS_ESTABLISHED sub 1: double_maru -> one_maru_continuous x2
+    row 296 idx 1816 STATE_CHANGED sub 1: double_maru -> one_maru_continuous x1
+    row 489 idx 2368 CTS_ESTABLISHED sub 2: double_maru -> one_maru_continuous x2
+    row 491 idx 2368 STATE_CHANGED sub 2: double_maru -> one_maru_continuous x1
+  NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5_M15_confluence_structure_events.csv: 4 meta cells
+  rk2-5.html: traces 81 -> 81, shapes 235 -> 235, layout equal True, changed traces ['struct:SUCCESS:+1']
+    struct:SUCCESS:+1: 29 -> 29 markers, 1 gone, 1 new
+  rk2-5_M15_counter.html: traces 198 -> 198, shapes 163 -> 163, layout equal True, changed traces ['struct:SUCCESS:+1', 'struct:SUCCESS:-1']
+    struct:SUCCESS:+1: 132 -> 133 markers, 4 gone, 5 new
+    struct:SUCCESS:-1: 145 -> 146 markers, 7 gone, 8 new
+  rk2-5_M15_confluence.html: traces 430 -> 430, shapes 381 -> 381, layout equal True, changed traces ['struct:SUCCESS:+1', 'struct:SUCCESS:-1']
+    struct:SUCCESS:+1: 132 -> 133 markers, 4 gone, 5 new
+    struct:SUCCESS:-1: 145 -> 146 markers, 7 gone, 8 new
+AS PREDICTED

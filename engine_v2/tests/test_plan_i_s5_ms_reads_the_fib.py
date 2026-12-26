@@ -160,7 +160,12 @@ def test_the_f16_candles_confirm_the_cts_known_at_the_confirmation():
     """PLAN_J J1 (was `test_the_f16_shape_raises_at_the_end_of_the_run`): the run completes (no order tripwire);
     the pullback applying at 23 (13:30) confirms CTS 21 (13:00, 0.5723); candle 24 (13:45, low 0.57191) is a
     post-confirmation candle — its low widens the range and moves the threshold AT 24, no raw CTS update; the range
-    (candidate 20, confirmed 25) starts with the CTS as of 20 (19, 12:30)."""
+    (candidate 20, confirmed 25) starts with the CTS as of 20.
+
+    PLAN_Y stage 2 S4 (the first success in real time wins) changed what these candles read before 20: the breakout
+    from 17 is `one_maru_continuous` on 18 (was `continuous` on 19), which frees 19 as an anchor — a range from 18
+    (confirmed 22) and `one_maru_opposite` 19–20 breaking it, so the CTS as of 20 is 20 (was 19, 12:30). The shape the
+    test is about — the range candidate 20's look-ahead, the pullback applying at 23 — is unchanged."""
     ms = _f16_ms()
     _quiet(ms.run)
     conf, = [e for e in ms.events if e.type == "CTS_CONFIRMED"]
@@ -168,8 +173,9 @@ def test_the_f16_candles_confirm_the_cts_known_at_the_confirmation():
     assert not [e for e in ms.events if e.type == "CTS_UPDATED" and ef.stamped_idx(e) > 23]
     thr = [(int(e.idx), e.price) for e in ms.events if e.type == "CTS_THRESHOLD_UPDATED"]
     assert thr[:2] == [(24, 0.57191), (25, 0.57182)]
-    rng, = [e for e in ms.events if e.type == "RANGE_STARTED"]
-    assert (rng.meta["range_anchor_idx"], rng.meta["confirmed_at"], rng.meta["cts_anchor_idx"]) == (20, 25, 19)
+    rngs = [e for e in ms.events if e.type == "RANGE_STARTED"]
+    assert [(e.meta["range_anchor_idx"], e.meta["confirmed_at"], e.meta["cts_anchor_idx"]) for e in rngs] == [
+        (18, 22, 18), (20, 25, 20)]
     # The feed is complete and in emission order (landing review lens A M1 (b)) — CTS_THRESHOLD_UPDATEDs included —
     # and that order IS the processing order now.
     fed = [e for e in ms.events if e.type in _FED]

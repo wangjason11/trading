@@ -79,7 +79,7 @@ A continuation level established within the current structure direction.
 **pre-CTS_0 scan mode**), `bos0_inner` is **REQUIRED** (raises otherwise):
 while cycle 0 is unestablished MS delegates the entire breakout search to
 the shared `find_true_first_breakout` routine (mechanism B against
-`bos0_inner` + strict full-pattern new extreme + cycle-0 tie-break),
+`bos0_inner` + strict full-pattern new extreme + the tie order of "Patterns in real time"),
 establishes CTS_0 at the located winner via its NORMAL cycle-0 path, then
 resumes. Because the unified probe used the SAME routine with the SAME
 `bos0_inner` to decide the start, MS re-finds the identical CTS_0 by
@@ -232,7 +232,7 @@ watch is never open at its expiry candle — a watch left open would skip the BO
 ### A reversal confirming on E applies (F3b; 2026-09-29)
 A close-break at A opens a watch expiring at `E = min(A + range_max_k, effective_end)`. `A + range_max_k` (5) is also
 the LAST candle a reversal pattern anchored at A may confirm on (2-candle patterns: up to 4 candles after their end;
-`continuous`: up to 3 — `detect_best_for_anchor`), and E is inclusive for the pattern rules, the scheduler
+`continuous`: up to 3 — one constant, `WATCH_REACH`, "Patterns in real time"), and E is inclusive for the pattern rules, the scheduler
 (`_schedule_reversal_from_anchor` drops only `apply > E`) and the later-anchor cap. **A reversal whose pattern
 confirms ON E is a reversal, on every path:** in `_replay_step_no_patterns` the pending reversal applies BEFORE the
 watch expiry check (user decision 2026-09-29, option I "E inclusive"). Before, the expiry ran first, and the same kind
@@ -590,6 +590,56 @@ module's docstring for narrow-cycle scan semantics.
 
 ---
 
+## Patterns in real time (PLAN_Y stage 2 S4, 2026-12-25)
+
+The user's rule (PLAN_Y §10.6c / §10.6d): "The first pattern to succeed in realtime will always be the winning
+pattern", "in all instances where candle patterns are being used". ONE evaluator in `patterns/structure_patterns.py`
+reads every pattern the way it would be read live:
+
+- **A watch** opens on a first candle `i` (a direction, a break threshold) and reads the four patterns side by side,
+  candle by candle, up to `i + WATCH_REACH` (5 — the same number as MS's `range_max_k`; the test file pins them
+  equal).
+- **`status_at(pattern, i, d, T, k)`** = the pattern read with the candles up to `k` ONLY:
+
+  | Status | Meaning |
+  |---|---|
+  | `pending` | its candles do not all exist yet (`PATTERN_CANDLES`: `continuous` 3, the others 2) and the ones that do break none of its must-haves — all re-read from the first candle |
+  | `wait` | its candles exist, it is short of a success and it may still get a confirming candle |
+  | `success` | it has succeeded by `k`: on its own last candle, or on a confirming candle |
+  | `fail` | it cannot succeed any more |
+
+  `fail` and `success` are final: no later `k` changes them. A status at `k` reads no candle after `k` (the frame cut
+  at `k` gives the same status — pinned on random frames).
+- **When a pattern waits** (each pattern's own rule, not changed by S4): `continuous` — exactly 2 of its shape's 3
+  conditions hold; `one_maru_continuous` / `one_maru_opposite` — exactly one of their two candidate checks;
+  `double_maru` — a maru second candle: exactly one of its two candidate checks; a normal second candle: the second
+  check without the first.
+- **The confirming candle** (ONE test, `_confirming_idx`): the first candle after the pattern's last candle that is in
+  the pattern's direction, a normal or maru candle, with its close AT or beyond the pattern's confirmation threshold
+  (the extreme of the pattern's own candles) — no later than `i + WATCH_REACH`.
+- **The winner** (`detect_best_for_anchor(i, d, T)`): the pattern that succeeds on the EARLIEST candle; two on one
+  candle → `PATTERN_ORDER` = `continuous`, `one_maru_opposite`, `one_maru_continuous`, `double_maru`. Every other
+  pattern of the watch is closed there. So a two-candle pattern that succeeds on `i + 1` wins over a `continuous`
+  that would succeed on `i + 2`. (Until S4 `continuous` was asked first and won: candle `i + 2` decided what candle
+  `i + 1` already showed — 74 of 84,879 pattern reads on five windows, 1 of them reached an event;
+  `plans/plan_y_inputs/s4_first_success.txt`.) The returned event is `SUCCESS` when it won on its own last candle,
+  else `CONFIRMED` with `confirmation_idx`; callers read the candle through `_apply_idx` ("Pattern application
+  timing" below).
+- **Cut frames.** Because the winner is the first success, the answer on a frame cut at any candle `t` (or on
+  `BreakoutPatterns(df, end_idx=t)`) is this answer when it wins by `t`, else none — never another pattern. The
+  cross-limit breakout watch's two readings (the whole frame, a break counting once its confirmation ≤ `t`; the frame
+  cut at `t`) are therefore ONE (CROSS_CYCLE_FIB_SPEC §3).
+- **A structure's first breakout** (`structure/true_first_breakout.py`) calls the four pattern functions itself and
+  ranks by: the earliest candle it takes effect, then the earliest first candle, then `PATTERN_ORDER` (until S4 its
+  own order `continuous` > `double_maru` > `one_maru_continuous` > `one_maru_opposite`, read BEFORE the first
+  candle). Its strict-new-extreme condition is tested per pattern, so it can still return a `continuous` from a first
+  candle whose two-candle pattern succeeded one candle earlier without making a new extreme (2 of 86 first breakouts
+  on five windows; register `IDEA_PARKING_LOT.md` §D.3).
+- **Still to come** (PLAN_Y §10.8.4–§10.8.6): `continuous` read on its own shape (S5), shape 3 with a maru second
+  candle (S6), the direction rule (S7), the reversal watch sets (S8).
+
+---
+
 ## Pattern application timing
 
 MarketStructure uses the notion of “apply candle”:
@@ -646,7 +696,8 @@ What clamps at `effective_end` (never at `len(df) - 1`):
 - the pattern detector: `BreakoutPatterns(df, end_idx=effective_end)` — candles
   past the edge do not exist for it (a SUCCESS / CONFIRMED that would need them is
   `None` / unconfirmed, never a candidate to be dropped later — which matters
-  because `detect_best_for_anchor` returns ONE pattern per anchor by priority);
+  because `detect_best_for_anchor` returns ONE pattern per anchor: since PLAN_Y stage 2 S4 the first to succeed,
+  so a bounded run's answer = the unbounded one when it wins by the edge, else none — "Patterns in real time");
 - the reversal watch: `expires_idx = min(anchor + range_max_k, effective_end)`
   (and, until its removal 2026-09-29, the expiry rewind target). A reversal pattern applying past the edge is
   never scheduled; one applying **exactly at** the edge reverses there on every

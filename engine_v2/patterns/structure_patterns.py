@@ -23,6 +23,18 @@ _ROW_FIELDS = (
     ("is_big_maru_as0", 0), ("is_big_maru_as1", 0),
 )
 
+# ---- the patterns in real time (PLAN_Y stage 2 S4; MARKET_STRUCTURE_SPEC "Patterns in real time") ----
+# The order of two patterns that succeed on the SAME candle from the SAME first candle (the user, PLAN_Y §10.6d).
+PATTERN_ORDER = ("continuous", "one_maru_opposite", "one_maru_continuous", "double_maru")
+# How many candles each pattern is made of (its last candle = its first + this - 1).
+PATTERN_CANDLES = {"continuous": 3, "one_maru_opposite": 2, "one_maru_continuous": 2, "double_maru": 2}
+# A pattern is watched on its first candle and the WATCH_REACH candles after it: a pattern that waits for a confirming
+# candle is confirmed by first + WATCH_REACH at the latest (a two-candle pattern has 4 candles to be confirmed in,
+# `continuous` 3). MarketStructure's decision horizon `range_max_k` is the same number (pinned).
+WATCH_REACH = 5
+# `BreakoutPatterns.status_at`'s four answers.
+PENDING, WAIT, SUCCESS, FAIL = "pending", "wait", "success", "fail"
+
 
 def pattern_extreme(
     highs: np.ndarray,
@@ -151,65 +163,87 @@ class BreakoutPatterns:
         c1 = self._row(i + 1)
         return max(c0.h, c1.h) if direction == 1 else min(c0.l, c1.l)
 
-    def _price_confirmation(self, pattern_end_idx: int, direction: int, threshold: float) -> Tuple[bool, Optional[int]]:
-        for j in range(1, 5):
-            k = pattern_end_idx + j
-            if k >= self.n_visible:
-                break
-            fwd = self._row(k)
-            if fwd.direction != direction:
-                continue
-            if fwd.candle_type not in ["normal", "maru"]:
-                continue
-            if direction == 1 and fwd.c >= threshold:
-                return True, k
-            if direction == -1 and fwd.c <= threshold:
-                return True, k
-        return False, None
-
-    def _confirm_if_needed(self, event: PatternEvent) -> PatternEvent:
-        if event.status != PatternStatus.FAIL_NEEDS_CONFIRM or event.confirmation_threshold is None:
-            return event
-
-        ok, conf_idx = self._price_confirmation(
-            pattern_end_idx=event.end_idx,
-            direction=event.direction,
-            threshold=event.confirmation_threshold,
-        )
-        if ok and conf_idx is not None:
-            return replace(
-                event,
-                status=PatternStatus.CONFIRMED,
-                confirmation_idx=conf_idx,
-            )
-        return event
-    
-    def _price_confirmation_1step(self, pattern_end_idx: int, direction: int, threshold: float) -> Tuple[bool, Optional[int]]:
-        """
-        Continuous-only confirmation:
-        - Look ahead up to 3 candles from pattern_end_idx
-        - Candle must be normal/maru
-        - Candle direction must match `direction`
-        - Close must break beyond `threshold` in the direction
-        - Returns the first qualifying candle found
-        """
-        for offset in range(1, 4):
-            k = int(pattern_end_idx) + offset
-            if k >= self.n_visible:
-                return False, None
-
+    def _confirming_idx(self, pattern_end_idx: int, direction: int, threshold: float, last: int) -> Optional[int]:
+        """The FIRST confirming candle after a pattern's last candle, no later than `last` (nor than the last visible
+        candle): a normal / maru candle in `direction` whose close reaches `threshold` (at it counts). ONE test for
+        every pattern (PLAN_Y stage 2 S4 — it was written twice, for the two-candle patterns and for `continuous`)."""
+        for k in range(int(pattern_end_idx) + 1, min(int(last), self.n_visible - 1) + 1):
             fwd = self._row(k)
             if int(fwd.direction) != int(direction):
                 continue
-            if str(fwd.candle_type) not in ["normal", "maru"]:
+            if str(fwd.candle_type) not in ("normal", "maru"):
                 continue
-
             c = float(fwd.c)
-            if direction == 1 and c >= float(threshold):
-                return True, k
-            if direction == -1 and c <= float(threshold):
-                return True, k
-        return False, None
+            if (c >= float(threshold)) if int(direction) == 1 else (c <= float(threshold)):
+                return k
+        return None
+
+    def _success_idx(self, event: Optional[PatternEvent], last: int) -> Optional[int]:
+        """The candle on which a pattern SUCCEEDS, reading no candle after `last` — or None. `event` = the pattern
+        read on its own candles (`do_confirm=False`): a SUCCESS succeeds on its last candle; one that waits
+        (FAIL_NEEDS_CONFIRM) on its first confirming candle, which must come by its first candle + WATCH_REACH."""
+        if event is None:
+            return None
+        if event.status == PatternStatus.SUCCESS:
+            return int(event.end_idx) if int(event.end_idx) <= int(last) else None
+        if event.status != PatternStatus.FAIL_NEEDS_CONFIRM or event.confirmation_threshold is None:
+            return None
+        return self._confirming_idx(event.end_idx, event.direction, event.confirmation_threshold,
+                                    min(int(last), int(event.start_idx) + WATCH_REACH))
+
+    def _confirm_if_needed(self, event: PatternEvent) -> PatternEvent:
+        """A waiting pattern with its confirming candle, if one comes in its watch: CONFIRMED + `confirmation_idx`."""
+        if event.status != PatternStatus.FAIL_NEEDS_CONFIRM:
+            return event
+        conf_idx = self._success_idx(event, int(event.start_idx) + WATCH_REACH)
+        if conf_idx is None:
+            return event
+        return replace(event, status=PatternStatus.CONFIRMED, confirmation_idx=int(conf_idx))
+
+    def _first_candles_hold(self, pattern: str, idx: int, direction: int, break_threshold: Optional[float], k: int) -> bool:
+        """A pattern whose candles do not all exist at `k`: do the ones that do break none of its must-haves? All of
+        them are re-read from the first (the user, PLAN_Y §10.6d: "when we are on c1, we should recheck c0 along
+        with c1"). False here = the pattern function returns None whatever the missing candles turn out to be."""
+        c0 = self._row(idx)
+        if int(c0.direction) != int(direction) or not self.check_break(c0, break_threshold, direction):
+            return False
+        if pattern != "continuous":
+            return str(c0.candle_type) == "maru"
+        if k == idx:
+            return True
+        c1 = self._row(idx + 1)
+        if int(c1.direction) != int(direction):
+            return False
+        # a shape is still possible: a pinbar first candle (shape 2), or a normal / maru first candle followed by a
+        # pinbar (shape 1) or a normal candle (shape 3)
+        return str(c0.candle_type) == "pinbar" or str(c1.candle_type) in ("pinbar", "normal")
+
+    def status_at(self, pattern: str, idx: int, direction: int, break_threshold: Optional[float], k: int) -> str:
+        """`pattern` with its first candle at `idx`, against `break_threshold`, read with the candles up to `k` ONLY
+        (PLAN_Y §10.6b / §10.6d — a pattern read as it would be live):
+
+        - PENDING: its candles do not all exist yet, and the ones that do break none of its must-haves;
+        - WAIT: its candles exist, it is short of a success and may still get a confirming candle (by idx +
+          WATCH_REACH);
+        - SUCCESS: it has succeeded by `k` — on its last candle, or on a confirming candle;
+        - FAIL: it cannot succeed any more.
+
+        Once FAIL or SUCCESS, it stays so at every later `k`. `k` is a candle this reader can see, at or after
+        `idx`."""
+        idx, k = int(idx), int(k)
+        if not idx <= k < self.n_visible:
+            raise ValueError(f"status_at: k={k} must be a visible candle at or after the first candle {idx} "
+                             f"(visible: {self.n_visible})")
+        if k < idx + PATTERN_CANDLES[pattern] - 1:
+            return PENDING if self._first_candles_hold(pattern, idx, direction, break_threshold, k) else FAIL
+        event = getattr(self, pattern)(idx, direction, break_threshold, do_confirm=False)
+        if event is None:
+            return FAIL
+        if self._success_idx(event, k) is not None:
+            return SUCCESS
+        if event.status == PatternStatus.FAIL_NEEDS_CONFIRM and k < idx + WATCH_REACH:
+            return WAIT
+        return FAIL
 
 
     # ---------- patterns ----------
@@ -365,18 +399,7 @@ class BreakoutPatterns:
                 },
             )
 
-            if not do_confirm:
-                return ev
-
-            ok, conf_idx = self._price_confirmation_1step(
-                pattern_end_idx=ev.end_idx,
-                direction=ev.direction,
-                threshold=float(ev.confirmation_threshold),
-            )
-            if ok and conf_idx is not None:
-                return replace(ev, status=PatternStatus.CONFIRMED, confirmation_idx=int(conf_idx))
-
-            return ev
+            return self._confirm_if_needed(ev) if do_confirm else ev
 
         return None
 
@@ -643,125 +666,33 @@ class BreakoutPatterns:
         return None
 
 
-    def detect_first_success(
-        self,
-        idx: int,
-        direction: int,
-        break_threshold: Optional[float] = None,
-    ) -> Optional[PatternEvent]:
-
-        # Pass A: compute 2-candle candidates once (NO confirmation)
-        dm  = self.double_maru(idx, direction, break_threshold, do_confirm=False)
-        omc = self.one_maru_continuous(idx, direction, break_threshold, do_confirm=False)
-        omo = self.one_maru_opposite(idx, direction, break_threshold, do_confirm=False)
-
-        # Pass A1: immediate SUCCESS from 2-candle patterns (priority order)
-        for ev in (dm, omc, omo):
-            if ev is not None and ev.status == PatternStatus.SUCCESS:
-                return ev
-
-        # Pass A2: 3-candle pattern (only after no 2-candle SUCCESS)
-        cont = self.continuous(idx, direction, break_threshold, do_confirm=False)
-        if cont is not None and cont.status == PatternStatus.SUCCESS:
-            return cont
-
-        # Pass B: confirmations (only if nothing succeeded)
-        confirmed = []
-
-        # NEW: continuous confirm (1-step)
-        if cont is not None and cont.status == PatternStatus.FAIL_NEEDS_CONFIRM:
-            ok, conf_idx = self._price_confirmation_1step(
-                pattern_end_idx=cont.end_idx,
-                direction=cont.direction,
-                threshold=float(cont.confirmation_threshold),
-            )
-            if ok and conf_idx is not None:
-                confirmed.append(replace(cont, status=PatternStatus.CONFIRMED, confirmation_idx=int(conf_idx)))
-
-        # existing 2-candle confirmations...
-        for ev in (dm, omc, omo):
-            if ev is None:
-                continue
-            if ev.status != PatternStatus.FAIL_NEEDS_CONFIRM:
-                continue
-
-            ev2 = self._confirm_if_needed(ev)
-            if ev2.status == PatternStatus.CONFIRMED and ev2.confirmation_idx is not None:
-                confirmed.append(ev2)
-
-        if confirmed:
-            confirmed.sort(key=lambda e: e.confirmation_idx)
-            return confirmed[0]
-
-        return None
-
-
     def detect_best_for_anchor(
         self,
         idx: int,
         direction: int,
         break_threshold: Optional[float] = None,
     ) -> Optional[PatternEvent]:
-        """
-        New Week 5 behavior:
-          Priority:
-            1) continuous (SUCCESS only)
-            2) one_maru_opposite (SUCCESS)
-            3) one_maru_continuous (SUCCESS)
-            4) double_maru (SUCCESS)
-            5) confirmations (for 2-candle and 3-candle patterns), in the same priority order
-        Notes:
-          - Confirmation lookahead max is 4 candles AFTER end_idx, so latest confirmation is idx+5.
-          - continuous has precedence even though it needs idx+2.
-          - With `end_idx`, candles past it do not exist for this detector: a
-            SUCCESS/CONFIRMED that would need them is reported as `None` /
-            unconfirmed, never as a candidate to be dropped later.
-        """
+        """The pattern that wins the watch opened at `idx`: the FIRST to succeed in real time (PLAN_Y stage 2 S4 —
+        the user, §10.6c / §10.6d: "The first pattern to succeed in realtime will always be the winning pattern").
 
-        # 1) Highest priority: continuous
-        cont = self.continuous(idx, direction, break_threshold, do_confirm=False)
-        if cont is not None and cont.status == PatternStatus.SUCCESS:
-            return cont
+        The four patterns are read side by side, candle by candle (`status_at`); the first candle on which one of
+        them has succeeded decides, and every other pattern of this watch is closed there. Two that succeed on the
+        same candle: `PATTERN_ORDER`. So a two-candle pattern that succeeds on idx + 1 wins over a `continuous` that
+        would succeed on idx + 2 (until S4 `continuous` won that case: a later candle decided an earlier one).
 
-        # 2) Compute 2-candle candidates without confirmation
-        omo = self.one_maru_opposite(idx, direction, break_threshold, do_confirm=False)
-        omc = self.one_maru_continuous(idx, direction, break_threshold, do_confirm=False)
-        dm  = self.double_maru(idx, direction, break_threshold, do_confirm=False)
-
-        # 3) Immediate SUCCESS (priority order)
-        for ev in (omo, omc, dm):
-            if ev is not None and ev.status == PatternStatus.SUCCESS:
-                return ev
-
-        # 4) Confirmations LAST (priority order)
-        confirmed: List[PatternEvent] = []
-
-        # NEW: continuous confirmation (priority first in confirm stage)
-        if cont is not None and cont.status == PatternStatus.FAIL_NEEDS_CONFIRM and cont.confirmation_threshold is not None:
-            ok, conf_idx = self._price_confirmation_1step(
-                pattern_end_idx=cont.end_idx,
-                direction=cont.direction,
-                threshold=float(cont.confirmation_threshold),
-            )
-            if ok and conf_idx is not None:
-                confirmed.append(replace(cont, status=PatternStatus.CONFIRMED, confirmation_idx=int(conf_idx)))
-
-        # existing 2-candle confirmations...
-        for ev in (omo, omc, dm):
-            if ev is None:
+        Returned: the winner's event — SUCCESS when it won on its own last candle, else CONFIRMED with
+        `confirmation_idx` (callers read the candle through `_apply_idx`). The latest win is idx + WATCH_REACH.
+        With `end_idx`, candles past it do not exist for this detector: a pattern that would need them has not
+        succeeded (`None`), never a candidate to be dropped later. Because the winner is the first success, the
+        answer on a frame cut at any candle t = this answer when it wins by t, else `None`."""
+        best: Optional[PatternEvent] = None
+        best_key: Optional[Tuple[int, int]] = None
+        for rank, name in enumerate(PATTERN_ORDER):
+            event = getattr(self, name)(idx, direction, break_threshold, do_confirm=False)
+            won_idx = self._success_idx(event, int(idx) + WATCH_REACH)
+            if won_idx is None:
                 continue
-            if ev.status != PatternStatus.FAIL_NEEDS_CONFIRM:
-                continue
-            ev2 = self._confirm_if_needed(ev)
-            if ev2.status == PatternStatus.CONFIRMED and ev2.confirmation_idx is not None:
-                confirmed.append(ev2)
-
-        if not confirmed:
-            return None
-
-        # If multiple confirmations exist, pick the earliest confirmation candle;
-        # if tie, preserve priority by ordering in the same (omo, omc, dm) sequence.
-        # We'll implement stable selection by sorting on confirmation_idx only
-        # because list order already encodes priority.
-        confirmed.sort(key=lambda e: e.confirmation_idx)
-        return confirmed[0]
+            if best_key is None or (won_idx, rank) < best_key:
+                best_key = (won_idx, rank)
+                best = self._confirm_if_needed(event)
+        return best

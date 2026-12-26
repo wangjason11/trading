@@ -84,7 +84,7 @@ Produced by structure patterns:
 - `confirmation_threshold` (for confirmation lookahead)
 - `break_threshold_used` (range or BOS/CTS thresholds)
 
-Pattern priority rules are defined in BreakoutPatterns.【fileciteturn2file7】
+The pattern selection is defined in BreakoutPatterns: the first pattern to succeed in real time wins (MARKET_STRUCTURE_SPEC "Patterns in real time").【fileciteturn2file7】
 
 #### StructureEvent
 Produced by MarketStructure:

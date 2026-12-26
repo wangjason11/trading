@@ -2601,6 +2601,52 @@ the same rules:
   event. **Pins:** the status table of §10.6d candle by candle; the user's two overlap examples; the three shapes'
   gates; the two examples of §10.6e; a status at k reads no candle after k (the frame truncated at k gives the same
   status).
+- **S4 as built (2026-12-25).** `patterns/structure_patterns.py`: `PATTERN_ORDER`, `PATTERN_CANDLES`, `WATCH_REACH`
+  (5 = MS's `range_max_k`, pinned equal), the four statuses; ONE confirming-candle test `_confirming_idx` (it was
+  written twice: `_price_confirmation` for the two-candle patterns, inline in `continuous`); `_success_idx` (the
+  candle a pattern succeeds on, reading nothing after `last`); `status_at`; `detect_best_for_anchor` = the smallest
+  (success candle, rank in `PATTERN_ORDER`). The four pattern functions keep their rules in S4 (S5–S7 change them).
+  `detect_first_success` and both `_price_confirmation` helpers are removed (no live caller).
+  `structure/true_first_breakout.py`: the key = (the candle it takes effect, the first candle, the rank in
+  `PATTERN_ORDER`). The spec: MARKET_STRUCTURE_SPEC "Patterns in real time" (the status table, when each pattern
+  waits).
+  - **The one behavioural difference:** a two-candle pattern that succeeds on its second candle wins over a
+    `continuous` that succeeds on the third (before: `continuous` was asked first, so candle i+2 decided what candle
+    i+1 already showed). Every other selection is as before.
+  - **Measured on five windows** (`plan_y_inputs/s4_first_success.py` / `.txt`; the code before S4 emulated in the
+    same process — its tables md5-equal to the commit before S4 on all five): 84,879 pattern reads (the table's
+    84,382 is `watch_final_rules.py`'s count from before the landings S1–S3b), **74 answer otherwise** (14 / 12 /
+    15 / 17 / 16 — the table's figure), all of that one kind, 0 other. **1 of the 74 reached
+    an event**: 06–07 2025, the M15 breakout of 2025-06-23 14:00 on sub 0 — `continuous` on its third candle (M15
+    1510) → `one_maru_continuous` on its second (1509); the candle this frees then anchors a further
+    `one_maru_continuous` CTS update at 1513 and the range moves from (confirmed 1514, CTS anchor 1510) to (1517,
+    1514); the confluence events 510 → 508 rows. The other 73 were not a pattern the market structure applied.
+  - **The first-breakout routine:** 86 first breakouts on five windows, **19 change — each only its pattern NAME,
+    `double_maru` → `one_maru_continuous`** (both succeed on the same candle from the same first candle; the one
+    order puts `one_maru_continuous` first); 0 change a candle. 2 of the 86 are not their own first candle's watch
+    result (10–11 2025, the market candle 2025-10-07 04:30 on two frames: `continuous` on 402–404 where the watch
+    gives `one_maru_continuous` on 403, whose extreme was not a strict new extreme) — the routine's behaviour before
+    S4 too; open for the user, register §D.3.
+  - **Output tables that change, five windows:** the reference window — the confluence events' 4 meta cells (subs 1
+    and 2, cycle 0: the CTS_ESTABLISHED + its STATE_CHANGED, the name); 06–07 2025 — H1 events 2 rows (a name),
+    confluence events 510 → 508 rows (the case above + a name); 08–09 2025 — confluence 4 rows, counter 6 rows
+    (names); 10–11 2025 and 02–03 2026 — none. No KL / POI / sub / trigger table on any window.
+  - **The reference window's `/compare`** (`plan_y_inputs/s4_compare.py` / `.txt`; gate PASS, skip grep 33 — the
+    same lines): vs the S3b replay 28 of 30 CSVs byte-equal; `*_final.csv` 10 cells (the `pat*` columns of H1 232 /
+    233: the threshold-free pattern pass reads `one_maru_continuous` on 232, was `continuous` on 233); the
+    confluence events' 4 meta cells; the charts: counts 81 / 235, 198 / 163, 430 / 381 unchanged, layouts equal,
+    only the pattern-marker traces `struct:SUCCESS:±1` differ (H1 1 marker moved; each M15 chart 11 gone, 13 new —
+    an earlier success frees a candle for the pass's next pattern). Vs S_Y2: the same + S3's three POI tables.
+  - **The cross-limit watch — the point "to decide here" above is closed without a code change:** with the first
+    success, `find_cross_limit_break(df, known_at=t)` on the whole frame = the same call on the frame cut at `t`
+    (pinned on random frames); PLAN_K's cap test now reads (13, 14) on every reading.
+  - **The hourly check, reference window:** 323 of 998 cuts differ, 877 difference lines — the S3b report line for line (S4 changes which pattern wins, not when a thing is known; the watch differences are S8's) (`plan_y_inputs/check_tape_s4_2025-11-15_2026-01-20.txt`).
+  - **Tests:** `tests/test_plan_y_s4_first_success.py` (35: the status table candle by candle for both kinds of
+    pattern, the S4 case at every bound, the order ties, the confirming candle's boundaries, the reach, random
+    frames — a status at k = the status on the frame cut at k, the winner = the first `status_at` success); seven
+    older tests pinned the old selection and were re-read and updated (`test_ms_bounded_equals_truncated`,
+    `test_plan_k_landing_a` / `_b`, `test_plan_i_s5_ms_reads_the_fib`, `test_true_first_breakout`). Suite 2,480.
+    Mutants (`plan_y_inputs/mutants_s4.py`): 49 / 49 KILLED (run 1: 46 of 50; the 3 survivors got tests — a status asked past the watch's last candle, the success candle of a reader that stops before it — and were re-run; + 1 equivalent, run, surviving: `mutants_s4_equivalent.py`).
 
 #### 10.8.5 S8 — the reversal watch sets (`structure/market_structure.py`)
 

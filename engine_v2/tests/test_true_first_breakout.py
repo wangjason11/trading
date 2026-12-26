@@ -26,6 +26,7 @@ import pandas as pd
 import pytest
 
 from engine_v2.common.types import PatternEvent, PatternStatus
+from engine_v2.patterns.structure_patterns import PATTERN_ORDER
 from engine_v2.structure.true_first_breakout import (
     TrueFirstBreakout,
     find_true_first_breakout,
@@ -162,7 +163,7 @@ def test_empty_prior_window_trivially_passes():
 
 
 # ---------------------------------------------------------------------------
-# Condition 4 — earliest apply/confirm idx + cycle-0 tie-break
+# Condition 4 — earliest apply/confirm idx; ties: the earliest first candle, then PATTERN_ORDER
 # ---------------------------------------------------------------------------
 
 def test_earliest_est_wins_across_anchors_not_first_anchor():
@@ -181,8 +182,8 @@ def test_earliest_est_wins_across_anchors_not_first_anchor():
 
 
 def test_tie_break_prefers_continuous_over_double_maru_at_equal_est():
-    # Two candidates at the same est_idx=2: continuous (prio0) beats
-    # double_maru (prio1) regardless of which anchor is scanned first.
+    # Two candidates at the same est_idx=2 from the same first candle:
+    # continuous (first in PATTERN_ORDER) beats double_maru (last).
     df = _df_from_highs_lows([10, 20, 21])
     table = {
         (0, "double_maru"): _pat("double_maru", start_idx=0, end_idx=2),
@@ -194,13 +195,29 @@ def test_tie_break_prefers_continuous_over_double_maru_at_equal_est():
     assert res.pattern.name == "continuous"
 
 
+def test_a_tie_goes_to_the_earliest_first_candle_before_the_pattern_order():
+    # PLAN_Y stage 2 S4 (the user, §10.6d: "the winning pattern should be the one with the earliest anchor"): two
+    # candidates take effect on candle 3 — a double_maru (LAST in the order) from candle 0 and a continuous (FIRST)
+    # from candle 1. The earlier first candle wins; until S4 the pattern order was read first (continuous).
+    df = _df_from_highs_lows([10, 20, 21, 22])
+    table = {
+        (0, "double_maru"): _pat("double_maru", start_idx=0, end_idx=3),
+        (1, "continuous"): _pat("continuous", start_idx=1, end_idx=3),
+    }
+    res = find_true_first_breakout(FakeBP(df, table), current_start=0, upper_idx=3, direction=1, bos0_inner=0.0)
+    assert res is not None
+    assert (res.pattern.name, res.pattern_anchor_idx, res.est_idx) == ("double_maru", 0, 3)
+
+
 def test_tie_break_full_priority_order():
-    # All four fire at the same anchor/est. Order must be
-    # continuous > double_maru > one_maru_continuous > one_maru_opposite.
+    # All four fire at the same anchor/est. Order must be PATTERN_ORDER — the one order of every pattern reader
+    # (PLAN_Y stage 2 S4; until then this routine had its own: continuous > double_maru > one_maru_continuous >
+    # one_maru_opposite).
     df = _df_from_highs_lows([10, 20, 21])
     base = dict(start_idx=0, end_idx=2)
     # Drop names one at a time; the survivor's winner must follow the order.
-    order = ["continuous", "double_maru", "one_maru_continuous", "one_maru_opposite"]
+    order = ["continuous", "one_maru_opposite", "one_maru_continuous", "double_maru"]
+    assert tuple(order) == PATTERN_ORDER
     for drop_count in range(len(order)):
         present = order[drop_count:]
         table = {(0, nm): _pat(nm, **base) for nm in present}

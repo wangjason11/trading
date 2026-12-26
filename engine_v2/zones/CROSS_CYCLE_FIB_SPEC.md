@@ -177,7 +177,10 @@ then end together. 0 on the reference window (0 / 27 fib cycles move); one real 
     caller (`FibTracker.ic_reference`) hands `price_at(t)`, so a break of a `P` the parent later moved past stops
     counting (PLAN_M CL-7); two watches confirming →
     the EARLIEST confirmation wins, a tie → the earlier anchor (K1); detection by MS's convention — the frame up to
-    `end_idx` (look-ahead, `continuous` first), a break counting at moment `t` iff its confirmation ≤ `t` (K6: the
+    `end_idx`, a break counting at moment `t` iff its confirmation ≤ `t` (K6; since PLAN_Y stage 2 S4 the detector
+    returns the FIRST pattern to succeed, so this reading and the frame cut at `t` give the same break — pinned,
+    MARKET_STRUCTURE_SPEC "Patterns in real time"; until S4 `continuous` was read first and the two could differ;
+    the
     as-of answer is the final one cut by time; for ONE `P` the bound never moves — a moving `P` is watched at
     `price_at(t)`, so a break of the start `P` that counts at a read before a move stops counting at the reads
     after it and at the stamp, and from a move's moment the earliest break of the NEW `P` counts, even one confirmed

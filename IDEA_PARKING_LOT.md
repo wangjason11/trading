@@ -708,9 +708,18 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   226, confirmed 227; as of the cycle's last candle 226 no break is known). The pick is the same; only the record's
   check fields (`ic_ref_reason`, the hover) can differ. A final PICK this ever moves is loud (`[poi_picks] WARNING …
   the history is closed on the final selection …`). `plan_y_inputs/s3_review_fix_check.txt`. OPEN with (1), S12.
-  **+ (4) the IC reference's watch read on a frame cut at the asked candle** (reviewer A): today the whole frame
-  with the confirmation ≤ t rule (PLAN_K §11.2 LA1), in the as-of asks and in MS's read alike; 0 of 1,501 asks
-  differ. It is a pattern read — it moves with PLAN_Y stage 2's pattern landings (S4–S7), not before.
+  **+ (4) the IC reference's watch read on a frame cut at the asked candle** (reviewer A): the whole frame
+  with the confirmation ≤ t rule (PLAN_K §11.2 LA1), in the as-of asks and in MS's read alike. CLOSED by PLAN_Y
+  stage 2 S4 (2026-12-25) without a code change: the detector returns the first pattern to succeed, so the two
+  readings give the same break (pinned, `tests/test_plan_y_s4_first_success.py`).
+- **A structure's first breakout: one winner per first candle?** (PLAN_Y stage 2 S4, 2026-12-25.) The first-breakout
+  routine (`structure/true_first_breakout.py`) tests its strict-new-extreme condition per pattern, so it can return
+  a `continuous` from a first candle whose two-candle pattern had already succeeded one candle earlier but made no
+  new extreme — in a watch, that first success would have closed the `continuous`. 2 of 86 first breakouts on five
+  windows (10–11 2025, the market candle 2025-10-07 04:30 on two frames: `continuous` on candles 402–404 where the
+  watch gives `one_maru_continuous` on 403). Not changed by S4 (it predates it). Claude's recommendation: leave it —
+  the new-extreme condition is what makes a FIRST breakout, and the rule would otherwise skip the first candle
+  altogether. OPEN (the user's call); `engine_v2/plans/plan_y_inputs/s4_first_success.txt`.
 - **A same-direction sub's zone INSIDE the parent POI as the sd proximity reference** (the user 2026-12-24, on the counter
   trigger at H1 1035 that starts sub 8: "I'm wondering if we could have the triggers earlier and build the new sub earlier
   if say we changed ref zone to M15 sub7 c0 POI") — today the reference there is the parent's POI (0.57786). Two of the

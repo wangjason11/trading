@@ -21,10 +21,14 @@ four conditions verbatim so the probe and MS can never diverge:
          min-low for -1 across ALL pattern candles incl. the confirm
          candle) is a STRICT new extreme over `[current_start,
          pattern_extreme_idx)` (`>` highs / `<` lows; ties do NOT count).
-      4. Earliest apply/confirm idx wins (NOT anchor idx). Tie-break
-         `continuous > double_maru > one_maru_continuous > one_maru_opposite`
-         — a CYCLE-0-SPECIFIC order, distinct from the global
-         `detect_best_for_anchor` priority.
+      4. Earliest apply/confirm idx wins (NOT anchor idx) — the first
+         success in real time. Two that take effect on the SAME candle: the
+         one with the EARLIEST first candle, then `PATTERN_ORDER`
+         (`continuous`, `one_maru_opposite`, `one_maru_continuous`,
+         `double_maru`) — the user's order for every place a pattern is read
+         (PLAN_Y stage 2 S4, §10.6d). Until S4 this routine had its own
+         order (`continuous > double_maru > one_maru_continuous >
+         one_maru_opposite`, the pattern BEFORE the first candle).
 
 This routine is the inner search for ONE `current_start` with ONE fixed
 `bos0_inner` threshold. The retrace-reset loop and the *moving* of the
@@ -42,20 +46,12 @@ from typing import List, Optional, Tuple
 import pandas as pd
 
 from engine_v2.common.types import PatternEvent, PatternStatus
-from engine_v2.patterns.structure_patterns import BreakoutPatterns, pattern_extreme
+from engine_v2.patterns.structure_patterns import PATTERN_ORDER, BreakoutPatterns, pattern_extreme
 
 
-# Cycle-0-specific tie-break order (gotcha #2/#3). This is ONLY used to
-# break ties at an equal apply/confirm idx within this routine. It is
-# deliberately DIFFERENT from the global `detect_best_for_anchor` priority
-# (`continuous > one_maru_opposite > one_maru_continuous > double_maru`),
-# which other MS callers depend on — do NOT change that one.
-_CYCLE0_PRIORITY = {
-    "continuous": 0,
-    "double_maru": 1,
-    "one_maru_continuous": 2,
-    "one_maru_opposite": 3,
-}
+# Two candidates that take effect on the same candle from the same first
+# candle: the one order every pattern reader uses (PLAN_Y stage 2 S4).
+_PATTERN_RANK = {name: rank for rank, name in enumerate(PATTERN_ORDER)}
 
 
 @dataclass(frozen=True)
@@ -119,7 +115,7 @@ def _anchor_candidates(
     bos0_inner: Optional[float],
 ) -> List[Tuple[PatternEvent, int]]:
     """Per-anchor breakout candidates (mechanism B), each paired with its
-    cycle-0 priority.
+    rank in `PATTERN_ORDER`.
 
     Re-detects every breakout pattern at `idx` with
     `break_threshold=bos0_inner` and `do_confirm=True` (so 30%-body
@@ -140,7 +136,7 @@ def _anchor_candidates(
             continue
         if pat.status not in (PatternStatus.SUCCESS, PatternStatus.CONFIRMED):
             continue
-        prio = _CYCLE0_PRIORITY.get(str(pat.name))
+        prio = _PATTERN_RANK.get(str(pat.name))
         if prio is None:
             continue
         out.append((pat, prio))
@@ -159,7 +155,8 @@ def find_true_first_breakout(
     Scans every anchor for breakout candidates (mechanism B, threshold =
     `bos0_inner`), keeps those whose full-pattern extreme is a strict new
     extreme over `[current_start, pattern_extreme_idx)`, and returns the one
-    with the earliest apply/confirm idx (tie-break by `_CYCLE0_PRIORITY`).
+    with the earliest apply/confirm idx (ties: the earliest first candle,
+    then `PATTERN_ORDER`).
 
     Returns None when no candidate in the window qualifies — the caller
     (probe) treats that as "no breakout found" (finalize / continue past
@@ -189,7 +186,7 @@ def find_true_first_breakout(
         return None
 
     best: Optional[TrueFirstBreakout] = None
-    best_key: Optional[Tuple[int, int]] = None
+    best_key: Optional[Tuple[int, int, int]] = None
 
     for idx in range(lo, hi + 1):
         # Early stop: any candidate here has est >= idx + 1, so once a
@@ -210,7 +207,7 @@ def find_true_first_breakout(
                 df, lo, pattern_extreme_idx, pattern_extreme_price, direction,
             ):
                 continue
-            key = (int(est), int(prio))
+            key = (int(est), int(idx), int(prio))
             if best_key is None or key < best_key:
                 best_key = key
                 best = TrueFirstBreakout(

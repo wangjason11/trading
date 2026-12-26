@@ -174,13 +174,15 @@ def _ms_302_167(neutral):
 def test_ms_read_is_filtered_and_the_proximity_confirmation_follows():
     """302 / 167 (H1 buy): cycle 1's fib (BOS 9) references CTS_0's confirmed price 0.6122. Without the reference MS's
     read at 27 / 28 picks an IC with high 0.6166 (past it) and cycle 1 is CONFIRMED by proximity at 30; with it
-    (production) that IC is no IC candidate, the read finds none and cycle 1 confirms later (40)."""
+    (production) that IC is no IC candidate, the read finds none and cycle 1 confirms later, by a pullback (39: the
+    pullback from 38 is `one_maru_continuous` on 39 since PLAN_Y stage 2 S4 — the first success in real time; it was
+    the `continuous` succeeding on 40)."""
     reads_off, conf_off, _ = _ms_302_167(neutral=True)
     reads_on, conf_on, ms = _ms_302_167(neutral=False)
     assert reads_off and all(out == pytest.approx(0.6166) for _, out in reads_off)
     assert conf_off[0] == (30, "sd_zone_proximity")
     assert reads_on and all(out is None for _, out in reads_on)
-    assert conf_on[0][0] == 40 and conf_on[0][1] != "sd_zone_proximity"
+    assert conf_on[0] == (39, "pullback")
     fib = ms._fib_tracker.representative_fib(0, 1)
-    ref = FibTracker.ic_reference(ms._fib_tracker, fib, ms.df, evaluated_at=40)
+    ref = FibTracker.ic_reference(ms._fib_tracker, fib, ms.df, evaluated_at=39)
     assert (ref.price, ref.source) == (0.6122, "prev_cycle_cts")
