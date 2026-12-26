@@ -712,14 +712,18 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   with the confirmation ≤ t rule (PLAN_K §11.2 LA1), in the as-of asks and in MS's read alike. CLOSED by PLAN_Y
   stage 2 S4 (2026-12-25) without a code change: the detector returns the first pattern to succeed, so the two
   readings give the same break (pinned, `tests/test_plan_y_s4_first_success.py`).
-- **A structure's first breakout: one winner per first candle?** (PLAN_Y stage 2 S4, 2026-12-25.) The first-breakout
+- **CLOSED 2026-12-26 (the user: "agreed, leave it as it is") — A structure's first breakout: one winner per first
+  candle?** (PLAN_Y stage 2 S4, 2026-12-25.) The first-breakout
   routine (`structure/true_first_breakout.py`) tests its strict-new-extreme condition per pattern, so it can return
-  a `continuous` from a first candle whose two-candle pattern had already succeeded one candle earlier but made no
+  a `continuous` from a first candle whose two-candle pattern was complete one candle earlier but made no
   new extreme — in a watch, that first success would have closed the `continuous`. 2 of 86 first breakouts on five
   windows (10–11 2025, the market candle 2025-10-07 04:30 on two frames: `continuous` on candles 402–404 where the
-  watch gives `one_maru_continuous` on 403). Not changed by S4 (it predates it). Claude's recommendation: leave it —
-  the new-extreme condition is what makes a FIRST breakout, and the rule would otherwise skip the first candle
-  altogether. OPEN (the user's call); `engine_v2/plans/plan_y_inputs/s4_first_success.txt`.
+  watch gives `one_maru_continuous` on 403). Not changed by S4 (it predates it). **The rule, decided: in the
+  first-breakout search a pattern that makes no new extreme is not a breakout, so it closes no other pattern from the
+  same first candle.** The user's own framing: a successful breakout makes a new extreme. The reading not taken (one
+  winner per first candle) would move that first breakout from 05:00 to 05:15, to a pattern whose first candle is the
+  candle that made the new low. Canonical: PLAN_Y §10.8.10 item 8; MARKET_STRUCTURE_SPEC "Patterns in real time";
+  the example `engine_v2/plans/plan_y_inputs/s4_first_breakout_case.txt`.
 - **A same-direction sub's zone INSIDE the parent POI as the sd proximity reference** (the user 2026-12-24, on the counter
   trigger at H1 1035 that starts sub 8: "I'm wondering if we could have the triggers earlier and build the new sub earlier
   if say we changed ref zone to M15 sub7 c0 POI") — today the reference there is the parent's POI (0.57786). Two of the

@@ -632,9 +632,13 @@ reads every pattern the way it would be read live:
 - **A structure's first breakout** (`structure/true_first_breakout.py`) calls the four pattern functions itself and
   ranks by: the earliest candle it takes effect, then the earliest first candle, then `PATTERN_ORDER` (until S4 its
   own order `continuous` > `double_maru` > `one_maru_continuous` > `one_maru_opposite`, read BEFORE the first
-  candle). Its strict-new-extreme condition is tested per pattern, so it can still return a `continuous` from a first
-  candle whose two-candle pattern succeeded one candle earlier without making a new extreme (2 of 86 first breakouts
-  on five windows; register `IDEA_PARKING_LOT.md` §D.3).
+  candle). Its strict-new-extreme condition is tested per pattern: **a pattern that makes no new extreme is not a
+  first breakout, so it wins nothing and closes no other pattern from the same first candle** (the user 2026-12-26,
+  "leave it as it is"; PLAN_Y §10.8.10 item 8). So the routine can return a `continuous` from a first candle whose
+  two-candle pattern was complete one candle earlier without a new extreme (2 of 86 first breakouts on five windows;
+  the worked example `plans/plan_y_inputs/s4_first_breakout_case.txt`). This is the one place where "the first
+  success wins" is not the pattern watch's result alone: a first breakout's threshold is FIXED (the BOS 0 inner), and
+  price can already have traded beyond it through candles that are in no valid pattern.
 - **Still to come** (PLAN_Y §10.8.4–§10.8.6): `continuous` read on its own shape (S5), shape 3 with a maru second
   candle (S6), the direction rule (S7), the reversal watch sets (S8).
 

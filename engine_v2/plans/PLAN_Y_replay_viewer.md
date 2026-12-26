@@ -2626,7 +2626,7 @@ the same rules:
     order puts `one_maru_continuous` first); 0 change a candle. 2 of the 86 are not their own first candle's watch
     result (10–11 2025, the market candle 2025-10-07 04:30 on two frames: `continuous` on 402–404 where the watch
     gives `one_maru_continuous` on 403, whose extreme was not a strict new extreme) — the routine's behaviour before
-    S4 too; open for the user, register §D.3.
+    S4 too; **the user 2026-12-26: leave it as it is (§10.8.10 item 8).**
   - **Output tables that change, five windows:** the reference window — the confluence events' 4 meta cells (subs 1
     and 2, cycle 0: the CTS_ESTABLISHED + its STATE_CHANGED, the name); 06–07 2025 — H1 events 2 rows (a name),
     confluence events 510 → 508 rows (the case above + a name); 08–09 2025 — confluence 4 rows, counter 6 rows
@@ -2930,6 +2930,28 @@ blockers and the two assertions against the code before folding anything in. Wha
    **BUILT 2026-12-25 (§10.8.3 "S3b as built"): the read is cut at its candle AND asked again on the first candle
    after the CTS anchor that uses it — without the second ask the read would be stale one candle later, where the
    case shows it right. 0 of 6,311 tested candles read another POI edge, 0 output tables change on five windows.**
+8. **A structure's FIRST breakout: a pattern that makes no new extreme closes nothing — ANSWERED 2026-12-26 (the
+   chat): "agreed, leave it as it is".** The question (S4's open point): the first-breakout routine
+   (`structure/true_first_breakout.py`) tests its strict-new-extreme condition per pattern, so from ONE first candle
+   a two-candle pattern can be complete without a new extreme and a `continuous` complete one candle later WITH one;
+   the routine returns the `continuous`. Under "the first success wins, the others close" read literally, the
+   two-candle pattern would have closed it. **The rule: in the first-breakout search a pattern without a new extreme
+   is not a breakout at all, so it wins nothing and closes nothing.** No code change (it is what the routine does).
+   How the user put it, before the full candle table was shown: "If a pattern succeeds as a breakout and there was
+   previously a threshold, that threshold in theory should have been the previous extreme, and if the breakout is a
+   successful pattern, then it must be making a new low." That holds for every breakout after the first (the
+   threshold IS the previous CTS). A structure's first breakout has a FIXED threshold, the BOS 0 zone's inner edge,
+   and price can trade beyond it for hours through candles that are in no valid pattern — which is why the routine
+   has the separate new-extreme condition. The example (`plan_y_inputs/s4_first_breakout_case.py` + `.txt`; 10–11
+   2025, an M15 down structure from 2025-10-06 19:45, threshold 0.58425): a pinbar's spike to 0.58276 at 21:00 and a
+   single normal candle's low 0.58241 at 01:00, neither in a pattern; five valid patterns between 22:30 and 03:30
+   close below 0.58425 without a new low; from the first candle 04:30 `one_maru_continuous` is complete on 04:45 (low
+   0.58252, not below 0.58241) and `continuous` on 05:00 (low 0.58218, a new low) = the first breakout. The reading
+   not taken gives `one_maru_continuous` from 05:00, taking effect 05:15 (low 0.58216). 2 of 86 first breakouts on
+   five windows (this market moment on two frames). **Lesson for Claude's examples:** the first table shown held only
+   the last four candles, each lower than the one before, so "no new low" read as a contradiction — an example that
+   compares against an earlier extreme must SHOW the candle that made it; and "succeeded" must not be used for a
+   pattern that is merely complete when the rule in question has a further condition.
 
 **The nine `one_maru_opposite` → `one_maru_continuous` reads** (the user's question; `watch_final_rules.txt`, the
 `[final_m -> final_v]` lines). All nine have the same shape: the first candle is in the breakout direction by candle
