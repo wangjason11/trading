@@ -1032,6 +1032,22 @@ CUR_CHARTS]` (expected `s4_compare.txt`, `AS PREDICTED`; with BASE = S_Y2 it lea
 (74 of 84,879 pattern reads, 1 reached an event — 06–07 2025; 19 of 86 first breakouts change their pattern name).
 A later delta that traces to a pattern NAME on a structure's first breakout, or to a two-candle pattern applied one
 candle before a `continuous`, is this landing.
+**Landing S5 (2026-12-26; PLAN_Y §10.8.4 "S5 as built"; MARKET_STRUCTURE_SPEC "Patterns in real time") — `continuous`
+is read on its OWN shape (the shape fixed by its first two candles, only that shape's three conditions counted; the
+variant order 1, 2, 3 is gone) — BEHAVIOUR, not a save-format boundary:** vs the S4 replay 27 / 30 CSVs byte-equal;
+`*_final.csv` (H1) 64 cells — the pattern columns of rows 335, 337, 628, 709, 710 and `last_breakout_pat_apply_idx`
+on rows 709–747; the H1 `structure_events` + `structure_levels` 2 meta cells each (candle 709's CTS update is the
+pattern's, `via` `continuous`; candle 710's the raw one — the breakout from 707 applies on 709, was confirmed on
+710); no zone, POI, fib, sub, trigger or WVMI row; figures: counts 81 / 235, 198 / 163, 430 / 381 unchanged, layouts
+equal, only the pattern-marker traces `struct:SUCCESS:±1` / `struct:CONFIRMED:±1` differ. Check: `PYTHONPATH=. python
+engine_v2/plans/plan_y_inputs/s5_compare.py BASE_DEBUG CUR_DEBUG [BASE_CHARTS CUR_CHARTS]` (expected
+`s5_compare.txt`, `AS PREDICTED`; BASE = the S4 replay — against S_Y2 chain `s3_compare.py`, `s4_compare.py`, this).
+Skip grep 33 (the same lines; a FutureWarning line's `[POST_STEP] i=…` prefix moves with the stdout buffer — the
+warning is the same). Five windows: `plan_y_inputs/pattern_reads_between.py BASE_COMMIT WORK...` (the working tree's
+pattern rules against a base commit's, inside the run; `s5_own_shape.txt`: 122 of 84,871 reads; 2 first breakouts
+move on 06–07 2025 — a sub's cycle 0 established 11 M15 candles earlier). A later delta that traces to a `continuous`
+taking effect on its third candle instead of a confirming one, to a new `continuous` of three candles that are
+perfect in their own shape, or to a vanished `continuous` that had 1 of its own shape's 3, is this landing.
 
 **M15.counter** and **M15.confluence** (9 files each — 7 per-lens debug CSVs
 with the same filename suffixes prefixed `*_M15_counter_` /

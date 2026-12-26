@@ -2648,6 +2648,53 @@ the same rules:
     `test_plan_k_landing_a` / `_b`, `test_plan_i_s5_ms_reads_the_fib`, `test_true_first_breakout`). Suite 2,480.
     Mutants (`plan_y_inputs/mutants_s4.py`): 49 / 49 KILLED (run 1: 46 of 50; the 3 survivors got tests — a status asked past the watch's last candle, the success candle of a reader that stops before it — and were re-run; + 1 equivalent, run, surviving: `mutants_s4_equivalent.py`).
 
+- **S5 as built (2026-12-26).** `patterns/structure_patterns.py`: `BreakoutPatterns._continuous_shape(c0, c1)` — the
+  ONE shape the first two candles leave possible (a pinbar first = 2; a normal / maru first with a pinbar second = 1,
+  with a normal second = 3; else none) — read by `continuous` (the gate: a shape, and a maru third candle; then that
+  shape's three conditions only) and by the second-candle test of `status_at` (`_first_candles_hold`, which had the
+  same test written out since S4). The variant order (score shape 1, then 2, then 3, take the first with 2 or 3) is
+  gone. `debug["variant"]` = the candles' own shape. The spec: MARKET_STRUCTURE_SPEC "Patterns in real time" (the
+  shape table).
+  - **What the old order did** (found while building; it is what the plan's three counts are): a perfect shape 3 —
+    big normal, big normal, big maru beyond both — scored 2 on shape 1 FIRST (its big first candle + the third
+    candle; its second is no pinbar), so it never succeeded on its third candle: it waited, and without a confirming
+    candle it was no pattern. A perfect shape 2 with a pinbar second candle the same way (the pinbar + the third
+    candle). And three candles with 1 of their own shape's 3 could wait on another shape's conditions.
+  - **Measured on five windows** (`plan_y_inputs/pattern_reads_between.py` — the working tree's rules against a base
+    commit's, inside the run itself; reusable for S6 / S7 — output `s5_own_shape.txt`, base `f225011`): 84,871
+    pattern reads, **122 answer otherwise — the plan's figure, kind for kind**: 54 `continuous` succeed on their
+    third candle where they were confirmed later (26 one candle earlier, 13 two, 15 three); 55 are a `continuous`
+    where there was no pattern; 13 are no pattern where a `continuous` was confirmed. Per window 19 / 23 / 20 / 20 /
+    40.
+  - **What reached the structures:** 2 of the 122 were a pattern the market structure had applied — H1 2025-12-29
+    (the reference window: the breakout from 09:00 applies on 11:00, candle 709, was 12:00) and M15 2026-03-16 09:30
+    (02–03 2026: sub 2's cycle 1 established on M15 2932, was 2933; + 1 KL and 1 POI row). **The first-breakout
+    routine: 2 of 86 answers change** — one market moment on two frames, 06–07 2025, the M15 down sub that starts on
+    2025-07-01 12:00 (threshold 0.61126): 12:00 big normal (close 0.61088), 12:15 big normal, 12:30 big maru closing
+    0.61012 under both lows = a perfect shape 3. Before: no pattern (it waited on shape 1's score; 12:45 / 13:00 /
+    13:15 are pinbars, no confirmation), and the first breakout was `one_maru_opposite` from 15:00, taking effect
+    15:15. Now: `continuous`, taking effect 12:30 — 11 M15 candles earlier; the sub's cycle 0 is established at M15
+    2078 (was 2089), and what was cycle 1's establishment at 2171 is a CTS update of cycle 0, so the sub has one
+    cycle fewer (both lenses: events 508 → 503 and 357 → 352 rows, KL 22 → 20 and 16 → 14, 3 POI rows each).
+    Output tables that change: 1 (reference) + 6 (06–07) + 0 + 0 + 3 (02–03) = 10.
+  - **The reference window's `/compare`** (`plan_y_inputs/s5_compare.py` / `.txt`; gate PASS, skip grep 33 — the
+    S4 replay's lines): vs the S4 replay 27 of 30 CSVs byte-equal. `*_final.csv` 64 cells: the pattern columns of
+    5 rows (333–335 succeeds on 335, was confirmed on 337; 335–337 on 337 and 626–628 on 628 are new; 707–709
+    succeeds on 709, was confirmed on 710) and `last_breakout_pat_apply_idx` on rows 709–747. The H1
+    `structure_events` and `structure_levels`: 2 meta cells each — candle 709's CTS update is the pattern's (`via`
+    `continuous`), candle 710's the raw one; idx, type and price of both rows unchanged. No zone, POI, fib, sub,
+    trigger or WVMI row. Charts: counts 81 / 235, 198 / 163, 430 / 381 unchanged, layouts equal, only the
+    pattern-marker traces `struct:SUCCESS:±1` / `struct:CONFIRMED:±1` differ (H1: 2 confirmed markers gone, 4
+    success markers new; each M15 chart: 5 gone, 17 new). Kept as `artifacts/replay/s5_ref/`.
+  - **The hourly check, reference window:** 323 of 998 cuts differ, 877 difference lines — the S4 report line for line (`check_tape_s5_2025-11-15_2026-01-20.txt`; only the header's engine-code hash differs). S5 changes which three candles are a `continuous` and when, not when a thing is known.
+  - **Tests:** `tests/test_plan_y_s5_own_shape.py` (67: 25 hand-built cases in both directions — every shape's
+    success, each condition failing alone, the four "1 of 3 is not read as another shape" cases, the boundaries: a
+    third candle closing AT the extreme, beyond the second candle only, a second candle 2.5 pips away; the shape
+    table incl. an unknown candle type; the status candle by candle and the watch's winner on the changed cases; 40
+    random frames against the rule written as a table). No older test pinned the variant order (the suite passed
+    unchanged on the new rule — which is how the order's effect on shape 3 went unseen). Suite 2,547. Mutants
+    (`plan_y_inputs/mutants_s5.py`): 53 / 53 KILLED on the first run; `mutants_s4.py` re-pointed to the rewritten second-candle test (47; its two shape mutants moved here) and re-run: 47 / 47.
+
 #### 10.8.5 S8 — the reversal watch sets (`structure/market_structure.py`)
 
 - **Today:** a close beyond the BOS edge at candle i emits `REVERSAL_WATCH_START` (every close-break) and LOOKS AHEAD

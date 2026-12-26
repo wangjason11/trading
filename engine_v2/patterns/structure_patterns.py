@@ -214,9 +214,7 @@ class BreakoutPatterns:
         c1 = self._row(idx + 1)
         if int(c1.direction) != int(direction):
             return False
-        # a shape is still possible: a pinbar first candle (shape 2), or a normal / maru first candle followed by a
-        # pinbar (shape 1) or a normal candle (shape 3)
-        return str(c0.candle_type) == "pinbar" or str(c1.candle_type) in ("pinbar", "normal")
+        return self._continuous_shape(c0, c1) is not None
 
     def status_at(self, pattern: str, idx: int, direction: int, break_threshold: Optional[float], k: int) -> str:
         """`pattern` with its first candle at `idx`, against `break_threshold`, read with the candles up to `k` ONLY
@@ -247,6 +245,20 @@ class BreakoutPatterns:
 
 
     # ---------- patterns ----------
+    @staticmethod
+    def _continuous_shape(c0, c1) -> Optional[int]:
+        """The ONE `continuous` shape the first two candles leave possible - 1, 2 or 3 - or None (PLAN_Y stage 2 S5;
+        the user, PLAN_Y §10.6d): a pinbar first candle = shape 2, whatever the second is; a normal / maru first
+        candle with a pinbar second = shape 1, with a normal second = shape 3. Both candles are in the pattern's
+        direction (the caller's test)."""
+        if c0.candle_type == "pinbar":
+            return 2
+        if c0.candle_type not in ("normal", "maru"):
+            return None
+        if c1.candle_type == "pinbar":
+            return 1
+        return 3 if c1.candle_type == "normal" else None
+
     def continuous(
         self,
         idx: int,
@@ -267,101 +279,50 @@ class BreakoutPatterns:
         if not self.check_break(c0, break_threshold, direction):
             return None
 
-        # --- your "3 valid pattern shapes" (keep as the gate) ---
-        valid_pattern1 = (
-            c0.candle_type in ["normal", "maru"]
-            and c1.candle_type == "pinbar"
-            and c2.candle_type == "maru"
-        )
-
-        valid_pattern2 = (
-            c0.candle_type == "pinbar"
-            and c2.candle_type == "maru"
-        )
-
-        valid_pattern3 = (
-            c0.candle_type in ["normal", "maru"]
-            and c1.candle_type == "normal"
-            and c2.candle_type == "maru"
-        )
-
-        if not (valid_pattern1 or valid_pattern2 or valid_pattern3):
+        # --- the ONE shape its first two candles leave possible; every shape ends on a maru (the gate) ---
+        shape = self._continuous_shape(c0, c1)
+        if shape is None or c2.candle_type != "maru":
             return None
 
         # --- compute the 3-candle extreme reached by the pattern ---
         extreme = max(float(c0.h), float(c1.h), float(c2.h)) if direction == 1 else min(float(c0.l), float(c1.l), float(c2.l))
 
         # ------------------------------------------------------------
-        # Variant 1 subconditions (3 conditions)
+        # That shape's 3 conditions, and only that shape's (PLAN_Y stage 2 S5; the user, PLAN_Y §10.6d: "When we
+        # evaluate in realtime, we'll get to the final shape we should be evaluating by the 2nd candle. From there,
+        # only this shape is possible and so we only need to evaluate this shape's 3 conditions."). Until S5 the
+        # three shapes' conditions were all scored and the first with 2 or 3 was taken (1, then 2, then 3) -
+        # whatever the candles' own shape was.
         # ------------------------------------------------------------
-        v1_c0 = (c0.candle_type in ["normal", "maru"]) and (int(getattr(c0, "is_big_normal_as0", 0)) == 1)
-        v1_c1 = (c1.candle_type == "pinbar")
-        v1_c2 = (
-            (c2.candle_type == "maru")
-            and (int(getattr(c2, "is_big_normal_as2", 0)) == 1)
+        big0 = int(getattr(c0, "is_big_normal_as0", 0)) == 1
+        # the third candle: the same condition in every shape
+        c2_cond = (
+            (int(getattr(c2, "is_big_normal_as2", 0)) == 1)
             and (float(c2.c) > max(float(c0.h), float(c1.h)) if direction == 1 else float(c2.c) < min(float(c0.l), float(c1.l)))
         )
-
-        v1_sum = int(bool(v1_c0)) + int(bool(v1_c1)) + int(bool(v1_c2))
-        v1_success = (v1_sum == 3)
-        v1_need_confirm = (v1_sum == 2)
-
-        # ------------------------------------------------------------
-        # Variant 2 subconditions (3 conditions)
-        # ------------------------------------------------------------
-        c1_close_near_c0_extreme = (
-            abs(float(c1.c) - float(c0.h)) <= 0.00015
-            if direction == 1
-            else abs(float(c1.c) - float(c0.l)) <= 0.00015
-        )
-        v2_c0 = (c0.candle_type == "pinbar") and (int(getattr(c0, "is_big_normal_as0", 0)) == 1)
-        v2_c1 = bool(c1_close_near_c0_extreme)
-        v2_c2 = (
-            (c2.candle_type == "maru")
-            and (int(getattr(c2, "is_big_normal_as2", 0)) == 1)
-            and (float(c2.c) > max(float(c0.h), float(c1.h)) if direction == 1 else float(c2.c) < min(float(c0.l), float(c1.l)))
-        )
-
-        v2_sum = int(bool(v2_c0)) + int(bool(v2_c1)) + int(bool(v2_c2))
-        v2_success = (v2_sum == 3)
-        v2_need_confirm = (v2_sum == 2)
-
-        # ------------------------------------------------------------
-        # Variant 3 subconditions (3 conditions)
-        # NOTE: you reference is_big_normal_as1 in your file; keep it.
-        # ------------------------------------------------------------
-        v3_c0 = (c0.candle_type == "normal") and (int(getattr(c0, "is_big_normal_as0", 0)) == 1)
-        v3_c1 = (c1.candle_type == "normal") and (int(getattr(c1, "is_big_normal_as1", 0)) == 1)
-        v3_c2 = (
-            (c2.candle_type == "maru")
-            and (int(getattr(c2, "is_big_normal_as2", 0)) == 1)
-            and (float(c2.c) > max(float(c0.h), float(c1.h)) if direction == 1 else float(c2.c) < min(float(c0.l), float(c1.l)))
-        )
-
-        v3_sum = int(bool(v3_c0)) + int(bool(v3_c1)) + int(bool(v3_c2))
-        v3_success = (v3_sum == 3)
-        v3_need_confirm = (v3_sum == 2)
-
-        # --- Choose which variant we are firing (stable priority) ---
-        # If multiple could match (rare), we keep your existing implied ordering.
-        variant = None
-        if v1_success or v1_need_confirm:
-            variant = "pattern1"
-            success = v1_success
-            need_confirm = v1_need_confirm
-            conds = {"c0": v1_c0, "c1": v1_c1, "c2": v1_c2}
-        elif v2_success or v2_need_confirm:
-            variant = "pattern2"
-            success = v2_success
-            need_confirm = v2_need_confirm
-            conds = {"c0": v2_c0, "c1": v2_c1, "c2": v2_c2}
-        elif v3_success or v3_need_confirm:
-            variant = "pattern3"
-            success = v3_success
-            need_confirm = v3_need_confirm
-            conds = {"c0": v3_c0, "c1": v3_c1, "c2": v3_c2}
+        if shape == 1:
+            # a big normal / maru first candle; a pinbar second candle (it is one: the shape)
+            conds = {"c0": big0, "c1": True, "c2": c2_cond}
+        elif shape == 2:
+            # a big pinbar first candle; the second candle closes within 1.5 pips of the first one's extreme
+            c1_close_near_c0_extreme = (
+                abs(float(c1.c) - float(c0.h)) <= 0.00015
+                if direction == 1
+                else abs(float(c1.c) - float(c0.l)) <= 0.00015
+            )
+            conds = {"c0": big0, "c1": bool(c1_close_near_c0_extreme), "c2": c2_cond}
         else:
-            return None
+            # a big NORMAL first candle (a maru first candle is in the shape, and does not count); a big normal
+            # second candle (it is a normal one: the shape)
+            conds = {
+                "c0": (c0.candle_type == "normal") and big0,
+                "c1": int(getattr(c1, "is_big_normal_as1", 0)) == 1,
+                "c2": c2_cond,
+            }
+        variant = f"pattern{shape}"
+        met = sum(bool(v) for v in conds.values())
+        success = (met == 3)
+        need_confirm = (met == 2)
 
         # --- SUCCESS (no confirm needed) ---
         if success:

@@ -1,0 +1,493 @@
+the pattern rules of the working tree against commit f225011's
+== 2025-11-15_2026-01-20_s3b
+   pattern reads: 22156 (784 with a pattern); answered otherwise: 19
+         4  continuous confirmed -> continuous on its last candle, 1 candle(s) EARLIER
+            e.g. H1 first candle 707 (2025-12-29 09:00) direction -1: ('continuous', 710, 'confirmed') -> ('continuous', 709, 'on its last candle'); candles normal / normal / maru
+            e.g. M15 first candle 834 (2025-11-27 14:30) direction +1: ('continuous', 837, 'confirmed') -> ('continuous', 836, 'on its last candle'); candles pinbar / pinbar / maru
+         1  continuous confirmed -> continuous on its last candle, 2 candle(s) EARLIER
+            e.g. H1 first candle 333 (2025-12-04 19:00) direction -1: ('continuous', 337, 'confirmed') -> ('continuous', 335, 'on its last candle'); candles pinbar / pinbar / maru
+         1  continuous confirmed -> continuous on its last candle, 3 candle(s) EARLIER
+            e.g. M15 first candle 2340 (2025-12-19 07:00) direction -1: ('continuous', 2345, 'confirmed') -> ('continuous', 2342, 'on its last candle'); candles normal / normal / maru
+         1  continuous confirmed -> no pattern
+            e.g. M15 first candle 671 (2025-11-25 21:45) direction +1: ('continuous', 676, 'confirmed') -> None; candles pinbar / pinbar / maru
+        12  no pattern -> continuous on its last candle
+            e.g. H1 first candle 626 (2025-12-23 00:00) direction +1: None -> ('continuous', 628, 'on its last candle'); candles normal / normal / maru
+            e.g. M15 first candle 933 (2025-11-28 15:15) direction +1: None -> ('continuous', 935, 'on its last candle'); candles normal / normal / maru
+   of those, applied by the market structure before (events): 1
+      H1 2025-12-29 09:00 breakout: continuous confirmed -> continuous on its last candle, 1 candle(s) EARLIER (('continuous', 710, 'confirmed') -> ('continuous', 709, 'on its last candle'))
+   first-breakout answers: 30; changed: 0
+   output tables changed: 1
+      H1 events: 325 -> 325 rows; 2 only before, 2 only after
+         - CTS_UPDATED @709 price=0.57989 cycle_id=0 via=replay_raw
+         - CTS_UPDATED @710 price=0.57902 cycle_id=0 via=continuous cts_anchor_idx=710
+         + CTS_UPDATED @709 price=0.57989 cycle_id=0 via=continuous cts_anchor_idx=709
+         + CTS_UPDATED @710 price=0.57902 cycle_id=0 via=replay_raw
+== 2025-06-01_2025-07-20_s0b
+   pattern reads: 12876 (649 with a pattern); answered otherwise: 23
+         4  continuous confirmed -> continuous on its last candle, 1 candle(s) EARLIER
+            e.g. M15 first candle 402 (2025-06-06 01:30) direction -1: ('continuous', 405, 'confirmed') -> ('continuous', 404, 'on its last candle'); candles normal / normal / maru
+            e.g. M15 first candle 1022 (2025-06-16 12:30) direction +1: ('continuous', 1025, 'confirmed') -> ('continuous', 1024, 'on its last candle'); candles normal / normal / maru
+         2  continuous confirmed -> continuous on its last candle, 2 candle(s) EARLIER
+            e.g. M15 first candle 536 (2025-06-09 11:00) direction -1: ('continuous', 540, 'confirmed') -> ('continuous', 538, 'on its last candle'); candles pinbar / pinbar / maru
+            e.g. M15 first candle 2231 (2025-07-03 02:45) direction -1: ('continuous', 2235, 'confirmed') -> ('continuous', 2233, 'on its last candle'); candles pinbar / pinbar / maru
+         3  continuous confirmed -> continuous on its last candle, 3 candle(s) EARLIER
+            e.g. M15 first candle 1984 (2025-06-30 13:00) direction +1: ('continuous', 1989, 'confirmed') -> ('continuous', 1986, 'on its last candle'); candles pinbar / pinbar / maru
+            e.g. M15 first candle 2054 (2025-07-01 06:30) direction +1: ('continuous', 2059, 'confirmed') -> ('continuous', 2056, 'on its last candle'); candles pinbar / pinbar / maru
+         5  continuous confirmed -> no pattern
+            e.g. H1 first candle 431 (2025-06-25 20:00) direction +1: ('continuous', 434, 'confirmed') -> None; candles pinbar / pinbar / maru
+            e.g. M15 first candle 358 (2025-06-05 14:30) direction -1: ('continuous', 362, 'confirmed') -> None; candles pinbar / normal / maru
+         9  no pattern -> continuous on its last candle
+            e.g. H1 first candle 8 (2025-06-02 05:00) direction +1: None -> ('continuous', 10, 'on its last candle'); candles pinbar / pinbar / maru
+            e.g. H1 first candle 441 (2025-06-26 06:00) direction +1: None -> ('continuous', 443, 'on its last candle'); candles pinbar / pinbar / maru
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 15; changed: 2
+      changed ('M15', '2025-06-23 00:00', 1904) start 624: ('one_maru_opposite', 636, 637) -> ('continuous', 624, 626)
+      changed ('M15', '2025-06-30 23:30', 1330) start 50: ('one_maru_opposite', 62, 63) -> ('continuous', 50, 52)
+   output tables changed: 6
+      confluence events: 508 -> 503 rows; 94 only before, 89 only after
+         - CTS_ESTABLISHED @2089 price=0.6082 sub_id=1 cycle_id=0 via=one_maru_opposite pattern_name=one_maru_opposite pattern_anchor_idx=2088 cts_anchor_idx=2089
+         - BOS_CONFIRMED @2089 price=0.61146 sub_id=1 cycle_id=0 bos_anchor_idx=2076
+         - STATE_CHANGED @2089 price=None sub_id=1 to=breakout reason=breakout_pattern
+         - RANGE_STARTED @2091 price=None sub_id=1 cts_anchor_idx=2089
+         - STATE_CHANGED @2091 price=None sub_id=1 to=range reason=range_confirmed
+         - RANGE_UPDATED @2090 price=None sub_id=1
+         - RANGE_UPDATED @2091 price=None sub_id=1
+         - RANGE_UPDATED @2097 price=None sub_id=1
+         - RANGE_UPDATED @2098 price=None sub_id=1
+         - RANGE_UPDATED @2099 price=None sub_id=1
+         - RANGE_UPDATED @2100 price=None sub_id=1
+         - RANGE_UPDATED @2104 price=None sub_id=1
+         - RANGE_UPDATED @2108 price=None sub_id=1
+         - RANGE_UPDATED @2112 price=None sub_id=1 reason=pullback_expand
+         - CTS_CONFIRMED @2112 price=0.60811 sub_id=1 cycle_id=0 via=one_maru_continuous pattern_anchor_idx=2109 cts_anchor_idx=2090
+         - STATE_CHANGED @2112 price=None sub_id=1 to=pullback reason=pullback_pattern
+         - RANGE_UPDATED @2112 price=None sub_id=1
+         - STATE_CHANGED @2113 price=None sub_id=1 to=pullback_range reason=replay_no_expand_pullback_side
+         - RANGE_UPDATED @2124 price=None sub_id=1
+         - STATE_CHANGED @2124 price=None sub_id=1 to=pullback reason=replay_expand_pullback_side
+         - RANGE_UPDATED @2125 price=None sub_id=1
+         - STATE_CHANGED @2126 price=None sub_id=1 to=pullback_range reason=replay_no_expand_pullback_side
+         - STATE_CHANGED @2127 price=None sub_id=1 to=pullback reason=replay_expand_pullback_side
+         - STATE_CHANGED @2129 price=None sub_id=1 to=pullback_range reason=replay_no_expand_pullback_side
+         - CTS_THRESHOLD_UPDATED @2152 price=0.60787 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2156 price=0.60764 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2157 price=0.60762 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2158 price=0.60753 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2159 price=0.60744 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2160 price=0.60736 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2161 price=0.60728 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2163 price=0.60714 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2168 price=0.60707 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_ESTABLISHED @2171 price=0.60594 sub_id=1 cycle_id=1 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=2169 cts_anchor_idx=2171
+         - BOS_CONFIRMED @2171 price=0.61061 sub_id=1 cycle_id=1 bos_anchor_idx=2128
+         - STATE_CHANGED @2171 price=None sub_id=1 to=breakout reason=breakout_pattern
+         - CTS_UPDATED @2172 price=0.60559 sub_id=1 cycle_id=1 via=replay_raw
+         - CTS_UPDATED @2174 price=0.605 sub_id=1 cycle_id=1 via=replay_raw
+         - CTS_CONFIRMED @2198 price=0.605 sub_id=1 cycle_id=1 via=double_maru pattern_anchor_idx=2197 cts_anchor_idx=2174
+         - CTS_ESTABLISHED @2271 price=0.60302 sub_id=1 cycle_id=2 via=one_maru_opposite pattern_name=one_maru_opposite pattern_anchor_idx=2270 cts_anchor_idx=2270
+         - BOS_CONFIRMED @2271 price=0.60931 sub_id=1 cycle_id=2 bos_anchor_idx=2221
+         - CTS_CONFIRMED @2274 price=0.60302 sub_id=1 cycle_id=2 via=one_maru_continuous pattern_anchor_idx=2272 cts_anchor_idx=2270
+         - CTS_THRESHOLD_UPDATED @2422 price=0.60202 sub_id=1 cycle_id=2 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2426 price=0.602 sub_id=1 cycle_id=2 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2427 price=0.60194 sub_id=1 cycle_id=2 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2428 price=0.6018 sub_id=1 cycle_id=2 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2429 price=0.60162 sub_id=1 cycle_id=2 reason=range_sync
+         - CTS_ESTABLISHED @2432 price=0.60068 sub_id=1 cycle_id=3 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=2430 cts_anchor_idx=2432
+         - BOS_CONFIRMED @2432 price=0.60824 sub_id=1 cycle_id=3 bos_anchor_idx=2318
+         - CTS_UPDATED @2433 price=0.6006 sub_id=1 cycle_id=3 via=replay_raw
+         - CTS_UPDATED @2438 price=0.6004 sub_id=1 cycle_id=3 via=replay_raw
+         - CTS_UPDATED @2444 price=0.60016 sub_id=1 cycle_id=3 via=replay_raw
+         - CTS_UPDATED @2445 price=0.59996 sub_id=1 cycle_id=3 via=replay_raw
+         - CTS_UPDATED @2446 price=0.59987 sub_id=1 cycle_id=3 via=replay_raw
+         - CTS_UPDATED @2447 price=0.59918 sub_id=1 cycle_id=3 via=continuous cts_anchor_idx=2447
+         - CTS_UPDATED @2448 price=0.59884 sub_id=1 cycle_id=3 via=replay_raw
+         - CTS_CONFIRMED @2467 price=0.59884 sub_id=1 cycle_id=3 via=one_maru_continuous pattern_anchor_idx=2466 cts_anchor_idx=2448
+         - CTS_THRESHOLD_UPDATED @2564 price=0.5985 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2565 price=0.59793 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2615 price=0.59786 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2616 price=0.59761 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2617 price=0.5976 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2920 price=0.59752 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2952 price=0.59747 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2955 price=0.59711 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2956 price=0.59686 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3043 price=0.59674 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3044 price=0.5958 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_ESTABLISHED @3047 price=0.59467 sub_id=1 cycle_id=4 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=3045 cts_anchor_idx=3047
+         - BOS_CONFIRMED @3047 price=0.60436 sub_id=1 cycle_id=4 bos_anchor_idx=2792
+         - CTS_UPDATED @3048 price=0.59441 sub_id=1 cycle_id=4 via=replay_raw
+         - CTS_UPDATED @3049 price=0.59426 sub_id=1 cycle_id=4 via=replay_raw
+         - CTS_UPDATED @3050 price=0.5939 sub_id=1 cycle_id=4 via=replay_raw
+         - CTS_UPDATED @3054 price=0.59384 sub_id=1 cycle_id=4 via=replay_raw
+         - CTS_CONFIRMED @3083 price=0.59384 sub_id=1 cycle_id=4 via=one_maru_continuous pattern_anchor_idx=3082 cts_anchor_idx=3054
+         - CTS_THRESHOLD_UPDATED @3120 price=0.59382 sub_id=1 cycle_id=4 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3121 price=0.59379 sub_id=1 cycle_id=4 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3122 price=0.59371 sub_id=1 cycle_id=4 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3133 price=0.59361 sub_id=1 cycle_id=4 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3136 price=0.59347 sub_id=1 cycle_id=4 reason=range_sync
+         - CTS_ESTABLISHED @3139 price=0.59186 sub_id=1 cycle_id=5 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=3137 cts_anchor_idx=3139
+         - BOS_CONFIRMED @3139 price=0.59664 sub_id=1 cycle_id=5 bos_anchor_idx=3087
+         - CTS_UPDATED @3140 price=0.59174 sub_id=1 cycle_id=5 via=replay_raw
+         - CTS_UPDATED @3141 price=0.59154 sub_id=1 cycle_id=5 via=replay_raw
+         - CTS_UPDATED @3142 price=0.59126 sub_id=1 cycle_id=5 via=replay_raw
+         - CTS_CONFIRMED @3145 price=0.59126 sub_id=1 cycle_id=5 via=one_maru_continuous pattern_anchor_idx=3144 cts_anchor_idx=3142
+         - BOS_THRESHOLD_UPDATED @3146 price=0.597 sub_id=1 cycle_id=5 reason=probe_no_break
+         - CTS_THRESHOLD_UPDATED @3192 price=0.59118 sub_id=1 cycle_id=5 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3206 price=0.5911 sub_id=1 cycle_id=5 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3208 price=0.59109 sub_id=1 cycle_id=5 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3209 price=0.59096 sub_id=1 cycle_id=5 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3226 price=0.59088 sub_id=1 cycle_id=5 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3227 price=0.59072 sub_id=1 cycle_id=5 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3230 price=0.59049 sub_id=1 cycle_id=5 reason=range_sync
+         + CTS_ESTABLISHED @2078 price=0.61 sub_id=1 cycle_id=0 via=continuous pattern_name=continuous pattern_anchor_idx=2076 cts_anchor_idx=2078
+         + BOS_CONFIRMED @2078 price=0.61146 sub_id=1 cycle_id=0 bos_anchor_idx=2076
+         + STATE_CHANGED @2078 price=None sub_id=1 to=breakout reason=breakout_pattern
+         + RANGE_STARTED @2083 price=None sub_id=1 cts_anchor_idx=2078
+         + STATE_CHANGED @2083 price=None sub_id=1 to=range reason=range_confirmed
+         + CTS_UPDATED @2081 price=0.60958 sub_id=1 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @2082 price=None sub_id=1
+         + CTS_UPDATED @2082 price=0.6095 sub_id=1 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @2083 price=None sub_id=1
+         + RANGE_UPDATED @2084 price=None sub_id=1
+         + CTS_UPDATED @2084 price=0.60875 sub_id=1 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @2086 price=None sub_id=1
+         + CTS_UPDATED @2086 price=0.6086 sub_id=1 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @2088 price=None sub_id=1
+         + CTS_UPDATED @2088 price=0.60822 sub_id=1 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @2089 price=None sub_id=1
+         + CTS_UPDATED @2089 price=0.6082 sub_id=1 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @2090 price=None sub_id=1
+         + CTS_UPDATED @2152 price=0.60787 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2156 price=0.60764 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2157 price=0.60762 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2158 price=0.60753 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2159 price=0.60744 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2160 price=0.60736 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2161 price=0.60728 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2163 price=0.60714 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2168 price=0.60707 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2169 price=0.60702 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2170 price=0.60664 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2171 price=0.60594 sub_id=1 cycle_id=0 via=one_maru_continuous cts_anchor_idx=2171
+         + STATE_CHANGED @2171 price=None sub_id=1 to=breakout reason=breakout_pattern
+         + CTS_UPDATED @2172 price=0.60559 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2174 price=0.605 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_CONFIRMED @2198 price=0.605 sub_id=1 cycle_id=0 via=double_maru pattern_anchor_idx=2197 cts_anchor_idx=2174
+         + CTS_ESTABLISHED @2271 price=0.60302 sub_id=1 cycle_id=1 via=one_maru_opposite pattern_name=one_maru_opposite pattern_anchor_idx=2270 cts_anchor_idx=2270
+         + BOS_CONFIRMED @2271 price=0.60931 sub_id=1 cycle_id=1 bos_anchor_idx=2221
+         + CTS_CONFIRMED @2274 price=0.60302 sub_id=1 cycle_id=1 via=one_maru_continuous pattern_anchor_idx=2272 cts_anchor_idx=2270
+         + CTS_THRESHOLD_UPDATED @2422 price=0.60202 sub_id=1 cycle_id=1 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2426 price=0.602 sub_id=1 cycle_id=1 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2427 price=0.60194 sub_id=1 cycle_id=1 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2428 price=0.6018 sub_id=1 cycle_id=1 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2429 price=0.60162 sub_id=1 cycle_id=1 reason=range_sync
+         + CTS_ESTABLISHED @2432 price=0.60068 sub_id=1 cycle_id=2 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=2430 cts_anchor_idx=2432
+         + BOS_CONFIRMED @2432 price=0.60824 sub_id=1 cycle_id=2 bos_anchor_idx=2318
+         + CTS_UPDATED @2433 price=0.6006 sub_id=1 cycle_id=2 via=replay_raw
+         + CTS_UPDATED @2438 price=0.6004 sub_id=1 cycle_id=2 via=replay_raw
+         + CTS_UPDATED @2444 price=0.60016 sub_id=1 cycle_id=2 via=replay_raw
+         + CTS_UPDATED @2445 price=0.59996 sub_id=1 cycle_id=2 via=replay_raw
+         + CTS_UPDATED @2446 price=0.59987 sub_id=1 cycle_id=2 via=replay_raw
+         + CTS_UPDATED @2447 price=0.59918 sub_id=1 cycle_id=2 via=continuous cts_anchor_idx=2447
+         + CTS_UPDATED @2448 price=0.59884 sub_id=1 cycle_id=2 via=replay_raw
+         + CTS_CONFIRMED @2467 price=0.59884 sub_id=1 cycle_id=2 via=one_maru_continuous pattern_anchor_idx=2466 cts_anchor_idx=2448
+         + CTS_THRESHOLD_UPDATED @2564 price=0.5985 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2565 price=0.59793 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2615 price=0.59786 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2616 price=0.59761 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2617 price=0.5976 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2920 price=0.59752 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2952 price=0.59747 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2955 price=0.59711 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2956 price=0.59686 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3043 price=0.59674 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3044 price=0.5958 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_ESTABLISHED @3047 price=0.59467 sub_id=1 cycle_id=3 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=3045 cts_anchor_idx=3047
+         + BOS_CONFIRMED @3047 price=0.60436 sub_id=1 cycle_id=3 bos_anchor_idx=2792
+         + CTS_UPDATED @3048 price=0.59441 sub_id=1 cycle_id=3 via=replay_raw
+         + CTS_UPDATED @3049 price=0.59426 sub_id=1 cycle_id=3 via=replay_raw
+         + CTS_UPDATED @3050 price=0.5939 sub_id=1 cycle_id=3 via=replay_raw
+         + CTS_UPDATED @3054 price=0.59384 sub_id=1 cycle_id=3 via=replay_raw
+         + CTS_CONFIRMED @3083 price=0.59384 sub_id=1 cycle_id=3 via=one_maru_continuous pattern_anchor_idx=3082 cts_anchor_idx=3054
+         + CTS_THRESHOLD_UPDATED @3120 price=0.59382 sub_id=1 cycle_id=3 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3121 price=0.59379 sub_id=1 cycle_id=3 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3122 price=0.59371 sub_id=1 cycle_id=3 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3133 price=0.59361 sub_id=1 cycle_id=3 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3136 price=0.59347 sub_id=1 cycle_id=3 reason=range_sync
+         + CTS_ESTABLISHED @3139 price=0.59186 sub_id=1 cycle_id=4 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=3137 cts_anchor_idx=3139
+         + BOS_CONFIRMED @3139 price=0.59664 sub_id=1 cycle_id=4 bos_anchor_idx=3087
+         + CTS_UPDATED @3140 price=0.59174 sub_id=1 cycle_id=4 via=replay_raw
+         + CTS_UPDATED @3141 price=0.59154 sub_id=1 cycle_id=4 via=replay_raw
+         + CTS_UPDATED @3142 price=0.59126 sub_id=1 cycle_id=4 via=replay_raw
+         + CTS_CONFIRMED @3145 price=0.59126 sub_id=1 cycle_id=4 via=one_maru_continuous pattern_anchor_idx=3144 cts_anchor_idx=3142
+         + BOS_THRESHOLD_UPDATED @3146 price=0.597 sub_id=1 cycle_id=4 reason=probe_no_break
+         + CTS_THRESHOLD_UPDATED @3192 price=0.59118 sub_id=1 cycle_id=4 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3206 price=0.5911 sub_id=1 cycle_id=4 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3208 price=0.59109 sub_id=1 cycle_id=4 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3209 price=0.59096 sub_id=1 cycle_id=4 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3226 price=0.59088 sub_id=1 cycle_id=4 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3227 price=0.59072 sub_id=1 cycle_id=4 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3230 price=0.59049 sub_id=1 cycle_id=4 reason=range_sync
+      confluence kl: 22 -> 20 rows; 12 only before, 10 only after
+      confluence poi: 6 -> 6 rows; 3 only before, 3 only after
+      counter events: 357 -> 352 rows; 94 only before, 89 only after
+         - CTS_ESTABLISHED @2089 price=0.6082 sub_id=1 cycle_id=0 via=one_maru_opposite pattern_name=one_maru_opposite pattern_anchor_idx=2088 cts_anchor_idx=2089
+         - BOS_CONFIRMED @2089 price=0.61146 sub_id=1 cycle_id=0 bos_anchor_idx=2076
+         - STATE_CHANGED @2089 price=None sub_id=1 to=breakout reason=breakout_pattern
+         - RANGE_STARTED @2091 price=None sub_id=1 cts_anchor_idx=2089
+         - STATE_CHANGED @2091 price=None sub_id=1 to=range reason=range_confirmed
+         - RANGE_UPDATED @2090 price=None sub_id=1
+         - RANGE_UPDATED @2091 price=None sub_id=1
+         - RANGE_UPDATED @2097 price=None sub_id=1
+         - RANGE_UPDATED @2098 price=None sub_id=1
+         - RANGE_UPDATED @2099 price=None sub_id=1
+         - RANGE_UPDATED @2100 price=None sub_id=1
+         - RANGE_UPDATED @2104 price=None sub_id=1
+         - RANGE_UPDATED @2108 price=None sub_id=1
+         - RANGE_UPDATED @2112 price=None sub_id=1 reason=pullback_expand
+         - CTS_CONFIRMED @2112 price=0.60811 sub_id=1 cycle_id=0 via=one_maru_continuous pattern_anchor_idx=2109 cts_anchor_idx=2090
+         - STATE_CHANGED @2112 price=None sub_id=1 to=pullback reason=pullback_pattern
+         - RANGE_UPDATED @2112 price=None sub_id=1
+         - STATE_CHANGED @2113 price=None sub_id=1 to=pullback_range reason=replay_no_expand_pullback_side
+         - RANGE_UPDATED @2124 price=None sub_id=1
+         - STATE_CHANGED @2124 price=None sub_id=1 to=pullback reason=replay_expand_pullback_side
+         - RANGE_UPDATED @2125 price=None sub_id=1
+         - STATE_CHANGED @2126 price=None sub_id=1 to=pullback_range reason=replay_no_expand_pullback_side
+         - STATE_CHANGED @2127 price=None sub_id=1 to=pullback reason=replay_expand_pullback_side
+         - STATE_CHANGED @2129 price=None sub_id=1 to=pullback_range reason=replay_no_expand_pullback_side
+         - CTS_THRESHOLD_UPDATED @2152 price=0.60787 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2156 price=0.60764 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2157 price=0.60762 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2158 price=0.60753 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2159 price=0.60744 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2160 price=0.60736 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2161 price=0.60728 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2163 price=0.60714 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2168 price=0.60707 sub_id=1 cycle_id=0 reason=range_sync
+         - CTS_ESTABLISHED @2171 price=0.60594 sub_id=1 cycle_id=1 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=2169 cts_anchor_idx=2171
+         - BOS_CONFIRMED @2171 price=0.61061 sub_id=1 cycle_id=1 bos_anchor_idx=2128
+         - STATE_CHANGED @2171 price=None sub_id=1 to=breakout reason=breakout_pattern
+         - CTS_UPDATED @2172 price=0.60559 sub_id=1 cycle_id=1 via=replay_raw
+         - CTS_UPDATED @2174 price=0.605 sub_id=1 cycle_id=1 via=replay_raw
+         - CTS_CONFIRMED @2198 price=0.605 sub_id=1 cycle_id=1 via=double_maru pattern_anchor_idx=2197 cts_anchor_idx=2174
+         - CTS_ESTABLISHED @2271 price=0.60302 sub_id=1 cycle_id=2 via=one_maru_opposite pattern_name=one_maru_opposite pattern_anchor_idx=2270 cts_anchor_idx=2270
+         - BOS_CONFIRMED @2271 price=0.60931 sub_id=1 cycle_id=2 bos_anchor_idx=2221
+         - CTS_CONFIRMED @2274 price=0.60302 sub_id=1 cycle_id=2 via=one_maru_continuous pattern_anchor_idx=2272 cts_anchor_idx=2270
+         - CTS_THRESHOLD_UPDATED @2422 price=0.60202 sub_id=1 cycle_id=2 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2426 price=0.602 sub_id=1 cycle_id=2 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2427 price=0.60194 sub_id=1 cycle_id=2 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2428 price=0.6018 sub_id=1 cycle_id=2 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2429 price=0.60162 sub_id=1 cycle_id=2 reason=range_sync
+         - CTS_ESTABLISHED @2432 price=0.60068 sub_id=1 cycle_id=3 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=2430 cts_anchor_idx=2432
+         - BOS_CONFIRMED @2432 price=0.60824 sub_id=1 cycle_id=3 bos_anchor_idx=2318
+         - CTS_UPDATED @2433 price=0.6006 sub_id=1 cycle_id=3 via=replay_raw
+         - CTS_UPDATED @2438 price=0.6004 sub_id=1 cycle_id=3 via=replay_raw
+         - CTS_UPDATED @2444 price=0.60016 sub_id=1 cycle_id=3 via=replay_raw
+         - CTS_UPDATED @2445 price=0.59996 sub_id=1 cycle_id=3 via=replay_raw
+         - CTS_UPDATED @2446 price=0.59987 sub_id=1 cycle_id=3 via=replay_raw
+         - CTS_UPDATED @2447 price=0.59918 sub_id=1 cycle_id=3 via=continuous cts_anchor_idx=2447
+         - CTS_UPDATED @2448 price=0.59884 sub_id=1 cycle_id=3 via=replay_raw
+         - CTS_CONFIRMED @2467 price=0.59884 sub_id=1 cycle_id=3 via=one_maru_continuous pattern_anchor_idx=2466 cts_anchor_idx=2448
+         - CTS_THRESHOLD_UPDATED @2564 price=0.5985 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2565 price=0.59793 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2615 price=0.59786 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2616 price=0.59761 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2617 price=0.5976 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2920 price=0.59752 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2952 price=0.59747 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2955 price=0.59711 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @2956 price=0.59686 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3043 price=0.59674 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3044 price=0.5958 sub_id=1 cycle_id=3 reason=range_sync
+         - CTS_ESTABLISHED @3047 price=0.59467 sub_id=1 cycle_id=4 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=3045 cts_anchor_idx=3047
+         - BOS_CONFIRMED @3047 price=0.60436 sub_id=1 cycle_id=4 bos_anchor_idx=2792
+         - CTS_UPDATED @3048 price=0.59441 sub_id=1 cycle_id=4 via=replay_raw
+         - CTS_UPDATED @3049 price=0.59426 sub_id=1 cycle_id=4 via=replay_raw
+         - CTS_UPDATED @3050 price=0.5939 sub_id=1 cycle_id=4 via=replay_raw
+         - CTS_UPDATED @3054 price=0.59384 sub_id=1 cycle_id=4 via=replay_raw
+         - CTS_CONFIRMED @3083 price=0.59384 sub_id=1 cycle_id=4 via=one_maru_continuous pattern_anchor_idx=3082 cts_anchor_idx=3054
+         - CTS_THRESHOLD_UPDATED @3120 price=0.59382 sub_id=1 cycle_id=4 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3121 price=0.59379 sub_id=1 cycle_id=4 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3122 price=0.59371 sub_id=1 cycle_id=4 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3133 price=0.59361 sub_id=1 cycle_id=4 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3136 price=0.59347 sub_id=1 cycle_id=4 reason=range_sync
+         - CTS_ESTABLISHED @3139 price=0.59186 sub_id=1 cycle_id=5 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=3137 cts_anchor_idx=3139
+         - BOS_CONFIRMED @3139 price=0.59664 sub_id=1 cycle_id=5 bos_anchor_idx=3087
+         - CTS_UPDATED @3140 price=0.59174 sub_id=1 cycle_id=5 via=replay_raw
+         - CTS_UPDATED @3141 price=0.59154 sub_id=1 cycle_id=5 via=replay_raw
+         - CTS_UPDATED @3142 price=0.59126 sub_id=1 cycle_id=5 via=replay_raw
+         - CTS_CONFIRMED @3145 price=0.59126 sub_id=1 cycle_id=5 via=one_maru_continuous pattern_anchor_idx=3144 cts_anchor_idx=3142
+         - BOS_THRESHOLD_UPDATED @3146 price=0.597 sub_id=1 cycle_id=5 reason=probe_no_break
+         - CTS_THRESHOLD_UPDATED @3192 price=0.59118 sub_id=1 cycle_id=5 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3206 price=0.5911 sub_id=1 cycle_id=5 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3208 price=0.59109 sub_id=1 cycle_id=5 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3209 price=0.59096 sub_id=1 cycle_id=5 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3226 price=0.59088 sub_id=1 cycle_id=5 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3227 price=0.59072 sub_id=1 cycle_id=5 reason=range_sync
+         - CTS_THRESHOLD_UPDATED @3230 price=0.59049 sub_id=1 cycle_id=5 reason=range_sync
+         + CTS_ESTABLISHED @2078 price=0.61 sub_id=1 cycle_id=0 via=continuous pattern_name=continuous pattern_anchor_idx=2076 cts_anchor_idx=2078
+         + BOS_CONFIRMED @2078 price=0.61146 sub_id=1 cycle_id=0 bos_anchor_idx=2076
+         + STATE_CHANGED @2078 price=None sub_id=1 to=breakout reason=breakout_pattern
+         + RANGE_STARTED @2083 price=None sub_id=1 cts_anchor_idx=2078
+         + STATE_CHANGED @2083 price=None sub_id=1 to=range reason=range_confirmed
+         + CTS_UPDATED @2081 price=0.60958 sub_id=1 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @2082 price=None sub_id=1
+         + CTS_UPDATED @2082 price=0.6095 sub_id=1 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @2083 price=None sub_id=1
+         + RANGE_UPDATED @2084 price=None sub_id=1
+         + CTS_UPDATED @2084 price=0.60875 sub_id=1 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @2086 price=None sub_id=1
+         + CTS_UPDATED @2086 price=0.6086 sub_id=1 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @2088 price=None sub_id=1
+         + CTS_UPDATED @2088 price=0.60822 sub_id=1 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @2089 price=None sub_id=1
+         + CTS_UPDATED @2089 price=0.6082 sub_id=1 cycle_id=0 via=replay_raw
+         + RANGE_UPDATED @2090 price=None sub_id=1
+         + CTS_UPDATED @2152 price=0.60787 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2156 price=0.60764 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2157 price=0.60762 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2158 price=0.60753 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2159 price=0.60744 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2160 price=0.60736 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2161 price=0.60728 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2163 price=0.60714 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2168 price=0.60707 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2169 price=0.60702 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2170 price=0.60664 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2171 price=0.60594 sub_id=1 cycle_id=0 via=one_maru_continuous cts_anchor_idx=2171
+         + STATE_CHANGED @2171 price=None sub_id=1 to=breakout reason=breakout_pattern
+         + CTS_UPDATED @2172 price=0.60559 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_UPDATED @2174 price=0.605 sub_id=1 cycle_id=0 via=replay_raw
+         + CTS_CONFIRMED @2198 price=0.605 sub_id=1 cycle_id=0 via=double_maru pattern_anchor_idx=2197 cts_anchor_idx=2174
+         + CTS_ESTABLISHED @2271 price=0.60302 sub_id=1 cycle_id=1 via=one_maru_opposite pattern_name=one_maru_opposite pattern_anchor_idx=2270 cts_anchor_idx=2270
+         + BOS_CONFIRMED @2271 price=0.60931 sub_id=1 cycle_id=1 bos_anchor_idx=2221
+         + CTS_CONFIRMED @2274 price=0.60302 sub_id=1 cycle_id=1 via=one_maru_continuous pattern_anchor_idx=2272 cts_anchor_idx=2270
+         + CTS_THRESHOLD_UPDATED @2422 price=0.60202 sub_id=1 cycle_id=1 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2426 price=0.602 sub_id=1 cycle_id=1 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2427 price=0.60194 sub_id=1 cycle_id=1 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2428 price=0.6018 sub_id=1 cycle_id=1 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2429 price=0.60162 sub_id=1 cycle_id=1 reason=range_sync
+         + CTS_ESTABLISHED @2432 price=0.60068 sub_id=1 cycle_id=2 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=2430 cts_anchor_idx=2432
+         + BOS_CONFIRMED @2432 price=0.60824 sub_id=1 cycle_id=2 bos_anchor_idx=2318
+         + CTS_UPDATED @2433 price=0.6006 sub_id=1 cycle_id=2 via=replay_raw
+         + CTS_UPDATED @2438 price=0.6004 sub_id=1 cycle_id=2 via=replay_raw
+         + CTS_UPDATED @2444 price=0.60016 sub_id=1 cycle_id=2 via=replay_raw
+         + CTS_UPDATED @2445 price=0.59996 sub_id=1 cycle_id=2 via=replay_raw
+         + CTS_UPDATED @2446 price=0.59987 sub_id=1 cycle_id=2 via=replay_raw
+         + CTS_UPDATED @2447 price=0.59918 sub_id=1 cycle_id=2 via=continuous cts_anchor_idx=2447
+         + CTS_UPDATED @2448 price=0.59884 sub_id=1 cycle_id=2 via=replay_raw
+         + CTS_CONFIRMED @2467 price=0.59884 sub_id=1 cycle_id=2 via=one_maru_continuous pattern_anchor_idx=2466 cts_anchor_idx=2448
+         + CTS_THRESHOLD_UPDATED @2564 price=0.5985 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2565 price=0.59793 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2615 price=0.59786 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2616 price=0.59761 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2617 price=0.5976 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2920 price=0.59752 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2952 price=0.59747 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2955 price=0.59711 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @2956 price=0.59686 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3043 price=0.59674 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3044 price=0.5958 sub_id=1 cycle_id=2 reason=range_sync
+         + CTS_ESTABLISHED @3047 price=0.59467 sub_id=1 cycle_id=3 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=3045 cts_anchor_idx=3047
+         + BOS_CONFIRMED @3047 price=0.60436 sub_id=1 cycle_id=3 bos_anchor_idx=2792
+         + CTS_UPDATED @3048 price=0.59441 sub_id=1 cycle_id=3 via=replay_raw
+         + CTS_UPDATED @3049 price=0.59426 sub_id=1 cycle_id=3 via=replay_raw
+         + CTS_UPDATED @3050 price=0.5939 sub_id=1 cycle_id=3 via=replay_raw
+         + CTS_UPDATED @3054 price=0.59384 sub_id=1 cycle_id=3 via=replay_raw
+         + CTS_CONFIRMED @3083 price=0.59384 sub_id=1 cycle_id=3 via=one_maru_continuous pattern_anchor_idx=3082 cts_anchor_idx=3054
+         + CTS_THRESHOLD_UPDATED @3120 price=0.59382 sub_id=1 cycle_id=3 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3121 price=0.59379 sub_id=1 cycle_id=3 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3122 price=0.59371 sub_id=1 cycle_id=3 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3133 price=0.59361 sub_id=1 cycle_id=3 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3136 price=0.59347 sub_id=1 cycle_id=3 reason=range_sync
+         + CTS_ESTABLISHED @3139 price=0.59186 sub_id=1 cycle_id=4 via=one_maru_continuous pattern_name=one_maru_continuous pattern_anchor_idx=3137 cts_anchor_idx=3139
+         + BOS_CONFIRMED @3139 price=0.59664 sub_id=1 cycle_id=4 bos_anchor_idx=3087
+         + CTS_UPDATED @3140 price=0.59174 sub_id=1 cycle_id=4 via=replay_raw
+         + CTS_UPDATED @3141 price=0.59154 sub_id=1 cycle_id=4 via=replay_raw
+         + CTS_UPDATED @3142 price=0.59126 sub_id=1 cycle_id=4 via=replay_raw
+         + CTS_CONFIRMED @3145 price=0.59126 sub_id=1 cycle_id=4 via=one_maru_continuous pattern_anchor_idx=3144 cts_anchor_idx=3142
+         + BOS_THRESHOLD_UPDATED @3146 price=0.597 sub_id=1 cycle_id=4 reason=probe_no_break
+         + CTS_THRESHOLD_UPDATED @3192 price=0.59118 sub_id=1 cycle_id=4 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3206 price=0.5911 sub_id=1 cycle_id=4 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3208 price=0.59109 sub_id=1 cycle_id=4 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3209 price=0.59096 sub_id=1 cycle_id=4 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3226 price=0.59088 sub_id=1 cycle_id=4 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3227 price=0.59072 sub_id=1 cycle_id=4 reason=range_sync
+         + CTS_THRESHOLD_UPDATED @3230 price=0.59049 sub_id=1 cycle_id=4 reason=range_sync
+      counter kl: 16 -> 14 rows; 12 only before, 10 only after
+      counter poi: 3 -> 3 rows; 3 only before, 3 only after
+== 2025-08-01_2025-09-20_s0b
+   pattern reads: 18795 (935 with a pattern); answered otherwise: 20
+         4  continuous confirmed -> continuous on its last candle, 1 candle(s) EARLIER
+            e.g. H1 first candle 275 (2025-08-18 11:00) direction -1: ('continuous', 278, 'confirmed') -> ('continuous', 277, 'on its last candle'); candles pinbar / pinbar / maru
+            e.g. H1 first candle 444 (2025-08-27 12:00) direction +1: ('continuous', 447, 'confirmed') -> ('continuous', 446, 'on its last candle'); candles normal / normal / maru
+         3  continuous confirmed -> continuous on its last candle, 2 candle(s) EARLIER
+            e.g. M15 first candle 334 (2025-08-06 11:30) direction -1: ('continuous', 338, 'confirmed') -> ('continuous', 336, 'on its last candle'); candles pinbar / pinbar / maru
+            e.g. M15 first candle 3002 (2025-09-15 06:30) direction +1: ('continuous', 3006, 'confirmed') -> ('continuous', 3004, 'on its last candle'); candles normal / normal / maru
+         2  continuous confirmed -> continuous on its last candle, 3 candle(s) EARLIER
+            e.g. M15 first candle 1251 (2025-08-20 00:45) direction -1: ('continuous', 1256, 'confirmed') -> ('continuous', 1253, 'on its last candle'); candles pinbar / pinbar / maru
+            e.g. M15 first candle 3168 (2025-09-17 00:00) direction -1: ('continuous', 3173, 'confirmed') -> ('continuous', 3170, 'on its last candle'); candles pinbar / pinbar / maru
+         4  continuous confirmed -> no pattern
+            e.g. H1 first candle 628 (2025-09-08 04:00) direction +1: ('continuous', 631, 'confirmed') -> None; candles pinbar / pinbar / maru
+            e.g. M15 first candle 295 (2025-08-06 01:45) direction +1: ('continuous', 300, 'confirmed') -> None; candles pinbar / normal / maru
+         7  no pattern -> continuous on its last candle
+            e.g. M15 first candle 279 (2025-08-05 21:45) direction -1: None -> ('continuous', 281, 'on its last candle'); candles pinbar / pinbar / maru
+            e.g. M15 first candle 555 (2025-08-08 18:45) direction -1: None -> ('continuous', 557, 'on its last candle'); candles pinbar / pinbar / maru
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 19; changed: 0
+   output tables changed: 0
+== 2025-10-01_2025-11-15_s0b
+   pattern reads: 14817 (770 with a pattern); answered otherwise: 20
+         2  continuous confirmed -> continuous on its last candle, 1 candle(s) EARLIER
+            e.g. M15 first candle 1199 (2025-10-17 11:45) direction -1: ('continuous', 1202, 'confirmed') -> ('continuous', 1201, 'on its last candle'); candles pinbar / pinbar / maru
+            e.g. M15 first candle 3113 (2025-11-14 11:15) direction +1: ('continuous', 3116, 'confirmed') -> ('continuous', 3115, 'on its last candle'); candles pinbar / pinbar / maru
+         4  continuous confirmed -> continuous on its last candle, 2 candle(s) EARLIER
+            e.g. H1 first candle 339 (2025-10-21 03:00) direction -1: ('continuous', 343, 'confirmed') -> ('continuous', 341, 'on its last candle'); candles pinbar / pinbar / maru
+            e.g. M15 first candle 628 (2025-10-09 13:00) direction -1: ('continuous', 632, 'confirmed') -> ('continuous', 630, 'on its last candle'); candles pinbar / pinbar / maru
+         1  continuous confirmed -> continuous on its last candle, 3 candle(s) EARLIER
+            e.g. M15 first candle 75 (2025-10-01 18:45) direction -1: ('continuous', 80, 'confirmed') -> ('continuous', 77, 'on its last candle'); candles pinbar / pinbar / maru
+        13  no pattern -> continuous on its last candle
+            e.g. H1 first candle 684 (2025-11-10 13:00) direction -1: None -> ('continuous', 686, 'on its last candle'); candles pinbar / pinbar / maru
+            e.g. H1 first candle 735 (2025-11-12 16:00) direction +1: None -> ('continuous', 737, 'on its last candle'); candles pinbar / pinbar / maru
+   of those, applied by the market structure before (events): 0
+   first-breakout answers: 6; changed: 0
+   output tables changed: 0
+== 2026-02-01_2026-03-20_s0b
+   pattern reads: 16227 (821 with a pattern); answered otherwise: 40
+        12  continuous confirmed -> continuous on its last candle, 1 candle(s) EARLIER
+            e.g. M15 first candle 276 (2026-02-04 19:00) direction +1: ('continuous', 279, 'confirmed') -> ('continuous', 278, 'on its last candle'); candles pinbar / pinbar / maru
+            e.g. M15 first candle 687 (2026-02-11 01:45) direction +1: ('continuous', 690, 'confirmed') -> ('continuous', 689, 'on its last candle'); candles pinbar / pinbar / maru
+         3  continuous confirmed -> continuous on its last candle, 2 candle(s) EARLIER
+            e.g. M15 first candle 744 (2026-02-11 16:00) direction +1: ('continuous', 748, 'confirmed') -> ('continuous', 746, 'on its last candle'); candles normal / normal / maru
+            e.g. M15 first candle 1352 (2026-02-20 00:00) direction -1: ('continuous', 1356, 'confirmed') -> ('continuous', 1354, 'on its last candle'); candles pinbar / pinbar / maru
+         8  continuous confirmed -> continuous on its last candle, 3 candle(s) EARLIER
+            e.g. M15 first candle 2343 (2026-03-06 07:45) direction -1: ('continuous', 2348, 'confirmed') -> ('continuous', 2345, 'on its last candle'); candles pinbar / pinbar / maru
+            e.g. M15 first candle 2801 (2026-03-13 01:15) direction -1: ('continuous', 2806, 'confirmed') -> ('continuous', 2803, 'on its last candle'); candles normal / normal / maru
+         3  continuous confirmed -> no pattern
+            e.g. H1 first candle 484 (2026-03-02 02:00) direction -1: ('continuous', 487, 'confirmed') -> None; candles pinbar / pinbar / maru
+            e.g. M15 first candle 111 (2026-02-03 01:45) direction -1: ('continuous', 114, 'confirmed') -> None; candles pinbar / normal / maru
+        14  no pattern -> continuous on its last candle
+            e.g. H1 first candle 268 (2026-02-17 02:00) direction +1: None -> ('continuous', 270, 'on its last candle'); candles pinbar / pinbar / maru
+            e.g. H1 first candle 278 (2026-02-17 12:00) direction -1: None -> ('continuous', 280, 'on its last candle'); candles normal / normal / maru
+   of those, applied by the market structure before (events): 1
+      M15 2026-03-16 09:30 breakout: continuous confirmed -> continuous on its last candle, 1 candle(s) EARLIER (('continuous', 104, 'confirmed') -> ('continuous', 103, 'on its last candle'))
+   first-breakout answers: 16; changed: 0
+   output tables changed: 3
+      confluence events: 610 -> 611 rows; 4 only before, 5 only after
+         - RANGE_RESET @2933 price=None sub_id=2 reason=range_breakout
+         - CTS_ESTABLISHED @2933 price=0.58356 sub_id=2 cycle_id=1 via=continuous pattern_name=continuous pattern_anchor_idx=2930 cts_anchor_idx=2933
+         - BOS_CONFIRMED @2933 price=0.57948 sub_id=2 cycle_id=1 bos_anchor_idx=2898
+         - STATE_CHANGED @2933 price=None sub_id=2 to=breakout reason=breakout_pattern
+         + RANGE_RESET @2932 price=None sub_id=2 reason=range_breakout
+         + CTS_ESTABLISHED @2932 price=0.58298 sub_id=2 cycle_id=1 via=continuous pattern_name=continuous pattern_anchor_idx=2930 cts_anchor_idx=2932
+         + BOS_CONFIRMED @2932 price=0.57948 sub_id=2 cycle_id=1 bos_anchor_idx=2898
+         + STATE_CHANGED @2932 price=None sub_id=2 to=breakout reason=breakout_pattern
+         + CTS_UPDATED @2933 price=0.58356 sub_id=2 cycle_id=1 via=replay_raw
+      confluence kl: 22 -> 22 rows; 1 only before, 1 only after
+      confluence poi: 11 -> 11 rows; 1 only before, 1 only after
+== all windows: 84871 pattern reads, 122 answered otherwise; 2 of them applied before; first-breakout answers 86, 2 changed; 10 output tables changed
+     26  continuous confirmed -> continuous on its last candle, 1 candle(s) EARLIER
+     13  continuous confirmed -> continuous on its last candle, 2 candle(s) EARLIER
+     15  continuous confirmed -> continuous on its last candle, 3 candle(s) EARLIER
+     13  continuous confirmed -> no pattern
+     55  no pattern -> continuous on its last candle

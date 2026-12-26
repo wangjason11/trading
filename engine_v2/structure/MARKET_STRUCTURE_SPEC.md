@@ -614,6 +614,28 @@ reads every pattern the way it would be read live:
   conditions hold; `one_maru_continuous` / `one_maru_opposite` — exactly one of their two candidate checks;
   `double_maru` — a maru second candle: exactly one of its two candidate checks; a normal second candle: the second
   check without the first.
+- **`continuous` is read on its OWN shape** (PLAN_Y stage 2 S5, 2026-12-26; the user, PLAN_Y §10.6d: "we'll get to the
+  final shape we should be evaluating by the 2nd candle. From there, only this shape is possible and so we only need
+  to evaluate this shape's 3 conditions"). Every shape: three candles in the direction, the first closing beyond the
+  break threshold, the third a maru. The first two candles fix the shape (`BreakoutPatterns._continuous_shape`) and
+  ONLY that shape's three conditions are counted — 3 of 3 = success on the third candle, 2 of 3 = it waits for a
+  confirming candle, fewer = no pattern:
+
+  | Shape | First candle | Second candle | Condition 1 | Condition 2 | Condition 3 |
+  |---|---|---|---|---|---|
+  | 2 | a pinbar | any type | the first candle is big (`is_big_normal_as0`) | the second candle closes within 1.5 pips (0.00015) of the first candle's extreme — its high going up, its low going down | the third candle is big (`is_big_normal_as2`) and closes beyond the first two candles' extreme (at it does not count) |
+  | 1 | normal or maru | a pinbar | the first candle is big | (the pinbar second candle — true by the shape) | the same |
+  | 3 | normal or maru | normal | the first candle is big AND a normal one (a maru first candle is in the shape and does not count — S6 changes that) | the second candle is big (`is_big_normal_as1`) | the same |
+
+  A normal / maru first candle followed by a maru has no shape (until S6): the pattern fails on its second candle.
+  **Until S5** the three shapes' conditions were ALL scored on any three candles that passed the gate, and the first
+  shape with 2 or 3 was taken, in the order 1, 2, 3 — whatever the candles' own shape. Two consequences, both gone:
+  (a) a perfect shape 3 scored 2 on shape 1 first (a big first candle + the third candle) and a perfect shape 2 with a
+  pinbar second candle likewise (the pinbar + the third candle), so they only WAITED for a confirming candle and were
+  no pattern without one; (b) three candles with 1 of their own shape's 3 could wait on ANOTHER shape's conditions.
+  Five windows (`plans/plan_y_inputs/s5_own_shape.txt`): 122 of 84,871 pattern reads — 54 succeed on their third
+  candle, 1 to 3 candles before the confirmation they waited for; 55 that waited and were never confirmed are a
+  pattern; 13 that were confirmed on another shape's conditions are none.
 - **The confirming candle** (ONE test, `_confirming_idx`): the first candle after the pattern's last candle that is in
   the pattern's direction, a normal or maru candle, with its close AT or beyond the pattern's confirmation threshold
   (the extreme of the pattern's own candles) — no later than `i + WATCH_REACH`.
@@ -639,8 +661,8 @@ reads every pattern the way it would be read live:
   the worked example `plans/plan_y_inputs/s4_first_breakout_case.txt`). This is the one place where "the first
   success wins" is not the pattern watch's result alone: a first breakout's threshold is FIXED (the BOS 0 inner), and
   price can already have traded beyond it through candles that are in no valid pattern.
-- **Still to come** (PLAN_Y §10.8.4–§10.8.6): `continuous` read on its own shape (S5), shape 3 with a maru second
-  candle (S6), the direction rule (S7), the reversal watch sets (S8).
+- **Still to come** (PLAN_Y §10.8.4–§10.8.6): shape 3 with a maru second candle (S6), the direction rule (S7), the
+  reversal watch sets (S8).
 
 ---
 

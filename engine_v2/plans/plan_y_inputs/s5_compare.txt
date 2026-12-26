@@ -1,0 +1,30 @@
+27 of 30 CSVs byte-equal; differ: 3
+  NZD_USD_H1_2025-11-15_2026-01-20_final.csv: 64 cells, columns ['last_breakout_pat_apply_idx', 'pat', 'pat_confirm_idx', 'pat_dir', 'pat_end_idx', 'pat_start_idx', 'pat_status']
+    row 335 2025-12-04 21:00:00+00:00: (pat, status, start, end, confirm) ('', '', '-1', '-1', '-1') -> ('continuous', 'SUCCESS', '333', '335', '-1')
+    row 337 2025-12-04 23:00:00+00:00: (pat, status, start, end, confirm) ('continuous', 'CONFIRMED', '333', '335', '337') -> ('continuous', 'SUCCESS', '335', '337', '-1')
+    row 628 2025-12-23 02:00:00+00:00: (pat, status, start, end, confirm) ('', '', '-1', '-1', '-1') -> ('continuous', 'SUCCESS', '626', '628', '-1')
+    row 709 2025-12-29 11:00:00+00:00: (pat, status, start, end, confirm) ('', '', '-1', '-1', '-1') -> ('continuous', 'SUCCESS', '707', '709', '-1')
+    row 710 2025-12-29 12:00:00+00:00: (pat, status, start, end, confirm) ('continuous', 'CONFIRMED', '707', '709', '710') -> ('', '', '-1', '-1', '-1')
+    last_breakout_pat_apply_idx: rows 709-747 (39), [('703', '709'), ('710', '709')]
+    row 223 idx 709 CTS_UPDATED price 0.57989: {'confirmed_at': (None, 709), 'cts_anchor_idx': (None, 709), 'via': ('replay_raw', 'continuous')}
+    row 224 idx 710 CTS_UPDATED price 0.57902: {'confirmed_at': (710, None), 'cts_anchor_idx': (710, None), 'via': ('continuous', 'replay_raw')}
+  NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5_structure_events.csv: 2 meta cells
+    row 51 idx 709 CTS_UPDATED price 0.57989: {'confirmed_at': (None, 709), 'cts_anchor_idx': (None, 709), 'via': ('replay_raw', 'continuous')}
+    row 52 idx 710 CTS_UPDATED price 0.57902: {'confirmed_at': (710, None), 'cts_anchor_idx': (710, None), 'via': ('continuous', 'replay_raw')}
+  NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5_structure_levels.csv: 2 meta cells
+     A      B      d  element / (parent_sid,parent_cycle,sub_id)
+  rk2-5.html: traces 81 -> 81, shapes 235 -> 235, layout equal True, changed traces ['struct:CONFIRMED:-1', 'struct:SUCCESS:+1', 'struct:SUCCESS:-1']
+    struct:CONFIRMED:-1: 21 -> 19 markers, 2 gone, 0 new
+    struct:SUCCESS:+1: 29 -> 30 markers, 0 gone, 1 new
+    struct:SUCCESS:-1: 32 -> 35 markers, 0 gone, 3 new
+  rk2-5_M15_counter.html: traces 198 -> 198, shapes 163 -> 163, layout equal True, changed traces ['struct:CONFIRMED:+1', 'struct:CONFIRMED:-1', 'struct:SUCCESS:+1', 'struct:SUCCESS:-1']
+    struct:CONFIRMED:+1: 122 -> 118 markers, 4 gone, 0 new
+    struct:CONFIRMED:-1: 122 -> 121 markers, 1 gone, 0 new
+    struct:SUCCESS:+1: 133 -> 145 markers, 0 gone, 12 new
+    struct:SUCCESS:-1: 146 -> 151 markers, 0 gone, 5 new
+  rk2-5_M15_confluence.html: traces 430 -> 430, shapes 381 -> 381, layout equal True, changed traces ['struct:CONFIRMED:+1', 'struct:CONFIRMED:-1', 'struct:SUCCESS:+1', 'struct:SUCCESS:-1']
+    struct:CONFIRMED:+1: 122 -> 118 markers, 4 gone, 0 new
+    struct:CONFIRMED:-1: 122 -> 121 markers, 1 gone, 0 new
+    struct:SUCCESS:+1: 133 -> 145 markers, 0 gone, 12 new
+    struct:SUCCESS:-1: 146 -> 151 markers, 0 gone, 5 new
+AS PREDICTED
