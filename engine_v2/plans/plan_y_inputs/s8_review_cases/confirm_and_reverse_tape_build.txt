@@ -1,0 +1,9 @@
+engine_v2\plans\plan_y_inputs\tapes\constructed_confirm_and_reverse: 28 H1 / 112 M15 candles, 7 elements, 1 structure lines; skipped 0
+sid 0's events: 12; the dump's: 12; the same: True
+  sid 0 CTS_ESTABLISHED        @  2 price=0.6158 {'via': 'one_maru_continuous', 'pattern_anchor_idx': 1, 'cycle_id': 0}
+  sid 0 BOS_CONFIRMED          @  2 price=0.6202 {'cycle_id': 0}
+  sid 0 REVERSAL_WATCH_START   @  8 price=0.6202 {'pattern_anchor_idx': 8, 'bos_frozen': 0.6202}
+  sid 0 CTS_CONFIRMED          @ 10 price=0.61548 {'via': 'continuous', 'pattern_anchor_idx': 6, 'cycle_id': 0}
+  sid 0 REVERSAL_CANDIDATE     @  8 price=0.6202 {'pattern_anchor_idx': 8, 'apply_idx': 10, 'pattern': 'one_maru_opposite', 'bos_frozen': 0.6202, 'winning_lock': 0.6202}
+  sid 0 REVERSAL_WATCH_END     @ 10 price=0.6202 {'pattern_anchor_idx': 8, 'bos_frozen': 0.6202, 'outcome': 'reversed'}
+  sid 0 STATE_CHANGED          @ 10 price=None {'reason': 'reversal_pattern', 'pattern_anchor_idx': 8, 'bos_frozen': 0.6202, 'winning_lock': 0.6202}

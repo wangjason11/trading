@@ -71,9 +71,11 @@ def _reversal(idx: int, sid: int, sd: int = 1) -> StructureEvent:
 
 
 def _rev_candidate(idx: int, sid: int, apply_idx: int, sd: int = 1) -> StructureEvent:
-    # A prediction, not a lifecycle fact: MUST be ignored by the tables.
+    # Not a lifecycle fact: MUST be ignored by the tables (they read STATE_CHANGED). Until PLAN_Y stage 2 S8 a
+    # candidate was a prediction that could expire; since then MS writes it only with its reversal - these
+    # fixtures keep candidates WITHOUT a matching reversal to pin that the tables never read one.
     return _ev(idx, "REVERSAL_CANDIDATE", sid, None, sd, pattern_anchor_idx=idx, apply_idx=apply_idx,
-               expires_idx=apply_idx)
+               expires_idx=idx + 5, set_start_idx=idx)
 
 
 def _sorted(events: List[StructureEvent]) -> List[StructureEvent]:

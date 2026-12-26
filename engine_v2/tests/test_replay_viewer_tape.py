@@ -327,6 +327,23 @@ def test_each_watch_is_one_mark_known_on_its_own_candle_with_the_candle_that_dec
     ]
 
 
+def test_a_watchs_outcome_is_its_own_structures_and_its_label_names_the_watch():
+    """The S8 landing review: two subs with a watch on the SAME candle index - each mark takes the outcome of its own
+    structure's watch (the lookup is (owner, first candle), never the first candle alone); the mark's label is
+    `<owner> reversal watch`."""
+    other = dict(sub_id=7)
+    rows = [("REVERSAL_WATCH_START", 10, 1.50, dict(pattern_anchor_idx=10, bos_frozen=1.50, set_start_idx=10)),
+            ("REVERSAL_WATCH_START", 10, 1.30, dict(other, pattern_anchor_idx=10, bos_frozen=1.30, set_start_idx=10)),
+            ("REVERSAL_WATCH_END", 11, 1.50, dict(pattern_anchor_idx=10, bos_frozen=1.50, set_start_idx=10, outcome="failed")),
+            ("REVERSAL_CANDIDATE", 10, 1.30, dict(other, pattern_anchor_idx=10, apply_idx=13, pattern="continuous", set_start_idx=10)),
+            ("REVERSAL_WATCH_END", 13, 1.30, dict(other, pattern_anchor_idx=10, bos_frozen=1.30, set_start_idx=10, outcome="reversed"))]
+    clock = _clock([2.0] * 40, [1.0] * 40)
+    out = xt.events(_event_rows(rows), "M15", clock, set(), {("M15", 4): 0, ("M15", 7): 0})
+    assert [(e["owner"], e["label"], e["price"], e["end_k"], e["outcome"], e["outcome_pattern"]) for e in out] == [
+        ("M15 sub 4", "M15 sub 4 reversal watch", 1.50, 11, "failed", None),
+        ("M15 sub 7", "M15 sub 7 reversal watch", 1.30, 13, "reversed", "continuous")]
+
+
 def test_a_watch_still_open_at_the_runs_last_candle_has_no_outcome():
     assert _watch_marks(_SET[:2]) == [("REVERSAL_WATCH_START", 10, 10, 1.50, None, None, None),
                                       ("REVERSAL_WATCH_START", 11, 11, 1.48, None, None, None)]

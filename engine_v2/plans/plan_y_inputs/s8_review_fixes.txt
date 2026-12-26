@@ -1,0 +1,22 @@
+S8 landing review fixes vs S_Y8 20261226_144750_f1ed8c5 (the replay of 2026-12-26, working tree on ceeeddd + the review's fixes)
+fetch gate PASS; skip grep 33; chart counts H1 81 / 239, counter 198 / 163, confluence 426 / 379; suite 2858 passed
+CSVs: baseline 30, current 30, common 30, md5-different 0
+FIG NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5.html: traces 81/81 differing-traces(all attrs)=0 layout_equal=True
+FIG NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5_M15_confluence.html: traces 426/426 differing-traces(all attrs)=0 layout_equal=True
+FIG NZD_USD_H1_2025-11-15_2026-01-20_sd-1_eps0p0001_rk2-5_M15_counter.html: traces 198/198 differing-traces(all attrs)=0 layout_equal=True
+=== Replay Timing ===
+data_fetch                           8.55s
+candle_features                      0.88s
+patterns                             0.05s
+imbalance                            0.01s
+market_structure                     0.68s
+downstream                           0.78s
+trigger_detectors                    0.06s
+multi_tf_dual                       24.76s
+chart_h1                            10.19s
+chart_m15_counter                   18.40s
+chart_m15_confluence                53.08s
+--------------------------------
+tracked subtotal                   117.44s
+untracked overhead                   0.22s
+total (wall clock)                 117.66s

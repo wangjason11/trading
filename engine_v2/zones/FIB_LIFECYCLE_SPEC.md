@@ -1112,8 +1112,8 @@ clamp + pass-through, reusing the **same** machinery KL/POI use:
   **feed `compute_cycle_lifecycle[...].end` into `_set_terminal`** as a candidate
   per §15.4. The reversal terminal (`set_reversal_terminals`, fed the realised reversal
   from `compute_reversal_idx_by_sid` — the same helper the table uses — since 2026-09-27;
-  before, the last `REVERSAL_CANDIDATE`'s scheduled apply, which a watch expiry can
-  discard) and the in-tracker
+  before, the last `REVERSAL_CANDIDATE`'s scheduled apply, which a watch expiry could
+  discard then) and the in-tracker
   terminals (new_cycle / Option A / scenario1_revert) are already set when finalize
   runs; the table end fills cycles with no terminal (the open last cycle / the sub
   cap) and, since PLAN_I S5b, caps a LATER one (min — F19: the stream ends only the

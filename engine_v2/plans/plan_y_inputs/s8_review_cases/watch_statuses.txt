@@ -1,0 +1,42 @@
+=== fail_on_reversal_candle: structure direction -1, so a reversal breaks up
+  candle  1  o 0.60066  h 0.60076  l 0.59846  c 0.59866  maru   direction -1 volume direction -1
+  candle  2  o 0.59786  h 0.59796  l 0.59566  c 0.59586  maru   direction -1 volume direction -1
+  candle  3  o 0.59589  h 0.59859  l 0.59579  c 0.59839  maru   direction +1 volume direction +1
+  candle  4  o 0.59774  h 0.60124  l 0.59764  c 0.60104  maru   direction +1 volume direction +1
+  candle  5  o 0.60167  h 0.60207  l 0.60027  c 0.60087  normal direction -1 volume direction -1
+  candle  6  o 0.60087  h 0.60269  l 0.60039  c 0.60213  normal direction +1 volume direction +1
+  candle  7  o 0.60213  h 0.60511  l 0.60204  c 0.60507  maru   direction +1 volume direction +1
+  candle  8  o 0.60507  h 0.60993  l 0.60405  c 0.60425  pinbar direction -1 volume direction -1
+  watch from candle 4, lock 0.60095:
+    with candles up to 4: continuous pending, one_maru_opposite pending, one_maru_continuous pending, double_maru pending
+    with candles up to 5: continuous fail, one_maru_opposite fail, one_maru_continuous fail, double_maru fail
+  watch from candle 6, lock 0.60207:
+    with candles up to 6: continuous pending, one_maru_opposite fail, one_maru_continuous fail, double_maru fail
+    with candles up to 7: continuous pending, one_maru_opposite fail, one_maru_continuous fail, double_maru fail
+    with candles up to 8: continuous fail, one_maru_opposite fail, one_maru_continuous fail, double_maru fail
+  watch from candle 7, lock 0.60269:
+    with candles up to 7: continuous pending, one_maru_opposite pending, one_maru_continuous pending, double_maru pending
+    with candles up to 8: continuous fail, one_maru_opposite success, one_maru_continuous fail, double_maru fail
+=== confirm_and_reverse: structure direction -1, so a reversal breaks up
+  candle  5  o 0.61600  h 0.61720  l 0.61571  c 0.61687  normal direction +1 volume direction +1
+  candle  6  o 0.61687  h 0.61821  l 0.61659  c 0.61784  normal direction +1 volume direction +1
+  candle  7  o 0.61784  h 0.62005  l 0.61718  c 0.61972  maru   direction +1 volume direction +1
+  candle  8  o 0.61972  h 0.62179  l 0.61960  c 0.62169  maru   direction +1 volume direction +1
+  candle  9  o 0.62169  h 0.62169  l 0.62097  c 0.62097  maru   direction -1 volume direction -1
+  candle 10  o 0.62097  h 0.62236  l 0.62067  c 0.62210  maru   direction +1 volume direction +1
+  watch from candle 8, lock 0.62020:
+    with candles up to 8: continuous pending, one_maru_opposite pending, one_maru_continuous pending, double_maru pending
+    with candles up to 9: continuous fail, one_maru_opposite wait, one_maru_continuous fail, double_maru fail
+    with candles up to 10: continuous fail, one_maru_opposite success, one_maru_continuous fail, double_maru fail
+=== close_break_no_pattern: structure direction -1, so a reversal breaks up
+  candle 23  o 0.61805  h 0.61852  l 0.61803  c 0.61851  maru   direction +1 volume direction +1
+  candle 24  o 0.61851  h 0.62041  l 0.61817  c 0.62012  maru   direction +1 volume direction +1
+  candle 25  o 0.62012  h 0.62179  l 0.62012  c 0.62178  maru   direction +1 volume direction +1
+  candle 26  o 0.62318  h 0.62320  l 0.62264  c 0.62272  maru   direction -1 volume direction +1
+  candle 27  o 0.62272  h 0.62331  l 0.62269  c 0.62328  maru   direction +1 volume direction +1
+  candle 28  o 0.62328  h 0.62350  l 0.62311  c 0.62328  pinbar direction +0 volume direction +0
+  watch from candle 26, lock 0.62220:
+    with candles up to 26: continuous fail, one_maru_opposite fail, one_maru_continuous fail, double_maru fail
+  watch from candle 27, lock 0.62320:
+    with candles up to 27: continuous pending, one_maru_opposite pending, one_maru_continuous pending, double_maru pending
+    with candles up to 28: continuous fail, one_maru_opposite fail, one_maru_continuous fail, double_maru fail

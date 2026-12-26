@@ -14,7 +14,7 @@ created: 2026-12-26
 sub 0. The engine itself now does what `stage2-watch-set` drew by hand: watch 1 opens at M15 1936 (lock 0.57877), watch 2
 at 1937 (lock 0.57828), watch 2 fails at 1939 (`REVERSAL_WATCH_END` failed, nothing moves), watch 1 reverses at 1940
 (`one_maru_continuous`). One `rev watch` dot per watch, dark while open, grey with its outcome from the deciding candle.
-Only the tracker is pinned by hand (it is a `_final.csv` column, not on the tape). PLAN_Y §10.8.5 "The build as landed".
+Only the tracker is pinned by hand (it is a `_final.csv` column, not on the tape). PLAN_Y §10.8.5 "The build AS BUILT".
 
 **Decisions it fed.** None yet (the review question is in `stage2-s8-h1-watch`).
 

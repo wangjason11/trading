@@ -745,6 +745,20 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   review (reviewer A 6): the market structure's range-candle test (`market_structure.py` ~1089, `(pinbar and
   direction == sd) or (direction != sd)`) — the one raw read left in MS; on the reference window's H1 frame the raw
   and the agreed reading differ on 1 candle (sd +1), none of them carrying the range label.
+- **From the S8 landing review (2026-12-26; PLAN_Y §10.8.5 "The S8 landing review") — three corners of the reversal
+  watch sets the user's rules do not decide; 0 occurrences on five windows, each ASKED as a viewer case on constructed
+  candles (`engine_v2/plans/plan_y_inputs/s8_review_cases/`); the code stays as built until answered:**
+  - **A watch fails on the candle another watch reverses** (case `stage2-s8-review-fail-on-reversal-candle`): today
+    the failed watch reads `closed` and its lock is the reversal's barrier (`bos_frozen`, the next structure's
+    cross-fib limit); the other reading releases it first. An ENGINE change if answered "fail first". OPEN (asked).
+  - **A close beyond the edge from which no pattern can start** (case `stage2-s8-review-close-break-no-pattern`): a
+    watch that opens and fails on one candle when it is a set's first candle, no event when it is a later candle of
+    an open set; the user's words of 12-24: "reversal watch does not start". A record change. OPEN (asked).
+  - **A pullback confirmation and a reversal on one candle, from different first candles** (case
+    `stage2-s8-review-confirm-and-reverse`): both written, the CTS zone born and ended on one step. Proposed for
+    S9 (the pullback side rebuilt). OPEN (asked).
+  - Chart items it reported (LONG-TERM PARKED with every chart item): one purple X per watch on a multi-watch
+    window, a non-winner's hover pattern "none", the Plotly reversal-candidate marker's stale comment.
 - **From the S4–S7 landing review (2026-12-26; PLAN_Y §10.8.4 "The S4–S7 landing review", reports in
   `engine_v2/plans/plan_y_inputs/s4_s7_landing_review/`):**
   - **`continuous` shape 2 at EXACTLY 1.5 pips** — "the second candle closes within 1.5 pips of the first candle's

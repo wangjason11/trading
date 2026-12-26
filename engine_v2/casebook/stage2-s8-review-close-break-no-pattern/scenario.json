@@ -1,0 +1,75 @@
+{
+ "id": "stage2-s8-review-close-break-no-pattern",
+ "title": "S8 review, open rule 2: a close beyond the edge from which no pattern can start (constructed candles)",
+ "tape": {
+  "kind": "save",
+  "save": "engine_v2/plans/plan_y_inputs/tapes/constructed_close_break_no_pattern",
+  "m15": "engine_v2/plans/plan_y_inputs/tapes/constructed_close_break_no_pattern/m15.csv"
+ },
+ "start": "2024-01-02 02:00",
+ "end": "2024-01-02 06:00",
+ "view": {
+  "tf": "H1",
+  "step": "tf",
+  "speed": 16,
+  "pause_on_notes": true,
+  "zoom": 14
+ },
+ "cues": [
+  {
+   "id": "no-pattern-candle",
+   "kind": "note",
+   "clock": "2024-01-02 03:00",
+   "pin": [
+    {
+     "zone": "H1 s0 c1 BOS"
+    },
+    {
+     "price": 0.6222,
+     "label": "the edge before this candle 0.62220"
+    },
+    {
+     "price": 0.6232,
+     "label": "the edge after it 0.62320"
+    }
+   ],
+   "title": "A candle closes above the edge, but no pattern can start from it",
+   "text": "Settings (already set): Chart TF **H1**, Speed **16 / s**. Press Space to go from note to note.\n\n**These are CONSTRUCTED candles, not market data** (dated 2024-01-01 so they cannot be mistaken for it). The S8 landing review searched 16,000 random candle series for corners your rules do not decide; this is one. It did not happen on any of the five real windows. The engine's output on these candles is shown as it is today.\n\nA SELL structure; its BOS zone's top is the edge, 0.62220. The 02:00 candle gaps up over the edge, opens at 0.62318 and falls back to close at 0.62272: a maru whose body points DOWN, closing above the edge. A reversal here would break UP, and no pattern can start from a candle that is not in the break's direction: all four fail on it at once.\n\nYour rule (12-24): \"If must have c0 conditions fail for all patterns, then reversal watch does not start (pattern check fail), and BOS would immediately update at the candidate candle's end.\"\n\n**What the engine does:** the edge moves on this candle, to its high 0.62320, as you said. But it ALSO writes a watch that opens and fails on this same candle: the grey **rev watch · failed** dot at 0.62220."
+  },
+  {
+   "id": "a-real-watch",
+   "kind": "note",
+   "clock": "2024-01-02 04:00",
+   "pin": [
+    {
+     "price": 0.6232,
+     "label": "the edge = this watch's lock 0.62320"
+    }
+   ],
+   "title": "For contrast: a real watch",
+   "text": "The 03:00 candle, a maru up, closes at 0.62328, above the edge 0.62320. All four patterns can start from it: a watch opens and stays open (the dark dot)."
+  },
+  {
+   "id": "mark-or-no-mark",
+   "kind": "question",
+   "clock": "2024-01-02 05:00",
+   "pin": [
+    {
+     "price": 0.6235,
+     "label": "the edge now 0.62350"
+    }
+   ],
+   "title": "The real watch fails a candle later. And the 02:00 candle's mark?",
+   "text": "The 04:00 candle is a pinbar with no direction: the 03:00 watch fails, its dot turns grey, the edge moves to 0.62350. That watch really was open for one candle.\n\nThe 02:00 candle's \"watch\" never was: it failed on the candle that would have opened it.\n\nThere is a second place the same thing can happen: a candle that closes beyond the tracker while a set is ALREADY open, and from which no pattern can start. There the engine writes no watch and no mark at all. So today the same candle gets a grey dot when it is a set's first candle, and nothing when it is a later one.\n\n**How should a close beyond the edge with no possible pattern be recorded?**",
+   "options": [
+    "No watch in either place (your words: the watch does not start); on a set's first candle the edge still moves at once, with a reason that says why",
+    "Keep as built: a grey failed dot on a set's first candle, nothing on a later candle",
+    "A grey failed dot in both places"
+   ],
+   "recommend": {
+    "option": "No watch in either place (your words: the watch does not start); on a set's first candle the edge still moves at once, with a reason that says why",
+    "why": "it is what you wrote on 12-24, and it makes both places read the same; the edge's movement is unchanged, only what is recorded and drawn (no real window has this case)"
+   }
+  }
+ ]
+}

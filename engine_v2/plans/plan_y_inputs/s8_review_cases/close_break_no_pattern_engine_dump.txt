@@ -1,0 +1,117 @@
+==== DUMP {'seed': 11, 'trial': 678, 'prefix': 'p1', 'k': 8, 'sd': -1, 'end_idx': None}
+    0 o=0.61700 h=0.62020 l=0.61680 c=0.62000 maru   dir= 1 vol= 0 state=none           bos_th=nan watch=0 tracker=nan
+    1 o=0.62000 h=0.62010 l=0.61780 c=0.61800 maru   dir=-1 vol=-1 state=none           bos_th=nan watch=0 tracker=nan
+    2 o=0.61800 h=0.61810 l=0.61580 c=0.61600 maru   dir=-1 vol=-1 state=breakout       bos_th=0.62020 watch=0 tracker=nan
+    3 o=0.61600 h=0.61870 l=0.61590 c=0.61850 maru   dir= 1 vol= 1 state=breakout       bos_th=0.62020 watch=0 tracker=nan
+    4 o=0.61850 h=0.62200 l=0.61840 c=0.62180 maru   dir= 1 vol= 1 state=pullback       bos_th=0.62020 watch=1 tracker=0.62200
+    5 o=0.62180 h=0.62220 l=0.62040 c=0.62100 normal dir=-1 vol=-1 state=pullback       bos_th=0.62020 watch=1 tracker=0.62220
+    6 o=0.62100 h=0.62120 l=0.61780 c=0.61800 maru   dir=-1 vol=-1 state=pullback_range bos_th=0.62020 watch=1 tracker=0.62220
+    7 o=0.61800 h=0.61820 l=0.61440 c=0.61460 maru   dir=-1 vol=-1 state=pullback_range bos_th=0.62020 watch=1 tracker=0.62220
+    8 o=0.61460 h=0.62088 l=0.61311 c=0.61979 maru   dir= 1 vol= 1 state=pullback_range bos_th=0.62020 watch=1 tracker=0.62220
+    9 o=0.61979 h=0.62031 l=0.61977 c=0.62028 maru   dir= 1 vol= 1 state=pullback_range bos_th=0.62220 watch=0 tracker=nan
+   10 o=0.62028 h=0.62045 l=0.61946 c=0.61969 normal dir=-1 vol=-1 state=pullback_range bos_th=0.62220 watch=0 tracker=nan
+   11 o=0.61969 h=0.62035 l=0.61726 c=0.61788 normal dir=-1 vol=-1 state=pullback_range bos_th=0.62220 watch=0 tracker=nan
+   12 o=0.61788 h=0.61793 l=0.61648 c=0.61768 pinbar dir=-1 vol=-1 state=pullback_range bos_th=0.62220 watch=0 tracker=nan
+   13 o=0.61768 h=0.61870 l=0.61413 c=0.61532 normal dir=-1 vol=-1 state=pullback_range bos_th=0.62220 watch=0 tracker=nan
+   14 o=0.61532 h=0.61577 l=0.61464 c=0.61532 pinbar dir= 0 vol= 0 state=pullback_range bos_th=0.62220 watch=0 tracker=nan
+   15 o=0.61532 h=0.61561 l=0.61405 c=0.61555 pinbar dir= 1 vol= 1 state=pullback_range bos_th=0.62220 watch=0 tracker=nan
+   16 o=0.61555 h=0.61560 l=0.61257 c=0.61271 maru   dir=-1 vol=-1 state=pullback_range bos_th=0.62220 watch=0 tracker=nan
+   17 o=0.61271 h=0.61273 l=0.61022 c=0.61034 maru   dir=-1 vol=-1 state=pullback_range bos_th=0.62220 watch=0 tracker=nan
+   18 o=0.61034 h=0.61036 l=0.60813 c=0.60822 maru   dir=-1 vol=-1 state=breakout       bos_th=0.62220 watch=0 tracker=nan
+   19 o=0.60822 h=0.61003 l=0.60821 c=0.60990 maru   dir= 1 vol= 1 state=breakout       bos_th=0.62220 watch=0 tracker=nan
+   20 o=0.60990 h=0.61566 l=0.60866 c=0.61470 maru   dir= 1 vol= 1 state=breakout       bos_th=0.62220 watch=0 tracker=nan
+   21 o=0.61568 h=0.61916 l=0.61534 c=0.61839 maru   dir= 1 vol= 1 state=pullback       bos_th=0.62220 watch=0 tracker=nan
+   22 o=0.61839 h=0.61841 l=0.61804 c=0.61805 maru   dir=-1 vol=-1 state=pullback_range bos_th=0.62220 watch=0 tracker=nan
+   23 o=0.61805 h=0.61852 l=0.61803 c=0.61851 maru   dir= 1 vol= 1 state=pullback_range bos_th=0.62220 watch=0 tracker=nan
+   24 o=0.61851 h=0.62041 l=0.61817 c=0.62012 maru   dir= 1 vol= 1 state=pullback       bos_th=0.62220 watch=0 tracker=nan
+   25 o=0.62012 h=0.62179 l=0.62012 c=0.62178 maru   dir= 1 vol= 1 state=pullback       bos_th=0.62220 watch=0 tracker=nan
+   26 o=0.62318 h=0.62320 l=0.62264 c=0.62272 maru   dir=-1 vol= 1 state=pullback       bos_th=0.62320 watch=0 tracker=nan
+   27 o=0.62272 h=0.62331 l=0.62269 c=0.62328 maru   dir= 1 vol= 1 state=pullback       bos_th=0.62320 watch=1 tracker=0.62331
+   28 o=0.62328 h=0.62350 l=0.62311 c=0.62328 pinbar dir= 0 vol= 0 state=pullback       bos_th=0.62350 watch=0 tracker=nan
+   29 o=0.62328 h=0.62343 l=0.62111 c=0.62183 normal dir=-1 vol=-1 state=pullback_range bos_th=0.62350 watch=0 tracker=nan
+   30 o=0.62190 h=0.62194 l=0.62157 c=0.62159 maru   dir=-1 vol=-1 state=pullback_range bos_th=0.62350 watch=0 tracker=nan
+   31 o=0.62159 h=0.62161 l=0.62093 c=0.62151 pinbar dir=-1 vol=-1 state=pullback_range bos_th=0.62350 watch=0 tracker=nan
+   32 o=0.62151 h=0.62631 l=0.62135 c=0.62216 pinbar dir= 1 vol= 1 state=pullback       bos_th=0.62631 watch=0 tracker=nan
+   33 o=0.62216 h=0.62251 l=0.62078 c=0.62244 pinbar dir= 1 vol= 1 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   34 o=0.62244 h=0.62267 l=0.61936 c=0.61954 maru   dir=-1 vol=-1 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   35 o=0.61954 h=0.61962 l=0.61946 c=0.61954 pinbar dir= 0 vol= 0 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   36 o=0.61916 h=0.61942 l=0.61806 c=0.61808 maru   dir=-1 vol=-1 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   37 o=0.61808 h=0.61988 l=0.61800 c=0.61839 pinbar dir= 1 vol= 1 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   38 o=0.61839 h=0.61851 l=0.61561 c=0.61568 maru   dir=-1 vol=-1 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   39 o=0.61568 h=0.61920 l=0.61433 c=0.61862 normal dir= 1 vol= 1 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   40 o=0.61862 h=0.62012 l=0.61858 c=0.62002 maru   dir= 1 vol= 1 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   41 o=0.61867 h=0.61871 l=0.61830 c=0.61836 maru   dir=-1 vol=-1 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   42 o=0.61836 h=0.61985 l=0.61742 c=0.61836 pinbar dir= 0 vol= 0 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   43 o=0.61836 h=0.61875 l=0.61835 c=0.61873 maru   dir= 1 vol= 1 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   44 o=0.61873 h=0.61922 l=0.61616 c=0.61700 normal dir=-1 vol=-1 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   45 o=0.61700 h=0.62244 l=0.61640 c=0.62076 normal dir= 1 vol= 1 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   46 o=0.62076 h=0.62092 l=0.61701 c=0.62011 pinbar dir=-1 vol=-1 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+   47 o=0.62011 h=0.62018 l=0.61905 c=0.61913 maru   dir=-1 vol=-1 state=pullback_range bos_th=0.62631 watch=0 tracker=nan
+  EV CTS_ESTABLISHED          @  2 price=0.6158 {'via': 'one_maru_continuous', 'pattern_anchor_idx': 1, 'pattern_name': 'one_maru_continuous', 'confirmed_at': 2, 'cts_frozen': None, 'cycle_id': 0, 'cts_anchor_idx': 2}
+  EV BOS_CONFIRMED            @  2 price=0.6202 {'source': 'initial_prior_extreme', 'confirmed_at': 2, 'last_pullback_apply_idx': None, 'cycle_id': 0, 'bos_anchor_idx': 0}
+  EV STATE_CHANGED            @  2 price=None {'from': 'none', 'to': 'breakout', 'reason': 'breakout_pattern', 'pat': 'one_maru_continuous'}
+  EV RANGE_STARTED            @  4 price=None {'range_anchor_idx': 2, 'confirmed_at': 4, 'reason': 'pullback_created_range', 'cts_anchor_idx': 2, 'cts_price': 0.6158, 'pullback_apply_idx': 4, 'hi': 0.622, 'lo': 0.6158, 'pat': 'one_maru_continuous'}
+  EV CTS_CONFIRMED            @  4 price=0.6158 {'via': 'one_maru_continuous', 'pattern_anchor_idx': 3, 'cycle_id': 0, 'confirmed_at': 4, 'cts_anchor_idx': 2, 'confirmation_method': 'pullback'}
+  EV STATE_CHANGED            @  4 price=None {'from': 'breakout', 'to': 'pullback', 'reason': 'pullback_pattern', 'pat': 'one_maru_continuous'}
+  EV REVERSAL_WATCH_START     @  4 price=0.6202 {'pattern_anchor_idx': 4, 'bos_frozen': 0.6202, 'expires_idx': 9, 'set_start_idx': 4}
+  EV RANGE_UPDATED            @  5 price=None {'hi': 0.6222, 'lo': 0.6158}
+  EV STATE_CHANGED            @  6 price=None {'from': 'pullback', 'to': 'pullback_range', 'reason': 'replay_no_expand_pullback_side'}
+  EV RANGE_UPDATED            @  7 price=None {'hi': 0.6222, 'lo': 0.6144}
+  EV CTS_THRESHOLD_UPDATED    @  7 price=0.6144 {'prev': 0.6158, 'reason': 'range_sync', 'cycle_id': 0}
+  EV RANGE_UPDATED            @  8 price=None {'hi': 0.6222, 'lo': 0.61311}
+  EV CTS_THRESHOLD_UPDATED    @  8 price=0.61311 {'prev': 0.6144, 'reason': 'range_sync', 'cycle_id': 0}
+  EV REVERSAL_WATCH_END       @  9 price=0.6202 {'pattern_anchor_idx': 4, 'bos_frozen': 0.6202, 'outcome': 'failed', 'set_start_idx': 4}
+  EV BOS_THRESHOLD_UPDATED    @  9 price=0.6222 {'prev': 0.6202, 'reason': 'watch_set_failed', 'set_start_idx': 4, 'cycle_id': 0}
+  EV RANGE_RESET              @ 18 price=None {'reason': 'range_breakout', 'pat': 'one_maru_continuous'}
+  EV CTS_ESTABLISHED          @ 18 price=0.60813 {'via': 'one_maru_continuous', 'pattern_anchor_idx': 16, 'pattern_name': 'one_maru_continuous', 'confirmed_at': 18, 'cts_frozen': 0.61311, 'cycle_id': 1, 'cts_anchor_idx': 18}
+  EV BOS_CONFIRMED            @ 18 price=0.6222 {'source': 'pullback_extreme', 'confirmed_at': 18, 'last_pullback_apply_idx': 4, 'cycle_id': 1, 'bos_anchor_idx': 5}
+  EV STATE_CHANGED            @ 18 price=None {'from': 'pullback_range', 'to': 'breakout', 'reason': 'breakout_pattern', 'pat': 'one_maru_continuous'}
+  EV RANGE_STARTED            @ 21 price=None {'range_anchor_idx': 18, 'confirmed_at': 21, 'reason': 'pullback_created_range', 'cts_anchor_idx': 18, 'cts_price': 0.60813, 'pullback_apply_idx': 21, 'hi': 0.61566, 'lo': 0.60813, 'pat': 'double_maru'}
+  EV CTS_CONFIRMED            @ 21 price=0.60813 {'via': 'double_maru', 'pattern_anchor_idx': 19, 'cycle_id': 1, 'confirmed_at': 21, 'cts_anchor_idx': 18, 'confirmation_method': 'pullback'}
+  EV STATE_CHANGED            @ 21 price=None {'from': 'breakout', 'to': 'pullback', 'reason': 'pullback_pattern', 'pat': 'double_maru'}
+  EV RANGE_UPDATED            @ 21 price=None {'hi': 0.61916, 'lo': 0.60813}
+  EV STATE_CHANGED            @ 22 price=None {'from': 'pullback', 'to': 'pullback_range', 'reason': 'replay_no_expand_pullback_side'}
+  EV RANGE_UPDATED            @ 24 price=None {'hi': 0.62041, 'lo': 0.60813}
+  EV STATE_CHANGED            @ 24 price=None {'from': 'pullback_range', 'to': 'pullback', 'reason': 'replay_expand_pullback_side'}
+  EV RANGE_UPDATED            @ 25 price=None {'hi': 0.62179, 'lo': 0.60813}
+  EV RANGE_UPDATED            @ 26 price=None {'hi': 0.6232, 'lo': 0.60813}
+  EV REVERSAL_WATCH_START     @ 26 price=0.6222 {'pattern_anchor_idx': 26, 'bos_frozen': 0.6222, 'expires_idx': 31, 'set_start_idx': 26}
+  EV REVERSAL_WATCH_END       @ 26 price=0.6222 {'pattern_anchor_idx': 26, 'bos_frozen': 0.6222, 'outcome': 'failed', 'set_start_idx': 26}
+  EV BOS_THRESHOLD_UPDATED    @ 26 price=0.6232 {'prev': 0.6222, 'reason': 'watch_set_failed', 'set_start_idx': 26, 'cycle_id': 1}
+  EV RANGE_UPDATED            @ 27 price=None {'hi': 0.62331, 'lo': 0.60813}
+  EV REVERSAL_WATCH_START     @ 27 price=0.6232 {'pattern_anchor_idx': 27, 'bos_frozen': 0.6232, 'expires_idx': 32, 'set_start_idx': 27}
+  EV RANGE_UPDATED            @ 28 price=None {'hi': 0.6235, 'lo': 0.60813}
+  EV REVERSAL_WATCH_END       @ 28 price=0.6232 {'pattern_anchor_idx': 27, 'bos_frozen': 0.6232, 'outcome': 'failed', 'set_start_idx': 27}
+  EV BOS_THRESHOLD_UPDATED    @ 28 price=0.6235 {'prev': 0.6232, 'reason': 'watch_set_failed', 'set_start_idx': 27, 'cycle_id': 1}
+  EV STATE_CHANGED            @ 29 price=None {'from': 'pullback', 'to': 'pullback_range', 'reason': 'replay_no_expand_pullback_side'}
+  EV RANGE_UPDATED            @ 32 price=None {'hi': 0.62631, 'lo': 0.60813}
+  EV STATE_CHANGED            @ 32 price=None {'from': 'pullback_range', 'to': 'pullback', 'reason': 'replay_expand_pullback_side'}
+  EV BOS_THRESHOLD_UPDATED    @ 32 price=0.62631 {'prev': 0.6235, 'reason': 'probe_no_break', 'cycle_id': 1}
+  EV STATE_CHANGED            @ 33 price=None {'from': 'pullback', 'to': 'pullback_range', 'reason': 'replay_no_expand_pullback_side'}
+seed 11: 4000 trials, tail 40
+        7  a later candle closes beyond the tracker, all patterns fail on it: no watch, no event   (11,)
+       25  a watch FAILS on the candle another one reverses (recorded `closed`)   (25, 23, 21)
+       90  a watch open on the run's last processed candle   
+        1  first candle of a set fails on itself   
+     4000  instances   
+      121  lock releases   
+        5  on the reversal's own candle: CTS_CONFIRMED via=sd_zone_proximity reason=None   ('H1 sd=1 start=0 end=None stopN=None', 10)
+        4  on the reversal's own candle: CTS_RECONFIRMED via=continuous reason=None   ('H1 sd=1 start=0 end=43 stopN=None', 40)
+        1  on the reversal's own candle: CTS_RECONFIRMED via=one_maru_continuous reason=None   ('H1 sd=-1 start=0 end=None stopN=None', 22)
+      341  on the reversal's own candle: CTS_THRESHOLD_UPDATED via=None reason=range_sync   ('H1 sd=1 start=0 end=None stopN=None', 9)
+        4  on the reversal's own candle: RANGE_STARTED via=None reason=proximity_created_range   ('H1 sd=1 start=0 end=None stopN=None', 10)
+     2236  on the reversal's own candle: RANGE_UPDATED via=None reason=None   ('H1 sd=1 start=0 end=None stopN=None', 14)
+        5  on the reversal's own candle: RANGE_UPDATED via=None reason=pullback_expand   ('H1 sd=1 start=0 end=43 stopN=None', 40)
+        4  on the reversal's own candle: STATE_CHANGED via=None reason=proximity_created_range   ('H1 sd=1 start=0 end=None stopN=None', 10)
+        5  on the reversal's own candle: STATE_CHANGED via=None reason=pullback_pattern   ('H1 sd=1 start=0 end=43 stopN=None', 40)
+     1146  on the reversal's own candle: STATE_CHANGED via=None reason=replay_expand_pullback_side   ('H1 sd=1 start=0 end=None stopN=None', 14)
+      204  on the reversal's own candle: STATE_CHANGED via=None reason=replay_no_expand_pullback_side   ('H1 sd=1 start=0 end=None stopN=None', 22)
+     2476  reversals   
+     6930  sets   
+      942  sets with >1 watch   
+     1139  superseded watches   
+      635  two patterns of one watch succeed on one candle   (14, 9, ['one_maru_continuous', 'double_maru'])
+      469  two watches succeed on one candle   (14, [9, 10])
+     7920  watches   
+problems: 0; errors: 0
+problem kinds: {}

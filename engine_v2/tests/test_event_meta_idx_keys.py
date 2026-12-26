@@ -97,7 +97,7 @@ def test_fixture_emits_the_event_types_that_carry_index_keys(geometry, m15_df):
     for d in lens_dfs.values():
         types = {ev.type for ev in d.attrs.get("events", [])}
         assert {"CTS_ESTABLISHED", "BOS_CONFIRMED", "CTS_CONFIRMED",
-                "REVERSAL_WATCH_START", "REVERSAL_CANDIDATE", "RANGE_STARTED"} <= types
+                "REVERSAL_WATCH_START", "REVERSAL_WATCH_END", "REVERSAL_CANDIDATE", "RANGE_STARTED"} <= types
         assert d.attrs.get("kl_zones") and d.attrs.get("poi_zones"), "a KL and a POI zone"
         assert d.attrs.get("fib_states"), "… at least one fib"
         assert d.attrs.get("wave_candles"), "… and one wave-candle result"
@@ -262,6 +262,7 @@ def test_mirrored_index_values_are_source_plus_slice_begin(geometry, m15_df):
         ("events", "effective_idx"), ("events", "RANGE_STARTED", "range_anchor_idx"),
         ("events", "RANGE_STARTED", "confirmed_at"),
         ("events", "RANGE_STARTED", "cts_anchor_idx"), ("events", "pullback_apply_idx"), ("events", "expires_idx"),
+        ("events", "set_start_idx"), ("events", "apply_idx"),
         ("kl_zones", "anchor_idx"), ("kl_zones", "bounds_steps"),
         ("poi_zones", "bos_anchor_idx"), ("poi_zones", "cts_anchor_idx"),
         ("fib_states", "activated_at"), ("fib_states", "locked_at"),

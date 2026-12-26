@@ -1527,10 +1527,11 @@ structure, the back-fill's state stays ("A Back-fill Must Stop at a Reversal" be
 
 **Rule:** any loop that runs `_replay_step_no_patterns` offline over candles other than the one the step acts on
 (a frozen back-fill — incl. `_post_apply_range_check`'s, which starts AT the apply candle) must end the step as soon
-as the state is REVERSAL — the pending reversal is applied inside that call — and must not run a later apply /
+as the state is REVERSAL — a reversal is decided and applied inside that call, by the BOS barrier step (the watch
+sets, PLAN_Y stage 2 S8; until then a PENDING reversal was applied there) — and must not run a later apply /
 finalize / re-step; and a per-candle emitter that can change the state or the CTS must skip in REVERSAL (the BOS
-barrier, the raw CTS update and the proximity confirmation do — a reversal WINNER's apply candle is still stepped;
-every reversal apply clears the pending too, so that step re-applies nothing).
+barrier, the raw CTS update and the proximity confirmation do; there is no reversal step-winner and no pending
+reversal since S8).
 Canonical: MARKET_STRUCTURE_SPEC "Reversal inside a back-fill".
 **Why:** the run loop only checks REVERSAL between steps; inside one step the dead structure kept stepping, left
 REVERSAL through an unguarded state setter and could reverse again (two `STATE_CHANGED(to=reversal)` per sid; the
@@ -1583,7 +1584,7 @@ PLAN_Y stage 2 S8, 2026-12-26: a released lock moves the edge to the next lock, 
 `_release_failed_watches`, which moves `reversal_bos_th_frozen` in the same call; until S8 `rv_anchor_failed` cleared
 the watch in the same call; until 2026-09-29 also the expiry and the rewind's seed restore — removed, F3b). A new write site
 that moves the BOS under an open watch brings back what this closed.
-**Why:** a watch left open across a new cycle applied its pending reversal on the superseded barrier — sometimes on a
+**Why (history, the pending reversal went with PLAN_Y stage 2 S8 — the rule stands for the watch SET):** a watch left open across a new cycle applied its pending reversal on the superseded barrier — sometimes on a
 close that never broke the NEW BOS — and df invariant 4 raised, ending the replay (AssertionError, not caught by the
 sub build's `except (ValueError, IndexError)`); or the old watch's expiry rewound the new cycle away (no expiry
 exists since F3b). **No exception:**
@@ -2081,8 +2082,8 @@ re-states the cycle-start/end rule of `compute_cycle_lifecycle` on H1 → M15):
   are gone; since 2026-09-27 the chart's `export_plotly._get_reversal_confirmed_by_sid`
   delegates to it, and the orchestrator's `reversal_idx_by_new_sid` — FibTracker's reversal terminals, the prev-BOS line END (and, until
   PLAN_I S4, FibTracker's Scenario-1 argument) — is it shifted
-  to the new sid; it used to be the last `REVERSAL_CANDIDATE.meta["apply_idx"]`, a
-  SCHEDULED apply that may never realise (then, a watch expiry could discard it), which put a phantom 'reversal' on
+  to the new sid; it used to be the last `REVERSAL_CANDIDATE.meta["apply_idx"]`, then a
+  SCHEDULED apply that might never realise (a watch expiry could discard it; since PLAN_Y stage 2 S8 the candidate is written only with its reversal), which put a phantom 'reversal' on
   the fibs: `tests/test_orchestrator_reversal_source.py`). Since 2026-09-28 the
   zone-proximity scan cap (a DISCARDED candidate that was a sid's last skipped every
   later cycle's scan: no triggers, no WVMI gate record, no M15 subs; 0 on the
@@ -2525,11 +2526,11 @@ property test ever trips on it, record and decide — do not silently exclude it
 **What this is NOT — prefix (clip) equivalence.** "Clip of the natural-end run
 ≡ bounded run" does NOT hold in the last `range_max_k` (5) candles before `B`,
 inherently: the natural run may be back-filling a pattern that applies past
-`B` while the bounded run processes those candles as anchors; a reversal
-pending past `B` is scheduled in one and not the other (a pending reversal
-applying **exactly at `B`** reverses in both since F3b, 2026-09-29 — before, it was
-a false break in the bounded run but a reversal in the natural run, and an extra
-rewind rebuilt from 0). This is the 5-candle
+`B` while the bounded run processes those candles as anchors. (Until PLAN_Y
+stage 2 S8 a reversal pending past `B` was scheduled in one and not the other;
+a reversal watch is read candle by candle since, so a watch open at `B` is
+open, with no outcome, in the bounded run and decided later in the natural
+one.) This is the 5-candle
 pending-confirmation nature of MS, not a bug — it is why the pool (Plan C)
 runs geometry to the data edge and clips *windows* out of one run. Do not try
 to make prefix-equivalence hold. **"Look ahead but suppress emission" is NOT an

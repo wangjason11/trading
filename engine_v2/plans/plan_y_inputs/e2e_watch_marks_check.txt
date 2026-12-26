@@ -1,0 +1,24 @@
+== stage2-s8-watch-set, stage2-s8-failed-breaks
+PASS  stage2-s8-watch-set: one mark per watch, each with its outcome on the tape (10: reversed, reversed, failed, failed, failed, reversed, failed, reversed, reversed, reversed)  -> [["REVERSAL_WATCH_START"],["reversed","reversed","failed","failed","failed","reversed","failed","reversed","reversed","reversed"]]
+PASS  stage2-s8-watch-set: nothing about a watch's outcome before its deciding candle (92 clock steps, both timeframes)  -> []
+PASS  stage2-s8-watch-set: each watch seen open (dark dot, 44 views) and decided (grey dot, 486 views)  -> [44,44,486,486]
+PASS  stage2-s8-watch-set: the label plain while open (44) and with the outcome once decided (126)
+PASS  stage2-s8-watch-set: an outcome line in "what changed" on each deciding step (20 lines, both timeframes)  -> 20
+PASS  stage2-s8-failed-breaks: one mark per watch, each with its outcome on the tape (10: reversed, reversed, failed, failed, failed, reversed, failed, reversed, reversed, reversed)  -> [["REVERSAL_WATCH_START"],["reversed","reversed","failed","failed","failed","reversed","failed","reversed","reversed","reversed"]]
+PASS  stage2-s8-failed-breaks: nothing about a watch's outcome before its deciding candle (92 clock steps, both timeframes)  -> []
+PASS  stage2-s8-failed-breaks: each watch seen open (dark dot, 44 views) and decided (grey dot, 486 views)  -> [44,44,486,486]
+PASS  stage2-s8-failed-breaks: the label plain while open (44) and with the outcome once decided (126)
+PASS  stage2-s8-failed-breaks: an outcome line in "what changed" on each deciding step (20 lines, both timeframes)  -> 20
+PASS  no page errors  -> []
+
+== stage2-s8-h1-watch, stage2-watch-set
+PASS  stage2-s8-h1-watch: one mark per watch, each with its outcome on the tape (10: reversed, reversed, failed, failed, failed, reversed, failed, reversed, reversed, reversed)  -> [["REVERSAL_WATCH_START"],["reversed","reversed","failed","failed","failed","reversed","failed","reversed","reversed","reversed"]]
+PASS  stage2-s8-h1-watch: nothing about a watch's outcome before its deciding candle (92 clock steps, both timeframes)  -> []
+PASS  stage2-s8-h1-watch: each watch seen open (dark dot, 44 views) and decided (grey dot, 486 views)  -> [44,44,486,486]
+PASS  stage2-s8-h1-watch: the label plain while open (44) and with the outcome once decided (231)
+PASS  stage2-s8-h1-watch: an outcome line in "what changed" on each deciding step (20 lines, both timeframes)  -> 20
+PASS  stage2-watch-set: an old save keeps its candidate marks, with no outcome (6 marks)  -> [["REVERSAL_CANDIDATE"],[null,null,null,null,null,null]]
+PASS  stage2-watch-set: no mark early, no outcome label, no outcome line (66 clock steps)  -> []
+PASS  no page errors  -> []
+
+ALL 19 PASSED — screenshots in artifacts/replay/shots/

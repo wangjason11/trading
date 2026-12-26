@@ -93,7 +93,7 @@ then end together. 0 on the reference window (0 / 27 fib cycles move); one real 
   | Started by (the COUNTER row: by direction) | `P` | `cross_fib_limit_source` |
   |---|---|---|
   | main, start trading (sid 0) | none | `none` |
-  | main, a reversal (sid N) | the realised reversal's `bos_frozen` (`STATE_CHANGED(to=reversal)`, == the open watch's frozen barrier) | `reversal_bos_frozen` |
+  | main, a reversal (sid N) | the realised reversal's `bos_frozen` (`STATE_CHANGED(to=reversal)`) = the KNOWABLE EDGE on the reversal's candle: the lock of the earliest watch of the last watch set still open on it (PLAN_Y stage 2 S8; with one watch, that watch's frozen barrier — the winning watch's own lock is `winning_lock`, which can differ). Asserted in `structure_lifecycle.compute_main_cross_fib_limit`: a lock released before the reversal is refused | `reversal_bos_frozen` |
   | **sub, COUNTER** — its direction opposite its first record's parent sid's (`ParentTables.parent_sd`; the sweep's `relative_dir` formula), WHATEVER its trigger (PLAN_M CL-0 / CL-4) — checked FIRST; every row below then serves the confluence subs only | the parent cycle (S, C)'s BOS threshold: `BOS_CONFIRMED(S, C)` moved by each `BOS_THRESHOLD_UPDATED(S, C)`, each known on M15 at its hour's last candle; `price_at_start` = the threshold as of the record's start (earlier moves fold in), the later steps are the moves (one M15 moment collapses, the last wins), frozen at the parent cycle's end — `cross_fib_limit.parent_bos_limit` on `ParentTables.bos_threshold_steps` ("A moving `P`" below) | `parent_bos_threshold` |
   | sub, reversal | the reversing sub's reversal `bos_frozen` | `reversal_bos_frozen` |
   | sub, first_confluence on parent cycle 0 | none | `none` |
@@ -161,7 +161,7 @@ then end together. 0 on the reference window (0 / 27 fib cycles move); one real 
 
   - **`break_pattern_anchor_idx` / `break_confirmed_idx`** (set ⟺ `reversal_bos_frozen`, asserted; anchor ≤ apply) —
     the REALISED reversal pattern's first candle (`ef.pattern_anchor_idx` on the `STATE_CHANGED(to=reversal)`, whose
-    meta carries it since PLAN_K A13 — a later anchor's winner can apply with no `REVERSAL_CANDIDATE` at the apply)
+    meta carries it since PLAN_K A13 — then, a later anchor's winner could apply with no `REVERSAL_CANDIDATE` at the apply; since PLAN_Y stage 2 S8 every reversal writes its candidate on the deciding candle, with the same anchor)
     and its apply (that event's idx). Coordinates: main the H1 frame; a sub ENTITY-ABSOLUTE at the pool (the reversing
     geometry's index + ITS `slice_begin`), moved into a sub's slice ONCE per entry point by `CrossFibLimit.localized(
     slice_begin)` — at `entity_df_mutation._build_geometry` (the geometry MS's embedded tracker) and at

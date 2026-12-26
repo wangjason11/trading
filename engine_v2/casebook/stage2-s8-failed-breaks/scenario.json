@@ -26,7 +26,7 @@
         }
       ],
       "title": "Watch 1 opens: a dot, the top held at 0.57884",
-      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\n**This is the engine's own output now** (the S8 build: not committed, waiting for your review). \n\nA maru up closes at 0.57885, above the zone's top 0.57884. A dark **rev watch** dot appears and the top stays at 0.57884.\n\nBefore S8 there was no mark here and the top had already moved to 0.57886: the engine had looked one candle ahead and seen the break fail."
+      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\n**This is the engine's own output now** (the S8 build; committed and saved on 2026-12-26 after your yes). \n\nA maru up closes at 0.57885, above the zone's top 0.57884. A dark **rev watch** dot appears and the top stays at 0.57884.\n\nBefore S8 there was no mark here and the top had already moved to 0.57886: the engine had looked one candle ahead and seen the break fail."
     },
     {
       "id": "watch-1-fails",
@@ -66,7 +66,7 @@
       "clock": "2025-12-22 15:45",
       "pin": [],
       "title": "Watch 3 succeeds on its last candle: the reversal",
-      "text": "A normal candle up closes at 0.57990: continuous is confirmed on the watch's sixth and last candle. **rev watch · reversed**; the sub reverses here, the same candle and pattern as before S8.\n\nOn this case S8 changes: two more watch marks (12:00, 13:15) and the top moving one candle later twice (12:15 instead of 12:00, 13:30 instead of 13:15)."
+      "text": "A normal candle up closes at 0.57990: continuous is confirmed on the watch's sixth and last candle. **rev watch · reversed**; the sub reverses here, the same candle and pattern as before S8.\n\nOn this case S8 changes: two more watch marks (12:00, 13:15), and the top now moves only on the candle a break FAILS. Before S8 it moved three times: 12:00 (to 0.57886), 12:15 (to 0.57897) and 13:15 (to 0.57926). Now twice: 12:15 (straight to 0.57897) and 13:30 (to 0.57926)."
     }
   ]
 }

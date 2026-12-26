@@ -754,7 +754,7 @@ dormant** (like the `pending` finalize conditions).
   confirmed, **else `probe_end_idx`** — the common case). The double-CTS rule
   is an **early stop** (Plan B, landed 2026-09-20): Phase-2 MS is handed
   `stop_after_cts_established=2` and stops at the first quiescent point (no
-  reversal watch / pending reversal; MS has no rewind since 2026-09-29) after the 2nd
+  reversal watch open — and, until PLAN_Y stage 2 S8, no pending reversal; MS has no rewind since 2026-09-29) after the 2nd
   `CTS_ESTABLISHED` — in addition to the `probe_end_idx` bound, never instead
   of it (`n_cts ≤ 1` runs still reach `probe_end_idx`); finalize = that CTS's
   moment (`confirmed_at`), not its CTS anchor (`cts_anchor_idx`; `.idx` until Plan E
@@ -1375,7 +1375,7 @@ on this data because `confirmed_at == CTS_EST.ev.idx` for all 6 H1 cycles
 > None) come from **one** helper, `multitf/parent_tables.py::build_parent_tables`,
 > on **`CTS_ESTABLISHED.meta["confirmed_at"]`** — the reversal term there is
 > `STATE_CHANGED→reversal` (`compute_reversal_idx_by_sid`), NOT
-> `REVERSAL_CANDIDATE.apply_idx` (a prediction that may not realise). The identity
+> `REVERSAL_CANDIDATE.apply_idx` (a prediction that might not realise, until PLAN_Y stage 2 S8). The identity
 > `BOS_CONFIRMED.confirmed_at == CTS_ESTABLISHED.confirmed_at` is asserted per
 > cycle in `build_parent_tables` (never against `.idx`). The overlap hazard
 > Phase B guarded against cannot arise: floor and cap are the same value from
@@ -3025,7 +3025,7 @@ aggregates, §17.5). Earliest wins; write-once; at an equal idx the priority is
 3. **parent_end** — the record's OWN parent cycle ends: the next cycle's
    **clamped** lifecycle-start (`floor_h1[(S,C+1)]`, §17.6), else the sid's
    `STATE_CHANGED→reversal` idx (**not** `REVERSAL_CANDIDATE.apply_idx` — a
-   prediction that may not realise), else None (open). Mapped with `LOH`. One
+   prediction that might not realise, until PLAN_Y stage 2 S8), else None (open). Mapped with `LOH`. One
    helper replaces today's three derivations (`parent_end_lookup`, the trigger
    detectors' `lifecycle_end_idx`, `_find_m15_lifecycle_end`).
 

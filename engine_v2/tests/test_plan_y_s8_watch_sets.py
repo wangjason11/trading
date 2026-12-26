@@ -385,3 +385,104 @@ def test_the_reversals_own_state_change_carries_the_knowable_edge_and_the_winnin
     assert st.state == MarketState.REVERSAL and st.watch_set == [] and st.reversal_watch_active is False
     assert st.watch_tracker is None and st.reversal_bos_th_frozen is None
     assert s.step(14) is False and [e.type for e in s.ms.events][-1] == "STATE_CHANGED"      # terminal: nothing after it
+
+
+# --- the landing review (2026-12-26): the multi-watch paths on REAL candles --------------------------------------
+# The tests above script the pattern reader; these run MarketStructure end to end on candle rows (found by the
+# review's random search over real pattern reads), so the lock a watch is read against, the direction and the
+# winner's own detection are the engine's. Expected values: the review's independent one-pass restatement of the rule.
+
+_HEAD = [(0.603, 0.6032, 0.5998, 0.6), (0.6, 0.6022, 0.5999, 0.602), (0.602, 0.6042, 0.6019, 0.604),
+         (0.604, 0.6041, 0.6013, 0.6015), (0.6015, 0.6016, 0.598, 0.5982)]       # BOS edge .5998; 4 closes below it
+_LATER_WINS = _HEAD + [(0.5982, 0.5996, 0.5978, 0.599), (0.599, 0.6022, 0.5988, 0.602), (0.602, 0.6056, 0.6018, 0.6054),
+                       (0.6054, 0.6066, 0.6052, 0.6064), (0.6064, 0.60979, 0.59863, 0.6004),
+                       (0.6004, 0.60168, 0.59488, 0.5969), (0.597, 0.59733, 0.59074, 0.591), (0.591, 0.591, 0.59057, 0.5906)]
+_RELEASED_THEN_MIDDLE_WINS = _HEAD + [(0.5982, 0.60026, 0.59806, 0.6002), (0.6001, 0.6004, 0.5999, 0.6004),
+                                      (0.6004, 0.60083, 0.60039, 0.6008), (0.6008, 0.60164, 0.59618, 0.5973),
+                                      (0.5972, 0.59729, 0.59516, 0.5952), (0.5951, 0.5976, 0.58684, 0.5891),
+                                      (0.589, 0.58916, 0.58686, 0.587), (0.587, 0.58744, 0.58553, 0.5858)]
+_TWO_SUCCEED = _HEAD + [(0.5982, 0.60033, 0.59807, 0.6002), (0.6002, 0.60063, 0.60018, 0.6006),
+                        (0.6006, 0.60269, 0.59148, 0.5946), (0.5946, 0.59518, 0.58798, 0.5886),
+                        (0.5887, 0.58908, 0.58517, 0.5852), (0.5851, 0.5857, 0.58243, 0.5831), (0.5832, 0.58329, 0.58119, 0.5812)]
+_FAILS_ON_ITS_LAST_CANDLE = _HEAD + [(0.5982, 0.5996, 0.5978, 0.599), (0.5989, 0.59897, 0.59845, 0.59896),
+                                     (0.59896, 0.60237, 0.59833, 0.59844), (0.59844, 0.59894, 0.59844, 0.59864),
+                                     (0.59874, 0.59884, 0.59854, 0.59864), (0.59874, 0.59909, 0.59217, 0.59274),
+                                     (0.59284, 0.59285, 0.59239, 0.59244)]
+
+
+def _real(rows, sd):
+    """The watch events of a whole MS run on `rows` (written for an up structure; mirrored for a down one), every
+    price un-mirrored back to the up structure's: starts, ends, watch edge moves, the candidate, the reversal."""
+    from engine_v2.tests.test_unified_probe import _R
+    res = RV._run(RV._rows(lambda: [_R(*r) for r in rows], sd), sd)
+    up = lambda x: round(float(RV._price(float(x), sd)), 5)
+    out = []
+    for e in res.events:
+        m = e.meta
+        if e.type == "REVERSAL_WATCH_START":
+            out.append(("START", int(e.idx), up(m["bos_frozen"]), int(m["expires_idx"]), int(m["set_start_idx"])))
+            assert int(m["pattern_anchor_idx"]) == int(e.idx) and up(e.price) == up(m["bos_frozen"])
+        elif e.type == "REVERSAL_WATCH_END":
+            out.append(("END", int(e.idx), int(m["pattern_anchor_idx"]), up(m["bos_frozen"]), m["outcome"], int(m["set_start_idx"])))
+        elif e.type == "BOS_THRESHOLD_UPDATED" and m["reason"].startswith("watch_"):
+            out.append(("EDGE", int(e.idx), up(e.price), m["reason"], up(m["prev"]), int(m["set_start_idx"])))
+        elif e.type == "REVERSAL_CANDIDATE":
+            out.append(("CANDIDATE", int(e.idx), int(m["apply_idx"]), m["pattern"], up(m["bos_frozen"]), up(m["winning_lock"]),
+                        int(m["set_start_idx"]), int(m["expires_idx"])))
+            assert int(m["pattern_anchor_idx"]) == int(e.idx) and up(e.price) == up(m["bos_frozen"])
+        elif e.type == "STATE_CHANGED" and m.get("to") == "reversal":
+            out.append(("REVERSAL", int(e.idx), m["pat"], int(m["pattern_anchor_idx"]), up(m["bos_frozen"]), up(m["winning_lock"])))
+    assert res.events[-1].type == "STATE_CHANGED" and res.events[-1].meta["to"] == "reversal"      # terminal
+    return out
+
+
+@SD
+def test_real_candles_a_later_watch_wins_the_barrier_is_the_first_lock_the_winning_lock_its_own(sd):
+    """Watch 4 is ended by a new cycle at 8. Then 10 closes below the new edge .5978 (watch 10) and 11 below the
+    tracker .59488 (watch 11, its own lock). On 12 only watch 11's `one_maru_continuous` succeeds: the reversal, on
+    the knowable edge .5978 (watch 10 still open), `winning_lock` .59488; the candidate counts its expiry and its
+    first candle from watch 11, the set from 10; watch 10 is closed."""
+    assert _real(_LATER_WINS, sd) == [
+        ("START", 4, 0.5998, 9, 4), ("END", 8, 4, 0.5998, "superseded", 4),
+        ("START", 10, 0.5978, 15, 10), ("START", 11, 0.59488, 16, 10),
+        ("CANDIDATE", 11, 12, "one_maru_continuous", 0.5978, 0.59488, 10, 16),
+        ("END", 12, 10, 0.5978, "closed", 10), ("END", 12, 11, 0.59488, "reversed", 10),
+        ("REVERSAL", 12, "one_maru_continuous", 11, 0.5978, 0.59488)]
+
+
+@SD
+def test_real_candles_the_first_lock_is_released_then_the_middle_of_three_watches_reverses(sd):
+    """Watches 8 (.598), 9 (.59618) and 10 (.59516) in one set. Watch 8 fails on 10: the edge moves to the NEXT
+    lock, watch 9's .59618 (`watch_lock_released`). On 12 watch 9's `continuous` succeeds: the reversal on .59618 -
+    not the released .598 - and watch 10 is closed."""
+    assert _real(_RELEASED_THEN_MIDDLE_WINS, sd) == [
+        ("START", 4, 0.5998, 9, 4), ("END", 5, 4, 0.5998, "failed", 4), ("EDGE", 5, 0.598, "watch_set_failed", 0.5998, 4),
+        ("START", 8, 0.598, 13, 8), ("START", 9, 0.59618, 14, 8), ("START", 10, 0.59516, 15, 8),
+        ("END", 10, 8, 0.598, "failed", 8), ("EDGE", 10, 0.59618, "watch_lock_released", 0.598, 8),
+        ("CANDIDATE", 9, 12, "continuous", 0.59618, 0.59618, 8, 14),
+        ("END", 12, 9, 0.59618, "reversed", 8), ("END", 12, 10, 0.59516, "closed", 8),
+        ("REVERSAL", 12, "continuous", 9, 0.59618, 0.59618)]
+
+
+@SD
+def test_real_candles_two_watches_succeed_on_one_candle_and_the_earlier_started_one_reverses(sd):
+    """Watches 7 (.598) and 8 (.59148) both have a pattern succeeding on 9: the earlier-started watch 7 reverses
+    (`continuous`), watch 8 is closed."""
+    assert _real(_TWO_SUCCEED, sd) == [
+        ("START", 4, 0.5998, 9, 4), ("END", 5, 4, 0.5998, "failed", 4), ("EDGE", 5, 0.598, "watch_set_failed", 0.5998, 4),
+        ("START", 7, 0.598, 12, 7), ("START", 8, 0.59148, 13, 7),
+        ("CANDIDATE", 7, 9, "continuous", 0.598, 0.598, 7, 12),
+        ("END", 9, 7, 0.598, "reversed", 7), ("END", 9, 8, 0.59148, "closed", 7),
+        ("REVERSAL", 9, "continuous", 7, 0.598, 0.598)]
+
+
+@SD
+def test_real_candles_a_watch_fails_on_its_last_candle_and_the_next_close_break_starts_a_new_set(sd):
+    """Watch 4 waits until its last candle, 9 = 4 + 5, and fails there: the edge moves to the set's tracker .5978
+    (`watch_set_failed`). Candle 10 closes below it: a NEW set (its own `set_start_idx`), which reverses on 11."""
+    assert _real(_FAILS_ON_ITS_LAST_CANDLE, sd) == [
+        ("START", 4, 0.5998, 9, 4), ("END", 9, 4, 0.5998, "failed", 4), ("EDGE", 9, 0.5978, "watch_set_failed", 0.5998, 4),
+        ("START", 10, 0.5978, 15, 10),
+        ("CANDIDATE", 10, 11, "one_maru_continuous", 0.5978, 0.5978, 10, 15),
+        ("END", 11, 10, 0.5978, "reversed", 10),
+        ("REVERSAL", 11, "one_maru_continuous", 10, 0.5978, 0.5978)]

@@ -1,0 +1,41 @@
+==== DUMP {'seed': 12, 'trial': 1053, 'prefix': 'p2', 'k': 3, 'sd': -1, 'end_idx': None}
+    0 o=0.61700 h=0.62020 l=0.61680 c=0.62000 maru   dir= 1 vol= 0 state=none           bos_th=nan watch=0 tracker=nan
+    1 o=0.62000 h=0.62010 l=0.61780 c=0.61800 maru   dir=-1 vol=-1 state=none           bos_th=nan watch=0 tracker=nan
+    2 o=0.61800 h=0.61810 l=0.61580 c=0.61600 maru   dir=-1 vol=-1 state=breakout       bos_th=0.62020 watch=0 tracker=nan
+    3 o=0.61600 h=0.61647 l=0.61548 c=0.61600 pinbar dir= 0 vol= 0 state=breakout       bos_th=0.62020 watch=0 tracker=nan
+    4 o=0.61600 h=0.61614 l=0.61587 c=0.61600 pinbar dir= 0 vol= 0 state=breakout       bos_th=0.62020 watch=0 tracker=nan
+    5 o=0.61600 h=0.61720 l=0.61571 c=0.61687 normal dir= 1 vol= 1 state=breakout       bos_th=0.62020 watch=0 tracker=nan
+    6 o=0.61687 h=0.61821 l=0.61659 c=0.61784 normal dir= 1 vol= 1 state=breakout       bos_th=0.62020 watch=0 tracker=nan
+    7 o=0.61784 h=0.62005 l=0.61718 c=0.61972 maru   dir= 1 vol= 1 state=breakout       bos_th=0.62020 watch=0 tracker=nan
+    8 o=0.61972 h=0.62179 l=0.61960 c=0.62169 maru   dir= 1 vol= 1 state=breakout       bos_th=0.62020 watch=1 tracker=0.62179
+    9 o=0.62169 h=0.62169 l=0.62097 c=0.62097 maru   dir=-1 vol=-1 state=breakout       bos_th=0.62020 watch=1 tracker=0.62179
+   10 o=0.62097 h=0.62236 l=0.62067 c=0.62210 maru   dir= 1 vol= 1 state=reversal       bos_th=0.62020 watch=0 tracker=nan
+   11 o=0.62210 h=0.62211 l=0.62098 c=0.62102 maru   dir=-1 vol=-1 state=reversal       bos_th=nan watch=0 tracker=nan
+   12 o=0.62102 h=0.62103 l=0.62051 c=0.62052 maru   dir=-1 vol=-1 state=reversal       bos_th=nan watch=0 tracker=nan
+   13 o=0.62052 h=0.62300 l=0.61964 c=0.62269 maru   dir= 1 vol= 1 state=reversal       bos_th=nan watch=0 tracker=nan
+   14 o=0.62269 h=0.62854 l=0.62193 c=0.62702 maru   dir= 1 vol= 1 state=reversal       bos_th=nan watch=0 tracker=nan
+   15 o=0.62702 h=0.62780 l=0.62697 c=0.62721 pinbar dir= 1 vol= 1 state=reversal       bos_th=nan watch=0 tracker=nan
+   16 o=0.62721 h=0.63253 l=0.62705 c=0.62787 pinbar dir= 1 vol= 1 state=reversal       bos_th=nan watch=0 tracker=nan
+   17 o=0.62787 h=0.62795 l=0.62740 c=0.62793 pinbar dir= 1 vol= 1 state=reversal       bos_th=nan watch=0 tracker=nan
+   18 o=0.62793 h=0.62795 l=0.62622 c=0.62633 maru   dir=-1 vol=-1 state=reversal       bos_th=nan watch=0 tracker=nan
+   19 o=0.62633 h=0.62638 l=0.62525 c=0.62612 pinbar dir=-1 vol=-1 state=reversal       bos_th=nan watch=0 tracker=nan
+   20 o=0.62612 h=0.62684 l=0.62601 c=0.62667 maru   dir= 1 vol= 1 state=reversal       bos_th=nan watch=0 tracker=nan
+   21 o=0.62667 h=0.62820 l=0.62631 c=0.62638 pinbar dir=-1 vol=-1 state=reversal       bos_th=nan watch=0 tracker=nan
+   22 o=0.62638 h=0.62862 l=0.61943 c=0.62128 normal dir=-1 vol=-1 state=reversal       bos_th=nan watch=0 tracker=nan
+   23 o=0.62128 h=0.62133 l=0.62003 c=0.62109 pinbar dir=-1 vol=-1 state=reversal       bos_th=nan watch=0 tracker=nan
+   24 o=0.62109 h=0.62131 l=0.62090 c=0.62109 pinbar dir= 0 vol= 0 state=reversal       bos_th=nan watch=0 tracker=nan
+   25 o=0.62109 h=0.62123 l=0.61896 c=0.61907 maru   dir=-1 vol=-1 state=reversal       bos_th=nan watch=0 tracker=nan
+   26 o=0.61907 h=0.62376 l=0.61811 c=0.62220 normal dir= 1 vol= 1 state=reversal       bos_th=nan watch=0 tracker=nan
+   27 o=0.62220 h=0.62226 l=0.62114 c=0.62198 pinbar dir=-1 vol=-1 state=reversal       bos_th=nan watch=0 tracker=nan
+  EV CTS_ESTABLISHED          @  2 price=0.6158 {'via': 'one_maru_continuous', 'pattern_anchor_idx': 1, 'pattern_name': 'one_maru_continuous', 'confirmed_at': 2, 'cts_frozen': None, 'cycle_id': 0, 'cts_anchor_idx': 2}
+  EV BOS_CONFIRMED            @  2 price=0.6202 {'source': 'initial_prior_extreme', 'confirmed_at': 2, 'last_pullback_apply_idx': None, 'cycle_id': 0, 'bos_anchor_idx': 0}
+  EV STATE_CHANGED            @  2 price=None {'from': 'none', 'to': 'breakout', 'reason': 'breakout_pattern', 'pat': 'one_maru_continuous'}
+  EV CTS_UPDATED              @  3 price=0.61548 {'via': 'replay_raw', 'cycle_id': 0}
+  EV REVERSAL_WATCH_START     @  8 price=0.6202 {'pattern_anchor_idx': 8, 'bos_frozen': 0.6202, 'expires_idx': 13, 'set_start_idx': 8}
+  EV RANGE_STARTED            @ 10 price=None {'range_anchor_idx': 3, 'confirmed_at': 10, 'reason': 'pullback_created_range', 'cts_anchor_idx': 3, 'cts_price': 0.61548, 'pullback_apply_idx': 10, 'hi': 0.62179, 'lo': 0.61548, 'pat': 'continuous'}
+  EV CTS_CONFIRMED            @ 10 price=0.61548 {'via': 'continuous', 'pattern_anchor_idx': 6, 'cycle_id': 0, 'confirmed_at': 10, 'cts_anchor_idx': 3, 'confirmation_method': 'pullback'}
+  EV STATE_CHANGED            @ 10 price=None {'from': 'breakout', 'to': 'pullback', 'reason': 'pullback_pattern', 'pat': 'continuous'}
+  EV RANGE_UPDATED            @ 10 price=None {'hi': 0.62236, 'lo': 0.61548}
+  EV REVERSAL_CANDIDATE       @  8 price=0.6202 {'pattern_anchor_idx': 8, 'apply_idx': 10, 'pattern': 'one_maru_opposite', 'bos_frozen': 0.6202, 'expires_idx': 13, 'winning_lock': 0.6202, 'set_start_idx': 8}
+  EV REVERSAL_WATCH_END       @ 10 price=0.6202 {'pattern_anchor_idx': 8, 'bos_frozen': 0.6202, 'outcome': 'reversed', 'set_start_idx': 8}
+  EV STATE_CHANGED            @ 10 price=None {'from': 'pullback', 'to': 'reversal', 'reason': 'reversal_pattern', 'pat': 'one_maru_opposite', 'pattern_anchor_idx': 8, 'bos_frozen': 0.6202, 'winning_lock': 0.6202}

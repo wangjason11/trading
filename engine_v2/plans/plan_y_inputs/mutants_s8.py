@@ -13,6 +13,21 @@ Result on the S8 build (2026-12-26): 70 mutants - 66 KILLED on the first run; 2 
   * `tape_gives_every_decided_watch_the_winners_pattern` - `won_by` is keyed by the winning watch's first candle, which
     no other watch of that structure shares, so the `outcome == "reversed"` guard never decides (run in the working
     tree against the viewer's test files: the runner's copies hold no save, so those files fail in every copy).
+
+After the S8 landing review's fixes (2026-12-26; the 70 again + the review's four survivors = 74): 70 KILLED, 4 survive -
+the two above, and
+  * `limit_check_takes_any_watch_of_the_sid` - EQUIVALENT since the review's stricter guard: `still_open` keeps only
+    the watches whose `REVERSAL_WATCH_END` is on the reversal's candle, and only the last set's watches can end
+    there (an earlier set is empty before the next one opens), so the same-set filter no longer decides;
+  * `winner_detected_against_the_knowable_edge` - NOT equivalent, NOT killed: the line only looks up the winning
+    pattern's event (its name, its deciding candle), and the assert on the next line turns any other answer into a
+    crash. `one_maru_continuous` / `one_maru_opposite` do read the lock past the first candle's close (the share of
+    its body beyond it, the second candle's tail), so the two locks CAN give different answers - but no test reaches
+    such a case: 0 of 47 later-watch reversals in 9,000 random series, 0 in two hand-built grids (the earlier-started
+    watch confirms on the same candle and wins first). The DECISION - each watch read against its own lock - is
+    pinned (`open_watches_read_against_the_knowable_edge`, `own_watch_read_against_the_edge`: KILLED). An open pin.
+Of the review's four, three are KILLED by its real-candle tests (`candidate_names_the_winner_as_the_set_start`,
+`candidate_expiry_counted_from_the_set_start`, `watch_end_set_start_right_only_when_superseded`).
 """
 MS = "engine_v2/structure/market_structure.py"
 POOL = "engine_v2/multitf/sub_structure_pool.py"
@@ -128,4 +143,9 @@ MUT = [
     ("check_reads_an_outcome_a_step_late", CHECK, 'e.get("end_k") is not None and e["end_k"] <= k:', 'e.get("end_k") is not None and e["end_k"] < k:'),
     ("check_reads_an_outcome_before_its_step", CHECK, 'e.get("end_k") is not None and e["end_k"] <= k:', 'e.get("end_k") is not None:'),
     ("check_ignores_the_winners_pattern", CHECK, '[e["end_k"], e["outcome"], e.get("outcome_pattern")]', '[e["end_k"], e["outcome"]]'),
+    # the S8 landing review's four survivors (2026-12-26; killed by the real-candle multi-watch tests it added)
+    ("winner_detected_against_the_knowable_edge", MS, "ev = self._bp.detect_best_for_anchor(start, -sd, lock)", "ev = self._bp.detect_best_for_anchor(start, -sd, float(st.reversal_bos_th_frozen))"),
+    ("candidate_names_the_winner_as_the_set_start", MS, '                        "winning_lock": float(lock),\n                        "set_start_idx": int(st.watch_set_start_idx),\n', '                        "winning_lock": float(lock),\n                        "set_start_idx": int(start),\n'),
+    ("candidate_expiry_counted_from_the_set_start", MS, '                        "expires_idx": int(start) + int(self.range_max_k),\n', '                        "expires_idx": int(st.watch_set_start_idx) + int(self.range_max_k),\n'),
+    ("watch_end_set_start_right_only_when_superseded", MS, '                    "outcome": outcome,\n                    "structure_id": int(st.structure_id),\n                    "struct_direction": int(self.struct_direction),\n                    "set_start_idx": int(st.watch_set_start_idx),\n', '                    "outcome": outcome,\n                    "structure_id": int(st.structure_id),\n                    "struct_direction": int(self.struct_direction),\n                    "set_start_idx": int(st.watch_set_start_idx) if outcome == "superseded" else int(start),\n'),
 ]

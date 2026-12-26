@@ -1,0 +1,14 @@
+engine_v2\plans\plan_y_inputs\tapes\constructed_fail_on_reversal_candle: 46 H1 / 184 M15 candles, 8 elements, 1 structure lines; skipped 0
+sid 0's events: 22; the dump's: 22; the same: True
+  sid 0 CTS_ESTABLISHED        @  2 price=0.59566 {'via': 'one_maru_continuous', 'pattern_anchor_idx': 1, 'cycle_id': 0}
+  sid 0 BOS_CONFIRMED          @  2 price=0.60095 {'cycle_id': 0}
+  sid 0 CTS_CONFIRMED          @  3 price=0.59566 {'via': 'sd_zone_proximity', 'cycle_id': 0}
+  sid 0 REVERSAL_WATCH_START   @  4 price=0.60095 {'pattern_anchor_idx': 4, 'bos_frozen': 0.60095}
+  sid 0 REVERSAL_WATCH_END     @  5 price=0.60095 {'pattern_anchor_idx': 4, 'bos_frozen': 0.60095, 'outcome': 'failed'}
+  sid 0 BOS_THRESHOLD_UPDATED  @  5 price=0.60207 {'prev': 0.60095, 'reason': 'watch_set_failed', 'cycle_id': 0}
+  sid 0 REVERSAL_WATCH_START   @  6 price=0.60207 {'pattern_anchor_idx': 6, 'bos_frozen': 0.60207}
+  sid 0 REVERSAL_WATCH_START   @  7 price=0.60269 {'pattern_anchor_idx': 7, 'bos_frozen': 0.60269}
+  sid 0 REVERSAL_CANDIDATE     @  7 price=0.60207 {'pattern_anchor_idx': 7, 'apply_idx': 8, 'pattern': 'one_maru_opposite', 'bos_frozen': 0.60207, 'winning_lock': 0.60269}
+  sid 0 REVERSAL_WATCH_END     @  8 price=0.60207 {'pattern_anchor_idx': 6, 'bos_frozen': 0.60207, 'outcome': 'closed'}
+  sid 0 REVERSAL_WATCH_END     @  8 price=0.60269 {'pattern_anchor_idx': 7, 'bos_frozen': 0.60269, 'outcome': 'reversed'}
+  sid 0 STATE_CHANGED          @  8 price=None {'reason': 'reversal_pattern', 'pattern_anchor_idx': 7, 'bos_frozen': 0.60207, 'winning_lock': 0.60269}

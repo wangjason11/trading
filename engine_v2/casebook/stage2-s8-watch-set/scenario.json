@@ -30,7 +30,7 @@
         }
       ],
       "title": "Watch 1 opens: a dark rev watch dot, the bottom held",
-      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\n**This is the engine's own output now** (the S8 build: not committed, waiting for your review). In the earlier case on these candles the lines were drawn by hand; here nothing is.\n\nA maru down closes at 0.57856, below the zone's bottom 0.57877. The engine opens watch 1 on this candle: a dark **rev watch** dot at its lock, 0.57877 (hover it: \"open — not decided yet\"). The bottom stays at 0.57877. The tracker (pinned) starts at this candle's low, 0.57828."
+      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\n**This is the engine's own output now** (the S8 build; committed and saved on 2026-12-26 after your yes). In the earlier case on these candles the lines were drawn by hand; here nothing is.\n\nA maru down closes at 0.57856, below the zone's bottom 0.57877. The engine opens watch 1 on this candle: a dark **rev watch** dot at its lock, 0.57877 (hover it: \"open — not decided yet\"). The bottom stays at 0.57877. The tracker (pinned) starts at this candle's low, 0.57828."
     },
     {
       "id": "watch-2-opens",

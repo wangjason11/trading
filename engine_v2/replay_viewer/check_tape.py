@@ -293,7 +293,8 @@ def describe(st, key, clock):
 
 def sample_cuts(base: dict) -> list:
     """Every 24th hour + the hour of, before and after every stamp on the base tape (a zone known / changed / ended,
-    an event mark, a line's corner, a trigger record's trigger / start / end)."""
+    an event mark, the candle that decided a reversal watch, a line's corner, a trigger record's trigger / start /
+    end)."""
     hour_of, n = base["hour_of"], len(base["h1_t"])
     ks = set()
     for e in base["elements"]:
@@ -303,6 +304,8 @@ def sample_cuts(base: dict) -> list:
             ks.update(x for stretch in e["active"] for x in stretch if x is not None)
             if e["end_k"] is not None:
                 ks.add(e["end_k"])
+        elif e.get("end_k") is not None:          # a reversal watch: the step that decided it
+            ks.add(e["end_k"])
     for line in base["ms"]:
         ks.update(x for x in (line["known_k"], line["end_k"]) if x is not None)
         for c in line["cycles"]:

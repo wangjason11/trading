@@ -150,6 +150,16 @@ will always be the winning pattern"). A reversal is decided candle by candle by 
   reversal (`_step_anchor` steps the apply candle instead of applying the pullback); (c) any other winner taking
   effect on the candle is applied first, then the candle's own step reads the set.
 - A reversal is never a step's winner: `_best_bopb_pattern_at_anchor` returns breakouts and pullbacks only.
+- **A watch's candles are ordinary candles for everything else:** while a watch is open the per-candle step keeps
+  writing the pullback / range rows (`STATE_CHANGED`, `RANGE_UPDATED`) — until S8 the candles up to a scheduled
+  reversal were skipped, so the reversal's `STATE_CHANGED.meta["from"]` can differ from an older save's (the
+  reference window: H1 + 3 `STATE_CHANGED`, + 4 `RANGE_UPDATED` at 897–900; measured without effect on wave
+  candles, pullback dots and zones — the S8 landing review).
+- **Three corners are OPEN, asked of the user 2026-12-26** (0 occurrences on five windows; the cases
+  `stage2-s8-review-*`, PLAN_Y §10.8.5 "The S8 landing review"): a watch whose last pattern fails on the candle
+  another watch reverses (`closed` and its lock = the barrier today); the one-candle set of "A close-break that
+  cannot become a reversal" versus the same candle later in a set (no event); case (c) above when the winner is a
+  pullback confirmation. The text here describes the code AS BUILT until they are answered.
 - In a set a LATER candle reverses only through a watch of its own, which needs a close beyond the tracker: a
   candle short of the tracker opens no watch and no pattern is read from it.
 
@@ -737,9 +747,9 @@ reads every pattern the way it would be read live:
   the worked example `plans/plan_y_inputs/s4_first_breakout_case.txt`). This is the one place where "the first
   success wins" is not the pattern watch's result alone: a first breakout's threshold is FIXED (the BOS 0 inner), and
   price can already have traded beyond it through candles that are in no valid pattern.
-- **Still to come** (PLAN_Y §10.8.5–§10.8.6): the reversal watch sets (S8); outside a reversal watch, every candle
-  watched side by side — today the market structure asks one first candle at a time, and the candles up to a
-  winner's apply are never first candles (S9, S10).
+- **Still to come** (PLAN_Y §10.8.6): outside a reversal watch, every candle watched side by side — today the
+  market structure asks one first candle at a time, and the candles up to a winner's apply are never first
+  candles (S9, S10). (The reversal side is built: "Reversal watch sets", S8, 2026-12-26.)
 - **Shape 2's "within 1.5 pips" at EXACTLY 1.5 pips is decided by float noise** (`abs(close − extreme) <= 0.00015`:
   0.0001500000000000945 at some prices) — left as it is by the user, 2026-12-26 ("Yes we can leave as is for now on Shape 2. This could be something we optimize / test for in the future."; register §D.3; PLAN_Y §10.8.4 "The S4–S7 landing
   review").
@@ -840,8 +850,10 @@ was missed — fix the read, never the assert. Property test over every bound:
 **Not prefix-equivalence.** A bounded run at `B` is NOT the natural-end run
 clipped at `B`: the last `range_max_k` candles before `B` can legitimately
 differ (a pattern the natural run is back-filling past `B` vs. those candles
-processed as anchors; a reversal pending past `B`; a reversal applying exactly
-at `B`). That is the 5-candle pending-confirmation nature of the machine.
+processed as anchors). That is the 5-candle pending-confirmation nature of the
+machine. (Until PLAN_Y stage 2 S8 a reversal pending past `B` differed too; a
+reversal watch is read candle by candle now — a watch open at `B` is simply
+open, with no outcome, in the bounded run.)
 Callers: `compute_bounded_structure` (subs — their frames are already sliced to
 the bound), `unified_probe` Phase 2 (the first_confluence probe — the one
 production path that runs MS on a frame longer than its bound).
@@ -862,9 +874,9 @@ the count was never reached, or the N-th CTS landed on the last in-bound step
 `early_stop_idx`, never from the count). The check runs after `_step_anchor`
 returns, on the state as of the last stepped candle (since PLAN_J J1 a range back-fill's look-ahead is undone before
 the check — the probe fixture `_make_watch_over_second_cts_data` now stops at 11, before candle 11's watch; 0 waits
-of the gate in 3,300 random tails with the option, PLAN_J §9). Cost of "quiescent": a watch open at the N-th CTS resolves within its
-window (its pending applies → reversal, the loop ends; or a new cycle ends it)
-— a few extra candles, not asserted `<= 5`.
+of the gate in 3,300 random tails with the option, PLAN_J §9). Cost of "quiescent": a watch set open at the N-th CTS resolves within its
+watches' windows (a watch succeeds → reversal, the loop ends; every watch fails; or a new cycle ends the set)
+— a few extra candles, not asserted `<= 5` (a set can outlast one watch's window).
 
 Semantics: the stopped run's events are an **ordered prefix** of the run without
 the option (exact — until 2026-09-29 only when that run had no rewind after the stop point), and its
@@ -888,7 +900,7 @@ MarketStructure writes:
 - per-row event markers: `cts_event`, `bos_event`
 - level info: `cts_idx`, `cts_price`, `bos_idx`, `bos_price`
 - `range_active`, `range_hi`, `range_lo`, `range_start_idx`, `range_break_frac`
-- the reversal watch set: `reversal_watch_active`, `reversal_bos_th_frozen`, `watch_tracker`, `watch_tracker_idx` (NaN / −1 outside a set; since S8, 2026-12-26 — the `pending_reversal_pattern_anchor_idx` / `pending_reversal_apply_idx` columns are removed: a `_final.csv` save-format boundary)
+- the reversal watch set: `reversal_watch_active`, `reversal_bos_th_frozen`, `watch_tracker`, `watch_tracker_idx` (NaN / −1 outside a set; since S8, 2026-12-26 — the `pending_reversal_pattern_anchor_idx` / `pending_reversal_apply_idx` columns are removed: a `_final.csv` save-format boundary). **These are per-RUN columns:** on the H1 `_final.csv` a reversal's watch rows are overwritten by the NEXT structure's run, which starts before the reversal candle (the reference window: sid 0's watch 897–902 reads empty there — rows 893–904 are sid 1's). Read a watch from its events (`REVERSAL_WATCH_START` / `_END`), never from these columns across structures
 - `structure_id`, `struct_direction` per row【fileciteturn1file11】
 
 ---

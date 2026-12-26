@@ -9,7 +9,8 @@ import numpy as np
 import pandas as pd
 
 from engine_v2.common.types import PatternEvent, PatternStatus, StructureLevel, COL_TIME, COL_O, COL_C
-from engine_v2.patterns.structure_patterns import BreakoutPatterns, pattern_extreme, PATTERN_ORDER, SUCCESS, FAIL
+from engine_v2.patterns.structure_patterns import (BreakoutPatterns, pattern_extreme, PATTERN_ORDER, SUCCESS, FAIL,
+                                                   WATCH_REACH)
 from engine_v2.structure import event_fields as ef
 from engine_v2.structure.event_fields import CTS_UPDATED_RAW_VIA
 
@@ -324,9 +325,10 @@ class MarketStructure:
         # it is identical to an unbounded run on the frame truncated at
         # `end_idx` (Plan A; MARKET_STRUCTURE_SPEC "Bounded runs"). Every
         # internal horizon — pattern applies / range back-fill (`D`), the
-        # range label's confirming close, the reversal-watch expiry, the
-        # detector's visible length and the resolvers' frame — clamps here,
-        # never to `len(self.df) - 1`. Unbounded runs: `n - 1` (identity).
+        # range label's confirming close, the detector's visible length and
+        # the resolvers' frame — clamps here, never to `len(self.df) - 1`.
+        # Unbounded runs: `n - 1` (identity). (A reversal watch's `expires_idx`
+        # is NOT clamped: it is a property of the watch, never a read — S8.)
         n = len(self.df)
         self._effective_end = n - 1 if self.end_idx is None else min(n - 1, int(self.end_idx))
         # Lazily-built truncated view handed to the zone resolvers (L5);
@@ -391,6 +393,12 @@ class MarketStructure:
 
         self.range_min_k = int(range_min_k)
         self.range_max_k = int(range_max_k)
+        # ONE number (MARKET_STRUCTURE_SPEC "do not decouple them"): a reversal watch's last candle, first +
+        # `range_max_k` (`expires_idx`, the per-watch assert), is where the pattern evaluator fails a pattern that
+        # is still waiting, first + `WATCH_REACH`. Another `range_max_k` would write a wrong `expires_idx`.
+        assert self.range_max_k == WATCH_REACH, (
+            f"[market_structure] range_max_k={self.range_max_k} != the pattern evaluator's reach {WATCH_REACH}: "
+            f"change both (patterns/structure_patterns.WATCH_REACH) or neither")
 
         # Zone-proximity-based CTS confirmation config. The TF→pips lookup
         # lives in `structure/structure_engine.py` (the orchestrator); when
@@ -626,13 +634,6 @@ class MarketStructure:
     # ----------------------------
     # Week 5 Part 3A: BOS barrier + reversal watch helpers
     # ----------------------------
-
-    def _close_breaks_bos(self, i: int, bos: float) -> bool:
-        c = float(self._c[i])
-        if self.struct_direction == 1:
-            return c < bos
-        else:
-            return c > bos
 
     def _bos_barrier_step(self, i: int) -> bool:
         """The BOS barrier and the reversal WATCH SET on candle `i` (PLAN_Y stage 2 S8; PLAN_Y §10.6c / §10.8.5).
@@ -1278,8 +1279,8 @@ class MarketStructure:
                     "reason": "reversal_pattern",
                     "pat": ev.name,
                     # The REALISED reversal pattern's first candle (pattern realm) — the ONE source of the bound of
-                    # a reversal-started structure's IC reference (PLAN_K A13, RX1-1): a later anchor's winner can
-                    # apply with no REVERSAL_CANDIDATE at the apply, so the candidate is not a robust source.
+                    # a reversal-started structure's IC reference (PLAN_K A13, RX1-1). (Since PLAN_Y stage 2 S8
+                    # every reversal also writes its REVERSAL_CANDIDATE on this candle, with the same anchor.)
                     "pattern_anchor_idx": int(ev.start_idx),
                     # the knowable edge on the deciding candle = the earliest open watch's lock (the cross-fib
                     # limit of the structure this reversal starts); `winning_lock` = the winning watch's own

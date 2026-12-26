@@ -108,6 +108,19 @@ def test_the_sample_takes_every_24th_hour_and_the_hours_around_every_stamp():
     assert more == {99, 100, 101, 149, 150, 151}
 
 
+def test_the_sample_takes_the_hour_a_reversal_watch_is_decided_on():
+    """The S8 landing review: a watch's mark is stamped on its first candle and its outcome on `end_k` - an H1
+    watch that fails hours after it opened, with nothing else stamped there, was not cut at."""
+    base = _tape()
+    base.update(hour_of=[k // 4 for k in range(4 * 200)], h1_t=list(range(200)))
+    hours = set(ct.sample_cuts(base))
+    base["elements"].append(dict(_event("H1 s0", None, "REVERSAL_WATCH_START", 4 * 120, 4 * 120), end_k=4 * 125 + 3,
+                                 outcome="failed", outcome_pattern=None))
+    assert set(ct.sample_cuts(base)) - hours == {119, 120, 121, 124, 125, 126}
+    base["elements"][-1]["end_k"] = None                     # still open at the tape's end: its first candle only
+    assert set(ct.sample_cuts(base)) - hours == {119, 120, 121}
+
+
 def _record(known_k, end_k=None):
     return dict(lens="confluence", parent="H1 s0", parent_cycle=0, trigger_type="first_confluence", trigger_k=30, dir=1,
                 sub="M15 sub 0", seq=0, known_k=known_k, end_k=end_k, end_reason="reversal" if end_k else None,

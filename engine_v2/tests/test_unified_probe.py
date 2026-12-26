@@ -318,7 +318,7 @@ def _make_cycle0_reversal_data() -> list[dict]:
     structure's start low l0 = .5998 (candle 0: o .6000, 2-pip lower wick); CTS_CONFIRMED at
     7; range hi .6122 / lo .6088; climb 8 closes .6115 inside it).
     9   big bear maru o .6115 -> c .5990: close < BOS_0 .5998 -> BOS close-break ->
-        REVERSAL_WATCH_START@9 (expires min(9+5, edge 12) = 12) and the -1 pattern anchored
+        REVERSAL_WATCH_START@9 (expires 9+5 = 14: not clamped at the edge 12 since S8) and the -1 pattern anchored
         at 9 (`detect_best_for_anchor(9, -1, bos_frozen=.5998)`) applies at 10 ->
         REVERSAL_CANDIDATE anchor 9 apply 10.
     10  follow-through bear maru (the pattern's apply candle) -> the reversal APPLIES at 10

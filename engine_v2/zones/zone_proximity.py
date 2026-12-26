@@ -1016,10 +1016,10 @@ def check_zone_proximity(
     map KL / POI / fib / the orchestrator read) — never a
     `REVERSAL_CANDIDATE.meta["apply_idx"]` (one source for "reversed at"; since
     PLAN_Y stage 2 S8 the candidate is written only for a decided reversal — until
-    then it was a SCHEDULED apply): a watch expiry
-    could discard it (a discarded LAST candidate used to cap every later cycle
-    of the sid below its own scan start: no triggers, no WVMI gate record) and
-    a step-anchor reversal can realise EARLIER than it (2026-09-28;
+    then it was a SCHEDULED apply: a watch expiry could discard it — a
+    discarded LAST candidate used to cap every later cycle of the sid below
+    its own scan start, no triggers, no WVMI gate record — and a step-anchor
+    reversal could realise EARLIER than it; 2026-09-28,
     `tests/test_zone_proximity_reversal_cap.py`).
 
     Parameters

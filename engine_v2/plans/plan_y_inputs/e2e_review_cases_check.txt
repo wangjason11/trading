@@ -1,0 +1,44 @@
+== stage2-s8-review-fail-on-reversal-candle
+PASS  the chart timeframe is H1  -> "H1"
+PASS  cue 1: the replay stops on it (Clock: M15 #27 closed 2024-01-01 07:00 UTC · H1 #6 closed)  -> ["① 07:00 note · Watch A opens (lock 0.60207) ×"]
+PASS  cue 1: a mark reads "rev watch"  -> ["H1 s0 rev watch · failed","H1 s0 rev watch"]
+PASS  cue 1: 1 watch mark(s) open  -> ["decided","open"]
+PASS  cue 2: the replay stops on it (Clock: M15 #31 closed 2024-01-01 08:00 UTC · H1 #7 closed)  -> ["② 08:00 note · Watch B opens inside watch A (lock 0.60269) ×"]
+PASS  cue 2: a mark reads "rev watch"  -> ["H1 s0 rev watch · failed","H1 s0 rev watch"]
+PASS  cue 2: 2 watch mark(s) open  -> ["decided","open","open"]
+PASS  cue 3: the replay stops on it (Clock: M15 #35 closed 2024-01-01 09:00 UTC · H1 #8 closed)  -> ["③ 09:00 question · The 08:00 candle: watch A fails AND watch B reverses ×"]
+PASS  cue 3: a mark reads "rev watch · closed"  -> ["H1 s0 rev watch · failed","H1 s0 rev watch · closed","H1 s0 rev watch · reversed"]
+PASS  cue 3: a mark reads "rev watch · reversed"  -> ["H1 s0 rev watch · failed","H1 s0 rev watch · closed","H1 s0 rev watch · reversed"]
+PASS  cue 3: 0 watch mark(s) open  -> ["decided","decided","decided"]
+PASS  the last card is the question  -> "③\n09:00\nquestion · The 08:00 candle: watch A fails AND watch B reverses\n×\n\nThe 0"
+PASS  no page errors  -> []
+
+== stage2-s8-review-close-break-no-pattern
+PASS  the chart timeframe is H1  -> "H1"
+PASS  cue 1: the replay stops on it (Clock: M15 #107 closed 2024-01-02 03:00 UTC · H1 #26 closed)  -> ["① 03:00 note · A candle closes above the edge, but no pattern can start from it ×"]
+PASS  cue 1: a mark reads "rev watch · failed"  -> ["H1 s0 rev watch · failed"]
+PASS  cue 1: 0 watch mark(s) open  -> ["decided","decided"]
+PASS  cue 2: the replay stops on it (Clock: M15 #111 closed 2024-01-02 04:00 UTC · H1 #27 closed)  -> ["② 04:00 note · For contrast: a real watch ×"]
+PASS  cue 2: a mark reads "rev watch · failed"  -> ["H1 s0 rev watch · failed","H1 s0 rev watch"]
+PASS  cue 2: 1 watch mark(s) open  -> ["decided","decided","open"]
+PASS  cue 3: the replay stops on it (Clock: M15 #115 closed 2024-01-02 05:00 UTC · H1 #28 closed)  -> ["③ 05:00 question · The real watch fails a candle later. And the 02:00 candle's mark? ×"]
+PASS  cue 3: a mark reads "rev watch · failed"  -> ["H1 s0 rev watch · failed","H1 s0 rev watch · failed"]
+PASS  cue 3: 0 watch mark(s) open  -> ["decided","decided","decided"]
+PASS  the last card is the question  -> "③\n05:00\nquestion · The real watch fails a candle later. And the 02:00 candle's m"
+PASS  no page errors  -> []
+
+== stage2-s8-review-confirm-and-reverse
+PASS  the chart timeframe is H1  -> "H1"
+PASS  cue 1: the replay stops on it (Clock: M15 #35 closed 2024-01-01 09:00 UTC · H1 #8 closed)  -> ["① 09:00 note · The watch opens ×"]
+PASS  cue 1: a mark reads "rev watch"  -> ["H1 s0 rev watch"]
+PASS  cue 1: 1 watch mark(s) open  -> ["open"]
+PASS  cue 2: the replay stops on it (Clock: M15 #39 closed 2024-01-01 10:00 UTC · H1 #9 closed)  -> ["② 10:00 note · A maru down: the watch waits ×"]
+PASS  cue 2: a mark reads "rev watch"  -> ["H1 s0 rev watch"]
+PASS  cue 2: 1 watch mark(s) open  -> ["open"]
+PASS  cue 3: the replay stops on it (Clock: M15 #43 closed 2024-01-01 11:00 UTC · H1 #10 closed)  -> ["③ 11:00 question · The 10:00 candle: the low is confirmed AND the structure reverses ×"]
+PASS  cue 3: a mark reads "rev watch · reversed"  -> ["H1 s0 rev watch · reversed"]
+PASS  cue 3: 0 watch mark(s) open  -> ["decided"]
+PASS  the last card is the question  -> "③\n11:00\nquestion · The 10:00 candle: the low is confirmed AND the structure reve"
+PASS  no page errors  -> []
+
+ALL 37 PASSED — screenshots in artifacts/replay/shots/

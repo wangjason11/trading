@@ -30,7 +30,7 @@
         }
       ],
       "title": "An H1 candle closes below the BOS zone: the watch opens",
-      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\n**This is the engine's own output now** (the S8 build: not committed, waiting for your review). \n\nThe 07:00 H1 candle closes at 0.57334, below the H1 BOS zone's bottom (0.5736). A dark **rev watch** dot appears at 0.5736 and the bottom is held there, as you asked on 12-24. Nothing says yet whether this becomes a reversal."
+      "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\n**This is the engine's own output now** (the S8 build; committed and saved on 2026-12-26 after your yes). \n\nThe 07:00 H1 candle closes at 0.57334, below the H1 BOS zone's bottom (0.5736). A dark **rev watch** dot appears at 0.5736 and the bottom is held there, as you asked on 12-24. Nothing says yet whether this becomes a reversal."
     },
     {
       "id": "still-open",
@@ -43,7 +43,7 @@
         }
       ],
       "title": "Four more H1 candles: still open, the bottom still 0.5736",
-      "text": "The lows went 0.57272, 0.57264, 0.57263; only the tracker followed them. The dot is still dark: continuous (07:00 to 09:00) has two of its three conditions and waits for a confirming candle; the 10:00 and 11:00 pinbars could not confirm it.\n\nA re-run of the engine on the candles up to any of these hours now gives exactly this picture. Before S8 it did not: the replay showed a reversal record from 07:00 on, a re-run moved the bottom every hour."
+      "text": "The four candles since had lows of 0.57272, 0.57277, 0.57264 and 0.57263; only the tracker followed each new low (0.57272, 0.57264, 0.57263). The dot is still dark: continuous (07:00 to 09:00) has two of its three conditions and waits for a confirming candle; the 10:00 and 11:00 pinbars could not confirm it.\n\nA re-run of the engine on the candles up to any of these hours now gives exactly this picture. Before S8 it did not: the replay showed a reversal record from 07:00 on, a re-run moved the bottom every hour."
     },
     {
       "id": "s8-review",

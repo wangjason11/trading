@@ -113,16 +113,19 @@ def test_the_map_asserts_one_reversal_of_the_last_sid():
         compute_main_cross_fib_limits(evs)
 
 
-# --- sl_watch_lt: the open watch is the last one AT OR BEFORE the reversal (a watch on the reversal candle counts) ---
-def test_a_watch_on_the_reversal_candle_is_the_open_watch():
-    from engine_v2.tests.test_plan_i_s2_cross_fib_limit import _ev, _est, _watch
+# --- sl_watch_lt: the barrier is read from the watch that ENDS on the reversal candle, not from an earlier one. (Until
+# PLAN_Y stage 2 S8 the fixture opened its second watch ON the reversal candle, 902; since S8 no watch opens on a
+# reversal's candle and every watch has its REVERSAL_WATCH_END - the guard reads the watch still open on it.) ---
+def test_the_watch_that_ends_on_the_reversal_candle_is_the_open_watch():
+    from engine_v2.tests.test_plan_i_s2_cross_fib_limit import _ev, _est, _watch, _watch_end
     from engine_v2.zones.structure_lifecycle import compute_main_cross_fib_limit
     from engine_v2.tests._event_factory import make_bos_confirmed
     evs = [_est(115, 0.6, 0, 0, -1),
            make_bos_confirmed(bos_anchor_idx=96, confirmed_at=115, price=0.61, structure_id=0, cycle_id=0,
                               struct_direction=-1),                      # PLAN_K A9: a reversal needs a BOS
-           _watch(880, 0.5701), _watch(902, 0.5736),
-           _ev("STATE_CHANGED", 902, None, structure_id=0, to="reversal", pattern_anchor_idx=900, bos_frozen=0.5736),
+           _watch(880, 0.5701), _watch_end(880, 0.5701, 881, "failed"),
+           _watch(897, 0.5736), _watch_end(897, 0.5736, 902, "reversed"),
+           _ev("STATE_CHANGED", 902, None, structure_id=0, to="reversal", pattern_anchor_idx=897, bos_frozen=0.5736),
            _est(903, 0.58, 1, 0, 1)]
     assert compute_main_cross_fib_limit(evs, 1).price == 0.5736
 

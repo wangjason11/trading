@@ -70,7 +70,7 @@ def _reversal(idx: int, sid: int, sd: int = 1) -> StructureEvent:
 
 def _rev_candidate(idx: int, sid: int, apply_idx: int, sd: int = 1) -> StructureEvent:
     return _ev(idx, "REVERSAL_CANDIDATE", sid, None, sd, pattern_anchor_idx=idx, apply_idx=apply_idx,
-               expires_idx=apply_idx)
+               expires_idx=idx + 5, set_start_idx=idx)
 
 
 def _sorted(events: List[StructureEvent]) -> List[StructureEvent]:

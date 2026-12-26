@@ -1,0 +1,13 @@
+idx,category,type,price,meta
+2,STRUCTURE,CTS_ESTABLISHED,0.6158,"{'via': 'one_maru_continuous', 'pattern_anchor_idx': 1, 'pattern_name': 'one_maru_continuous', 'confirmed_at': 2, 'cts_frozen': None, 'cycle_id': 0, 'structure_id': 0, 'struct_direction': -1, 'cts_anchor_idx': 2}"
+2,STRUCTURE,BOS_CONFIRMED,0.6202,"{'source': 'initial_prior_extreme', 'confirmed_at': 2, 'last_pullback_apply_idx': None, 'cycle_id': 0, 'structure_id': 0, 'struct_direction': -1, 'bos_anchor_idx': 0}"
+2,STATE,STATE_CHANGED,,"{'from': 'none', 'to': 'breakout', 'structure_id': 0, 'struct_direction': -1, 'reason': 'breakout_pattern', 'pat': 'one_maru_continuous', 'effective_idx': 2}"
+3,STRUCTURE,CTS_UPDATED,0.61548,"{'via': 'replay_raw', 'cycle_id': 0, 'structure_id': 0, 'struct_direction': -1}"
+8,STRUCTURE,REVERSAL_WATCH_START,0.6202,"{'pattern_anchor_idx': 8, 'bos_frozen': 0.6202, 'expires_idx': 13, 'structure_id': 0, 'struct_direction': -1, 'set_start_idx': 8}"
+10,RANGE,RANGE_STARTED,,"{'range_anchor_idx': 3, 'confirmed_at': 10, 'reason': 'pullback_created_range', 'cts_anchor_idx': 3, 'cts_price': 0.61548, 'pullback_apply_idx': 10, 'hi': 0.62179, 'lo': 0.61548, 'pat': 'continuous', 'structure_id': 0, 'struct_direction': -1}"
+10,STRUCTURE,CTS_CONFIRMED,0.61548,"{'via': 'continuous', 'pattern_anchor_idx': 6, 'cycle_id': 0, 'structure_id': 0, 'struct_direction': -1, 'confirmed_at': 10, 'cts_anchor_idx': 3, 'confirmation_method': 'pullback'}"
+10,STATE,STATE_CHANGED,,"{'from': 'breakout', 'to': 'pullback', 'structure_id': 0, 'struct_direction': -1, 'reason': 'pullback_pattern', 'pat': 'continuous', 'effective_idx': 10}"
+10,RANGE,RANGE_UPDATED,,"{'hi': 0.62236, 'lo': 0.61548, 'structure_id': 0, 'struct_direction': -1}"
+8,STRUCTURE,REVERSAL_CANDIDATE,0.6202,"{'pattern_anchor_idx': 8, 'apply_idx': 10, 'pattern': 'one_maru_opposite', 'bos_frozen': 0.6202, 'expires_idx': 13, 'structure_id': 0, 'struct_direction': -1, 'winning_lock': 0.6202, 'set_start_idx': 8}"
+10,STRUCTURE,REVERSAL_WATCH_END,0.6202,"{'pattern_anchor_idx': 8, 'bos_frozen': 0.6202, 'outcome': 'reversed', 'structure_id': 0, 'struct_direction': -1, 'set_start_idx': 8}"
+10,STATE,STATE_CHANGED,,"{'from': 'pullback', 'to': 'reversal', 'structure_id': 0, 'struct_direction': -1, 'reason': 'reversal_pattern', 'pat': 'one_maru_opposite', 'pattern_anchor_idx': 8, 'bos_frozen': 0.6202, 'winning_lock': 0.6202, 'effective_idx': 10}"

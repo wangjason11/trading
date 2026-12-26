@@ -109,10 +109,18 @@ def _watch(idx, frozen, sid=0, set_start=None):
                expires_idx=idx + 5, set_start_idx=idx if set_start is None else set_start)
 
 
-def _main_events(*, watch_frozen=0.5736, rev_frozen=0.5736, second_reversal=False, open_watch=True, second_watch=None):
+def _watch_end(first, frozen, at, outcome, sid=0, set_start=None):
+    return _ev("REVERSAL_WATCH_END", at, frozen, structure_id=sid, bos_frozen=frozen, pattern_anchor_idx=first,
+               outcome=outcome, set_start_idx=first if set_start is None else set_start)
+
+
+def _main_events(*, watch_frozen=0.5736, rev_frozen=0.5736, second_reversal=False, open_watch=True, second_watch=None,
+                 first_released_at=None):
     """sid 0 reverses at 902 out of the watch opened at 897; the cross-check reads THAT watch's SET — the sid's
     `REVERSAL_WATCH_START`s at or before the reversal that carry the last `set_start_idx` (PLAN_Y stage 2 S8;
-    `second_watch` adds a later watch of the same set, at 899, with its own lock). Decoys (each one breaks a selector
+    `second_watch` adds a later watch of the same set, at 899, with its own lock; `first_released_at` = the candle
+    watch 897 failed and released its lock on, before the reversal, which watch 899 then wins). Every watch has its
+    `REVERSAL_WATCH_END` (MS writes one per decided watch). Decoys (each one breaks a selector
     mutant): an earlier watch
     (880, another barrier, its own set), a later-sid watch (899, sid 1 — synthetic timing) and a watch after the reversal (960 —
     synthetic: MS stops at its reversal). sid 2 starts without a reversal of sid 1 — unreachable on main, it pins
@@ -131,8 +139,13 @@ def _main_events(*, watch_frozen=0.5736, rev_frozen=0.5736, second_reversal=Fals
         make_bos_confirmed(bos_anchor_idx=890, confirmed_at=905, price=0.5900, structure_id=1, cycle_id=0,
                            struct_direction=1),
         _watch(880, 0.5701),
+        _watch_end(880, 0.5701, 881, "failed"),
         *([_watch(897, watch_frozen)] if open_watch else []),
         *([_watch(899, second_watch, set_start=897)] if second_watch is not None else []),
+        *([_watch_end(897, watch_frozen, first_released_at, "failed")] if first_released_at is not None else []),
+        *([_watch_end(897, watch_frozen, 902, "reversed")] if open_watch and first_released_at is None else []),
+        *([_watch_end(899, second_watch, 902, "closed" if first_released_at is None else "reversed",
+                      set_start=897)] if second_watch is not None else []),
         _ev("REVERSAL_CANDIDATE", 897, watch_frozen, structure_id=0, apply_idx=902, bos_frozen=watch_frozen),
         _watch(899, 0.5900, sid=1),
         _ev("STATE_CHANGED", 902, None, structure_id=0, to="reversal", pattern_anchor_idx=897,
@@ -160,13 +173,21 @@ def test_main_limits_read_the_applied_reversals_bos_frozen():
     assert lim[2] == CrossFibLimit(None, "none", started_by="start_trading")
 
 
-def test_main_limit_is_a_lock_of_the_last_set_not_the_last_watchs():
-    """PLAN_Y stage 2 S8: with two watches open (897 locked on .5736, 899 on its own .5722) the reversal's barrier is
-    the knowable edge - the EARLIEST open lock, 897's - and the check accepts it although the sid's last watch is
-    899's; had 897's lock been released first, the edge (and the barrier) would be 899's - accepted too."""
-    for rev_frozen in (0.5736, 0.5722):
-        lim = compute_main_cross_fib_limits(_main_events(rev_frozen=rev_frozen, second_watch=0.5722))
-        assert (lim[1].price, lim[1].source) == (rev_frozen, "reversal_bos_frozen")
+def test_main_limit_is_the_earliest_lock_still_open_not_the_last_watchs_nor_a_released_one():
+    """PLAN_Y stage 2 S8 (+ its landing review): with two watches open (897 locked on .5736, 899 on its own .5722)
+    the reversal's barrier is the knowable edge - the EARLIEST open lock, 897's - although the sid's last watch is
+    899's; 899's lock is refused. Had watch 897 failed and released its lock at 900, the edge is 899's lock:
+    accepted then, and the RELEASED .5736 is refused (the first version of this check took any lock of the set)."""
+    both_open = dict(second_watch=0.5722)
+    lim = compute_main_cross_fib_limits(_main_events(rev_frozen=0.5736, **both_open))
+    assert (lim[1].price, lim[1].source) == (0.5736, "reversal_bos_frozen")
+    with pytest.raises(AssertionError, match="not the lock of the earliest watch still open"):
+        compute_main_cross_fib_limits(_main_events(rev_frozen=0.5722, **both_open))
+    released = dict(second_watch=0.5722, first_released_at=900)
+    lim = compute_main_cross_fib_limits(_main_events(rev_frozen=0.5722, **released))
+    assert (lim[1].price, lim[1].source) == (0.5722, "reversal_bos_frozen")
+    with pytest.raises(AssertionError, match="not the lock of the earliest watch still open"):
+        compute_main_cross_fib_limits(_main_events(rev_frozen=0.5736, **released))
 
 
 def test_main_limit_needs_a_bos_before_its_reversal():
@@ -179,12 +200,12 @@ def test_main_limit_needs_a_bos_before_its_reversal():
 
 
 def test_main_limit_asserts_the_open_watch_agrees_and_one_reversal_per_sid():
-    with pytest.raises(AssertionError, match="no lock of the last watch set"):
+    with pytest.raises(AssertionError, match="not the lock of the earliest watch still open"):
         compute_main_cross_fib_limits(_main_events(watch_frozen=0.5702))
-    with pytest.raises(AssertionError, match="no lock of the last watch set"):
-        compute_main_cross_fib_limits(_main_events(open_watch=False))     # the last watch <= 902 is 880's
+    with pytest.raises(AssertionError, match="not the lock of the earliest watch still open"):
+        compute_main_cross_fib_limits(_main_events(open_watch=False))     # the last watch <= 902 is 880's, ended 881
     # an EARLIER set's lock (880's .5701) is no lock of the last set, even with the last set open
-    with pytest.raises(AssertionError, match="no lock of the last watch set"):
+    with pytest.raises(AssertionError, match="not the lock of the earliest watch still open"):
         compute_main_cross_fib_limits(_main_events(rev_frozen=0.5701))
     with pytest.raises(AssertionError, match="two reversals"):
         compute_main_cross_fib_limits(_main_events(second_reversal=True))
@@ -723,7 +744,7 @@ def test_main_limit_needs_a_watch_before_the_reversal():
     evs = [_est(115, 0.6, 0, 0, -1),
            _ev("STATE_CHANGED", 902, None, structure_id=0, to="reversal", bos_frozen=0.5736),
            _est(903, 0.58, 1, 0, 1)]
-    with pytest.raises(AssertionError, match="no lock of the last watch set"):
+    with pytest.raises(AssertionError, match="not the lock of the earliest watch still open"):
         compute_main_cross_fib_limits(evs)
 
 

@@ -33,8 +33,11 @@ def clip_events_to_window(events: List[Any], cap: Optional[int]) -> List[Any]:
     """Return DEEP COPIES of the events whose **knowable-at** idx is <= `cap`
     (§17.9). `cap` None → no clip (open lifecycle to the data edge).
     `BOS_CONFIRMED` / `CTS_ESTABLISHED` / pattern-path `CTS_UPDATED` are keyed on
-    their moment `meta["confirmed_at"]` (Plan E E3b), every other event on its
-    stamped idx (`ef.stamped_idx` — `ev.idx` for those types).
+    their moment `meta["confirmed_at"]` (Plan E E3b), a `REVERSAL_CANDIDATE` on
+    the candle its reversal was decided on, `meta["apply_idx"]` (its `ev.idx` is
+    the winning watch's first candle; PLAN_Y stage 2 S8), every other event on
+    its stamped idx (`ef.stamped_idx` — `ev.idx` for those types): one rule,
+    `sub_structure_pool.knowable_at_idx`.
 
     Deep-copied because the geometry's event objects are SHARED across every
     consumer of the pool (the mirror stamps attribution onto `ev.meta`).

@@ -1,0 +1,82 @@
+{
+ "id": "stage2-s8-review-fail-on-reversal-candle",
+ "title": "S8 review, open rule 1: one watch fails on the very candle another watch reverses (constructed candles)",
+ "tape": {
+  "kind": "save",
+  "save": "engine_v2/plans/plan_y_inputs/tapes/constructed_fail_on_reversal_candle",
+  "m15": "engine_v2/plans/plan_y_inputs/tapes/constructed_fail_on_reversal_candle/m15.csv"
+ },
+ "start": "2024-01-01 06:00",
+ "end": "2024-01-01 10:00",
+ "view": {
+  "tf": "H1",
+  "step": "tf",
+  "speed": 16,
+  "pause_on_notes": true,
+  "zoom": 14
+ },
+ "cues": [
+  {
+   "id": "watch-a-opens",
+   "kind": "note",
+   "clock": "2024-01-01 07:00",
+   "pin": [
+    {
+     "zone": "H1 s0 c0 BOS"
+    },
+    {
+     "price": 0.60207,
+     "label": "the edge = watch A's lock 0.60207"
+    },
+    {
+     "price": 0.60269,
+     "label": "tracker 0.60269"
+    }
+   ],
+   "title": "Watch A opens (lock 0.60207)",
+   "text": "Settings (already set): Chart TF **H1**, Speed **16 / s**. Press Space to go from note to note.\n\n**These are CONSTRUCTED candles, not market data** (dated 2024-01-01 so they cannot be mistaken for it). The S8 landing review searched 16,000 random candle series for corners your rules do not decide; this is one. It did not happen on any of the five real windows. The engine's output on these candles is shown as it is today.\n\nA SELL structure; its BOS zone's top is the edge, 0.60207. The 06:00 candle, a normal candle up, closes at 0.60213, above the edge: watch A opens, locked on 0.60207. From a normal candle only continuous can start. The tracker goes to its high, 0.60269."
+  },
+  {
+   "id": "watch-b-opens",
+   "kind": "note",
+   "clock": "2024-01-01 08:00",
+   "pin": [
+    {
+     "price": 0.60207,
+     "label": "the edge is still watch A's lock 0.60207"
+    },
+    {
+     "price": 0.60269,
+     "label": "watch B's own lock 0.60269"
+    }
+   ],
+   "title": "Watch B opens inside watch A (lock 0.60269)",
+   "text": "The 07:00 candle, a maru up, closes at 0.60507, above the tracker's 0.60269: watch B opens with its own lock, 0.60269. Two watches are open. The edge everyone can know is the earliest open lock: watch A's, 0.60207."
+  },
+  {
+   "id": "one-fails-one-reverses",
+   "kind": "question",
+   "clock": "2024-01-01 09:00",
+   "pin": [
+    {
+     "price": 0.60207,
+     "label": "watch A's lock 0.60207 (A fails on this candle)"
+    },
+    {
+     "price": 0.60269,
+     "label": "watch B's lock 0.60269 (B reverses on this candle)"
+    }
+   ],
+   "title": "The 08:00 candle: watch A fails AND watch B reverses",
+   "text": "The 08:00 candle is a pinbar DOWN that closes at 0.60425.\n\n- Watch A: its only pattern, continuous (06:00, 07:00, 08:00), FAILS on this candle.\n- Watch B: one maru opposite (the 07:00 maru, then a candle that is not in the breakout direction) SUCCEEDS on this candle. The structure reverses.\n\n**What the engine writes today:** it reads the successes first, so the set ends before any failure is released. Watch A is recorded **closed** (not failed), and the reversal's barrier is the edge as it stood going into the candle: watch A's lock, **0.60207**. That barrier becomes the next structure's cross-cycle fib limit.\n\n**The other reading:** on every other candle a watch that fails gives up its lock on that candle. Done here too, watch A reads **failed**, the edge moves to the next open lock, and the reversal's barrier is **0.60269** (6.2 pips higher), the level watch B's pattern was measured against.\n\nYour rule (12-24) says a watch that ends \"simply removes its bos lock from contention going forward\" and that the first success \"opens the box\". It does not say which comes first when both land on one candle.\n\n**Which should it be?**",
+   "options": [
+    "Fail first: watch A reads failed, its lock is released, the reversal's barrier is the earliest lock still open (0.60269 here)",
+    "Keep as built: the barrier is the edge going into the candle (0.60207 here), watch A reads closed"
+   ],
+   "recommend": {
+    "option": "Fail first: watch A reads failed, its lock is released, the reversal's barrier is the earliest lock still open (0.60269 here)",
+    "why": "a failed break's lock is given up on the candle it fails everywhere else, and the label then says what really happened to watch A; it is an engine change (measured against the baseline before it lands; no real window has this case)"
+   }
+  }
+ ]
+}

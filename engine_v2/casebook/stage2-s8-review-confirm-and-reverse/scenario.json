@@ -1,0 +1,78 @@
+{
+ "id": "stage2-s8-review-confirm-and-reverse",
+ "title": "S8 review, open rule 3: a pullback confirmation and a reversal on one candle (constructed candles)",
+ "tape": {
+  "kind": "save",
+  "save": "engine_v2/plans/plan_y_inputs/tapes/constructed_confirm_and_reverse",
+  "m15": "engine_v2/plans/plan_y_inputs/tapes/constructed_confirm_and_reverse/m15.csv"
+ },
+ "start": "2024-01-01 08:00",
+ "end": "2024-01-01 12:00",
+ "view": {
+  "tf": "H1",
+  "step": "tf",
+  "speed": 16,
+  "pause_on_notes": true,
+  "zoom": 14
+ },
+ "cues": [
+  {
+   "id": "watch-opens",
+   "kind": "note",
+   "clock": "2024-01-01 09:00",
+   "pin": [
+    {
+     "zone": "H1 s0 c0 BOS"
+    },
+    {
+     "price": 0.6202,
+     "label": "the edge = the watch's lock 0.62020"
+    },
+    {
+     "price": 0.61548,
+     "label": "the structure's low 0.61548, not confirmed yet"
+    }
+   ],
+   "title": "The watch opens",
+   "text": "Settings (already set): Chart TF **H1**, Speed **16 / s**. Press Space to go from note to note.\n\n**These are CONSTRUCTED candles, not market data** (dated 2024-01-01 so they cannot be mistaken for it). The S8 landing review searched 16,000 random candle series for corners your rules do not decide; this is one. It did not happen on any of the five real windows. The engine's output on these candles is shown as it is today.\n\nA SELL structure; its BOS zone's top is the edge, 0.62020. Its low, 0.61548, is not confirmed yet: no pullback pattern has completed. Price has climbed for three candles; the 08:00 candle, a maru up, closes at 0.62169, above the edge: a reversal watch opens, locked on 0.62020."
+  },
+  {
+   "id": "still-open",
+   "kind": "note",
+   "clock": "2024-01-01 10:00",
+   "pin": [
+    {
+     "price": 0.6202,
+     "label": "the edge held at 0.62020"
+    }
+   ],
+   "title": "A maru down: the watch waits",
+   "text": "The 09:00 candle is a maru down that closes at 0.62097, still above the lock. One maru opposite has its two candles and waits for a confirming candle; the other three patterns have failed."
+  },
+  {
+   "id": "both-on-one-candle",
+   "kind": "question",
+   "clock": "2024-01-01 11:00",
+   "pin": [
+    {
+     "price": 0.61548,
+     "label": "the low 0.61548: CONFIRMED on this candle"
+    },
+    {
+     "price": 0.6202,
+     "label": "the barrier 0.62020: BROKEN on this candle"
+    }
+   ],
+   "title": "The 10:00 candle: the low is confirmed AND the structure reverses",
+   "text": "The 10:00 candle, a maru up, closes at 0.62210. Two things complete on it:\n\n1. **A pullback confirmation.** Read as a pullback of the SELL structure, the same climb is a continuous pattern that started on the 06:00 candle. It completes here: the low 0.61548 is confirmed. With it the engine writes the structure's CTS zone.\n2. **The reversal.** The watch's one maru opposite is confirmed. The structure reverses.\n\nToday the engine writes both, the confirmation first. Everything the confirmation creates is born on the candle the structure ends: the CTS zone exists from 11:00 to 11:00.\n\nWhen the pullback pattern and the reversal pattern start on the SAME candle the engine already writes the reversal only. Here they start on different candles (06:00 and 08:00), and both are written.\n\nThe next landing (S9) rebuilds how the pullback patterns are watched, candle by candle like the reversal watches, so this is cheapest to settle there.\n\n**On a candle that reverses the structure, should anything else be confirmed for it?**",
+   "options": [
+    "Reversal only: a candle that reverses the structure confirms nothing else for it (built with S9)",
+    "Keep both, as built: the low is confirmed and the structure reverses on the same candle"
+   ],
+   "recommend": {
+    "option": "Reversal only: a candle that reverses the structure confirms nothing else for it (built with S9)",
+    "why": "nothing born on the candle a structure ends can ever be acted on, and it matches what the engine already does when both patterns start on the same candle (no real window has this case)"
+   }
+  }
+ ]
+}

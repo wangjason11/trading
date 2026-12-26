@@ -111,11 +111,15 @@ def _h1_events() -> List[StructureEvent]:
             confirmed_at=652, cycle_id=1, structure_id=0, struct_direction=1),
         _ev(591, "STRUCTURE", "BOS_CONFIRMED", 0.5736, source="pullback_extreme",
             confirmed_at=652, last_pullback_apply_idx=439, cycle_id=1, structure_id=0, struct_direction=1),
-        # A prediction that could have expired -- NOT the reversal idx source.
+        # The watch and its candidate (since PLAN_Y stage 2 S8 written on the deciding candle, 902) -- NOT the
+        # reversal idx source: that is the STATE_CHANGED below.
         _ev(897, "STRUCTURE", "REVERSAL_WATCH_START", 0.5736, pattern_anchor_idx=897, bos_frozen=0.5736,
-            expires_idx=902, structure_id=0, struct_direction=1),
+            expires_idx=902, set_start_idx=897, structure_id=0, struct_direction=1),
         _ev(897, "STRUCTURE", "REVERSAL_CANDIDATE", 0.5736, pattern_anchor_idx=897, apply_idx=902,
-            pattern="continuous", bos_frozen=0.5736, expires_idx=902, structure_id=0, struct_direction=1),
+            pattern="continuous", bos_frozen=0.5736, expires_idx=902, winning_lock=0.5736, set_start_idx=897,
+            structure_id=0, struct_direction=1),
+        _ev(902, "STRUCTURE", "REVERSAL_WATCH_END", 0.5736, pattern_anchor_idx=897, bos_frozen=0.5736,
+            outcome="reversed", set_start_idx=897, structure_id=0, struct_direction=1),
         _ev(902, "STATE", "STATE_CHANGED", None, **{"from": "pullback_range"}, to="reversal",
             structure_id=0, struct_direction=1, reason="reversal_pattern", pat="continuous",
             bos_frozen=0.5736, effective_idx=902),

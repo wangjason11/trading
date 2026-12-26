@@ -3087,7 +3087,69 @@ their gates — as built; the plan said the reverse), so every caller of either 
   - **The save: S_Y8 `20261226_144750_f1ed8c5` (source `f1ed8c5`, save `7146c70`, trunk `63280ec`)** — `LATEST_<branch>` and the
     `/compare` baseline from here (commit `f1ed8c5`; run mode, gate PASS, skip grep 33, 30 / 30 CSVs = the compared
     replay; replay 119.3 s; the compare skill's S8 entry = the save-format boundary). **From S9 on, "`/compare`
-    against S_Y7" in this plan reads "against S_Y8".** A landing review of S8: asked of the user.
+    against S_Y7" in this plan reads "against S_Y8".**
+- **The S8 landing review (2026-12-26; the user: "go ahead"; three read-only reviewers — the logic + look-ahead
+  127,933 tokens, the readers + docs 114,327, the tests + viewer + cases 261,234; 503,494 in all).** **No rule broken,
+  no look-ahead; no production reader wrong.** What each established:
+  - *Logic.* An independent, causal re-simulation of the watch rule against the engine on 16,000 random candle series
+    (about 40,000 sets, 14,000 reversals) and on all 40 market-structure runs of the five windows: 0 differences (its
+    limits: it shares the pattern evaluator `status_at`; the random series are constructed). The snapshot / restore
+    of the range back-fill carries the whole set; ties, the release order, a watch's last candle (first + 5,
+    inclusive), bounded runs and the early stop are as the rule says.
+  - *Readers.* The sub mirror shifts the right keys (0 bad rows on the save). The lifecycle guard accepted a lock that
+    had been RELEASED before the reversal — fixed (below). MS now writes ordinary pullback / range rows on a watch's
+    candles (until S8 those candles were skipped up to the scheduled reversal): H1 + 3 `STATE_CHANGED` + 4
+    `RANGE_UPDATED`, confluence + 14 / + 8, and the reversal's `from` state — measured without effect on wave
+    candles, pullback dots and zones (MARKET_STRUCTURE_SPEC "Reversal watch sets").
+  - *Tests + viewer.* The page's as-of rule for a watch's outcome had no executable test; the multi-watch paths
+    were pinned only with scripted patterns (4 engine mutants survived); `sample_cuts` missed the hour a watch is
+    decided on; the hourly check after S8 existed only for the reference window, which has no lock release.
+  - **The fixes — ZERO output change** (`plan_y_inputs/s8_review_fixes.txt`: the replay vs S_Y8, 30 / 30 CSVs
+    md5-equal, the three figures' full JSON equal, gate PASS, skip grep 33; suite 2,858 = 2,848 + 10):
+    `compute_main_cross_fib_limit` requires the reversal's `bos_frozen` to be the lock of the earliest watch STILL
+    OPEN on the reversal's candle (a watch whose `REVERSAL_WATCH_END` is on it) — a released lock is refused; MS
+    asserts `range_max_k == WATCH_REACH` at construction (two constants, one meaning); the dead `_close_breaks_bos`
+    removed; `check_tape.sample_cuts` takes a watch's deciding hour; four end-to-end tests on REAL candle rows (a
+    later watch wins, a released lock then the middle watch wins, two watches succeed on one candle, a watch fails on
+    its last candle — expected values from the reviewer's simulator), two tape tests, the old-shape fixtures of six
+    test files brought to the S8 event shape, `test_event_meta_idx_keys` now requires `REVERSAL_WATCH_END`,
+    `set_start_idx` and `apply_idx` in its fixture; the browser check `plan_y_inputs/e2e_watch_marks_check.mjs`
+    (`.txt`: ALL 19 PASSED; four page mutants each make it fail); the mutants again (`plan_y_inputs/mutants_s8.py`,
+    now 74 with the review's four engine survivors): 70 KILLED; 4 survive — the two known equivalents, one made
+    equivalent by the stricter guard, and ONE OPEN PIN (`winner_detected_against_the_knowable_edge`: the lookup of
+    the winning pattern's event against the wrong lock would trip the assert on the next line, but no test reaches
+    a case where the two locks answer differently — 0 of 47 later-watch reversals in 9,000 random series; the
+    decision itself is pinned; reasons in the file's header); the stale sentences in MARKET_STRUCTURE_SPEC,
+    LANDMINES, GOTCHAS, GLOSSARY, PART4, FIB_LIFECYCLE_SPEC, CROSS_CYCLE_FIB_SPEC and ARCHITECTURE; three case notes
+    corrected (below).
+  - **The hourly check on 2025-08-01 → 09-20** (`plan_y_inputs/check_tape_s8_review_2025-08-01_2025-09-20.txt`; that
+    window has two H1 multi-watch sets, 821–823 and 844–847, the second with a lock release at 846, and six sub
+    watches): **83 of 801 cuts differ (150 at S0), none of them a watch's** — every cut 822–858 agrees with the
+    replay. Left on that window: 390–410 and 785–814 (a first_confluence record + its sub known too early), 448–469,
+    820–821 (a hover's lens list), 631, 784 (a CTS zone step), 815–819 (a sub's line), 859 (the frame's last H1 candle
+    has no M15 candles: its event lands on the last step) — S9 … S12's kinds.
+  - **A wrong sentence of mine, corrected** (the case `stage2-s8-failed-breaks`, sub 1, 12-22): the top did not
+    simply move "one candle later twice". Before S8 it moved three times — 12:00 (→ 0.57886), 12:15 (→ 0.57897),
+    13:15 (→ 0.57926); since S8 twice, on the candle each break FAILS — 12:15 (straight to 0.57897) and 13:30
+    (→ 0.57926). The case's closing note says so now; `stage2-s8-h1-watch`'s lows note lists the four lows.
+  - **Three corners the user's rules do not decide — 0 occurrences on the five windows, found on constructed candles,
+    each ASKED as a viewer case (2026-12-26; nothing built before the answers):** (1) `stage2-s8-review-fail-on-
+    reversal-candle` — the earliest watch's last pattern fails on the candle a later watch reverses: today it reads
+    `closed` and the reversal's `bos_frozen` (the next structure's cross-fib limit) is ITS lock; the other reading
+    releases it first (`failed`, the barrier = the earliest lock still open); (2) `stage2-s8-review-close-break-no-
+    pattern` — a close beyond the edge from which no pattern can start writes a watch that opens and fails on that
+    candle when it is a set's first candle, and nothing when it is a later candle of an open set (the user 12-24:
+    "reversal watch does not start (pattern check fail), and BOS would immediately update"); (3)
+    `stage2-s8-review-confirm-and-reverse` — a pullback `CTS_CONFIRMED` (first candle 6) and the reversal (first
+    candle 8) on one candle: both written, the CTS zone born and ended on the same step ("One candle, two outcomes"
+    case (c)); proposed for S9, which rebuilds the pullback side. The candles, the engine dumps, each watch's
+    statuses candle by candle and the tape builder: `plan_y_inputs/s8_review_cases/`, `make_constructed_tape.py`
+    (ONE market-structure run from candle 0, as the tests run it — a whole replay's first-structure routine does not
+    establish these series); the browser check of the three cases `e2e_review_cases_check.mjs` (`.txt`: ALL 37
+    PASSED).
+  - **Reported, not changed (chart items are parked):** on a multi-watch window the Plotly chart draws one purple X
+    per watch, a non-winner's hover pattern reads "none", a later watch's `bos_frozen` is its own lock;
+    `export_plotly.py`'s comment at the reversal-candidate marker still describes the scheduled apply.
 
 #### 10.8.6 S9, S10 — outside a reversal watch
 

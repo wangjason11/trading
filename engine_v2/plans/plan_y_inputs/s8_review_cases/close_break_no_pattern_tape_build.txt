@@ -1,0 +1,18 @@
+engine_v2\plans\plan_y_inputs\tapes\constructed_close_break_no_pattern: 48 H1 / 192 M15 candles, 14 elements, 1 structure lines; skipped 0
+sid 0's events: 41; the dump's: 41; the same: True
+  sid 0 CTS_ESTABLISHED        @  2 price=0.6158 {'via': 'one_maru_continuous', 'pattern_anchor_idx': 1, 'cycle_id': 0}
+  sid 0 BOS_CONFIRMED          @  2 price=0.6202 {'cycle_id': 0}
+  sid 0 CTS_CONFIRMED          @  4 price=0.6158 {'via': 'one_maru_continuous', 'pattern_anchor_idx': 3, 'cycle_id': 0}
+  sid 0 REVERSAL_WATCH_START   @  4 price=0.6202 {'pattern_anchor_idx': 4, 'bos_frozen': 0.6202}
+  sid 0 REVERSAL_WATCH_END     @  9 price=0.6202 {'pattern_anchor_idx': 4, 'bos_frozen': 0.6202, 'outcome': 'failed'}
+  sid 0 BOS_THRESHOLD_UPDATED  @  9 price=0.6222 {'prev': 0.6202, 'reason': 'watch_set_failed', 'cycle_id': 0}
+  sid 0 CTS_ESTABLISHED        @ 18 price=0.60813 {'via': 'one_maru_continuous', 'pattern_anchor_idx': 16, 'cycle_id': 1}
+  sid 0 BOS_CONFIRMED          @ 18 price=0.6222 {'cycle_id': 1}
+  sid 0 CTS_CONFIRMED          @ 21 price=0.60813 {'via': 'double_maru', 'pattern_anchor_idx': 19, 'cycle_id': 1}
+  sid 0 REVERSAL_WATCH_START   @ 26 price=0.6222 {'pattern_anchor_idx': 26, 'bos_frozen': 0.6222}
+  sid 0 REVERSAL_WATCH_END     @ 26 price=0.6222 {'pattern_anchor_idx': 26, 'bos_frozen': 0.6222, 'outcome': 'failed'}
+  sid 0 BOS_THRESHOLD_UPDATED  @ 26 price=0.6232 {'prev': 0.6222, 'reason': 'watch_set_failed', 'cycle_id': 1}
+  sid 0 REVERSAL_WATCH_START   @ 27 price=0.6232 {'pattern_anchor_idx': 27, 'bos_frozen': 0.6232}
+  sid 0 REVERSAL_WATCH_END     @ 28 price=0.6232 {'pattern_anchor_idx': 27, 'bos_frozen': 0.6232, 'outcome': 'failed'}
+  sid 0 BOS_THRESHOLD_UPDATED  @ 28 price=0.6235 {'prev': 0.6232, 'reason': 'watch_set_failed', 'cycle_id': 1}
+  sid 0 BOS_THRESHOLD_UPDATED  @ 32 price=0.62631 {'prev': 0.6235, 'reason': 'probe_no_break', 'cycle_id': 1}
