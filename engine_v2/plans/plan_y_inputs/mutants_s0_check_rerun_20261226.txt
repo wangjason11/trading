@@ -1,0 +1,52 @@
+control   (no change)                        45 failing in every copy, not counted: test_replay_viewer_casebook.py, test_replay_viewer_tape.py
+KILLED    zone_side_not_compared             4 failing: test_a_cut_is_compared_as_of_its_own_last_step_not_the_next, test_a_cut_that_differs_fails_the_report_unless_it_is_allowe, test_each_value_the_page_can_show_is_compared[<lambda>-expec, test_the_report_counts_the_difference_lines_over_all_cuts
+KILLED    zone_collapsed_not_compared        1 failing: test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    zone_candle_not_compared           1 failing: test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    zone_known_from_not_compared       1 failing: test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    zone_end_reason_not_compared       1 failing: test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    zone_bounds_now_not_compared       1 failing: test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    zone_bound_steps_not_compared      2 failing: test_bounds_an_end_an_active_stretch_and_a_hover_are_each_co, test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    zone_stretches_not_compared        2 failing: test_bounds_an_end_an_active_stretch_and_a_hover_are_each_co, test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    zone_hovers_but_lenses_skipped     3 failing: test_a_difference_shows_only_from_the_step_it_exists, test_each_value_the_page_can_show_is_compared[<lambda>-expec, test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    only_the_first_zone_of_a_group     6 failing: test_a_difference_shows_only_from_the_step_it_exists, test_a_zone_only_the_cut_run_has_is_reported_beside_its_grou, test_each_value_the_page_can_show_is_compared[<lambda>-expec, test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    zone_end_shown_before_its_step     1 failing: test_bounds_an_end_an_active_stretch_and_a_hover_are_each_co
+KILLED    zone_known_before_its_step         14 failing: test_a_cut_is_compared_as_of_its_own_last_step_not_the_next, test_a_difference_shows_only_from_the_step_it_exists, test_a_line_corner_and_a_structure_only_one_run_has, test_a_stamp_earlier_on_the_tape_than_in_the_cut_run_is_foun
+KILLED    zone_bound_steps_after_the_step    1 failing: test_bounds_an_end_an_active_stretch_and_a_hover_are_each_co
+KILLED    zone_stretch_end_after_the_step    1 failing: test_bounds_an_end_an_active_stretch_and_a_hover_are_each_co
+KILLED    event_known_before_its_step        3 failing: test_a_stamp_earlier_on_the_tape_than_in_the_cut_run_is_foun, test_a_watch_decided_before_its_structure_is_known_is_compar, test_only_a_cut_before_anything_is_on_the_tape_may_fail_on_a
+KILLED    line_corner_after_the_step         1 failing: test_a_line_corner_and_a_structure_only_one_run_has
+KILLED    record_known_before_its_step       2 failing: test_a_trigger_record_is_compared_from_its_lifecycle_start, test_only_a_cut_before_anything_is_on_the_tape_may_fail_on_a
+KILLED    event_price_not_compared           2 failing: test_each_value_the_page_can_show_is_compared[<lambda>-expec, test_the_report_counts_the_difference_lines_over_all_cuts
+KILLED    event_hover_not_compared           1 failing: test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    event_known_from_not_compared      1 failing: test_a_stamp_earlier_on_the_tape_than_in_the_cut_run_is_foun
+KILLED    line_bos_conf_not_compared         2 failing: test_each_value_the_page_can_show_is_compared[<lambda>-expec, test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    line_cts_not_compared              1 failing: test_a_line_corner_and_a_structure_only_one_run_has
+KILLED    line_candidates_not_compared       1 failing: test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    line_end_not_compared              1 failing: test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    record_sub_not_compared            1 failing: test_each_value_the_page_can_show_is_compared[_other_sub-exp
+KILLED    record_end_reason_not_compared     1 failing: test_each_value_the_page_can_show_is_compared[<lambda>-expec
+KILLED    record_known_from_not_compared     1 failing: test_a_trigger_record_is_compared_from_its_lifecycle_start
+KILLED    subs_matched_by_their_number       2 failing: test_a_cut_that_differs_fails_the_report_unless_it_is_allowe, test_the_sub_numbering_is_not_compared_only_direction_and_fi
+KILLED    only_in_the_cut_dropped            2 failing: test_a_zone_only_the_cut_run_has_is_reported_beside_its_grou, test_a_zone_the_cut_run_does_not_have_yet_is_only_on_the_tap
+KILLED    only_on_the_tape_dropped           3 failing: test_a_stamp_earlier_on_the_tape_than_in_the_cut_run_is_foun, test_a_trigger_record_is_compared_from_its_lifecycle_start, test_a_zone_the_cut_run_does_not_have_yet_is_only_on_the_tap
+KILLED    a_whole_structure_dropped_silently 2 failing: test_a_line_corner_and_a_structure_only_one_run_has, test_the_sub_numbering_is_not_compared_only_direction_and_fi
+KILLED    a_failed_cut_counts_clean          3 failing: test_a_cut_run_that_failed_is_a_cut_that_differs, test_any_other_failure_before_anything_is_on_the_tape_is_a_f, test_only_a_cut_before_anything_is_on_the_tape_may_fail_on_a
+KILLED    every_differing_cut_allowed        6 failing: test_a_cut_is_compared_as_of_its_own_last_step_not_the_next, test_a_cut_run_that_failed_is_a_cut_that_differs, test_a_cut_that_differs_fails_the_report_unless_it_is_allowe, test_a_difference_shows_only_from_the_step_it_exists
+KILLED    no_cut_allowed                     1 failing: test_a_cut_that_differs_fails_the_report_unless_it_is_allowe
+KILLED    any_failed_cut_before_a_tape_is_clean 1 failing: test_any_other_failure_before_anything_is_on_the_tape_is_a_f
+KILLED    an_empty_run_failure_is_clean_anywhere 1 failing: test_only_a_cut_before_anything_is_on_the_tape_may_fail_on_a
+KILLED    the_cut_size_is_not_checked        1 failing: test_the_report_refuses_a_cut_tape_that_holds_more_candles_t
+KILLED    the_cut_compared_one_step_late     1 failing: test_a_cut_is_compared_as_of_its_own_last_step_not_the_next
+KILLED    the_report_always_passes           6 failing: test_a_cut_is_compared_as_of_its_own_last_step_not_the_next, test_a_cut_run_that_failed_is_a_cut_that_differs, test_a_cut_that_differs_fails_the_report_unless_it_is_allowe, test_a_difference_shows_only_from_the_step_it_exists
+KILLED    the_cut_run_sees_the_whole_m15_frame 1 failing: test_one_cut_run_sees_the_candles_up_to_its_hour_and_no_furt
+KILLED    the_cut_run_sees_one_more_hour     1 failing: test_one_cut_run_sees_the_candles_up_to_its_hour_and_no_furt
+KILLED    the_m15_cut_keeps_the_next_candle  1 failing: test_one_cut_run_sees_the_candles_up_to_its_hour_and_no_furt
+KILLED    a_cut_at_the_pick_candle_is_skipped 1 failing: test_a_cut_run_starts_from_the_handed_pick_and_a_cut_before_
+KILLED    a_cut_before_the_pick_still_runs   2 failing: test_a_cut_run_starts_from_the_handed_pick_and_a_cut_before_, test_one_cut_run_sees_the_candles_up_to_its_hour_and_no_furt
+KILLED    the_handed_pick_given_to_every_frame 1 failing: test_a_cut_run_starts_from_the_handed_pick_and_a_cut_before_
+KILLED    the_pick_recorded_for_any_frame    1 failing: test_the_base_run_records_its_first_structure_pick_for_the_m
+KILLED    the_handed_direction_flipped       1 failing: test_a_cut_run_starts_from_the_handed_pick_and_a_cut_before_
+KILLED    a_failed_run_raises_nothing_and_records_nothing 1 failing: test_one_cut_run_sees_the_candles_up_to_its_hour_and_no_furt
+KILLED    the_sample_skips_the_hours_around_a_stamp 2 failing: test_the_sample_takes_every_24th_hour_and_the_hours_around_e, test_the_sample_takes_the_hour_a_reversal_watch_is_decided_o
+KILLED    the_sample_skips_zone_ends         1 failing: test_the_sample_takes_every_24th_hour_and_the_hours_around_e
+50/50 KILLED  (results: SCRATCH/mut_s0_end\results.json)

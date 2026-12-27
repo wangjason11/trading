@@ -3,6 +3,9 @@ report's verdict and a cut run's data broken on purpose, the full suite per muta
 S1-S3 (2026-12-25) found the tool's comparison almost unpinned (18 of 20 hand mutants passed its 15 tests).
 
 Run (repo root): python engine_v2/plans/plan_e_inputs/review_scripts/mutant_runner.py engine_v2/plans/plan_y_inputs/mutants_s0_check.py
+
+Re-run 2026-12-26 on the code of S_Y9 (after S4-S9 had changed the tape and the check's comments):
+50 / 50 KILLED (`mutants_s0_check_rerun_20261226.txt`).
 """
 C = "engine_v2/replay_viewer/check_tape.py"
 MUT = [

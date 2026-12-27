@@ -3276,7 +3276,8 @@ their gates — as built; the plan said the reverse), so every caller of either 
       moves inside pullback back-fills. Then the hourly check on the reference window (the cuts 651 / 747 / 1038
       expected to close), a watch mark on the trend side in the viewer, a case on the built tape, the user's yes
       → the switch flips, `/compare`, `/commit-save`.
-  - **S9 AS BUILT, 2026-12-26 — behind the switch, OFF by default; the switch-off engine is S_Y8 byte for byte.**
+  - **S9 AS BUILT, 2026-12-26 (commit `0a5606a`) — behind the switch, OFF by default at that commit (the default
+    since `4094d12`, "S9 the default" below); the switch-off engine is S_Y8 byte for byte.**
     Canonical: MARKET_STRUCTURE_SPEC "Trend-side watch sets". What differs from the design above:
     - *Names.* The step is two functions, not one `_trend_watch_step`: `_trend_watch_read(i)` (step 1: a success
       is the breakout, applied on the candle; run first in `_replay_step_no_patterns`) and `_trend_edge_step(i,
