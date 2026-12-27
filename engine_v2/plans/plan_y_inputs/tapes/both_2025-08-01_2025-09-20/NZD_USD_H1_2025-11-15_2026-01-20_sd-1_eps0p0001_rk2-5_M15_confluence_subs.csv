@@ -1,0 +1,5 @@
+sub_id,direction,starting_idx,start_idx,end_idx,end_reason,natural_reversal_idx,lenses,relative_dir_segments,n_records,first_record_lens,first_record_parent_sid,first_record_parent_cycle_id,first_record_trigger_type,first_record_trigger_idx
+0,1,1490,1561,1795.0,same_dir_replacement,,"('confluence',)","((1561, 'confluence'),)",1,confluence,0,0,first_confluence,1503
+2,1,1779,1795,3143.0,parent_end,,"('confluence', 'counter')","((1795, 'confluence'),)",3,confluence,0,0,subsequent_confluence,1795
+3,1,2834,3143,3291.0,reversal,3291.0,"('confluence',)","((3143, 'confluence'),)",1,confluence,0,2,first_confluence,3143
+4,-1,3245,3263,,,,"('confluence', 'counter')","((3263, 'counter'),)",2,counter,0,2,first_counter,3263

@@ -22,3 +22,4 @@ A `failed`) or keep the edge as it stood going into the candle (as built)?
 **Decisions it fed.** (none yet)
 
 ## Filed
+- 20261226T234502Z-1 → MARKET_STRUCTURE_SPEC "Reversal watch sets" step 1 + PLAN_Y §10.8.5 "The three corners, answered" (fail first: built, zero change on the reference window) (2026-12-26)

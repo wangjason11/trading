@@ -1,0 +1,41 @@
+s8_both_written_tables.py on artifacts/replay/check/2025-08-01_2025-09-20_s8r (window 2025-08-01 -> 2025-09-20), 2026-12-26
+OLD = the engine at 62fa623; NEW = the working tree with the user's three answers built. 22 tables each, compared byte for byte:
+
+same  confluence_fib_lifecycle.csv
+same  confluence_ic_candidates.csv
+DIFF  confluence_kl_zones.csv
+same  confluence_poi_zones.csv
+DIFF  confluence_structure_events.csv
+same  confluence_wvmi.csv
+same  confluence_wvmi_lps.csv
+same  counter_fib_lifecycle.csv
+same  counter_ic_candidates.csv
+same  counter_kl_zones.csv
+same  counter_poi_zones.csv
+same  counter_structure_events.csv
+same  counter_wvmi.csv
+same  counter_wvmi_lps.csv
+same  H1_fib_lifecycle.csv
+same  H1_final.csv
+same  H1_ic_candidates.csv
+same  H1_kl_zones.csv
+same  H1_poi_zones.csv
+same  H1_structure_events.csv
+same  H1_wvmi.csv
+same  H1_wvmi_lps.csv
+
+The two tables that differ (the confluence lens, sub 3, cycle 1):
+--- confluence_structure_events.csv
+396a397,399
+> 3291,RANGE,RANGE_UPDATED,,"{'reason': 'pullback_expand', 'hi': 0.60076, 'lo': 0.58973, 'pat': 'one_maru_opposite', 'structure_id': 0, 'struct_direction': 1, 'structure_path_id': 'H1.main >> M15.confluence', 'use_case': 'first_confluence', 'parent_sid': 0, 'parent_cycle_id': 2, 'timeframe': 'M15', 'parent_tf': 'H1', 'sub_id': 3, 'started_by': 'first_confluence'}"
+> 3291,STRUCTURE,CTS_RECONFIRMED,0.60076,"{'via': 'one_maru_opposite', 'cycle_id': 1, 'structure_id': 0, 'struct_direction': 1, 'confirmed_at': 3291, 'cts_anchor_idx': 3240, 'confirmation_method': 'pullback', 'structure_path_id': 'H1.main >> M15.confluence', 'use_case': 'first_confluence', 'parent_sid': 0, 'parent_cycle_id': 2, 'timeframe': 'M15', 'parent_tf': 'H1', 'sub_id': 3, 'started_by': 'fir
+> 3291,STATE,STATE_CHANGED,,"{'from': 'range', 'to': 'pullback', 'structure_id': 0, 'struct_direction': 1, 'reason': 'pullback_pattern', 'pat': 'one_maru_opposite', 'effective_idx': 3291, 'structure_path_id': 'H1.main >> M15.confluence', 'use_case': 'first_confluence', 'parent_sid': 0, 'parent_cycle_id': 2, 'timeframe': 'M15', 'parent_tf': 'H1', 'sub_id': 3, 'started_by': 'first_confluence'}"
+400c403
+< 3291,STATE,STATE_CHANGED,,"{'from': 'range', 'to': 'reversal', 'structure_id': 0, 'struct_direction': 1, 'reason': 'reversal_pattern', 'pat': 'one_maru_opposite', 'pattern_anchor_idx': 3288, 'bos_frozen': 0.59054, 'winning_lock': 0.59054, 'effective_idx': 3291, 'structure_path_id': 'H1.main >> M15.confluence', 'use_case': 'first_confluence', 'parent_sid': 0, 'parent_cycle_id': 2, 'timeframe': 'M
+---
+> 3291,STATE,STATE_CHANGED,,"{'from': 'pullback', 'to': 'reversal', 'structure_id': 0, 'struct_direction': 1, 'reason': 'reversal_pattern', 'pat': 'one_maru_opposite', 'pattern_anchor_idx': 3288, 'bos_frozen': 0.59054, 'winning_lock': 0.59054, 'effective_idx': 3291, 'structure_path_id': 'H1.main >> M15.confluence', 'use_case': 'first_confluence', 'parent_sid': 0, 'parent_cycle_id': 2, 'timeframe':
+--- confluence_kl_zones.csv
+10c10
+< 2025-09-17 18:00:00+00:00,2025-09-18 06:45:00+00:00,sell,0.60076,0.5973,CTS,2025-09-17 18:45:00+00:00,0.60076,0.0,"{'structure_id': 0, 'struct_direction': 1, 'cycle_id': 1, 'confirmed_idx': 3243, 'anchor_idx': 3240, 'base_idx': 3240, 'base_pattern': 'base', 'outer': 0.60076, 'inner': 0.5973, 'confirmation_method': 'sd_zone_proximity', 'bounds_steps': [{'base_idx': 3240, 'top': 0.60076, 'bottom': 0.5973, 'event': 'INIT'}], 'end_idx': 3291, 'end_reason': 'reversal', 'activation_history': [{'idx': 3243, 'active': True, 'reason': 'confirmed'}], 'status': 'ended', 'structure_path_id': 'H1.main >> M15.confluence', 'use_case': 'first_confluence', 'parent_sid': 0, 'parent_cycle_id': 2, 'timeframe'
+---
+> 2025-09-17 18:00:00+00:00,2025-09-18 06:45:00+00:00,sell,0.60076,0.5973,CTS,2025-09-17 18:45:00+00:00,0.60076,0.0,"{'structure_id': 0, 'struct_direction': 1, 'cycle_id': 1, 'confirmed_idx': 3243, 'anchor_idx': 3240, 'base_idx': 3240, 'base_pattern': 'base', 'outer': 0.60076, 'inner': 0.5973, 'confirmation_method': 'pullback', 'bounds_steps': [{'base_idx': 3240, 'top': 0.60076, 'bottom': 0.5973, 'event': 'INIT'}], 'reconfirmed_idx': 3291, 'end_idx': 3291, 'end_reason': 'reversal', 'activation_history': [{'idx': 3243, 'active': True, 'reason': 'confirmed'}], 'status': 'ended', 'structure_path_id': 'H1.main >> M15.confluence', 'use_case': 'first_confluence', 'parent_sid': 0, 'parent_cycle_id'

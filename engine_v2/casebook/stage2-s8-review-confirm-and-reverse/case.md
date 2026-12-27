@@ -21,3 +21,4 @@ outcomes" case (c)). The CTS zone is known and ended on the same step.
 **Decisions it fed.** (none yet)
 
 ## Filed
+- 20261227T000420Z-1 → MARKET_STRUCTURE_SPEC "One candle, two outcomes" (b) + PLAN_Y §10.8.5 "The three corners, answered" (keep both; the same-first-candle pair writes both too — the user's two independent processes; the real case shown as `stage2-both-written`) (2026-12-26)

@@ -1,0 +1,36 @@
+window 2025-06-01 -> 2025-07-20: 7 MarketStructure runs
+  A  a watch fails on the candle another watch reverses: 0
+  B1  a set's first candle from which no pattern can start (a watch that fails on its own candle): 0
+  B2  a later candle of an open set that closes beyond the tracker, no pattern can start: 0
+  C  a pullback and a reversal from the SAME first candle on one candle (today: the reversal only): 0
+  D  a pullback confirmation and a reversal on one candle, different first candles (today: both): 0
+exit 0 for 2025-06-01 2025-07-20
+window 2025-08-01 -> 2025-09-20: 8 MarketStructure runs
+  A  a watch fails on the candle another watch reverses: 0
+  B1  a set's first candle from which no pattern can start (a watch that fails on its own candle): 0
+  B2  a later candle of an open set that closes beyond the tracker, no pattern can start: 0
+  C  a pullback and a reversal from the SAME first candle on one candle (today: the reversal only): 1
+       ('M15', 1, '2025-09-18 06:45', 504)
+  D  a pullback confirmation and a reversal on one candle, different first candles (today: both): 0
+exit 0 for 2025-08-01 2025-09-20
+window 2025-10-01 -> 2025-11-15: 5 MarketStructure runs
+  A  a watch fails on the candle another watch reverses: 0
+  B1  a set's first candle from which no pattern can start (a watch that fails on its own candle): 0
+  B2  a later candle of an open set that closes beyond the tracker, no pattern can start: 0
+  C  a pullback and a reversal from the SAME first candle on one candle (today: the reversal only): 0
+  D  a pullback confirmation and a reversal on one candle, different first candles (today: both): 0
+exit 0 for 2025-10-01 2025-11-15
+window 2025-11-15 -> 2026-01-20: 12 MarketStructure runs
+  A  a watch fails on the candle another watch reverses: 0
+  B1  a set's first candle from which no pattern can start (a watch that fails on its own candle): 0
+  B2  a later candle of an open set that closes beyond the tracker, no pattern can start: 0
+  C  a pullback and a reversal from the SAME first candle on one candle (today: the reversal only): 0
+  D  a pullback confirmation and a reversal on one candle, different first candles (today: both): 0
+exit 0 for 2025-11-15 2026-01-20
+window 2026-02-01 -> 2026-03-20: 8 MarketStructure runs
+  A  a watch fails on the candle another watch reverses: 0
+  B1  a set's first candle from which no pattern can start (a watch that fails on its own candle): 0
+  B2  a later candle of an open set that closes beyond the tracker, no pattern can start: 0
+  C  a pullback and a reversal from the SAME first candle on one candle (today: the reversal only): 0
+  D  a pullback confirmation and a reversal on one candle, different first candles (today: both): 0
+exit 0 for 2026-02-01 2026-03-20

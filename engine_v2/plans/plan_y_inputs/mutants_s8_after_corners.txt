@@ -1,0 +1,98 @@
+mutants_s8.py on the engine with the user's three answers built (2026-12-26; the working tree before its commit)
+run 1: all 77 mutants, 12 at a time (mutant_runner.py; each mutant = the full suite in its own copy of engine_v2)
+
+control   (no change)                        49 failing in every copy, not counted: test_plan_y_s8_watch_sets.py, test_replay_viewer_casebook.py, test_replay_viewer_tape.py
+KILLED    beyond_includes_equal              2 failing: test_a_later_candle_that_cannot_start_a_pattern_opens_no_wat, test_a_later_candle_that_cannot_start_a_pattern_opens_no_wat
+KILLED    first_watch_locked_on_its_wick     282 failing: test_first_segment_events_match, test_end_idx_caps_before_reversal, test_reversal_idx_is_first_sid0_reversal_row, test_single_structure_stops_at_reversal
+KILLED    first_tracker_is_the_edge          39 failing: test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_p1_a_pullback_and_the_reversal_from_one_firs
+KILLED    first_tracker_candle_off_by_one    4 failing: test_a_close_beyond_the_edge_opens_a_watch_that_locks_it_and, test_a_close_beyond_the_edge_opens_a_watch_that_locks_it_and, test_the_runs_columns_show_the_held_edge_and_the_t
+KILLED    first_watch_opens_though_no_pattern_can_start 4 failing: test_a_close_beyond_the_edge_from_which_no_pattern_can_start, test_a_close_beyond_the_edge_from_which_no_pattern_can_start, test_each_watch_is_read_against_its_own
+KILLED    first_watch_opens_in_state_none    2 failing: test_a_close_beyond_the_edge_from_which_no_pattern_can_start, test_a_close_beyond_the_edge_from_which_no_pattern_can_start
+KILLED    first_watch_read_against_its_wick  177 failing: test_first_segment_events_match, test_end_idx_caps_before_reversal, test_reversal_idx_is_first_sid0_reversal_row, test_single_structure_stops_at_reversal
+KILLED    no_pattern_close_break_holds_the_edge 4 failing: test_a_close_beyond_the_edge_from_which_no_pattern_can_start, test_a_close_beyond_the_edge_from_which_no_pattern_can_start, test_a_close_beyond_the_edge_from_which_no_patt
+KILLED    no_pattern_close_break_moves_to_the_close 4 failing: test_a_close_beyond_the_edge_from_which_no_pattern_can_start, test_a_close_beyond_the_edge_from_which_no_pattern_can_start, test_a_close_beyond_the_edge_from_which_no_
+KILLED    no_pattern_close_break_reads_as_a_wick_probe 4 failing: test_a_close_beyond_the_edge_from_which_no_pattern_can_start, test_a_close_beyond_the_edge_from_which_no_pattern_can_start, test_a_close_beyond_the_edge_from_which_
+KILLED    fail_first_off                     2 failing: test_real_candles_the_first_lock_is_released_then_the_middle, test_real_candles_the_first_lock_is_released_then_the_middle
+KILLED    fail_first_on_a_waiting_pattern    290 failing: test_first_segment_events_match, test_end_idx_caps_before_reversal, test_reversal_idx_is_first_sid0_reversal_row, test_single_structure_stops_at_reversal
+KILLED    open_watches_read_against_the_knowable_edge 2 failing: test_each_watch_is_read_against_its_own_lock_in_the_reversal, test_each_watch_is_read_against_its_own_lock_in_the_reversal
+KILLED    latest_started_watch_wins          10 failing: test_p3_review_two_watches_in_one_set_and_the_first_one_reve, test_p3_review_two_watches_in_one_set_and_the_first_one_reve, test_main_limit_on_a_real_run_with_two_watches_op
+KILLED    last_pattern_in_order_wins         33 failing: test_hit_returns_same_sub_without_second_ms_run, test_reversal_apply_idx_is_single_candle, test_reversal_handoff_produces_second_structure, test_sid1_cts0_agrees_with_recons
+KILLED    a_waiting_pattern_reverses         290 failing: test_first_segment_events_match, test_end_idx_caps_before_reversal, test_reversal_idx_is_first_sid0_reversal_row, test_single_structure_stops_at_reversal
+KILLED    candidate_stamped_on_the_deciding_candle 42 failing: test_first_segment_events_match, test_pattern_anchor_idx_values_obey_the_pattern_bound, test_l4_a_watch_open_at_the_bound_has_no_outcome, test_a_new_cycle_ends_the_ope
+KILLED    candidate_price_is_the_winning_lock 4 failing: test_a_later_watch_succeeding_first_reverses_on_the_knowable, test_a_later_watch_succeeding_first_reverses_on_the_knowable, test_real_candles_a_later_watch_wins_the_barrier_
+KILLED    candidate_barrier_is_the_winning_lock 4 failing: test_a_later_watch_succeeding_first_reverses_on_the_knowable, test_a_later_watch_succeeding_first_reverses_on_the_knowable, test_real_candles_a_later_watch_wins_the_barrie
+KILLED    candidate_apply_is_its_first_candle 39 failing: test_l4_a_watch_open_at_the_bound_has_no_outcome, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev
+KILLED    candidate_winning_lock_is_the_edge 4 failing: test_a_later_watch_succeeding_first_reverses_on_the_knowable, test_a_later_watch_succeeding_first_reverses_on_the_knowable, test_real_candles_a_later_watch_wins_the_barrier_i
+KILLED    every_watch_ends_reversed          14 failing: test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_p3_review_two_watches_in_one_set_and_the_fir
+KILLED    ends_swapped                       31 failing: test_l4_a_watch_open_at_the_bound_has_no_outcome, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev,
+KILLED    only_the_winner_gets_an_end        12 failing: test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_p3_review_two_watches_in_one_set_and_the_fir
+KILLED    own_watch_on_a_wick_beyond_the_tracker 19 failing: test_a_close_beyond_the_edge_opens_a_watch_that_locks_it_and, test_a_close_beyond_the_edge_opens_a_watch_that_locks_it_and, test_a_later_candle_that_cannot_start_a_patte
+KILLED    own_watch_on_a_close_beyond_the_edge 21 failing: test_a_close_beyond_the_edge_opens_a_watch_that_locks_it_and, test_a_close_beyond_the_edge_opens_a_watch_that_locks_it_and, test_a_later_candle_that_cannot_start_a_pattern
+KILLED    own_watch_in_state_none            2 failing: test_a_later_candle_that_cannot_start_a_pattern_opens_no_wat, test_a_later_candle_that_cannot_start_a_pattern_opens_no_wat
+KILLED    own_watch_though_failed_at_once    2 failing: test_a_later_candle_that_cannot_start_a_pattern_opens_no_wat, test_a_later_candle_that_cannot_start_a_pattern_opens_no_wat
+KILLED    own_watch_read_against_the_edge    2 failing: test_each_watch_is_read_against_its_own_lock_in_the_reversal, test_each_watch_is_read_against_its_own_lock_in_the_reversal
+KILLED    own_watch_locked_on_its_wick       30 failing: test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_p3_review_two_watches_in_one_set_and_the_fir
+KILLED    own_watch_locked_on_the_edge       28 failing: test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_p3_review_two_watches_in_one_set_and_the_fir
+KILLED    tracker_follows_the_close          26 failing: test_a_later_candle_short_of_the_tracker_opens_no_watch_and_, test_a_later_candle_short_of_the_tracker_opens_no_watch_and_, test_a_watch_not_confirmed_by_its_last_candle_fai
+KILLED    tracker_takes_every_wick           30 failing: test_a_later_candle_short_of_the_tracker_opens_no_watch_and_, test_a_later_candle_short_of_the_tracker_opens_no_watch_and_, test_a_watch_not_confirmed_by_its_last_candle_fai
+KILLED    tracker_never_moves                39 failing: test_a_later_candle_short_of_the_tracker_opens_no_watch_and_, test_a_later_candle_short_of_the_tracker_opens_no_watch_and_, test_a_watch_not_confirmed_by_its_last_candle_fai
+KILLED    tracker_keeps_its_candle           17 failing: test_p3_review_two_watches_in_one_set_and_the_first_one_reve, test_p3_review_two_watches_in_one_set_and_the_first_one_reve, test_a_close_beyond_the_edge_opens_a_watch_that_l
+KILLED    no_release_after_the_first_candle  24 failing: test_exporters_write_every_meta_dict_verbatim, test_kl_a_second_expansion_is_appended_as_the_last_step[-1], test_kl_a_second_expansion_is_appended_as_the_last_step[1], test_
+KILLED    a_pending_only_watch_is_released   290 failing: test_first_segment_events_match, test_end_idx_caps_before_reversal, test_reversal_idx_is_first_sid0_reversal_row, test_single_structure_stops_at_reversal
+KILLED    release_reads_the_candle_before    42 failing: test_kl_a_second_expansion_is_appended_as_the_last_step[-1], test_kl_a_second_expansion_is_appended_as_the_last_step[1], test_kl_expansion_lives_in_bounds_steps_only[-1], te
+KILLED    released_edge_is_always_the_tracker 8 failing: test_a_later_watch_failing_first_moves_nothing[-1], test_a_later_watch_failing_first_moves_nothing[1], test_real_candles_the_first_lock_is_released_then_the_middle, test_rea
+KILLED    released_edge_is_the_last_lock     4 failing: test_real_candles_the_first_lock_is_released_then_the_middle, test_real_candles_the_first_lock_is_released_then_the_middle, test_with_three_watches_the_first_lock_released_mo
+KILLED    release_reasons_swapped            14 failing: test_kl_expansion_lives_in_bounds_steps_only[-1], test_kl_expansion_lives_in_bounds_steps_only[1], test_a_watch_not_confirmed_by_its_last_candle_fails_there[-1, test_a_watch
+KILLED    a_failed_watch_ends_closed         16 failing: test_a_watch_not_confirmed_by_its_last_candle_fails_there[-1, test_a_watch_not_confirmed_by_its_last_candle_fails_there[1], test_a_discarded_reversal_candidate_ends_no_fib[1
+KILLED    a_failed_watch_gets_no_end         16 failing: test_a_watch_not_confirmed_by_its_last_candle_fails_there[-1, test_a_watch_not_confirmed_by_its_last_candle_fails_there[1], test_a_discarded_reversal_candidate_ends_no_fib[1
+KILLED    knowable_edge_is_the_last_lock     25 failing: test_a_new_cycle_ends_every_open_watch_of_the_set, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev
+KILLED    watch_start_is_the_last_watch      5 failing: test_a_new_cycle_ends_every_open_watch_of_the_set, test_a_close_beyond_the_edge_opens_a_watch_that_locks_it_and, test_a_close_beyond_the_edge_opens_a_watch_that_locks_it_and,
+KILLED    set_start_moves_with_every_watch   14 failing: test_main_limit_on_a_real_run_with_two_watches_open_is_the_f, test_main_limit_on_a_real_run_with_two_watches_open_is_the_f, test_a_close_beyond_the_edge_opens_a_watch_that_l
+KILLED    watch_expiry_clamped_at_the_data_edge 17 failing: test_l4_a_watch_open_at_the_bound_has_no_outcome, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_r
+KILLED    watch_expiry_one_candle_short      34 failing: test_l4_a_watch_open_at_the_bound_has_no_outcome, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev,
+KILLED    clear_keeps_the_tracker            5 failing: test_a_new_cycle_ends_every_open_watch_of_the_set, test_the_first_lock_released_moves_the_edge_to_the_next_lock, test_the_first_lock_released_moves_the_edge_to_the_next_lock,
+KILLED    tracker_columns_swapped_off        4 failing: test_a_later_candle_short_of_the_tracker_opens_no_watch_and_, test_a_later_candle_short_of_the_tracker_opens_no_watch_and_, test_the_runs_columns_show_the_held_edge_and_the_t
+KILLED    tracker_candle_column_off          4 failing: test_p3_review_two_watches_in_one_set_and_the_first_one_reve, test_p3_review_two_watches_in_one_set_and_the_first_one_reve, test_the_runs_columns_show_the_held_edge_and_the_t
+SURVIVED  a_reversal_in_the_barrier_step_is_not_terminal 6 failed, 2811 passed, 3 skipped, 1 deselected, 509 warnings, 43 errors in 250.89s (0:04:10)  (only the control's failures)
+KILLED    a_watch_may_stay_open_at_its_expiry 1 failing: test_a_watch_still_open_at_its_last_candle_raises
+KILLED    a_watch_must_end_a_candle_early    33 failing: test_an_equal_apply_ends_the_watch_too[9--1], test_an_equal_apply_ends_the_watch_too[9-1], test_a_later_candle_short_of_the_tracker_opens_no_watch_and_, test_a_later_candle_
+KILLED    a_new_cycle_ends_only_the_first_watch 1 failing: test_a_new_cycle_ends_every_open_watch_of_the_set
+KILLED    a_new_cycle_ends_the_watches_as_failed 11 failing: test_a_new_cycle_ends_every_open_watch_of_the_set, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break_rev, test_a_new_cycle_ends_the_open_watch_and_a_new_bos_break
+KILLED    a_new_cycle_keeps_the_set          70 failing: test_a_real_run_emits_only_the_new_keys[-1], test_a_real_run_emits_only_the_new_keys[1], test_exporters_write_every_meta_dict_verbatim, test_kl_a_second_expansion_is_appende
+KILLED    the_reversal_keeps_the_set         3 failing: test_fixture_the_watch_opens_after_the_second_cts_step, test_the_reversals_own_state_change_carries_the_knowable_edg, test_the_reversals_own_state_change_carries_the_knowable
+KILLED    the_reversals_winning_lock_is_the_first_lock 4 failing: test_real_candles_a_later_watch_wins_the_barrier_is_the_firs, test_real_candles_a_later_watch_wins_the_barrier_is_the_firs, test_the_reversals_own_state_change_carr
+KILLED    an_open_watch_is_quiescent         2 failing: test_the_gate_holds_the_stop_while_a_watch_is_open, test_helper_quiescence_gate
+KILLED    pool_clips_a_candidate_by_its_first_candle 1 failing: test_deleted_lifecycle_api_is_gone
+SURVIVED  limit_check_takes_any_watch_of_the_sid 6 failed, 2811 passed, 3 skipped, 1 deselected, 509 warnings, 43 errors in 249.30s (0:04:09)  (only the control's failures)
+SURVIVED  limit_guard_takes_a_watch_that_failed_on_the_reversals_candle 6 failed, 2811 passed, 3 skipped, 1 deselected, 509 warnings, 43 errors in 249.32s (0:04:09)  (only the control's failures)
+KILLED    limit_check_takes_the_first_set_of_the_sid 12 failing: test_every_reader_gets_the_realised_reversal_not_the_last_ca, test_main_limit_is_the_earliest_lock_still_open_not_the_last, test_main_limit_needs_a_bos_before_its_re
+KILLED    watch_end_first_candle_not_shifted_as_a_pattern_anchor 27 failing: test_reversal_handoff_produces_second_structure, test_sid1_cts0_agrees_with_reconstructed_probe, test_every_reader_gets_the_realised_reversal_not_the_las
+KILLED    tape_marks_the_candidate_of_a_new_save 4 failing: test_a_watch_still_open_at_the_runs_last_candle_has_no_outco, test_a_watchs_outcome_is_its_own_structures_and_its_label_na, test_an_h1_watch_is_known_and_decided_at_its_h
+KILLED    tape_marks_every_watch_row_of_an_old_save 1 failing: test_a_save_from_before_the_watch_sets_keeps_its_candidate_m
+SURVIVED  tape_gives_every_decided_watch_the_winners_pattern 6 failed, 2811 passed, 3 skipped, 1 deselected, 509 warnings, 43 errors in 245.70s (0:04:05)  (only the control's failures)
+KILLED    tape_decides_a_watch_at_its_own_candle 3 failing: test_a_watchs_outcome_is_its_own_structures_and_its_label_na, test_an_h1_watch_is_known_and_decided_at_its_hours_close, test_each_watch_is_one_mark_known_on_its_own_candl
+KILLED    tape_watch_without_its_outcome     3 failing: test_a_watchs_outcome_is_its_own_structures_and_its_label_na, test_an_h1_watch_is_known_and_decided_at_its_hours_close, test_each_watch_is_one_mark_known_on_its_own_candle_wi
+KILLED    check_reads_an_outcome_a_step_late 1 failing: test_a_watchs_outcome_is_compared_from_the_step_that_decided
+KILLED    check_reads_an_outcome_before_its_step 2 failing: test_a_watchs_outcome_is_compared_from_the_step_that_decided, test_a_watchs_outcome_is_compared_from_the_step_that_decided
+KILLED    check_ignores_the_winners_pattern  2 failing: test_a_watchs_outcome_is_compared_from_the_step_that_decided, test_a_watchs_outcome_is_compared_from_the_step_that_decided
+SURVIVED  winner_detected_against_the_knowable_edge 6 failed, 2811 passed, 3 skipped, 1 deselected, 509 warnings, 43 errors in 170.33s (0:02:50)  (only the control's failures)
+KILLED    candidate_names_the_winner_as_the_set_start 4 failing: test_real_candles_a_later_watch_wins_the_barrier_is_the_firs, test_real_candles_a_later_watch_wins_the_barrier_is_the_firs, test_real_candles_the_first_lock_is_relea
+KILLED    candidate_expiry_counted_from_the_set_start 4 failing: test_real_candles_a_later_watch_wins_the_barrier_is_the_firs, test_real_candles_a_later_watch_wins_the_barrier_is_the_firs, test_real_candles_the_first_lock_is_relea
+KILLED    watch_end_set_start_right_only_when_superseded 6 failing: test_real_candles_a_later_watch_wins_the_barrier_is_the_firs, test_real_candles_a_later_watch_wins_the_barrier_is_the_firs, test_real_candles_the_first_lock_is_re
+72/77 KILLED
+
+run 2: the five survivors again, after the corner tests' candles moved from plans/ into tests/_s8_corner_candles.py
+(a mutation copy holds no plans/, so in run 1 the four corner tests failed in every copy and could kill nothing)
+
+control   (no change)                        45 failing in every copy, not counted: test_replay_viewer_casebook.py, test_replay_viewer_tape.py
+SURVIVED  a_reversal_in_the_barrier_step_is_not_terminal 2 failed, 2815 passed, 3 skipped, 1 deselected, 513 warnings, 43 errors in 166.29s (0:02:46)  (only the control's failures)
+SURVIVED  limit_check_takes_any_watch_of_the_sid 2 failed, 2815 passed, 3 skipped, 1 deselected, 513 warnings, 43 errors in 167.28s (0:02:47)  (only the control's failures)
+KILLED    limit_guard_takes_a_watch_that_failed_on_the_reversals_candle 2 failing: test_corner_a_watch_that_fails_on_the_reversals_candle_gives, test_corner_the_cross_fib_guard_refuses_the_lock_of_a_watch_
+SURVIVED  tape_gives_every_decided_watch_the_winners_pattern 2 failed, 2815 passed, 3 skipped, 1 deselected, 513 warnings, 43 errors in 164.51s (0:02:44)  (only the control's failures)
+SURVIVED  winner_detected_against_the_knowable_edge 2 failed, 2815 passed, 3 skipped, 1 deselected, 513 warnings, 43 errors in 164.47s (0:02:44)  (only the control's failures)
+1/5 KILLED
+
+RESULT: 77 mutants, 73 KILLED, 4 survive - the same four as before the change:
+  a_reversal_in_the_barrier_step_is_not_terminal, tape_gives_every_decided_watch_the_winners_pattern,
+  limit_check_takes_any_watch_of_the_sid (EQUIVALENT, see the header of mutants_s8.py) and
+  winner_detected_against_the_knowable_edge (the open pin). All nine mutants of the new lines are KILLED.

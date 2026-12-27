@@ -1,0 +1,12 @@
+== stage2-both-written
+PASS  the chart timeframe is M15  -> "M15"
+PASS  cue 1: the replay stops on it (Clock: M15 #3288 closed 2025-09-18 06:15 UTC · H1 #822 forming 1/4)  -> ["① 06:15 note · The 06:00 candle opens a reversal watch ×"]
+PASS  cue 1: its price lines are drawn  -> 2
+PASS  cue 2: the replay stops on it (Clock: M15 #3289 closed 2025-09-18 06:30 UTC · H1 #822 forming 2/4)  -> ["② 06:30 note · The 06:15 candle: the 05:45 watch fails, its lock is released ×"]
+PASS  cue 2: its price lines are drawn  -> 1
+PASS  cue 3: the replay stops on it (Clock: M15 #3291 closed 2025-09-18 07:00 UTC · H1 #822 closed)  -> ["③ 07:00 question · The 06:45 candle completes ONE pattern that is both a pullback and a reversal ×"]
+PASS  cue 3: its price lines are drawn  -> 2
+PASS  the last card is the question  -> "③\n07:00\nquestion · The 06:45 candle completes ONE pattern that is both a pullbac"
+PASS  no page errors  -> []
+
+ALL 9 PASSED — screenshots in artifacts/replay/shots/

@@ -107,7 +107,8 @@ will always be the winning pattern"). A reversal is decided candle by candle by 
 `_bos_barrier_step`, the last part of every per-candle step — and nothing in it reads a candle after the current one.
 
 - **No set open.** A candle whose WICK goes beyond the BOS edge without a close beyond it moves the edge to the wick
-  (`BOS_THRESHOLD_UPDATED`, reason `probe_no_break`). A candle that CLOSES beyond the edge opens a watch: its **lock**
+  (`BOS_THRESHOLD_UPDATED`, reason `probe_no_break`). A candle that CLOSES beyond the edge — with a pattern that can
+  still form from it — opens a watch: its **lock**
   = the edge, held from here; the set's **tracker** (`watch_tracker`, `watch_tracker_idx`: value and candle) = that
   candle's wick. One `REVERSAL_WATCH_START` per watch: `bos_frozen` = its lock, `set_start_idx` = the set's first
   candle, `expires_idx` = the watch's last candle (its first + `range_max_k`; a property of the watch, not clamped at
@@ -115,7 +116,10 @@ will always be the winning pattern"). A reversal is decided candle by candle by 
 - **A set open — on each candle `i`, in this order:**
   1. the watches already open are read with the candles up to `i` (`BreakoutPatterns.status_at`, each watch against
      its OWN lock, direction = against the structure). A `success` decides the reversal on this candle — from the
-     earliest-started succeeding watch, then the pattern order ("Patterns in real time") — and no watch opens here;
+     earliest-started succeeding watch, then the pattern order ("Patterns in real time") — and no watch opens here.
+     **Fail first (the user, 2026-12-26):** a watch whose patterns have all failed on that same candle gives up its
+     lock BEFORE the reversal is written — it ends `failed` (not `closed`), the edge moves to the next open lock
+     (`watch_lock_released`) when it was the earliest, and the reversal's barrier is the earliest lock STILL OPEN;
   2. else the candle opens a watch of its own if it closes beyond the TRACKER (not merely the edge), the state is
      not NONE and its patterns have not all failed on this candle already; its lock = the tracker's value before it;
   3. the tracker moves to this candle's wick when the wick is beyond it;
@@ -127,12 +131,19 @@ will always be the winning pattern"). A reversal is decided candle by candle by 
 - **The knowable edge during a set = the earliest open watch's lock** (`bos_threshold`; `reversal_bos_th_frozen` and
   `reversal_watch_start_idx` are that watch's). The only other `bos_threshold` write that can run while a set is open
   is a new cycle's `BOS_CONFIRMED`, which ends the set (next section).
-- **A close-break that cannot become a reversal** (its patterns all fail on its own candle, or the state is NONE)
-  is a set of one candle: the watch opens and fails on that candle, and the edge moves to its wick at once.
+- **A close beyond the edge from which no pattern can start** (every pattern has failed on the candle itself, or
+  the state is NONE) opens NO watch — the user, 2026-12-24: "If must have c0 conditions fail for all patterns, then
+  reversal watch does not start (pattern check fail), and BOS would immediately update at the candidate candle's
+  end"; 2026-12-26: "it should be considered that the set (in this case first set) has not started". With no set
+  open the edge moves to that candle's wick on the candle (`BOS_THRESHOLD_UPDATED`, reason
+  `close_break_no_pattern`, no `set_start_idx`) and no watch event is written; in an open set the candle opens no
+  watch (step 2) and only the tracker follows its wick. (S8 as first built wrote a watch that opened and failed on
+  one candle when it was a set's first candle.)
 - **The reversal, decided on candle `i`:** a `[RV_APPLY]` debug line; `REVERSAL_CANDIDATE` — `ev.idx` = the winning
   watch's first candle (pattern realm), `apply_idx` = `i`, the candle it is KNOWN from; `price` / `bos_frozen` = the
   knowable edge, `winning_lock` = the winner's own lock, `set_start_idx`; one `REVERSAL_WATCH_END` per open watch
-  (`reversed` the winner, `closed` the others — the user: other still-forming patterns "are automatically closed");
+  (`reversed` the winner, `closed` the others still forming — the user: other still-forming patterns "are
+  automatically closed"; one that failed on this candle has already ended `failed`, step 1);
   then the terminal apply (`_apply_pattern_at_apply_idx`, the ONE reversal entry): `STATE_CHANGED(to=reversal)` with
   `reason` `reversal_pattern`, `pat`, `bos_frozen` (the knowable edge), `winning_lock` and `pattern_anchor_idx` = the
   winning pattern's first candle (PLAN_K A13; read through `ef.pattern_anchor_idx`, which accepts a `STATE_CHANGED`
@@ -146,20 +157,27 @@ will always be the winning pattern"). A reversal is decided candle by candle by 
 - **A watch still open on a run's last candle has NO outcome**: no end event, no candidate, the edge held — a
   bounded run cut inside a watch is the prefix of the longer run ("Bounded runs").
 - **One candle, two outcomes:** (a) a breakout that establishes a new cycle on the candle ends the set (next
-  section); (b) a PULLBACK winner whose first candle opened a watch that succeeds on the pullback's apply candle: the
-  reversal (`_step_anchor` steps the apply candle instead of applying the pullback); (c) any other winner taking
-  effect on the candle is applied first, then the candle's own step reads the set.
+  section); (b) any other winner taking effect on the candle — a PULLBACK confirmation included, whichever candle
+  its pattern started on — is applied first, then the candle's own step reads the set: **both are written** (the
+  user, 2026-12-26: "I think of pullback confirmation and reversal pattern watch as 2 separate and independent
+  processes that are running concurrently. They use the same patterns & logic, but often will start at different
+  times. This way, there shouldn't be a reason 1 has to write over the other."). Until then a pullback and a
+  reversal from the SAME first candle wrote the reversal only — a leftover of the pre-S8 scan, which picked ONE
+  winner per first candle with the reversal first. A reversal pattern read from a first candle in BREAKOUT / RANGE
+  is always a pullback pattern too (the same candles, a nearer threshold), so such a reversal now also writes the
+  pullback's rows on its candle: `CTS_CONFIRMED` (or `CTS_RECONFIRMED` when the CTS was confirmed by proximity),
+  the range row and `STATE_CHANGED(to=pullback)`; the reversal's `from` is then `pullback`.
 - A reversal is never a step's winner: `_best_bopb_pattern_at_anchor` returns breakouts and pullbacks only.
 - **A watch's candles are ordinary candles for everything else:** while a watch is open the per-candle step keeps
   writing the pullback / range rows (`STATE_CHANGED`, `RANGE_UPDATED`) — until S8 the candles up to a scheduled
   reversal were skipped, so the reversal's `STATE_CHANGED.meta["from"]` can differ from an older save's (the
   reference window: H1 + 3 `STATE_CHANGED`, + 4 `RANGE_UPDATED` at 897–900; measured without effect on wave
   candles, pullback dots and zones — the S8 landing review).
-- **Three corners are OPEN, asked of the user 2026-12-26** (0 occurrences on five windows; the cases
-  `stage2-s8-review-*`, PLAN_Y §10.8.5 "The S8 landing review"): a watch whose last pattern fails on the candle
-  another watch reverses (`closed` and its lock = the barrier today); the one-candle set of "A close-break that
-  cannot become a reversal" versus the same candle later in a set (no event); case (c) above when the winner is a
-  pullback confirmation. The text here describes the code AS BUILT until they are answered.
+- **The S8 landing review's three corners — ANSWERED by the user 2026-12-26 and built** (the cases
+  `stage2-s8-review-*`; PLAN_Y §10.8.5 "The three corners, answered"): fail first (step 1), no watch where no
+  pattern can start (above), a pullback confirmation and a reversal on one candle both written (above). Measured on
+  five windows (`plans/plan_y_inputs/s8_corners_count.txt`): the first two never occur; the same-first-candle
+  pullback + reversal once (M15, 2025-09-18 06:45). Pins `tests/test_plan_y_s8_watch_sets.py` (`test_corner_*`).
 - In a set a LATER candle reverses only through a watch of its own, which needs a close beyond the tracker: a
   candle short of the tracker opens no watch and no pattern is read from it.
 

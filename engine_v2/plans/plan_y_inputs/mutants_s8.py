@@ -28,6 +28,15 @@ the two above, and
     pinned (`open_watches_read_against_the_knowable_edge`, `own_watch_read_against_the_edge`: KILLED). An open pin.
 Of the review's four, three are KILLED by its real-candle tests (`candidate_names_the_winner_as_the_set_start`,
 `candidate_expiry_counted_from_the_set_start`, `watch_end_set_start_right_only_when_superseded`).
+
+After the user's three answers to the review's corners (2026-12-26: fail first; no watch where no pattern can start;
+a pullback and a reversal on one candle always both written): the mutants of the removed lines are gone
+(`first_candle_never_released`, `release_reads_nothing_in_state_none`, the four `case_b_*`) and nine are added for
+the new lines (`first_watch_*`, `no_pattern_close_break_*`, `fail_first_*`, `limit_guard_takes_a_watch_that_failed`).
+Result (`mutants_s8_after_corners.txt`): 77 mutants, 73 KILLED - all nine new ones - and the same 4 survive (the three
+EQUIVALENT ones and the open pin above). `limit_guard_takes_a_watch_that_failed_on_the_reversals_candle` SURVIVED the
+first run only because its killers, the corner tests, read their candles from `plans/` (a mutation copy holds none):
+the candles moved to `tests/_s8_corner_candles.py`, and it is KILLED.
 """
 MS = "engine_v2/structure/market_structure.py"
 POOL = "engine_v2/multitf/sub_structure_pool.py"
@@ -38,7 +47,10 @@ TAPE = "engine_v2/replay_viewer/export_tape.py"
 CHECK = "engine_v2/replay_viewer/check_tape.py"
 
 BEYOND = "        return a < b if self.struct_direction == 1 else a > b\n"
-FIRST = "                self._open_watch(i, lock=bos)\n                st.watch_tracker, st.watch_tracker_idx = wick, int(i)\n                self._release_failed_watches(i)\n"
+FIRST = "                self._open_watch(i, lock=bos)\n                st.watch_tracker, st.watch_tracker_idx = wick, int(i)\n"
+FIRST_IF = "            if self._beyond_bos(close, bos) and st.state != MarketState.NONE and any(\n                    v != FAIL for v in self._watch_statuses(i, bos, i).values()):\n"
+NO_PATTERN = '                st.bos_threshold = wick\n                self._emit_bos_threshold_updated(i, wick, meta={"prev": bos, "reason": "close_break_no_pattern"})\n'
+FAIL_FIRST = "        if any(SUCCESS in self._watch_statuses(s, lock, i).values() for s, lock in st.watch_set):\n            self._release_failed_watches(i)\n"
 READ_OPEN = "            won = next((p for p, s in self._watch_statuses(start, lock, i).items() if s == SUCCESS), None)\n"
 LOOP = "        for start, lock in st.watch_set:\n" + READ_OPEN
 CAND_IDX = '                    idx=int(start),\n                    category="STRUCTURE",\n                    type="REVERSAL_CANDIDATE",\n                    price=float(st.reversal_bos_th_frozen),\n'
@@ -48,7 +60,7 @@ OWN_IF = "        if (self._beyond_bos(close, tracker) and st.state != MarketSta
 OWN = OWN_IF + "            self._open_watch(i, lock=tracker)\n"
 TRACK = "        if self._beyond_bos(wick, tracker):\n            st.watch_tracker, st.watch_tracker_idx = wick, int(i)\n"
 TAIL = TRACK + "        self._release_failed_watches(i)\n        return False\n"
-KEPT = "                if st.state != MarketState.NONE and any(v != FAIL for v in self._watch_statuses(s, lock, i).values())]\n"
+KEPT = "                if any(v != FAIL for v in self._watch_statuses(s, lock, i).values())]\n"
 NEW_EDGE = "        new_edge = float(kept[0][1]) if kept else float(st.watch_tracker)\n"
 REASON = '"reason": "watch_lock_released" if kept else "watch_set_failed",\n'
 SYNC = "        st.reversal_watch_start_idx = int(st.watch_set[0][0])\n        st.reversal_bos_th_frozen = float(st.watch_set[0][1])\n"
@@ -56,8 +68,6 @@ SET_START = "        if not st.watch_set:\n            st.watch_set_start_idx = 
 EXPIRES = '                    "expires_idx": int(i) + int(self.range_max_k),\n'
 STEP = "        if self._bos_barrier_step(i):\n            # write row after terminal apply state updates\n            self._write_df_row(i)\n            return\n"
 OPEN_AT_EXPIRY = "        assert all(int(i) < s + int(self.range_max_k) for s, _ in st.watch_set), (\n"
-CASE_B = "            if kind == \"pullback\" and self._watch_from_succeeds_on(int(i), int(apply_idx)):\n"
-SUCCEEDS = "        return any(s == first and SUCCESS in self._watch_statuses(s, lock, k).values() for s, lock in self.state.watch_set)\n"
 SUPER = "        for s, lock in st.watch_set:\n            self._emit_watch_end(apply_idx, s, lock, \"superseded\")\n        self._clear_reversal_watch()\n        return meta\n"
 WIN_LOCK = '                    "winning_lock": next((float(lock) for s, lock in st.watch_set if s == int(ev.start_idx)), None),\n                },\n            )\n            self._clear_reversal_watch()\n'
 QUIET = "        if st.reversal_watch_active:\n            return False\n"
@@ -71,7 +81,15 @@ MUT = [
     ("first_watch_locked_on_its_wick", MS, FIRST, FIRST.replace("lock=bos", "lock=wick")),
     ("first_tracker_is_the_edge", MS, FIRST, FIRST.replace("= wick, int(i)", "= bos, int(i)")),
     ("first_tracker_candle_off_by_one", MS, FIRST, FIRST.replace("= wick, int(i)", "= wick, int(i) - 1")),
-    ("first_candle_never_released", MS, FIRST, FIRST.replace("                self._release_failed_watches(i)\n", "")),
+    ("first_watch_opens_though_no_pattern_can_start", MS, FIRST_IF, "            if self._beyond_bos(close, bos) and st.state != MarketState.NONE:\n"),
+    ("first_watch_opens_in_state_none", MS, FIRST_IF, FIRST_IF.replace(" and st.state != MarketState.NONE", "")),
+    ("first_watch_read_against_its_wick", MS, FIRST_IF, FIRST_IF.replace("(i, bos, i)", "(i, wick, i)")),
+    ("no_pattern_close_break_holds_the_edge", MS, NO_PATTERN, "                pass\n"),
+    ("no_pattern_close_break_moves_to_the_close", MS, NO_PATTERN, NO_PATTERN.replace("st.bos_threshold = wick", "st.bos_threshold = close")),
+    ("no_pattern_close_break_reads_as_a_wick_probe", MS, NO_PATTERN, NO_PATTERN.replace("close_break_no_pattern", "probe_no_break")),
+    # ---- fail first: a watch failing on the reversal candle gives up its lock before the reversal is written
+    ("fail_first_off", MS, FAIL_FIRST, ""),
+    ("fail_first_on_a_waiting_pattern", MS, FAIL_FIRST, FAIL_FIRST.replace("SUCCESS in", "WAIT in")),
     # ---- (1) reading the open watches
     ("open_watches_read_against_the_knowable_edge", MS, READ_OPEN, READ_OPEN.replace("(start, lock, i)", "(start, float(st.reversal_bos_th_frozen), i)")),
     ("latest_started_watch_wins", MS, LOOP, LOOP.replace("in st.watch_set:", "in list(reversed(st.watch_set)):")),
@@ -99,7 +117,6 @@ MUT = [
     ("tracker_never_moves", MS, TRACK, TRACK.replace("if self._beyond_bos(wick, tracker):", "if False:")),
     ("tracker_keeps_its_candle", MS, TRACK, TRACK.replace("= wick, int(i)", "= wick, st.watch_tracker_idx")),
     ("no_release_after_the_first_candle", MS, TAIL, TRACK + "        return False\n"),
-    ("release_reads_nothing_in_state_none", MS, KEPT, KEPT.replace("st.state != MarketState.NONE and ", "")),
     ("a_pending_only_watch_is_released", MS, KEPT, KEPT.replace("any(v != FAIL", "any(v not in (FAIL, PENDING)")),
     ("release_reads_the_candle_before", MS, KEPT, KEPT.replace("(s, lock, i)", "(s, lock, i - 1)")),
     ("released_edge_is_always_the_tracker", MS, NEW_EDGE, "        new_edge = float(st.watch_tracker)\n"),
@@ -120,10 +137,6 @@ MUT = [
     ("a_reversal_in_the_barrier_step_is_not_terminal", MS, STEP, "        self._bos_barrier_step(i)\n"),
     ("a_watch_may_stay_open_at_its_expiry", MS, OPEN_AT_EXPIRY, OPEN_AT_EXPIRY.replace("int(i) < s", "int(i) <= s")),
     ("a_watch_must_end_a_candle_early", MS, OPEN_AT_EXPIRY, OPEN_AT_EXPIRY.replace("int(i) < s + int(self.range_max_k)", "int(i) < s + int(self.range_max_k) - 1")),
-    ("case_b_off_the_pullback_applies", MS, CASE_B, "            if False:\n"),
-    ("case_b_for_any_pullback", MS, CASE_B, '            if kind == "pullback":\n'),
-    ("case_b_for_any_watch", MS, SUCCEEDS, SUCCEEDS.replace("s == first and ", "")),
-    ("case_b_on_a_waiting_pattern", MS, SUCCEEDS, SUCCEEDS.replace("SUCCESS in", "WAIT in")),
     ("a_new_cycle_ends_only_the_first_watch", MS, SUPER, SUPER.replace("for s, lock in st.watch_set:", "for s, lock in st.watch_set[:1]:")),
     ("a_new_cycle_ends_the_watches_as_failed", MS, SUPER, SUPER.replace('"superseded"', '"failed"')),
     ("a_new_cycle_keeps_the_set", MS, SUPER, SUPER.replace("        self._clear_reversal_watch()\n", "")),
@@ -133,6 +146,7 @@ MUT = [
     # ---- the readers
     ("pool_clips_a_candidate_by_its_first_candle", POOL, '        return int(ev.meta["apply_idx"])\n', "        return int(ev.idx)\n"),
     ("limit_check_takes_any_watch_of_the_sid", LIFE, 'if int(w.meta["set_start_idx"]) == int(watches[-1].meta["set_start_idx"])]', "if True]"),
+    ("limit_guard_takes_a_watch_that_failed_on_the_reversals_candle", LIFE, '\n                  and ends[int(w.idx)].meta["outcome"] != "failed"]', "]"),
     ("limit_check_takes_the_first_set_of_the_sid", LIFE, 'int(w.meta["set_start_idx"]) == int(watches[-1].meta["set_start_idx"])', 'int(w.meta["set_start_idx"]) == int(watches[0].meta["set_start_idx"])'),
     ("watch_end_first_candle_not_shifted_as_a_pattern_anchor", EF, '"REVERSAL_WATCH_END"', '"REVERSAL_WATCH_END_"'),
     ("tape_marks_the_candidate_of_a_new_save", TAPE, "    not_a_mark = CANDIDATE if watch_sets else WATCH\n", "    not_a_mark = WATCH\n"),

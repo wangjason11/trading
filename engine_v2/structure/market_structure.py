@@ -640,9 +640,14 @@ class MarketStructure:
         Returns True iff a reversal was decided - and applied - on this candle (terminal).
 
         No set open: a wick beyond the edge without a close beyond it moves the edge to the wick
-        (`probe_no_break`); a close beyond it opens a watch locked on the edge. A set open:
+        (`probe_no_break`); a close beyond it opens a watch locked on the edge - unless no pattern can start from
+        the candle (every pattern has failed on the candle itself, or the state is NONE): then NO watch opens, no
+        set has started, and the edge moves to the wick at once (`close_break_no_pattern`; the user, 2026-12-24 /
+        2026-12-26). A set open:
         (1) the open watches are read with the candles up to `i` - a success decides the reversal on this candle,
-            from the earliest-started succeeding watch, then the pattern order, and no watch opens here;
+            from the earliest-started succeeding watch, then the pattern order, and no watch opens here. A watch
+            that FAILS on that same candle gives up its lock first (the user, 2026-12-26 "fail first"): it ends
+            `failed`, and the reversal's barrier is the earliest lock still open;
         (2) else the candle opens a watch of its own if it closes beyond the tracker and a pattern from it has not
             failed already, locked on the tracker's value before it;
         (3) the tracker moves to this candle's wick;
@@ -665,19 +670,27 @@ class MarketStructure:
 
         if not st.watch_set:
             bos = float(st.bos_threshold)
-            if self._beyond_bos(close, bos):
-                # ---- close-break -> the set's first watch (a set of one candle when it fails on this candle)
+            if self._beyond_bos(close, bos) and st.state != MarketState.NONE and any(
+                    v != FAIL for v in self._watch_statuses(i, bos, i).values()):
+                # ---- close-break, a pattern can still form from it -> the set's first watch
                 self._open_watch(i, lock=bos)
                 st.watch_tracker, st.watch_tracker_idx = wick, int(i)
-                self._release_failed_watches(i)
                 self._dbg(f"[BOS_CLOSE_BREAK] i={i} close={close:.5f} bos_prev={bos:.5f} dir={sd}")
+            elif self._beyond_bos(close, bos):
+                # ---- close-break from which no pattern can start -> no watch, no set: the edge moves at once
+                st.bos_threshold = wick
+                self._emit_bos_threshold_updated(i, wick, meta={"prev": bos, "reason": "close_break_no_pattern"})
             elif self._beyond_bos(wick, bos):
                 # ---- wick-cross probe (no close-break) -> update barrier to wick extreme
                 st.bos_threshold = wick
                 self._emit_bos_threshold_updated(i, wick, meta={"prev": bos, "reason": "probe_no_break"})
             return False
 
-        # ---- (1) the watches already open
+        # ---- (1) the watches already open. On a candle that decides the reversal, a watch that fails on it gives
+        # up its lock FIRST (the user, 2026-12-26): it ends `failed`, the edge moves to the next open lock, and the
+        # reversal's barrier (`bos_frozen`) is the earliest lock still open - the succeeding watch is always kept.
+        if any(SUCCESS in self._watch_statuses(s, lock, i).values() for s, lock in st.watch_set):
+            self._release_failed_watches(i)
         for start, lock in st.watch_set:
             won = next((p for p, s in self._watch_statuses(start, lock, i).items() if s == SUCCESS), None)
             if won is None:
@@ -733,10 +746,6 @@ class MarketStructure:
         """Each pattern of the watch whose first candle is `start`, against its `lock`, read with the candles up
         to `k` only (`BreakoutPatterns.status_at`), in the tie order."""
         return {p: self._bp.status_at(p, start, -self.struct_direction, lock, k) for p in PATTERN_ORDER}
-
-    def _watch_from_succeeds_on(self, first: int, k: int) -> bool:
-        """An open watch whose first candle is `first` has a pattern succeeding with the candles up to `k`."""
-        return any(s == first and SUCCESS in self._watch_statuses(s, lock, k).values() for s, lock in self.state.watch_set)
 
     def _sync_watch_state(self) -> None:
         """The single-watch fields every other reader takes, from the set: active = a watch is open; the frozen
@@ -801,10 +810,10 @@ class MarketStructure:
         """Step 4 of a set's candle: a watch whose patterns have all failed by `i` drops its lock. The earliest
         lock gone and another watch open: the knowable edge moves to the next lock on this candle
         (`watch_lock_released`); none left: the set has failed and the edge moves to the tracker
-        (`watch_set_failed`). No pattern is read in state NONE (as before S8): a watch there fails at once."""
+        (`watch_set_failed`). (No watch opens in state NONE - no pattern is read there.)"""
         st = self.state
         kept = [(s, lock) for s, lock in st.watch_set
-                if st.state != MarketState.NONE and any(v != FAIL for v in self._watch_statuses(s, lock, i).values())]
+                if any(v != FAIL for v in self._watch_statuses(s, lock, i).values())]
         if len(kept) == len(st.watch_set):
             return
         prev = float(st.bos_threshold)
@@ -881,12 +890,11 @@ class MarketStructure:
                 if self.state.state == MarketState.REVERSAL:
                     return k + 1
 
-            # Watch sets, one candle - two outcomes, case (b): a pullback and a reversal from the SAME first candle
-            # take effect on this candle -> the reversal (as before S8, where the reversal was the step's winner):
-            # the apply candle's own step decides it.
-            if kind == "pullback" and self._watch_from_succeeds_on(int(i), int(apply_idx)):
-                self._replay_step_no_patterns(apply_idx)
-                return apply_idx + 1
+            # A pullback confirmation and a reversal on ONE candle are both written, whichever candles their
+            # patterns started on (the user, 2026-12-26: two independent processes that run concurrently - neither
+            # writes over the other): the pullback applies here, the reversal in this candle's own step below.
+            # (Until then a pullback and a reversal from the SAME first candle wrote the reversal only - the
+            # pre-S8 scan picked ONE winner per first candle and the reversal had priority.)
 
             # "live-like": we act as if apply candle just closed
             if self._apply_pattern_at_apply_idx(ev, apply_idx, kind):

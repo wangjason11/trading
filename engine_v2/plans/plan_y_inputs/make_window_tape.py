@@ -35,8 +35,10 @@ def cached(pair, tf, s, e, chunk_days=14):
 
 db.fetch_lower_tf_data = cached
 assert ct.hand_over_pick(work, "base", h1)
-with contextlib.redirect_stdout(io.StringIO()):
+log = io.StringIO()
+with contextlib.redirect_stdout(log):
     res = orch.run_pipeline(h1, lower_timeframes=d["lower"], floor_seeds=d["seeds"])
+(out / "run.log").write_text(log.getvalue(), encoding="utf-8")     # the run's own lines, kept beside its tables
 h1[["time", "o", "h", "l", "c", "volume"]].to_csv(out / f"{RAW}_raw.csv", index=False)
 m15[["time", "o", "h", "l", "c", "volume"]].to_csv(out / "m15.csv", index_label="idx")
 export_kl_zones(res.meta.get("kl_zones", []), out / f"{PRE}_kl_zones.csv")

@@ -181,17 +181,22 @@ def test_a_later_watch_failing_first_moves_nothing(sd):
 
 
 @SD
-def test_a_first_candle_whose_patterns_all_fail_on_it_is_a_set_of_one_candle(sd):
-    """The user's rule: every close beyond the edge opens a watch; with nothing left to wait for on that very candle
-    the edge moves at once - to that candle's wick."""
-    s = Script(sd, _THREE, {(10, 10): {p: FAIL for p in PATTERN_ORDER}})
+@pytest.mark.parametrize("why", ["its patterns have all failed on it", "the state is NONE"])
+def test_a_close_beyond_the_edge_from_which_no_pattern_can_start_opens_no_watch_and_no_set(sd, why):
+    """The user (2026-12-24): "If must have c0 conditions fail for all patterns, then reversal watch does not start
+    (pattern check fail), and BOS would immediately update at the candidate candle's end"; (2026-12-26, the case
+    `stage2-s8-review-close-break-no-pattern`): no watch, and "it should be considered that the set ... has not
+    started". The edge moves to that candle's wick on the candle, with its own reason. (Until then: a watch that
+    opened and failed on one candle - a START, a `failed` END and `watch_set_failed`.)"""
+    table = {(10, 10): {p: FAIL for p in PATTERN_ORDER}} if why == "its patterns have all failed on it" else {}
+    s = Script(sd, _THREE, table, MarketState.PULLBACK if table else MarketState.NONE)
     assert s.step(10) is False
     assert s.watches == [] and s.edge == _p(0.9985, sd) and s.tracker is None
+    assert s.ms.state.watch_set_start_idx is None and s.ms.state.reversal_watch_active is False
     assert s.events("REVERSAL_WATCH_START", "REVERSAL_WATCH_END", "BOS_THRESHOLD_UPDATED") == [
-        ("REVERSAL_WATCH_START", 10, _p(EDGE, sd), 10),
-        ("REVERSAL_WATCH_END", 10, _p(EDGE, sd), 10, "failed"),
-        ("BOS_THRESHOLD_UPDATED", 10, _p(0.9985, sd), "watch_set_failed"),
-    ]
+        ("BOS_THRESHOLD_UPDATED", 10, _p(0.9985, sd), "close_break_no_pattern")]
+    moved, = [e for e in s.ms.events if e.type == "BOS_THRESHOLD_UPDATED"]
+    assert "set_start_idx" not in moved.meta and moved.meta["prev"] == _p(EDGE, sd)
 
 
 @SD
@@ -209,8 +214,9 @@ def test_a_later_candle_that_cannot_start_a_pattern_opens_no_watch(sd, why):
         s.ms.state.state = MarketState.NONE
     s.step(12)
     assert [w for w in s.watches if w[0] == 12] == [] and len([e for e in s.ms.events if e.type == "REVERSAL_WATCH_START"]) == 1
-    # the tracker still follows the wick - except in NONE, where the open watch fails at once and the set is over
-    assert s.tracker == (None if why == "the state is NONE" else (_p(0.9970, sd), 12))
+    # the tracker still follows the wick, and the watch already open stays open (a state of NONE with a watch open
+    # cannot happen in a run - no watch opens in NONE; it is forced here to pin the candle's own gate)
+    assert s.tracker == (_p(0.9970, sd), 12) and [w[0] for w in s.watches] == [10]
 
 
 @SD
@@ -309,9 +315,13 @@ def _step_with_a_pullback_winner(first, watch_start, succeeds):
     return nxt, did
 
 
-def test_a_pullback_and_a_reversal_from_one_first_candle_on_one_candle_the_pullback_is_not_applied():
-    """Case (b): the apply candle's own step decides - the watch set reverses there."""
-    assert _step_with_a_pullback_winner(11, 11, True) == (14, [("step", 11, True), ("step", 12, True), ("step", 13, False)])
+def test_a_pullback_and_a_reversal_from_one_first_candle_on_one_candle_are_both_written():
+    """The user (2026-12-26): the pullback confirmation and the reversal watch are "2 separate and independent
+    processes that are running concurrently ... there shouldn't be a reason 1 has to write over the other". The
+    pullback applies, then the candle's own step reads the set - as from different first candles. (Until then the
+    same first candle wrote the reversal only: the pre-S8 scan picked one winner per first candle.)"""
+    assert _step_with_a_pullback_winner(11, 11, True) == (
+        14, [("step", 11, True), ("step", 12, True), ("apply", "pullback", 13), ("step", 13, False)])
 
 
 def test_a_pullback_from_another_first_candle_applies_then_the_candles_own_step_reads_the_set():
@@ -454,14 +464,92 @@ def test_real_candles_a_later_watch_wins_the_barrier_is_the_first_lock_the_winni
 def test_real_candles_the_first_lock_is_released_then_the_middle_of_three_watches_reverses(sd):
     """Watches 8 (.598), 9 (.59618) and 10 (.59516) in one set. Watch 8 fails on 10: the edge moves to the NEXT
     lock, watch 9's .59618 (`watch_lock_released`). On 12 watch 9's `continuous` succeeds: the reversal on .59618 -
-    not the released .598 - and watch 10 is closed."""
+    not the released .598. Watch 10's last pattern fails on that same candle: it fails FIRST (`failed`, not
+    `closed` - the user, 2026-12-26); it was not the earliest lock, so no edge moves."""
     assert _real(_RELEASED_THEN_MIDDLE_WINS, sd) == [
         ("START", 4, 0.5998, 9, 4), ("END", 5, 4, 0.5998, "failed", 4), ("EDGE", 5, 0.598, "watch_set_failed", 0.5998, 4),
         ("START", 8, 0.598, 13, 8), ("START", 9, 0.59618, 14, 8), ("START", 10, 0.59516, 15, 8),
         ("END", 10, 8, 0.598, "failed", 8), ("EDGE", 10, 0.59618, "watch_lock_released", 0.598, 8),
+        ("END", 12, 10, 0.59516, "failed", 8),
         ("CANDIDATE", 9, 12, "continuous", 0.59618, 0.59618, 8, 14),
-        ("END", 12, 9, 0.59618, "reversed", 8), ("END", 12, 10, 0.59516, "closed", 8),
+        ("END", 12, 9, 0.59618, "reversed", 8),
         ("REVERSAL", 12, "continuous", 9, 0.59618, 0.59618)]
+
+
+# --- the three corners of the S8 landing review, answered by the user 2026-12-26 (the cases `stage2-s8-review-*`),
+# on the constructed candles of those cases (`tests/_s8_corner_candles.py`) -------------------------------------------
+
+def _corner(name):
+    """One MS run (as the tests and the review's search run it) on a corner case's constructed candles: the events."""
+    from engine_v2.structure.structure_engine import compute_bounded_structure
+    from engine_v2.tests._s8_corner_candles import CORNERS
+    from engine_v2.tests.test_unified_probe import _prepare_df
+    from engine_v2.zones.cross_cycle_fib import CrossFibLimit
+    sd, candles = CORNERS[name]
+    rows = [dict(zip("ohlc", r)) for r in candles]
+    with redirect_stdout(io.StringIO()):
+        return compute_bounded_structure(_prepare_df(rows), 0, sd, cross_fib_limit=CrossFibLimit(None, "none")).events
+
+
+def _watch_lines(events, lo, hi):
+    keys = ("pattern_anchor_idx", "outcome", "reason", "prev", "bos_frozen", "winning_lock", "set_start_idx")
+    return [(e.type, int(e.idx)) + tuple((k, e.meta[k]) for k in keys if k in e.meta) for e in events
+            if lo <= int(e.idx) <= hi and (e.type in ("REVERSAL_WATCH_START", "REVERSAL_WATCH_END", "REVERSAL_CANDIDATE",
+                                                       "BOS_THRESHOLD_UPDATED") or
+                                           (e.type == "STATE_CHANGED" and e.meta["to"] == "reversal"))]
+
+
+def test_corner_a_watch_that_fails_on_the_reversals_candle_gives_up_its_lock_first():
+    """Watch 6 (lock .60207) and watch 7 (lock .60269). On 8 watch 6's only pattern fails and watch 7's
+    `one_maru_opposite` succeeds. The user: "Fail first: watch A reads failed, its lock is released, the reversal's
+    barrier is the earliest lock still open". (Until then: watch 6 `closed`, the barrier its .60207.)"""
+    from engine_v2.zones.structure_lifecycle import compute_main_cross_fib_limit
+    events = _corner("fail_on_reversal_candle")
+    assert _watch_lines(events, 6, 8) == [
+        ("REVERSAL_WATCH_START", 6, ("pattern_anchor_idx", 6), ("bos_frozen", 0.60207), ("set_start_idx", 6)),
+        ("REVERSAL_WATCH_START", 7, ("pattern_anchor_idx", 7), ("bos_frozen", 0.60269), ("set_start_idx", 6)),
+        ("REVERSAL_WATCH_END", 8, ("pattern_anchor_idx", 6), ("outcome", "failed"), ("bos_frozen", 0.60207), ("set_start_idx", 6)),
+        ("BOS_THRESHOLD_UPDATED", 8, ("reason", "watch_lock_released"), ("prev", 0.60207), ("set_start_idx", 6)),
+        ("REVERSAL_CANDIDATE", 7, ("pattern_anchor_idx", 7), ("bos_frozen", 0.60269), ("winning_lock", 0.60269), ("set_start_idx", 6)),
+        ("REVERSAL_WATCH_END", 8, ("pattern_anchor_idx", 7), ("outcome", "reversed"), ("bos_frozen", 0.60269), ("set_start_idx", 6)),
+        ("STATE_CHANGED", 8, ("pattern_anchor_idx", 7), ("reason", "reversal_pattern"), ("bos_frozen", 0.60269), ("winning_lock", 0.60269)),
+    ]
+    moved, = [e for e in events if e.type == "BOS_THRESHOLD_UPDATED" and int(e.idx) == 8]
+    assert float(moved.price) == 0.60269
+    # the structure this reversal starts takes the barrier as its cross-fib limit; the guard accepts it
+    assert compute_main_cross_fib_limit(events, 1).price == 0.60269
+
+
+def test_corner_the_cross_fib_guard_refuses_the_lock_of_a_watch_that_failed_on_the_reversals_candle():
+    from engine_v2.zones.structure_lifecycle import compute_main_cross_fib_limit
+    events = _corner("fail_on_reversal_candle")
+    rev, = [e for e in events if e.type == "STATE_CHANGED" and e.meta["to"] == "reversal"]
+    rev.meta["bos_frozen"] = 0.60207
+    with pytest.raises(AssertionError, match="not the lock of the earliest watch still open"):
+        compute_main_cross_fib_limit(events, 1)
+
+
+def test_corner_a_close_beyond_the_edge_with_no_possible_pattern_writes_an_edge_move_only():
+    """Candle 26 closes beyond the edge .6222 and every pattern fails on the candle itself (its candle and volume
+    directions disagree): no watch, no set - the edge moves to its wick .6232 on 26. Candle 27 then opens a real
+    watch on .6232: the FIRST candle of its set."""
+    events = _corner("close_break_no_pattern")
+    assert _watch_lines(events, 26, 28) == [
+        ("BOS_THRESHOLD_UPDATED", 26, ("reason", "close_break_no_pattern"), ("prev", 0.6222)),
+        ("REVERSAL_WATCH_START", 27, ("pattern_anchor_idx", 27), ("bos_frozen", 0.6232), ("set_start_idx", 27)),
+        ("REVERSAL_WATCH_END", 28, ("pattern_anchor_idx", 27), ("outcome", "failed"), ("bos_frozen", 0.6232), ("set_start_idx", 27)),
+        ("BOS_THRESHOLD_UPDATED", 28, ("reason", "watch_set_failed"), ("prev", 0.6232), ("set_start_idx", 27)),
+    ]
+
+
+def test_corner_a_pullback_confirmation_and_a_reversal_on_one_candle_are_both_written():
+    """Different first candles (the pullback pattern from 6, the watch from 8), both complete on 10: the user,
+    2026-12-26 - "Keep both, as built: the low is confirmed and the structure reverses on the same candle"."""
+    events = _corner("confirm_and_reverse")
+    at_10 = [(e.type, e.meta.get("via") or e.meta.get("to") or e.meta.get("outcome")) for e in events
+             if int(e.idx) == 10 and e.type in ("CTS_CONFIRMED", "STATE_CHANGED", "REVERSAL_WATCH_END")]
+    assert at_10 == [("CTS_CONFIRMED", "continuous"), ("STATE_CHANGED", "pullback"),
+                     ("REVERSAL_WATCH_END", "reversed"), ("STATE_CHANGED", "reversal")]
 
 
 @SD

@@ -78,8 +78,10 @@ def compute_main_cross_fib_limits(events: List) -> Dict[int, CrossFibLimit]:
     the reversal with the last `set_start_idx`; PLAN_Y stage 2 S8: the barrier =
     the knowable edge on the reversal's candle, the lock of the EARLIEST watch
     of that set still open on it — a watch whose `REVERSAL_WATCH_END` is on the
-    reversal's candle; one released earlier is refused. One watch per reversal
-    until then; CROSS_CYCLE_FIB_SPEC §3). Main structures carry
+    reversal's candle with outcome `reversed` / `closed`; one released earlier,
+    or one that FAILS on the reversal's candle (it gives up its lock first — the
+    user, 2026-12-26), is refused. One watch per reversal
+    until S8; CROSS_CYCLE_FIB_SPEC §3). Main structures carry
     `started_by` on the limit (a sub's comes from its mirror)."""
     reversed_sids = [int(ev.meta["structure_id"]) for ev in events
                      if getattr(ev, "type", None) == "STATE_CHANGED" and (ev.meta or {}).get("to") == "reversal"]
@@ -113,11 +115,14 @@ def compute_main_cross_fib_limit(events: List, sid: int) -> CrossFibLimit:
                and int(ev.meta["structure_id"]) == sid - 1 and int(ev.idx) <= int(rev.idx)]
     # Watch sets (PLAN_Y stage 2 S8): the reversal's barrier = the knowable edge on its candle = the lock of the
     # EARLIEST watch of the LAST set that is still open on that candle. A watch that ended earlier (its
-    # `REVERSAL_WATCH_END` before the reversal: it failed and released its lock) is no longer the edge.
+    # `REVERSAL_WATCH_END` before the reversal: it failed and released its lock) is no longer the edge - and neither
+    # is one that fails ON the reversal's candle: it gives up its lock first (outcome `failed` there).
     last_set = [w for w in watches if int(w.meta["set_start_idx"]) == int(watches[-1].meta["set_start_idx"])] if watches else []
-    ended_at = {ef.pattern_anchor_idx(ev): int(ev.idx) for ev in events
-                if getattr(ev, "type", None) == "REVERSAL_WATCH_END" and int(ev.meta["structure_id"]) == sid - 1}
-    still_open = [w for w in last_set if ended_at.get(int(w.idx)) == int(rev.idx)]
+    ends = {ef.pattern_anchor_idx(ev): ev for ev in events
+            if getattr(ev, "type", None) == "REVERSAL_WATCH_END" and int(ev.meta["structure_id"]) == sid - 1}
+    ended_at = {a: int(ev.idx) for a, ev in ends.items()}
+    still_open = [w for w in last_set if ended_at.get(int(w.idx)) == int(rev.idx)
+                  and ends[int(w.idx)].meta["outcome"] != "failed"]
     assert still_open and float(frozen) == float(still_open[0].meta["bos_frozen"]), (
         f"[cross_fib_limit] sid {sid - 1}'s reversal at {int(rev.idx)}: bos_frozen {frozen} is not the lock of the "
         f"earliest watch still open on it; the last watch set (first candle, lock, ended at): "

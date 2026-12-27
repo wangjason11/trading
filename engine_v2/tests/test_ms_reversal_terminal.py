@@ -203,17 +203,23 @@ def _outside_bar_rows() -> list[dict]:
 
 
 @pytest.mark.parametrize("sd", [1, -1])
-def test_a_proximity_confirmation_on_the_reversals_candle_comes_before_the_terminal(sd):
+def test_a_confirmation_on_the_reversals_candle_comes_before_the_terminal(sd):
     rows = _outside_bar_rows() if sd == 1 else _noreg._mirror(_outside_bar_rows())
     res = _run(_prepare_df(rows), sd)
-    _assert_single_terminal(res, 12, "range")           # one reversal, the last event, nothing leaves REVERSAL
+    _assert_single_terminal(res, 12, "pullback")        # one reversal, the last event, nothing leaves REVERSAL
     raw = [e for e in res.events if e.type == "CTS_UPDATED"]
     assert [(e.idx, e.meta["via"]) for e in raw][-1] == (11, CTS_UPDATED_RAW_VIA)   # precondition: the outside bar
     tail = [(e.type, int(e.idx)) for e in res.events if int(e.idx) >= 11 and e.type != "CTS_UPDATED"]
-    assert tail == [("REVERSAL_WATCH_START", 11), ("CTS_CONFIRMED", 12), ("RANGE_STARTED", 12), ("STATE_CHANGED", 12),
+    assert tail == [("REVERSAL_WATCH_START", 11), ("RANGE_STARTED", 12), ("CTS_CONFIRMED", 12), ("STATE_CHANGED", 12),
                     ("REVERSAL_CANDIDATE", 11), ("REVERSAL_WATCH_END", 12), ("STATE_CHANGED", 12)]
+    # Since 2026-12-26 (the user: the pullback confirmation and the reversal watch are two independent processes,
+    # both written): candle 11 is ALSO the first candle of a pullback pattern that completes on 12, so the CTS is
+    # confirmed by that PULLBACK on 12 - applied before the candle's own step - and the proximity check, later in
+    # the step, finds it confirmed. (Until then the same first candle wrote the reversal only and the candle's
+    # step confirmed by proximity.) A reversal pattern from a first candle read in BREAKOUT / RANGE is always a
+    # pullback pattern too, so a proximity confirmation on a reversal's candle needs another pullback outcome.
     conf, = [e for e in res.events if e.type == "CTS_CONFIRMED" and int(e.idx) == 12]
-    assert conf.meta["confirmation_method"] == "sd_zone_proximity"
+    assert conf.meta["confirmation_method"] == "pullback" and conf.meta["pattern_anchor_idx"] == 11
 
 
 @pytest.mark.parametrize("state, moves", [(MarketState.BREAKOUT, True), (MarketState.REVERSAL, False)])

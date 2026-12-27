@@ -3147,6 +3147,44 @@ their gates — as built; the plan said the reverse), so every caller of either 
     (ONE market-structure run from candle 0, as the tests run it — a whole replay's first-structure routine does not
     establish these series); the browser check of the three cases `e2e_review_cases_check.mjs` (`.txt`: ALL 37
     PASSED).
+  - **The three corners, answered by the user 2026-12-26 (in the viewer) and BUILT the same day — zero output
+    change on the reference window (30 / 30 tables md5-equal to S_Y8, the three figures' full JSON equal, chart
+    counts 81 / 239, 198 / 163, 426 / 379, skip grep 33; suite 2,864).** (1) **"Fail first: watch A reads failed,
+    its lock is released, the reversal's barrier is the earliest lock still open"** — `_bos_barrier_step` releases
+    the watches that fail on a candle that decides the reversal before it writes the reversal (`failed`, the edge
+    moves `watch_lock_released`); `compute_main_cross_fib_limit`'s guard refuses the lock of a watch that failed
+    on the reversal's candle. (2) **"No watch in either place (your words: the watch does not start); on a set's
+    first candle the edge still moves at once, with a reason that says why"** + their note: **"also in this case,
+    it should be considered that the set (in this case first set) has not started"** — no `REVERSAL_WATCH_START`
+    / `_END`, no `set_start_idx`; the edge moves on the candle with reason `close_break_no_pattern`. (3) **"Keep
+    both, as built: the low is confirmed and the structure reverses on the same candle"** — and their comment on
+    the question's side remark: **"why is this the case: When the pullback pattern and the reversal pattern start
+    on the SAME candle the engine already writes the reversal only? I think the engine should always be writing
+    both because I think of pullback confirmation and reversal pattern watch as 2 separate and independent
+    processes that are running concurrently. They use the same patterns & logic, but often will start at different
+    times. This way, there shouldn't be a reason 1 has to write over the other."** The why: a leftover — before
+    S8 the scan picked ONE winner per first candle (reversal, then breakout, then pullback) and S8 kept that
+    outcome for the same-first-candle case (`_step_anchor`'s case (b)). Removed: the pullback applies, then the
+    candle's own step reverses — as from different first candles. **This is the design rule for S9 / S10 too: the
+    reversal watches, the breakout watches and the pullback confirmation are independent processes; none writes
+    over another.** *Measured on five windows* (`plan_y_inputs/s8_corners_count.py` / `.txt`, every MS run): (1)
+    0, (2) 0 on a set's first candle and 0 on a later candle, the different-first-candle pair 0, the
+    same-first-candle pair ONCE — M15 2025-09-18, a buy sub, first candle 06:00, both on 06:45. On that window
+    (`make_window_tape.py` on the hourly check's data, the unchanged engine against the changed one, 16 tables): 2
+    tables differ — + 3 event rows on that candle (`RANGE_UPDATED` `pullback_expand`, `CTS_RECONFIRMED` via
+    `one_maru_opposite` — the CTS had been confirmed by proximity — and `STATE_CHANGED` range → pullback), the
+    reversal's `from` `range` → `pullback`, and that cycle's CTS zone meta (`reconfirmed_idx` 3291, its
+    `confirmation_method` label `sd_zone_proximity` → `pullback`); no zone bound, lifecycle, POI, sub or trigger
+    moves — and no momentum (WVMI), fib or IC row either: the 22 tables of the whole pipeline, H1 + both lenses,
+    are byte-identical but those two (`plan_y_inputs/s8_both_written_tables.py` / `.txt`). *Mutation-tested*
+    (`mutants_s8.py`, `mutants_s8_after_corners.txt`): 77 mutants, 73 killed — all nine of the new lines — and the
+    same four survive as before (three equivalent, the open pin); the corner tests' candles moved to
+    `tests/_s8_corner_candles.py` (a test that reads `plans/` kills nothing in a mutation copy). Suite 2,864;
+    the reference window's 30 tables and 3 charts identical to S_Y8.
+    Shown to the user as the case `stage2-both-written` (the tape `tapes/both_2025-08-01_2025-09-20`). A
+    side effect recorded: with a reversal pattern from a BREAKOUT / RANGE first candle now also a pullback, a
+    proximity confirmation can no longer land on a reversal's candle by that route (the pin
+    `test_a_confirmation_on_the_reversals_candle_comes_before_the_terminal` now reads the pullback).
   - **Reported, not changed (chart items are parked):** on a multi-watch window the Plotly chart draws one purple X
     per watch, a non-winner's hover pattern reads "none", a later watch's `bos_frozen` is its own lock;
     `export_plotly.py`'s comment at the reversal-candidate marker still describes the scheduled apply.
@@ -3198,6 +3236,46 @@ their gates — as built; the plan said the reverse), so every caller of either 
     fails (14:00); then 12-24 01:00 → the breakout at 02:00 (the top held today by the look-ahead). Asked: build
     it as the mirror (behind a switch first, shown before it is committed; a watch mark on the trend side)?
     Recommended yes. The browser check of the case: `e2e_s9_case_check.mjs` (`.txt`: ALL 16 PASSED).
+  - **S9 the build — the user's YES, 2026-12-26 (in the viewer): "Yes: build it as the mirror of the reversal
+    watches (behind a switch first; you see the build before it is committed)".** The design, written before the
+    code (the names are the code's):
+    - *The switch.* `market_structure.TREND_WATCH_SETS` (module default OFF until the user has seen the build; the
+      environment variable `ENGINE_V2_TREND_WATCH_SETS=1` turns it on, so the hourly check's sub-process runs
+      inherit it). OFF = the engine byte for byte as before.
+    - *The edge* = the active range's breakout bound (`range_hi` BUY / `range_lo` SELL); the rule runs only while a
+      range is active (`st.range_active`) — a cycle 0 / no-range breakout stays on the first-candle scan.
+    - *State* (in `self.state`, so the range look-ahead's snapshot / restore covers it): `trend_watch_set`
+      [(first candle, lock)], `trend_watch_set_start_idx`, `trend_watch_tracker` / `_idx`.
+    - *Each per-candle step with a range active* (live or frozen), `_trend_watch_step(i)`, the mirror of
+      `_bos_barrier_step`: (1) the open watches are read with the candles up to i (`status_at`, each against its
+      own lock, direction = the structure's); a watch failing on a candle that decides gives up its lock first
+      (the user's "fail first"); the first success — earliest watch, then the pattern order — IS the breakout,
+      applied on this candle inside the step (`BREAKOUT_WATCH_END` `broke_out` the winner / `closed` the others);
+      (2) else a close beyond the tracker with a pattern still possible opens the candle's own watch, locked on
+      the tracker's value before it; (3) the tracker follows the wick; (4) failed watches release (the edge → the
+      next open lock, `watch_lock_released`; none left → the tracker, `watch_set_failed`). No set open: a close
+      beyond the edge with a pattern possible opens the first watch (lock = the edge, held); a close beyond it
+      from which no pattern can start, or a wick-only cross, moves the edge to the wick on the candle (the user's
+      "the set has not started"). The pullback-side bound keeps today's behaviour (S10's side).
+    - *The scan* (`_step_anchor`) no longer picks a breakout while a range is active (the watches do); it keeps the
+      cycle-0 / no-range breakout and the pullback. A breakout that succeeds inside a pullback winner's back-fill
+      ends that back-fill (the first success in real time wins — S10's rule, 0 on five windows at step 0).
+    - *Independent processes (the user, 2026-12-26):* the breakout watches, the reversal watches and the pullback
+      confirmation each read their own candles; none writes over another. A new cycle's `BOS_CONFIRMED` still ends
+      an open reversal set; a reversal or a range's end closes the trend watches (`BREAKOUT_WATCH_END`
+      `superseded`).
+    - *Events (new types, nothing renamed):* `BREAKOUT_WATCH_START` / `BREAKOUT_WATCH_END` with the reversal
+      watch's keys (`pattern_anchor_idx`, `lock`, `expires_idx`, `set_start_idx`, `outcome`, `pattern`,
+      `structure_id`, `struct_direction`); the edge moves stay `RANGE_UPDATED` (+ a `reason` and `set_start_idx`)
+      and the CTS zone follows through `range_sync` as today.
+    - *To measure once built, switch off against on, five windows (every difference shown to the user before the
+      switch flips):* the 40 of 105 multi-candle breakouts whose in-between candles become ordinary candles — a
+      pullback pattern can now be found inside a forming breakout, and one confirming there would turn a
+      continuation breakout into a NEW CYCLE (step 0's "0 pullbacks inside a set" could not see these); watches
+      opened from candles the scan never read; a proximity / pullback confirmation while a watch is open; edge
+      moves inside pullback back-fills. Then the hourly check on the reference window (the cuts 651 / 747 / 1038
+      expected to close), a watch mark on the trend side in the viewer, a case on the built tape, the user's yes
+      → the switch flips, `/compare`, `/commit-save`.
 - **S10 a pattern from a later candle that succeeds first.** Today a breakout or pullback chosen at candle i (taking
   effect at a) hides every breakout / pullback that starts on i+1 … a (reversals are read on every candle). First
   count (`anchor_overlap.py`, five windows, all MS runs incl. the probes'): of 242 applied patterns, 96 take effect

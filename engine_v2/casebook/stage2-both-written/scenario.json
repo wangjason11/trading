@@ -1,0 +1,79 @@
+{
+ "id": "stage2-both-written",
+ "title": "Stage 2, your answer built: a pullback confirmation and a reversal from the SAME first candle, both written (the one real case, M15, 2025-09-18)",
+ "tape": {
+  "kind": "save",
+  "save": "engine_v2/plans/plan_y_inputs/tapes/both_2025-08-01_2025-09-20",
+  "m15": "engine_v2/plans/plan_y_inputs/tapes/both_2025-08-01_2025-09-20/m15.csv"
+ },
+ "start": "2025-09-18 05:00",
+ "end": "2025-09-18 07:30",
+ "view": {
+  "tf": "M15",
+  "step": "tf",
+  "speed": 16,
+  "pause_on_notes": true,
+  "zoom": 30,
+  "layers": {
+   "H1": false
+  }
+ },
+ "cues": [
+  {
+   "id": "second-watch",
+   "kind": "note",
+   "clock": "2025-09-18 06:15",
+   "pin": [
+    {
+     "price": 0.59081,
+     "label": "the low edge, held 0.59081 (the 05:45 watch's lock)"
+    },
+    {
+     "price": 0.59054,
+     "label": "the 06:00 watch's lock 0.59054"
+    }
+   ],
+   "title": "The 06:00 candle opens a reversal watch",
+   "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**, the H1 layer off (only the M15 structures are drawn). Press Space to go from note to note.\n\nThis is the ENGINE AS CHANGED by your three answers, on a window other than the usual one (2025-08-01 to 09-20). It is the only place in five windows where a pullback pattern and a reversal pattern start on the same candle and complete on the same candle.\n\nA BUY structure on M15 (sub 3). Its high, 0.60076, was confirmed the evening before by zone proximity. Its low edge has been stepping down through failed breaks; the 05:45 candle opened a watch locked on 0.59081.\n\nThe 06:00 candle, a maru down, closes at 0.58982, below the tracker: a watch of its own, locked on 0.59054. Two watches are open."
+  },
+  {
+   "id": "first-lock-released",
+   "kind": "note",
+   "clock": "2025-09-18 06:30",
+   "pin": [
+    {
+     "price": 0.59054,
+     "label": "the low edge now 0.59054"
+    }
+   ],
+   "title": "The 06:15 candle: the 05:45 watch fails, its lock is released",
+   "text": "The 06:15 candle closes up at 0.59026. The 05:45 watch's last pattern fails on it: it gives up its lock, and the low edge moves to the next open lock, 0.59054 (the 06:00 watch's). Unchanged behaviour, as built in S8."
+  },
+  {
+   "id": "both-written",
+   "kind": "question",
+   "clock": "2025-09-18 07:00",
+   "pin": [
+    {
+     "price": 0.59054,
+     "label": "the lock the reversal broke 0.59054"
+    },
+    {
+     "price": 0.58973,
+     "label": "the 06:00 maru's low 0.58973"
+    }
+   ],
+   "title": "The 06:45 candle completes ONE pattern that is both a pullback and a reversal",
+   "text": "The 06:45 candle closes at 0.58956, below the 06:00 maru's low. The pattern from 06:00 (one maru opposite: the maru down, an up candle, then a close below the maru) is complete.\n\nThat one pattern answers two questions at once, because both look for a move down in a BUY structure:\n\n- **the pullback confirmation** (does the pullback confirm the high?): yes;\n- **the reversal watch** opened at 06:00 (does price break the locked low edge 0.59054?): yes.\n\n**Before your answer** the engine wrote the reversal only: when both started on the same candle, the pullback was dropped. That was a leftover from before the watch sets: the old scan picked ONE winner per first candle and the reversal came first.\n\n**Now, as you asked,** both are written on this candle, in this order:\n\n1. the pullback: the high 0.60076 is confirmed again, this time by the pullback pattern (it was already confirmed by proximity, so the event is a re-confirmation); the state goes from range to pullback;\n2. the reversal: the 06:00 watch ends as reversed, the structure ends.\n\n**What changes in the outputs, measured on this whole window (old engine against new):** three more rows in this structure's event table on this candle; the reversal row says it came from the pullback state instead of the range state; the CTS zone's record says confirmed by the pullback pattern (with the 06:45 candle as its re-confirmation moment) instead of by proximity. Nothing you can see on this chart changes: no zone edge, no POI, no sub, no trigger and no momentum reading moves, and the reversal is on the same candle with the same lock.\n\nOn the usual window nothing changes at all (all 30 tables and the three charts are identical to the saved baseline).\n\n**Is this what you meant?**",
+   "options": [
+    "Yes: this is what I meant by both",
+    "No: when the two are the same pattern from the same candle, write the reversal only (as before)",
+    "No: something else (I will explain)"
+   ],
+   "recommend": {
+    "option": "Yes: this is what I meant by both",
+    "why": "it is your rule of two independent processes applied without an exception; it changes no decision, only the record, and it happens once in five windows"
+   }
+  }
+ ]
+}

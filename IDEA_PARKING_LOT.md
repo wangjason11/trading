@@ -746,17 +746,20 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   direction == sd) or (direction != sd)`) — the one raw read left in MS; on the reference window's H1 frame the raw
   and the agreed reading differ on 1 candle (sd +1), none of them carrying the range label.
 - **From the S8 landing review (2026-12-26; PLAN_Y §10.8.5 "The S8 landing review") — three corners of the reversal
-  watch sets the user's rules do not decide; 0 occurrences on five windows, each ASKED as a viewer case on constructed
-  candles (`engine_v2/plans/plan_y_inputs/s8_review_cases/`); the code stays as built until answered:**
+  watch sets the user's rules do not decide; each asked as a viewer case on constructed candles
+  (`engine_v2/plans/plan_y_inputs/s8_review_cases/`); ALL THREE ANSWERED by the user 2026-12-26 and BUILT (zero
+  change on the reference window; MARKET_STRUCTURE_SPEC "Reversal watch sets"):**
   - **A watch fails on the candle another watch reverses** (case `stage2-s8-review-fail-on-reversal-candle`): today
     the failed watch reads `closed` and its lock is the reversal's barrier (`bos_frozen`, the next structure's
-    cross-fib limit); the other reading releases it first. An ENGINE change if answered "fail first". OPEN (asked).
+    cross-fib limit); the other reading releases it first. DONE — the user: "Fail first".
   - **A close beyond the edge from which no pattern can start** (case `stage2-s8-review-close-break-no-pattern`): a
     watch that opens and fails on one candle when it is a set's first candle, no event when it is a later candle of
-    an open set; the user's words of 12-24: "reversal watch does not start". A record change. OPEN (asked).
+    an open set; the user's words of 12-24: "reversal watch does not start". DONE — the user: no watch in
+    either place, the set has not started; the edge moves with reason `close_break_no_pattern`.
   - **A pullback confirmation and a reversal on one candle, from different first candles** (case
-    `stage2-s8-review-confirm-and-reverse`): both written, the CTS zone born and ended on one step. Proposed for
-    S9 (the pullback side rebuilt). OPEN (asked).
+    `stage2-s8-review-confirm-and-reverse`): both written, the CTS zone born and ended on one step. DONE — the
+    user: keep both, and the SAME-first-candle pair writes both too ("2 separate and independent processes"); once
+    on five windows (the case `stage2-both-written`).
   - Chart items it reported (LONG-TERM PARKED with every chart item): one purple X per watch on a multi-watch
     window, a non-winner's hover pattern "none", the Plotly reversal-candidate marker's stale comment.
 - **From the S4–S7 landing review (2026-12-26; PLAN_Y §10.8.4 "The S4–S7 landing review", reports in

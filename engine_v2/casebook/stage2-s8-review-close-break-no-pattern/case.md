@@ -22,3 +22,4 @@ as built, or with a failed watch in both places.
 **Decisions it fed.** (none yet)
 
 ## Filed
+- 20261226T235238Z-1 → MARKET_STRUCTURE_SPEC "Reversal watch sets" (no watch where no pattern can start; the set has not started; reason `close_break_no_pattern`) + PLAN_Y §10.8.5 "The three corners, answered" (2026-12-26)
