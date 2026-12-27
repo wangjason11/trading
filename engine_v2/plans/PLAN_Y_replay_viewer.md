@@ -3355,6 +3355,44 @@ their gates — as built; the plan said the reverse), so every caller of either 
   the back-fill; and it is measured on today's patterns. Re-measured after S9 with the trend-side tracker; then the
   rule the user's words give — the first success in real time wins, ties to the earliest first candle — and, by the
   watch set's rule, a success closes the other patterns still forming (shown to the user with the re-measured count).
+  - **S10 step 0 — RE-MEASURED 2026-12-26 after the S9 build (nothing built; `plan_y_inputs/s10_step0.py` → `.txt`,
+    five windows from the cached data, the trend-side switch ON and, for comparison, OFF).** What the watch sets
+    already cover: reversals (S8) and, switch on, breakouts from an active range, frozen steps included (S9). What
+    is left = the patterns the scan still picks ahead: pullbacks (with or without a range) and breakouts with no
+    range active. For each such pattern (first candle i, applied on a > i; a structure's first breakout has its own
+    routine) every skipped candle j in i+1 … a is read as the watch sets would: in the state the engine itself had
+    when it stepped j (logged per frozen step; the pre-apply state for j = a), a breakout and — where a pullback
+    may be read — a pullback; with a range active the candle must close beyond the side's TRACKER (the bound moved
+    by the wicks of i … j−1) and is read against it; no range, no threshold; `status_at`, candles so far only.
+
+    | switch ON, five windows, H1 + M15 | count |
+    |---|---|
+    | patterns picked ahead and applied after their first candle | 91 (44 one candle later, 47 two or more); + 32 first breakouts (not read) |
+    | skipped candles whose breakout the trend-side watch set reads | 114 |
+    | hidden pattern succeeds EARLIER than the one picked (the rule changes it) | **3** — all M15 |
+    | … on the SAME candle (a tie: the earliest first candle wins = today's result) | 8 |
+    | … LATER (closed by the winner's success = today's result) | 27 |
+    | … never | 104 |
+
+    The three: (1) reference window, M15 sub 3 cycle 0 (SELL), range active — the pullback `one_maru_continuous`
+    from 2749 (12-26 13:15) is applied on 2752 (`CTS_CONFIRMED`, `pattern_anchor_idx` 2749); `one_maru_opposite`
+    from 2750 (it closes beyond the tracker 0.58282) succeeds on 2751: the confirmation one candle earlier, from
+    another first candle. It sits in sub 3's BACK-DATED history (the sub is created at 2829, 12-29 09:30, by sub 2's
+    reversal) — which is why the hourly check never showed it. (2) Oct–Nov, M15 sub 0 (inside its probe, live),
+    no range: a continuation breakout from 10-07 06:45 applied 07:30, hidden one from 07:00 succeeds 07:15.
+    (3) Feb–Mar, M15 sub 1 (live), no range: 03-13 19:45 applied 20:45, hidden from 20:00 succeeds 20:15. Switch
+    OFF (the saved engine): the same 3 + 0 from an active range (88 fail, 23 later, 2 same) — S9 adds none and
+    removes none. The first look's 12 same / 3 earlier were read against the winner's threshold and without the
+    apply candle; this count replaces it.
+    **Why it still matters:** it is a look-ahead of the same kind — a run cut between a hidden pattern's success
+    and the picked pattern's apply finds no winner at i, scans j and applies the hidden pattern; the full replay
+    applies the picked one. Live, the hourly check would flag each.
+    **Shown to the user as the case `stage2-s10-later-candle`** (notes only — the rule is theirs, §10.6c /
+    §10.8.10; the reference-window example with sub 3's two prices pinned by hand; browser check
+    `e2e_s10_case_check.mjs`). **The build (not started; after the S9 switch is the default, its own `/compare`):**
+    every candle of a forming scan pattern may start its own; the first success wins (ties: the earliest first
+    candle, then the pattern order), a success closes the rest — for pullbacks and for no-range breakouts, the
+    pullback side read against its tracker. The independent-processes rule applies (the user, 2026-12-26).
 
 #### 10.8.7 S11 — the first_confluence probe that runs
 

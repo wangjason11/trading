@@ -1,0 +1,262 @@
+==============================================================================================================
+THE TREND-SIDE SWITCH ON (the engine after S9)
+==============================================================================================================
+window 2025-06-01 -> 2025-07-20
+  H1   patterns the scan picked ahead: applied 1 candle after its first candle: 2
+  H1   patterns the scan picked ahead: the first breakout of a structure (its own routine): 1
+  H1   hidden breakout behind a breakout picked ahead (no range): LATER: 1
+  M15  patterns the scan picked ahead: applied 1 candle after its first candle: 8
+  M15  patterns the scan picked ahead: applied 2 or more candles after its first candle: 6
+  M15  patterns the scan picked ahead: the first breakout of a structure (its own routine): 5
+  M15  hidden breakout behind a breakout picked ahead (no range): FAILS: 5
+  M15  hidden pullback behind a pullback picked ahead (no range): FAILS: 2
+  M15  hidden pullback behind a pullback picked ahead (no range): LATER: 1
+  M15  hidden pullback behind a pullback picked ahead (no range): SAME: 1
+  M15  hidden pullback behind a pullback picked ahead (range active): FAILS: 8
+  M15  hidden pullback behind a pullback picked ahead (range active): LATER: 3
+  M15  hidden pullback behind a pullback picked ahead (range active): SAME: 1
+       (skipped candles whose breakout the trend-side watch set reads (switch on): 18)
+window 2025-08-01 -> 2025-09-20
+  H1   patterns the scan picked ahead: applied 1 candle after its first candle: 2
+  H1   patterns the scan picked ahead: applied 2 or more candles after its first candle: 1
+  H1   patterns the scan picked ahead: the first breakout of a structure (its own routine): 1
+  H1   hidden pullback behind a pullback picked ahead (range active): FAILS: 2
+  H1   hidden pullback behind a pullback picked ahead (range active): LATER: 1
+  M15  patterns the scan picked ahead: applied 1 candle after its first candle: 4
+  M15  patterns the scan picked ahead: applied 2 or more candles after its first candle: 5
+  M15  patterns the scan picked ahead: the first breakout of a structure (its own routine): 5
+  M15  hidden breakout behind a breakout picked ahead (no range): FAILS: 5
+  M15  hidden breakout behind a breakout picked ahead (no range): LATER: 1
+  M15  hidden breakout behind a breakout picked ahead (no range): SAME: 1
+  M15  hidden pullback behind a breakout picked ahead (no range): FAILS: 1
+  M15  hidden pullback behind a pullback picked ahead (no range): LATER: 3
+  M15  hidden pullback behind a pullback picked ahead (range active): FAILS: 4
+       (skipped candles whose breakout the trend-side watch set reads (switch on): 26)
+window 2025-10-01 -> 2025-11-15
+  H1   patterns the scan picked ahead: applied 2 or more candles after its first candle: 2
+  H1   patterns the scan picked ahead: the first breakout of a structure (its own routine): 1
+  H1   hidden pullback behind a pullback picked ahead (range active): FAILS: 2
+  H1   hidden pullback behind a pullback picked ahead (range active): LATER: 1
+  M15  patterns the scan picked ahead: applied 1 candle after its first candle: 6
+  M15  patterns the scan picked ahead: applied 2 or more candles after its first candle: 7
+  M15  patterns the scan picked ahead: the first breakout of a structure (its own routine): 2
+  M15  hidden breakout behind a breakout picked ahead (no range): EARLIER: 1
+  M15  hidden breakout behind a breakout picked ahead (no range): FAILS: 8
+  M15  hidden breakout behind a breakout picked ahead (no range): SAME: 1
+  M15  hidden breakout behind a pullback picked ahead (no range): FAILS: 1
+  M15  hidden pullback behind a breakout picked ahead (no range): FAILS: 1
+  M15  hidden pullback behind a pullback picked ahead (no range): FAILS: 5
+  M15  hidden pullback behind a pullback picked ahead (no range): LATER: 2
+  M15  hidden pullback behind a pullback picked ahead (no range): SAME: 1
+  M15  hidden pullback behind a pullback picked ahead (range active): FAILS: 2
+  M15  hidden pullback behind a pullback picked ahead (range active): LATER: 1
+       (skipped candles whose breakout the trend-side watch set reads (switch on): 15)
+window 2025-11-15 -> 2026-01-20
+  H1   patterns the scan picked ahead: applied 1 candle after its first candle: 3
+  H1   patterns the scan picked ahead: applied 2 or more candles after its first candle: 3
+  H1   patterns the scan picked ahead: the first breakout of a structure (its own routine): 2
+  H1   hidden breakout behind a breakout picked ahead (no range): FAILS: 4
+  H1   hidden pullback behind a pullback picked ahead (range active): FAILS: 5
+  M15  patterns the scan picked ahead: applied 1 candle after its first candle: 14
+  M15  patterns the scan picked ahead: applied 2 or more candles after its first candle: 12
+  M15  patterns the scan picked ahead: the first breakout of a structure (its own routine): 9
+  M15  hidden breakout behind a breakout picked ahead (no range): FAILS: 8
+  M15  hidden breakout behind a breakout picked ahead (no range): LATER: 3
+  M15  hidden breakout behind a breakout picked ahead (no range): SAME: 2
+  M15  hidden pullback behind a breakout picked ahead (no range): FAILS: 4
+  M15  hidden pullback behind a pullback picked ahead (no range): FAILS: 5
+  M15  hidden pullback behind a pullback picked ahead (no range): LATER: 3
+  M15  hidden pullback behind a pullback picked ahead (range active): EARLIER: 1
+  M15  hidden pullback behind a pullback picked ahead (range active): FAILS: 11
+       (skipped candles whose breakout the trend-side watch set reads (switch on): 32)
+window 2026-02-01 -> 2026-03-20
+  H1   patterns the scan picked ahead: applied 2 or more candles after its first candle: 2
+  H1   patterns the scan picked ahead: the first breakout of a structure (its own routine): 1
+  H1   hidden pullback behind a pullback picked ahead (range active): FAILS: 2
+  H1   hidden pullback behind a pullback picked ahead (range active): LATER: 1
+  M15  patterns the scan picked ahead: applied 1 candle after its first candle: 5
+  M15  patterns the scan picked ahead: applied 2 or more candles after its first candle: 9
+  M15  patterns the scan picked ahead: the first breakout of a structure (its own routine): 5
+  M15  hidden breakout behind a breakout picked ahead (no range): EARLIER: 1
+  M15  hidden breakout behind a breakout picked ahead (no range): FAILS: 5
+  M15  hidden breakout behind a breakout picked ahead (no range): LATER: 3
+  M15  hidden breakout behind a breakout picked ahead (no range): SAME: 1
+  M15  hidden breakout behind a pullback picked ahead (no range): FAILS: 2
+  M15  hidden pullback behind a breakout picked ahead (no range): FAILS: 5
+  M15  hidden pullback behind a pullback picked ahead (no range): FAILS: 4
+  M15  hidden pullback behind a pullback picked ahead (no range): LATER: 3
+  M15  hidden pullback behind a pullback picked ahead (range active): FAILS: 3
+       (skipped candles whose breakout the trend-side watch set reads (switch on): 23)
+ALL FIVE WINDOWS, H1 + M15
+  hidden breakout behind a breakout picked ahead (no range): EARLIER: 2
+  hidden breakout behind a breakout picked ahead (no range): FAILS: 35
+  hidden breakout behind a breakout picked ahead (no range): LATER: 8
+  hidden breakout behind a breakout picked ahead (no range): SAME: 5
+  hidden breakout behind a pullback picked ahead (no range): FAILS: 3
+  hidden pullback behind a breakout picked ahead (no range): FAILS: 11
+  hidden pullback behind a pullback picked ahead (no range): FAILS: 16
+  hidden pullback behind a pullback picked ahead (no range): LATER: 12
+  hidden pullback behind a pullback picked ahead (no range): SAME: 2
+  hidden pullback behind a pullback picked ahead (range active): EARLIER: 1
+  hidden pullback behind a pullback picked ahead (range active): FAILS: 39
+  hidden pullback behind a pullback picked ahead (range active): LATER: 7
+  hidden pullback behind a pullback picked ahead (range active): SAME: 1
+  patterns the scan picked ahead: applied 1 candle after its first candle: 44
+  patterns the scan picked ahead: applied 2 or more candles after its first candle: 47
+  patterns the scan picked ahead: the first breakout of a structure (its own routine): 32
+
+every hidden pattern that would succeed EARLIER than, or on the SAME candle as, the pattern picked ahead: 11
+  [2025-06-01_2025-07-20] M15 -1 | picked ahead: pullback continuous from 2025-07-16 14:45, applied 2025-07-16 15:15 | hidden: pullback from 2025-07-16 15:00 one_maru_continuous succeeds 2025-07-16 15:15 [SAME] | state as of it: breakout, no range, no threshold
+  [2025-06-01_2025-07-20] M15 +1 | picked ahead: pullback one_maru_continuous from 2025-07-18 16:45, applied 2025-07-18 17:30 | hidden: pullback from 2025-07-18 17:00 one_maru_continuous succeeds 2025-07-18 17:30 [SAME] | state as of it: range, range active, read against 0.59649
+  [2025-08-01_2025-09-20] M15 -1 | picked ahead: breakout continuous from 2025-09-18 05:30, applied 2025-09-18 06:45 | hidden: breakout from 2025-09-18 06:00 one_maru_opposite succeeds 2025-09-18 06:45 [SAME] | state as of it: breakout, no range, no threshold
+  [2025-10-01_2025-11-15] M15 -1 | picked ahead: breakout one_maru_continuous from 2025-10-07 06:45, applied 2025-10-07 07:30 | hidden: breakout from 2025-10-07 07:00 one_maru_continuous succeeds 2025-10-07 07:15 [EARLIER] | state as of it: breakout, no range, no threshold
+  [2025-10-01_2025-11-15] M15 -1 | picked ahead: pullback one_maru_continuous from 2025-10-31 07:30, applied 2025-10-31 08:45 | hidden: pullback from 2025-10-31 08:15 continuous succeeds 2025-10-31 08:45 [SAME] | state as of it: breakout, no range, no threshold
+  [2025-10-01_2025-11-15] M15 -1 | picked ahead: breakout continuous from 2025-11-03 14:00, applied 2025-11-03 14:30 | hidden: breakout from 2025-11-03 14:15 one_maru_continuous succeeds 2025-11-03 14:30 [SAME] | state as of it: breakout, no range, no threshold
+  [2025-11-15_2026-01-20] M15 -1 | picked ahead: pullback one_maru_continuous from 2025-12-26 13:15, applied 2025-12-26 14:00 | hidden: pullback from 2025-12-26 13:30 one_maru_opposite succeeds 2025-12-26 13:45 [EARLIER] | state as of it: range, range active, read against 0.58282
+  [2025-11-15_2026-01-20] M15 +1 | picked ahead: breakout one_maru_continuous from 2025-11-27 00:45, applied 2025-11-27 01:45 | hidden: breakout from 2025-11-27 01:00 one_maru_continuous succeeds 2025-11-27 01:45 [SAME] | state as of it: breakout, no range, no threshold
+  [2025-11-15_2026-01-20] M15 +1 | picked ahead: breakout continuous from 2025-12-23 08:30, applied 2025-12-23 09:45 | hidden: breakout from 2025-12-23 09:00 one_maru_opposite succeeds 2025-12-23 09:45 [SAME] | state as of it: breakout, no range, no threshold
+  [2026-02-01_2026-03-20] M15 -1 | picked ahead: breakout one_maru_opposite from 2026-03-13 07:00, applied 2026-03-13 08:15 | hidden: breakout from 2026-03-13 07:30 one_maru_opposite succeeds 2026-03-13 08:15 [SAME] | state as of it: breakout, no range, no threshold
+  [2026-02-01_2026-03-20] M15 -1 | picked ahead: breakout one_maru_continuous from 2026-03-13 19:45, applied 2026-03-13 20:45 | hidden: breakout from 2026-03-13 20:00 one_maru_continuous succeeds 2026-03-13 20:15 [EARLIER] | state as of it: breakout, no range, no threshold
+
+==============================================================================================================
+THE SWITCH OFF (the saved engine) - for comparison
+==============================================================================================================
+window 2025-06-01 -> 2025-07-20
+  H1   patterns the scan picked ahead: applied 1 candle after its first candle: 2
+  H1   patterns the scan picked ahead: applied 2 or more candles after its first candle: 1
+  H1   patterns the scan picked ahead: the first breakout of a structure (its own routine): 1
+  H1   hidden breakout behind a breakout picked ahead (no range): LATER: 1
+  H1   hidden breakout behind a breakout picked ahead (range active): FAILS: 2
+  M15  patterns the scan picked ahead: applied 1 candle after its first candle: 17
+  M15  patterns the scan picked ahead: applied 2 or more candles after its first candle: 14
+  M15  patterns the scan picked ahead: the first breakout of a structure (its own routine): 5
+  M15  hidden breakout behind a breakout picked ahead (no range): FAILS: 5
+  M15  hidden breakout behind a breakout picked ahead (range active): FAILS: 14
+  M15  hidden breakout behind a breakout picked ahead (range active): LATER: 5
+  M15  hidden breakout behind a breakout picked ahead (range active): SAME: 1
+  M15  hidden pullback behind a pullback picked ahead (no range): FAILS: 2
+  M15  hidden pullback behind a pullback picked ahead (no range): LATER: 1
+  M15  hidden pullback behind a pullback picked ahead (no range): SAME: 1
+  M15  hidden pullback behind a pullback picked ahead (range active): FAILS: 8
+  M15  hidden pullback behind a pullback picked ahead (range active): LATER: 3
+  M15  hidden pullback behind a pullback picked ahead (range active): SAME: 1
+window 2025-08-01 -> 2025-09-20
+  H1   patterns the scan picked ahead: applied 1 candle after its first candle: 5
+  H1   patterns the scan picked ahead: applied 2 or more candles after its first candle: 1
+  H1   patterns the scan picked ahead: the first breakout of a structure (its own routine): 1
+  H1   hidden breakout behind a breakout picked ahead (range active): FAILS: 2
+  H1   hidden pullback behind a pullback picked ahead (range active): FAILS: 2
+  H1   hidden pullback behind a pullback picked ahead (range active): LATER: 1
+  M15  patterns the scan picked ahead: applied 1 candle after its first candle: 10
+  M15  patterns the scan picked ahead: applied 2 or more candles after its first candle: 8
+  M15  patterns the scan picked ahead: the first breakout of a structure (its own routine): 5
+  M15  hidden breakout behind a breakout picked ahead (no range): FAILS: 5
+  M15  hidden breakout behind a breakout picked ahead (no range): LATER: 1
+  M15  hidden breakout behind a breakout picked ahead (no range): SAME: 1
+  M15  hidden breakout behind a breakout picked ahead (range active): FAILS: 8
+  M15  hidden breakout behind a breakout picked ahead (range active): LATER: 2
+  M15  hidden pullback behind a breakout picked ahead (no range): FAILS: 1
+  M15  hidden pullback behind a pullback picked ahead (no range): LATER: 3
+  M15  hidden pullback behind a pullback picked ahead (range active): FAILS: 4
+window 2025-10-01 -> 2025-11-15
+  H1   patterns the scan picked ahead: applied 1 candle after its first candle: 1
+  H1   patterns the scan picked ahead: applied 2 or more candles after its first candle: 5
+  H1   patterns the scan picked ahead: the first breakout of a structure (its own routine): 1
+  H1   hidden breakout behind a breakout picked ahead (range active): FAILS: 4
+  H1   hidden breakout behind a breakout picked ahead (range active): LATER: 1
+  H1   hidden breakout behind a breakout picked ahead (range active): SAME: 1
+  H1   hidden pullback behind a pullback picked ahead (range active): FAILS: 2
+  H1   hidden pullback behind a pullback picked ahead (range active): LATER: 1
+  M15  patterns the scan picked ahead: applied 1 candle after its first candle: 14
+  M15  patterns the scan picked ahead: applied 2 or more candles after its first candle: 10
+  M15  patterns the scan picked ahead: the first breakout of a structure (its own routine): 2
+  M15  hidden breakout behind a breakout picked ahead (no range): EARLIER: 1
+  M15  hidden breakout behind a breakout picked ahead (no range): FAILS: 8
+  M15  hidden breakout behind a breakout picked ahead (no range): SAME: 1
+  M15  hidden breakout behind a breakout picked ahead (range active): FAILS: 6
+  M15  hidden breakout behind a breakout picked ahead (range active): LATER: 4
+  M15  hidden breakout behind a pullback picked ahead (no range): FAILS: 1
+  M15  hidden pullback behind a breakout picked ahead (no range): FAILS: 1
+  M15  hidden pullback behind a pullback picked ahead (no range): FAILS: 5
+  M15  hidden pullback behind a pullback picked ahead (no range): LATER: 2
+  M15  hidden pullback behind a pullback picked ahead (no range): SAME: 1
+  M15  hidden pullback behind a pullback picked ahead (range active): FAILS: 2
+  M15  hidden pullback behind a pullback picked ahead (range active): LATER: 1
+window 2025-11-15 -> 2026-01-20
+  H1   patterns the scan picked ahead: applied 1 candle after its first candle: 9
+  H1   patterns the scan picked ahead: applied 2 or more candles after its first candle: 5
+  H1   patterns the scan picked ahead: the first breakout of a structure (its own routine): 2
+  H1   hidden breakout behind a breakout picked ahead (no range): FAILS: 4
+  H1   hidden breakout behind a breakout picked ahead (range active): FAILS: 7
+  H1   hidden pullback behind a pullback picked ahead (range active): FAILS: 5
+  M15  patterns the scan picked ahead: applied 1 candle after its first candle: 37
+  M15  patterns the scan picked ahead: applied 2 or more candles after its first candle: 23
+  M15  patterns the scan picked ahead: the first breakout of a structure (its own routine): 9
+  M15  hidden breakout behind a breakout picked ahead (no range): FAILS: 8
+  M15  hidden breakout behind a breakout picked ahead (no range): LATER: 3
+  M15  hidden breakout behind a breakout picked ahead (no range): SAME: 2
+  M15  hidden breakout behind a breakout picked ahead (range active): FAILS: 26
+  M15  hidden breakout behind a breakout picked ahead (range active): LATER: 4
+  M15  hidden pullback behind a breakout picked ahead (no range): FAILS: 4
+  M15  hidden pullback behind a pullback picked ahead (no range): FAILS: 5
+  M15  hidden pullback behind a pullback picked ahead (no range): LATER: 3
+  M15  hidden pullback behind a pullback picked ahead (range active): EARLIER: 1
+  M15  hidden pullback behind a pullback picked ahead (range active): FAILS: 11
+window 2026-02-01 -> 2026-03-20
+  H1   patterns the scan picked ahead: applied 1 candle after its first candle: 1
+  H1   patterns the scan picked ahead: applied 2 or more candles after its first candle: 5
+  H1   patterns the scan picked ahead: the first breakout of a structure (its own routine): 1
+  H1   hidden breakout behind a breakout picked ahead (range active): FAILS: 6
+  H1   hidden breakout behind a breakout picked ahead (range active): LATER: 3
+  H1   hidden pullback behind a pullback picked ahead (range active): FAILS: 2
+  H1   hidden pullback behind a pullback picked ahead (range active): LATER: 1
+  M15  patterns the scan picked ahead: applied 1 candle after its first candle: 15
+  M15  patterns the scan picked ahead: applied 2 or more candles after its first candle: 13
+  M15  patterns the scan picked ahead: the first breakout of a structure (its own routine): 5
+  M15  hidden breakout behind a breakout picked ahead (no range): EARLIER: 1
+  M15  hidden breakout behind a breakout picked ahead (no range): FAILS: 5
+  M15  hidden breakout behind a breakout picked ahead (no range): LATER: 3
+  M15  hidden breakout behind a breakout picked ahead (no range): SAME: 1
+  M15  hidden breakout behind a breakout picked ahead (range active): FAILS: 13
+  M15  hidden breakout behind a breakout picked ahead (range active): LATER: 4
+  M15  hidden breakout behind a pullback picked ahead (no range): FAILS: 2
+  M15  hidden pullback behind a breakout picked ahead (no range): FAILS: 5
+  M15  hidden pullback behind a pullback picked ahead (no range): FAILS: 4
+  M15  hidden pullback behind a pullback picked ahead (no range): LATER: 3
+  M15  hidden pullback behind a pullback picked ahead (range active): FAILS: 3
+ALL FIVE WINDOWS, H1 + M15
+  hidden breakout behind a breakout picked ahead (no range): EARLIER: 2
+  hidden breakout behind a breakout picked ahead (no range): FAILS: 35
+  hidden breakout behind a breakout picked ahead (no range): LATER: 8
+  hidden breakout behind a breakout picked ahead (no range): SAME: 5
+  hidden breakout behind a breakout picked ahead (range active): FAILS: 88
+  hidden breakout behind a breakout picked ahead (range active): LATER: 23
+  hidden breakout behind a breakout picked ahead (range active): SAME: 2
+  hidden breakout behind a pullback picked ahead (no range): FAILS: 3
+  hidden pullback behind a breakout picked ahead (no range): FAILS: 11
+  hidden pullback behind a pullback picked ahead (no range): FAILS: 16
+  hidden pullback behind a pullback picked ahead (no range): LATER: 12
+  hidden pullback behind a pullback picked ahead (no range): SAME: 2
+  hidden pullback behind a pullback picked ahead (range active): EARLIER: 1
+  hidden pullback behind a pullback picked ahead (range active): FAILS: 39
+  hidden pullback behind a pullback picked ahead (range active): LATER: 7
+  hidden pullback behind a pullback picked ahead (range active): SAME: 1
+  patterns the scan picked ahead: applied 1 candle after its first candle: 111
+  patterns the scan picked ahead: applied 2 or more candles after its first candle: 85
+  patterns the scan picked ahead: the first breakout of a structure (its own routine): 32
+
+every hidden pattern that would succeed EARLIER than, or on the SAME candle as, the pattern picked ahead: 13
+  [2025-06-01_2025-07-20] M15 -1 | picked ahead: pullback continuous from 2025-07-16 14:45, applied 2025-07-16 15:15 | hidden: pullback from 2025-07-16 15:00 one_maru_continuous succeeds 2025-07-16 15:15 [SAME] | state as of it: breakout, no range, no threshold
+  [2025-06-01_2025-07-20] M15 +1 | picked ahead: breakout one_maru_continuous from 2025-07-01 07:00, applied 2025-07-01 07:45 | hidden: breakout from 2025-07-01 07:15 continuous succeeds 2025-07-01 07:45 [SAME] | state as of it: pullback_range, range active, read against 0.61058
+  [2025-06-01_2025-07-20] M15 +1 | picked ahead: pullback one_maru_continuous from 2025-07-18 16:45, applied 2025-07-18 17:30 | hidden: pullback from 2025-07-18 17:00 one_maru_continuous succeeds 2025-07-18 17:30 [SAME] | state as of it: range, range active, read against 0.59649
+  [2025-08-01_2025-09-20] M15 -1 | picked ahead: breakout continuous from 2025-09-18 05:30, applied 2025-09-18 06:45 | hidden: breakout from 2025-09-18 06:00 one_maru_opposite succeeds 2025-09-18 06:45 [SAME] | state as of it: breakout, no range, no threshold
+  [2025-10-01_2025-11-15] H1 -1 | picked ahead: breakout one_maru_continuous from 2025-11-07 02:00, applied 2025-11-07 06:00 | hidden: breakout from 2025-11-07 03:00 one_maru_continuous succeeds 2025-11-07 06:00 [SAME] | state as of it: range, range active, read against 0.56229
+  [2025-10-01_2025-11-15] M15 -1 | picked ahead: breakout one_maru_continuous from 2025-10-07 06:45, applied 2025-10-07 07:30 | hidden: breakout from 2025-10-07 07:00 one_maru_continuous succeeds 2025-10-07 07:15 [EARLIER] | state as of it: breakout, no range, no threshold
+  [2025-10-01_2025-11-15] M15 -1 | picked ahead: pullback one_maru_continuous from 2025-10-31 07:30, applied 2025-10-31 08:45 | hidden: pullback from 2025-10-31 08:15 continuous succeeds 2025-10-31 08:45 [SAME] | state as of it: breakout, no range, no threshold
+  [2025-10-01_2025-11-15] M15 -1 | picked ahead: breakout continuous from 2025-11-03 14:00, applied 2025-11-03 14:30 | hidden: breakout from 2025-11-03 14:15 one_maru_continuous succeeds 2025-11-03 14:30 [SAME] | state as of it: breakout, no range, no threshold
+  [2025-11-15_2026-01-20] M15 -1 | picked ahead: pullback one_maru_continuous from 2025-12-26 13:15, applied 2025-12-26 14:00 | hidden: pullback from 2025-12-26 13:30 one_maru_opposite succeeds 2025-12-26 13:45 [EARLIER] | state as of it: range, range active, read against 0.58282
+  [2025-11-15_2026-01-20] M15 +1 | picked ahead: breakout one_maru_continuous from 2025-11-27 00:45, applied 2025-11-27 01:45 | hidden: breakout from 2025-11-27 01:00 one_maru_continuous succeeds 2025-11-27 01:45 [SAME] | state as of it: breakout, no range, no threshold
+  [2025-11-15_2026-01-20] M15 +1 | picked ahead: breakout continuous from 2025-12-23 08:30, applied 2025-12-23 09:45 | hidden: breakout from 2025-12-23 09:00 one_maru_opposite succeeds 2025-12-23 09:45 [SAME] | state as of it: breakout, no range, no threshold
+  [2026-02-01_2026-03-20] M15 -1 | picked ahead: breakout one_maru_opposite from 2026-03-13 07:00, applied 2026-03-13 08:15 | hidden: breakout from 2026-03-13 07:30 one_maru_opposite succeeds 2026-03-13 08:15 [SAME] | state as of it: breakout, no range, no threshold
+  [2026-02-01_2026-03-20] M15 -1 | picked ahead: breakout one_maru_continuous from 2026-03-13 19:45, applied 2026-03-13 20:45 | hidden: breakout from 2026-03-13 20:00 one_maru_continuous succeeds 2026-03-13 20:15 [EARLIER] | state as of it: breakout, no range, no threshold
+

@@ -1,0 +1,80 @@
+{
+ "id": "stage2-s10-later-candle",
+ "title": "Stage 2, S10 measured: a pattern from a later candle that completes first (sub 3's history, 12-26; nothing built)",
+ "tape": {
+  "kind": "save",
+  "save": "engine_v2/plans/plan_y_inputs/tapes/s8_2025-11-15_2026-01-20",
+  "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+ },
+ "start": "2025-12-26 12:00",
+ "end": "2025-12-26 15:00",
+ "view": {
+  "tf": "M15",
+  "step": "tf",
+  "speed": 16,
+  "pause_on_notes": true,
+  "zoom": 60
+ },
+ "cues": [
+  {
+   "id": "pattern-a-starts",
+   "kind": "note",
+   "clock": "2025-12-26 13:30",
+   "pin": [
+    {
+     "price": 0.5827,
+     "label": "sub 3's range top 0.58270 (pinned by hand)"
+    },
+    {
+     "price": 0.5818,
+     "label": "sub 3's low 0.58180, not confirmed yet (pinned by hand)"
+    }
+   ],
+   "title": "The 13:15 candle closes above the range's top: a pullback pattern can start",
+   "text": "Settings (already set): Chart TF **M15**, Speed **16 / s**. Press Space to go from note to note.\n\n**Nothing is built here, and there is no question at the end.** Your rule is already decided (\"the first pattern to succeed in realtime will always be the winning pattern\", in every use of the patterns). These notes show the one place on this window where the engine does not follow it yet, and the count on five windows.\n\n**Read this first:** the structure these candles belong to is M15 sub 3, a SELL structure that the engine only creates on 12-29 (when sub 2 reverses). It then builds sub 3's history back from 12-24, and these candles are part of that history. So nothing of sub 3 is drawn here while you play: the lines on the chart are sub 2's. I pinned sub 3's two prices by hand.\n\nIn that history: sub 3's low is 0.58180 (10:00), not confirmed yet, and price has been in a range under 0.58270.\n\nThe 13:15 candle, a maru up, closes at 0.58278, above the range's top. A pullback pattern can start from it. Call it **pattern A**.\n\nWhat the engine does: it looks ahead, sees that pattern A will complete on the 14:00 candle, and from here to 14:00 it reads no other candle as the start of a pattern."
+  },
+  {
+   "id": "pattern-b-starts",
+   "kind": "note",
+   "clock": "2025-12-26 13:45",
+   "pin": [
+    {
+     "price": 0.58282,
+     "label": "the 13:15 candle's high 0.58282"
+    },
+    {
+     "price": 0.5818,
+     "label": "sub 3's low 0.58180, not confirmed yet"
+    }
+   ],
+   "title": "The 13:30 candle closes higher still: a second pattern could start here",
+   "text": "The 13:30 candle, another maru up, closes at 0.58320, above the 13:15 candle's high (0.58282).\n\nPattern A (from 13:15) now has its two candles but is not complete: it needs one more candle to confirm it.\n\nBy the watch rules you set for reversals and breakouts, this candle would open a pattern of its own, read against 0.58282. Call it **pattern B**. The engine does not read it: the candle is one of those skipped while pattern A forms."
+  },
+  {
+   "id": "pattern-b-completes",
+   "kind": "note",
+   "clock": "2025-12-26 14:00",
+   "pin": [
+    {
+     "price": 0.5818,
+     "label": "your rule: the low 0.58180 is confirmed on this candle"
+    }
+   ],
+   "title": "The 13:45 candle: pattern B is complete, pattern A is not",
+   "text": "The 13:45 candle opens and closes at 0.58320: it is not an up candle.\n\n- **Pattern B** (from 13:30: a maru up, then a candle that is not up, `one maru opposite`) is complete on this candle.\n- **Pattern A** (from 13:15, `one maru continuous`) is still waiting for its confirming candle.\n\n**Your rule** (\"the first pattern to succeed in realtime will always be the winning pattern\"): pattern B wins here. The pullback is confirmed on this candle, and with it the low 0.58180. Pattern A is closed.\n\n**The engine as it is:** nothing happens on this candle. It never read pattern B."
+  },
+  {
+   "id": "count",
+   "kind": "note",
+   "clock": "2025-12-26 14:15",
+   "pin": [
+    {
+     "price": 0.5818,
+     "label": "the engine as it is: sub 3's low 0.58180 is confirmed on this candle"
+    }
+   ],
+   "title": "The 14:00 candle: the engine confirms the low here, one candle later. The count on five windows",
+   "text": "The 14:00 candle confirms pattern A. The engine confirms sub 3's low on this candle, from pattern A. Under your rule it is confirmed one candle earlier, from pattern B.\n\n**Measured on five windows** (H1 and every M15 structure, with the breakout watches switched on):\n\n- The engine picks 91 patterns ahead and skips the candles between their first candle and the candle that completes them.\n- **3 times** a pattern from a skipped candle completes EARLIER than the one picked. Your rule changes these three: this case, and two breakouts that extend a low on M15 (2025-10-07: complete at 07:15 instead of 07:30; 2026-03-13: 20:15 instead of 20:45). None on H1.\n- 8 times it completes on the SAME candle. A tie goes to the earlier first candle, so nothing changes.\n- 27 times it completes later. The first success closes it, so nothing changes.\n- 104 never complete.\n\n**How much it matters.** Small in these three: this one sits in a sub's history, and in the other two the low's line follows every new low anyway. But it is the same kind of look-ahead as before: a run that stops on the 13:45 candle would confirm from pattern B, the full replay from pattern A. Had these candles been live, the hour-by-hour check would have flagged them.\n\n**What I will build** (after the breakout watches are the default, as its own change with a comparison and your chart review): while a pattern is still forming, each later candle may start its own; the first to complete wins and closes the rest. Reversals already work this way, and so do breakouts from a range with the breakout watches on. This adds the two places left: pullbacks, and breakouts when no range is active.\n\nIf you see it differently, add a note here (N)."
+  }
+ ]
+}

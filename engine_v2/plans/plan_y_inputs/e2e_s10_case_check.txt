@@ -1,0 +1,15 @@
+== stage2-s10-later-candle
+PASS  the chart timeframe is M15  -> "M15"
+PASS  cue 1: the replay stops on it (Clock: M15 #2749 closed 2025-12-26 13:30 UTC · H1 #687 forming 2/4)  -> ["① 13:30 note · The 13:15 candle closes above the range's top: a pullback pattern can start ×"]
+PASS  cue 1: its price lines are drawn  -> 2
+PASS  cue 2: the replay stops on it (Clock: M15 #2750 closed 2025-12-26 13:45 UTC · H1 #687 forming 3/4)  -> ["② 13:45 note · The 13:30 candle closes higher still: a second pattern could start here ×"]
+PASS  cue 2: its price lines are drawn  -> 2
+PASS  cue 3: the replay stops on it (Clock: M15 #2751 closed 2025-12-26 14:00 UTC · H1 #687 closed)  -> ["③ 14:00 note · The 13:45 candle: pattern B is complete, pattern A is not ×"]
+PASS  cue 3: its price lines are drawn  -> 1
+PASS  cue 4: the replay stops on it (Clock: M15 #2752 closed 2025-12-26 14:15 UTC · H1 #688 forming 1/4)  -> ["④ 14:15 note · The 14:00 candle: the engine confirms the low here, one candle later. The count on five windows ×"]
+PASS  cue 4: its price lines are drawn  -> 1
+PASS  the last card is the count, not a question  -> "④\n14:15\nnote · The 14:00 candle: the engine confirms the low here, one candle la"
+PASS  no answer options anywhere  -> 0
+PASS  no page errors  -> []
+
+ALL 12 PASSED — screenshots in artifacts/replay/shots/
