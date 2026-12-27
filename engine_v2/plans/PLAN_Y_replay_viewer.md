@@ -3370,7 +3370,11 @@ their gates — as built; the plan said the reverse), so every caller of either 
       71 mutants, 69 KILLED, the same 2 equivalent survive; S8 77 mutants, 73 KILLED, the same 4 survive (3
       equivalent + the open pin `winner_detected_against_the_knowable_edge`). Four S8 anchors had become ambiguous
       with the S9 build (its trend-side rows repeat two reversal-watch lines) and were re-anchored; all four KILLED.
-    - **Next:** the user's chart review, then the save (S_Y9); then the S10 build.
+    - **The user's chart review: "yes save it" (2026-12-26). The save: S_Y9 `20261227_010253_4094d12` (source
+      `4094d12`, save `62ac6f4`, trunk `0255c7f`)** — `LATEST_<branch>`, the `/compare` baseline from here on
+      (reuse mode: the save is the compared replay itself; `s9_flip_compare.py` S_Y8 vs the save folder = the same
+      output). The `/compare` skill holds its entry + the new chart counts (73 / 226, 188 / 158, 408 / 370).
+    - **Next:** the S10 build (its baseline = S_Y9).
 - **S10 a pattern from a later candle that succeeds first.** Today a breakout or pullback chosen at candle i (taking
   effect at a) hides every breakout / pullback that starts on i+1 … a (reversals are read on every candle). First
   count (`anchor_overlap.py`, five windows, all MS runs incl. the probes'): of 242 applied patterns, 96 take effect

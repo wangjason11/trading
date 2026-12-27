@@ -769,7 +769,8 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
     flipped, the tests re-pinned, `/compare` vs S_Y8 = the measured switch-on run in every table; PLAN_Y §10.8.6
     "S9 the default"). Measured on five windows: no decision changes; 39 CTS zone rows get their expansion steps on
     later candles (same final bounds); on four windows a few fib records hand over / switch off and on one or two
-    candles later; no POI / IC / WVMI / trigger / sub row moves. Open: the user's chart review, then the save.
+    candles later; no POI / IC / WVMI / trigger / sub row moves. Reviewed by the user and SAVED as S_Y9
+    `20261227_010253_4094d12`.
   - **The downstream dispatch in MOMENT order (not built; its own landing; the user's answer to "leave the guarded
     shape for its own change?" in `stage2-s9-built` is still open — the guard is live in the default engine).** The downstream fib dispatch sorts by
     `processing_order_key`, which stamps a `CTS_ESTABLISHED` at its ANCHOR; MS's embedded fib tracker takes events

@@ -1107,8 +1107,31 @@ labels), counter 198 / 163 unchanged (the H1 state labels trace), confluence 430
 zones' steps) — `s8_compare_figures_multiset.txt` (a multiset diff: `fig_named_diff.py` shifts on the removed
 duplicate-named zone traces). Skip grep 33 (the FutureWarning line is `market_structure.py:2465` now). Hourly
 check 323 → 316 of 998 cuts. Suite 2,848; mutants 68 / 70 + 2 equivalent. **S_Y8 `20261226_144750_f1ed8c5` (source `f1ed8c5`, save `7146c70`, trunk `63280ec`) =
-`LATEST_<branch>` from 2026-12-26** (run mode, gate PASS, skip grep 33; the save replay = the compared replay, 30 / 30
+`LATEST_<branch>` from 2026-12-26 until S_Y9, below** (run mode, gate PASS, skip grep 33; the save replay = the compared replay, 30 / 30
 CSVs byte for byte; replay 119.3 s).
+**PLAN_Y stage 2 S9 (2026-12-26, the TREND-SIDE watch sets — the mirror of the reversal watch sets on the active
+range's breakout bound; built behind the switch `market_structure.TREND_WATCH_SETS` in `0a5606a` with zero change,
+the default since `4094d12` on the user's yes; MARKET_STRUCTURE_SPEC "Trend-side watch sets", PLAN_Y §10.8.6) — a
+BEHAVIOUR change + NEW EVENT ROWS, no column change:** a candle that closes beyond the range's breakout bound opens
+a breakout watch and the bound (and with it the CTS threshold) is HELD at the watch's lock until the watch is
+decided; `BREAKOUT_WATCH_START` / `BREAKOUT_WATCH_END` rows; `RANGE_UPDATED` reasons `close_break_no_pattern`,
+`watch_lock_released`, `watch_set_failed`. Behaviour vs S_Y8, = the prediction (the switch-on run measured before
+the flip, `plan_y_inputs/s9_build_measure.txt` — the replay equals it in every table): 23 / 30 CSVs byte-equal; 7
+differ — the 3 structure-events (+ the watch rows: H1 25 watches, counter 54, confluence 99; `RANGE_UPDATED`
+169 → 160, 270 → 242, 613 → 571; `CTS_THRESHOLD_UPDATED` 11 → 7, 13 → 11, 44 → 38; EVERY other row identical, meta
+included — 333 → 370, 591 → 669, 1417 → 1567 rows), the 3 `kl_zones` (10 CTS zone rows, `meta.bounds_steps` only:
+fewer / later steps, the final bounds equal) and the H1 `_final.csv` (`range_hi` 31 candles, `range_lo` 6,
+`breakout_th` 37, `range_break_frac` 17, `cts_threshold` 9). No POI / IC / fib / WVMI / trigger / sub table moves.
+A positional `cmp_save.py` shifts on the inserted event rows: diff keyed with
+`engine_v2/plans/plan_y_inputs/s9_flip_compare.py BASE [CUR_DEBUG]` (expected vs S_Y8: `s9_flip_compare.txt`).
+Charts: H1 81 / 239 → 73 / 226, counter 198 / 163 → 188 / 158, confluence 426 / 379 → 408 / 370 — only the KL
+zone step traces + outlines, the H1 range hover lines and the candle hovers' range values
+(`s9_flip_fig_diff.txt`, `fig_named_diff.py`); the Plotly charts draw no breakout-watch mark. Skip grep 33 (the
+same lines). Hourly check 316 → 315 of 998 cuts. Suite 2,920; mutants S9 69 / 71 + 2 equivalent, S8 73 / 77 (the
+recorded 4). `ENGINE_V2_TREND_WATCH_SETS=0` gives S_Y8's outputs byte for byte (a comparison run, not a mode).
+**S_Y9 `20261227_010253_4094d12` (source `4094d12`, save `62ac6f4`, trunk `0255c7f`) = `LATEST_<branch>` from
+2026-12-26** (reuse mode: the save IS the compared replay — the engine code unchanged since it ran; gate PASS, skip
+grep 33; replay 147.9 s).
 
 **M15.counter** and **M15.confluence** (9 files each — 7 per-lens debug CSVs
 with the same filename suffixes prefixed `*_M15_counter_` /
