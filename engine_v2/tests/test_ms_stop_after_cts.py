@@ -338,9 +338,11 @@ class TestQuiescence:
         rev = full.df.index[full.df["market_state"].astype(str) == "reversal"]
         assert int(rev.min()) == 14
         # The step that emitted the 2nd CTS returns QUIESCENT (the state as of 10); the step anchored at 11 opens the
-        # watch and the reversal applies at 14 (it returns 15, the set ended by the reversal).
+        # watch and the reversal applies at 14 (it returns 15, the set ended by the reversal). Since the trend-side
+        # watch sets are the default (PLAN_Y S9, 2026-12-26) the breakout from the range is a WATCH's: candle 9
+        # opens it in its own step, candle 10's step applies it - (10, 11), where the scan stepped (9, 11).
         second = next(entry for entry in log if entry[2] == 2)
-        assert second == (9, 11, 2, False, 0)
+        assert second == (10, 11, 2, False, 0)
         assert log[-1] == (11, 15, 2, False, 0)
         assert full.early_stop_idx is None
 
@@ -350,7 +352,7 @@ class TestQuiescence:
         raw = _make_watch_over_second_cts_data()
         full = _run(raw)
         stopped, log = _run_logged(raw, stop_after_cts_established=2)
-        assert [e[:2] for e in log] == [(0, 3), (3, 5), (5, 6), (6, 8), (8, 9), (9, 11)]
+        assert [e[:2] for e in log] == [(0, 3), (3, 5), (5, 6), (6, 8), (8, 9), (9, 10), (10, 11)]
         assert stopped.early_stop_idx == 11
         assert not [e for e in stopped.events if e.type in ("REVERSAL_WATCH_START", "REVERSAL_CANDIDATE")]
         assert _sig(full.events)[: len(stopped.events)] == _sig(stopped.events)

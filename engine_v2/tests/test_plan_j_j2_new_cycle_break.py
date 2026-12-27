@@ -140,9 +140,31 @@ def test_302_167_the_void_breakout_and_the_one_the_scan_finds():
     assert "WARNING [ms] cts_frozen" not in log
 
 
-def test_410_230_the_scan_finds_a_breakout_the_void_winner_had_pre_empted():
-    ms, log = _run(_ROWS_410_230, 1)
-    assert "[ms] breakout VOID: continuous" in log and "apply 28" in log
+def _switch(on, then=None):
+    """A `_run` hook: the trend-side watch sets on / off for this run (PLAN_Y S9), then `then(ms)`."""
+    def hook(ms):
+        ms.trend_watch_sets = on
+        if then is not None:
+            then(ms)
+    return hook
+
+
+@pytest.mark.parametrize("watch_sets", [True, False], ids=["watch_sets_default", "watch_sets_off"])
+def test_410_230_the_scan_finds_a_breakout_the_void_winner_had_pre_empted(watch_sets):
+    """The same establishment either way: cycle 2 at 26, from the pattern anchored at 25.
+
+    Trend-side watch sets OFF (the engine before PLAN_Y S9): the `continuous` picked at 24 applies at 28, is VOID, and
+    the re-scan finds the pattern from 25. ON (the default since 2026-12-26): the winner picked at 24 is pre-empted in
+    real time - during its frozen back-fill candle 25 opens a breakout watch on the range's bound, the watch breaks
+    out on 26 and ends the back-fill, so the winner never reaches its apply: no VOID line."""
+    ms, log = _run(_ROWS_410_230, 1, hook=_switch(watch_sets))
+    if watch_sets:
+        assert "VOID" not in log
+        assert [(e.type, int(e.idx), e.meta.get("outcome")) for e in ms.events
+                if e.type in ("BREAKOUT_WATCH_START", "BREAKOUT_WATCH_END") and int(e.idx) in (25, 26)] == [
+            ("BREAKOUT_WATCH_START", 25, None), ("BREAKOUT_WATCH_END", 26, "broke_out")]
+    else:
+        assert "[ms] breakout VOID: continuous" in log and "apply 28" in log
     est = _est(ms)
     assert (int(est[2].idx), ef.cts_anchor_idx(est[2]), est[2].price, est[2].meta["pattern_anchor_idx"],
             est[2].meta["via"]) == (26, 26, 0.63389, 25, "one_maru_continuous")
@@ -211,14 +233,23 @@ def _retest_calls(ms):
     return calls
 
 
-def test_only_an_establishment_is_retested():
+@pytest.mark.parametrize("rows, watch_sets, neutral, expected", [
+    (_ROWS_410_230, False, False, [(24, 0.62592, "CONFIRMED")]),
+    (_ROWS_410_230, True, False, []),
+    (_ROWS_302_167, True, True, [(27, 0.62883, "CONFIRMED")]),
+], ids=["410_230_watch_sets_off", "410_230_watch_sets_default", "302_167_watch_sets_default"])
+def test_only_an_establishment_is_retested(rows, watch_sets, neutral, expected):
     """410 / 230 also has a CONTINUATION breakout (anchored at 63, applying at 64) detected against the range bound
     0.64832 while cycle 2 is unconfirmed (`cts_threshold` None — it is set at the confirmation). It updates the CTS;
-    it is not re-tested. The one re-test is the void establishment (anchored at 24), against cycle 1's 0.62592."""
+    it is not re-tested. With the trend-side watch sets OFF the one re-test is the void establishment (anchored at
+    24), against cycle 1's 0.62592. With them ON (the default since PLAN_Y S9) that winner is pre-empted by a breakout
+    watch before its apply (the test above) and the continuation breakout is a watch's: no re-test at all. 302 / 167's
+    void establishment (anchored at 27, no range active) is the scan's either way: its one re-test, against cycle 1's
+    0.62883."""
     box = {}
-    ms, _ = _run(_ROWS_410_230, 1, hook=lambda m: box.setdefault("calls", _retest_calls(m)))
-    calls = box["calls"]
-    assert calls == [(24, 0.62592, "CONFIRMED")]
+    ms, _ = _run(rows, 1, hook=_switch(watch_sets, lambda m: box.setdefault("calls", _retest_calls(m))),
+                 neutral_ic_reference=neutral)
+    assert box["calls"] == expected
 
 
 @pytest.mark.parametrize("change", ["name", "apply"])

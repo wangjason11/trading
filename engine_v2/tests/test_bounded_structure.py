@@ -196,7 +196,9 @@ _FIRST_SEGMENT_EVENTS = [
     ('CTS_UPDATED', 15),   # PLAN_J J1: emitted by 15's own step, after the range candidate 15 (confirmed 18) started
     ('RANGE_UPDATED', 16),
     ('RANGE_UPDATED', 17),
+    ('BREAKOUT_WATCH_START', 19),   # PLAN_Y S9 (the default since 2026-12-26): 19 closes beyond the range's bound
     ('CTS_UPDATED', 19),
+    ('BREAKOUT_WATCH_END', 20),     # ... and its watch breaks out on 20 (one_maru_continuous), the same breakout
     ('RANGE_RESET', 20),
     ('CTS_UPDATED', 20),
     ('STATE_CHANGED', 20),
@@ -248,13 +250,16 @@ class TestBoundedStructureParity:
         writes its RANGE_UPDATED - and the reversal, decided last in candle 52's step, is
         the last event (before: candle 51 was a frozen back-fill of the reversal winner,
         the candidate was written at 51 by looking ahead, and candle 52's step ran after
-        the terminal).
+        the terminal). Re-frozen again when the trend-side watch sets became the
+        default (PLAN_Y S9, 2026-12-26; 53 events until then): the breakout from the
+        range at 19 / 20 is a breakout watch's - its two watch rows are new, every
+        other event is on the same candle.
         """
         df = _prepare_df(_make_reversing_data())
         bounded = compute_bounded_structure(df, start_idx=0, struct_direction=1, cross_fib_limit=NO_P)
 
         got = [(ev.type, int(ev.idx)) for ev in bounded.events
                if int(ev.meta.get("structure_id", 0)) == 0]
-        assert len(_FIRST_SEGMENT_EVENTS) == 53
+        assert len(_FIRST_SEGMENT_EVENTS) == 55
         assert got == _FIRST_SEGMENT_EVENTS
         assert bounded.reversal_idx == 52

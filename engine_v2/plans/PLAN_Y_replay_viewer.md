@@ -3344,6 +3344,33 @@ their gates — as built; the plan said the reverse), so every caller of either 
       rows' `ef.pattern_anchor_idx` role).
     - **Next:** the user's yes → flip the default, re-pin the seven tests, `/compare` vs S_Y8, their chart review,
       `/commit-save`.
+  - **S9 the default — the user's YES, 2026-12-26 (in the viewer, case `stage2-s9-built`): "Yes: make it the
+    default (then the usual comparison with the saved baseline, your chart review and a save)".** Their second
+    question there (the guarded order shape: leave it for its own change?) is not answered yet — the guard stays.
+    The same day, on `stage2-both-written`: "Yes: this is what I meant by both" (nothing to change).
+    - **Flipped 2026-12-26:** `TREND_WATCH_SETS` reads `ENGINE_V2_TREND_WATCH_SETS` with default "1" (`=0` = the
+      engine before S9, kept for comparison runs). Eight tests re-pinned (the seven of the spec's list + the
+      switch's own; the two `test_plan_j_j2_new_cycle_break` tests now run in both switch positions); suite 2920.
+    - **`/compare` vs S_Y8 (`plan_y_inputs/s9_flip_compare.py` → `.txt`, `s9_flip_fig_diff.txt`): = the prediction —
+      the replay equals the switch-on run measured before the flip in every table** (`s9_build_measure.txt`'s
+      reference-window run; the H1 candle table by its common columns). Fetch gate PASS, skip grep 33 (the same
+      lines). 23 of 30 tables byte-equal; 7 differ:
+
+      | table | what differs |
+      |---|---|
+      | the 3 event tables | + the watch rows: H1 25 watches (8 broke out, 16 failed, 1 closed), counter 54 (14 / 39 / 1), confluence 99 (32 / 65 / 2); `RANGE_UPDATED` 169 → 160, 270 → 242, 613 → 571; `CTS_THRESHOLD_UPDATED` 11 → 7, 13 → 11, 44 → 38; **every other row identical** (153 / 308 / 760 rows: every CTS / BOS / state / range start / reversal row, meta included) |
+      | the 3 KL zone tables | 10 CTS zone rows (H1 2, counter 2, confluence 6), `meta.bounds_steps` only: fewer / later steps, the final bounds equal in all 10 (e.g. H1 sid 0 cycle 0's CTS zone: 8 steps → 4, the top held at 0.58314 through H1 634–638, 0.58328 at 639, 0.58434 at 640) |
+      | the H1 candle table | `range_hi` 31 candles, `range_lo` 6, `breakout_th` 37, `range_break_frac` 17, `cts_threshold` 9 |
+
+      No POI / IC / fib / WVMI / trigger / sub table moves. Charts: H1 81 / 239 → 73 / 226, counter 198 / 163 →
+      188 / 158, confluence 426 / 379 → 408 / 370 — only the KL zone step traces + outlines (the fewer steps), the
+      H1 range hover lines and the candle hovers' range values; no dot, marker, POI, fib, WVMI or trigger trace.
+      The Plotly charts draw no breakout-watch mark (chart items are parked); the viewer does (`bo watch`).
+    - **Mutants re-run on the default** (`plan_y_inputs/mutants_s9_default.txt`, `mutants_s8_default.txt`): S9
+      71 mutants, 69 KILLED, the same 2 equivalent survive; S8 77 mutants, 73 KILLED, the same 4 survive (3
+      equivalent + the open pin `winner_detected_against_the_knowable_edge`). Four S8 anchors had become ambiguous
+      with the S9 build (its trend-side rows repeat two reversal-watch lines) and were re-anchored; all four KILLED.
+    - **Next:** the user's chart review, then the save (S_Y9); then the S10 build.
 - **S10 a pattern from a later candle that succeeds first.** Today a breakout or pullback chosen at candle i (taking
   effect at a) hides every breakout / pullback that starts on i+1 … a (reversals are read on every candle). First
   count (`anchor_overlap.py`, five windows, all MS runs incl. the probes'): of 242 applied patterns, 96 take effect

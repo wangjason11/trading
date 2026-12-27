@@ -268,12 +268,13 @@ class MarketStructureState:
 
 # ---------------------------------------------------------------------
 # PLAN_Y stage 2 S9: the TREND-SIDE watch sets (the mirror of the reversal watch sets, on the active range's breakout
-# bound) are BEHIND A SWITCH until the user has seen the build: OFF = the engine as it was, byte for byte. The
-# environment variable turns it on for a whole process tree (the hourly check's cut runs are sub-processes); a
-# `MarketStructure(trend_watch_sets=...)` argument overrides it for one run. MARKET_STRUCTURE_SPEC "Trend-side
-# watch sets".
+# bound). ON BY DEFAULT since 2026-12-26 (the user's yes after seeing the build: "Yes: make it the default"). The
+# switch stays as the way back to the engine before S9 for a comparison run: the environment variable
+# `ENGINE_V2_TREND_WATCH_SETS=0` turns it off for a whole process tree (the hourly check's cut runs are
+# sub-processes); a `MarketStructure(trend_watch_sets=...)` argument overrides it for one run.
+# MARKET_STRUCTURE_SPEC "Trend-side watch sets".
 # ---------------------------------------------------------------------
-TREND_WATCH_SETS = os.environ.get("ENGINE_V2_TREND_WATCH_SETS", "0") == "1"
+TREND_WATCH_SETS = os.environ.get("ENGINE_V2_TREND_WATCH_SETS", "1") == "1"
 
 
 # ---------------------------------------------------------------------

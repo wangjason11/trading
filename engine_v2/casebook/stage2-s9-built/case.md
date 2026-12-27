@@ -24,6 +24,7 @@ take the threshold move in different orders; 0 on five windows) - leave it for i
 the hourly check with the switch on `check_tape_s9_switch_on_2025-11-15_2026-01-20.txt` (315 of 998 cuts differ, 316 off;
 the cut at this case's forming breakout, H1 651, is clean). Browser check: `plans/plan_y_inputs/e2e_s9_built_check.mjs`.
 
-**Decisions it fed.** (none yet)
+**Decisions it fed.** The user's YES to the first question ("Yes: make it the default"): `TREND_WATCH_SETS` becomes the default - PLAN_Y §10.8.6 "S9 the default". The second question (the guarded order shape) is NOT answered yet: the guard stays, the fix stays its own landing (register §D.3).
 
 ## Filed
+- 20261227T044720Z-1 → PLAN_Y §10.8.6 "S9 the default" (the user's yes: make the trend-side watch sets the default, then the comparison, their chart review and a save) (2026-12-26)

@@ -191,12 +191,15 @@ read as a reversal anchor against the first frozen value. Measured before the bu
 and barrier; all 13 failed sets end on the same edge — on their LAST candle instead of their first; the edge is held
 on 58 candles. Pins `tests/test_plan_y_s8_watch_sets.py`, `tests/test_ms_reversal_on_expiry.py`.
 
-### Trend-side watch sets (the held breakout bound; PLAN_Y stage 2 S9, 2026-12-26 — BEHIND A SWITCH, off)
+### Trend-side watch sets (the held breakout bound; PLAN_Y stage 2 S9, 2026-12-26 — the default)
 The mirror of the reversal watch sets on the trend side (the user, 2026-12-26: "Yes: build it as the mirror of the
 reversal watches (behind a switch first; you see the build before it is committed)"; their design point 4 covers
-"the same on the CTS side"). **Off by default**: `market_structure.TREND_WATCH_SETS` (the environment variable
-`ENGINE_V2_TREND_WATCH_SETS=1` turns it on for a whole process tree; `MarketStructure(trend_watch_sets=...)` for one
-run). Off, the engine is byte for byte what it was. Everything below describes the engine with the switch ON.
+"the same on the CTS side"). **ON by default since 2026-12-26** (the user, after seeing the build in the viewer:
+"Yes: make it the default (then the usual comparison with the saved baseline, your chart review and a save)"). The
+switch `market_structure.TREND_WATCH_SETS` stays as the way back to the engine before S9 for a comparison run: the
+environment variable `ENGINE_V2_TREND_WATCH_SETS=0` turns it off for a whole process tree,
+`MarketStructure(trend_watch_sets=...)` sets it for one run. Off, the engine is byte for byte S_Y8's. Everything
+below describes the default engine (the switch on).
 
 **What it replaces.** Off, a breakout from an active range is picked AHEAD: at the pattern's first candle the scan
 (`_best_bopb_pattern_at_anchor`) asks whether a pattern from it will complete, and if one will, the candles up to its
@@ -264,14 +267,16 @@ neither does: the bound is the **edge** of a watch set, decided candle by candle
   (`plans/plan_y_inputs/check_tape_s9_switch_on_2025-11-15_2026-01-20.txt`).
 - **In the replay viewer** a trend-side watch is one mark, `bo watch`, decided on its END row's candle
   (`replay_viewer/export_tape.TREND_WATCH`; PLAN_Y §10.8.6 "S9 AS BUILT").
-- **Tests that encode the switch-off step shape** (they pass off, differ on — to re-pin when the switch becomes
-  the default; none shows a decision change, PLAN_Y §10.8.6 "S9 AS BUILT"): `test_bounded_structure`'s frozen
-  first segment (+ the two watch rows), `test_ms_stop_after_cts` `TestQuiescence` ×2 (the breakout is applied in
-  its own candle's step, so the step log reads (9, 10), (10, 11) instead of (9, 11)),
-  `test_plan_i_s5_landing_review_pins::test_ms_feeds_every_threshold_update` and
-  `test_plan_i_s5_ms_reads_the_fib::test_the_f16_candles…` (fewer threshold moves), and two of
-  `test_plan_j_j2_new_cycle_break` (the void winner of 410 / 230 is pre-empted in real time: no `VOID` line, no
-  re-test; the same establishment on 26).
+- **Tests that encoded the switch-off step shape — RE-PINNED when the switch became the default (2026-12-26;
+  none shows a decision change, PLAN_Y §10.8.6 "S9 the default")**: `test_bounded_structure`'s frozen first
+  segment (+ the two watch rows, 53 → 55 events), `test_ms_stop_after_cts` `TestQuiescence` ×2 (the breakout is
+  applied in its own candle's step, so the step log reads (9, 10), (10, 11) instead of (9, 11)),
+  `test_plan_i_s5_landing_review_pins::test_ms_feeds_every_threshold_update` (the climb's threshold moves 14 → 8)
+  and `test_plan_i_s5_ms_reads_the_fib::test_the_f16_candles…` (candle 24 closes beyond the bound: a watch, the
+  threshold moves once at 25), and two of `test_plan_j_j2_new_cycle_break`, now run in BOTH switch positions (the
+  void winner of 410 / 230 is pre-empted in real time: no `VOID` line, no re-test; the same establishment on 26;
+  302 / 167's void establishment, picked with no range, is the scan's either way). The switch's own test:
+  `test_the_switch_is_on_unless_the_environment_turns_it_off_and_a_run_can_override_it`.
 
 ### A new cycle ends an open watch (2026-09-29)
 A watch freezes the CURRENT cycle's BOS. When a breakout establishes a new cycle (cycle >= 1) while a watch is open,

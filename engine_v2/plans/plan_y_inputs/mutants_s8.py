@@ -37,6 +37,12 @@ Result (`mutants_s8_after_corners.txt`): 77 mutants, 73 KILLED - all nine new on
 EQUIVALENT ones and the open pin above). `limit_guard_takes_a_watch_that_failed_on_the_reversals_candle` SURVIVED the
 first run only because its killers, the corner tests, read their candles from `plans/` (a mutation copy holds none):
 the candles moved to `tests/_s8_corner_candles.py`, and it is KILLED.
+
+Re-run 2026-12-26 with the trend-side watch sets (S9) ON by default (`mutants_s8_default.txt`): 77 mutants, 73 KILLED,
+the same 4 survive. Four anchors had become ambiguous with the S9 build (its trend-side rows repeat the reversal
+watch's `expires_idx` line and the tape's two watch lines) and were re-anchored on the reversal watch's own text:
+`watch_expiry_clamped_at_the_data_edge`, `watch_expiry_one_candle_short`, `tape_decides_a_watch_at_its_own_candle`,
+`tape_watch_without_its_outcome` - all four KILLED.
 """
 MS = "engine_v2/structure/market_structure.py"
 POOL = "engine_v2/multitf/sub_structure_pool.py"
@@ -65,7 +71,8 @@ NEW_EDGE = "        new_edge = float(kept[0][1]) if kept else float(st.watch_tra
 REASON = '"reason": "watch_lock_released" if kept else "watch_set_failed",\n'
 SYNC = "        st.reversal_watch_start_idx = int(st.watch_set[0][0])\n        st.reversal_bos_th_frozen = float(st.watch_set[0][1])\n"
 SET_START = "        if not st.watch_set:\n            st.watch_set_start_idx = int(i)\n"
-EXPIRES = '                    "expires_idx": int(i) + int(self.range_max_k),\n'
+EXP_PRE = '                    "bos_frozen": float(lock),\n'    # the REVERSAL watch's row (the S9 trend-side row repeats the next line)
+EXPIRES = EXP_PRE + '                    "expires_idx": int(i) + int(self.range_max_k),\n'
 STEP = "        if self._bos_barrier_step(i):\n            # write row after terminal apply state updates\n            self._write_df_row(i)\n            return\n"
 OPEN_AT_EXPIRY = "        assert all(int(i) < s + int(self.range_max_k) for s, _ in st.watch_set), (\n"
 SUPER = "        for s, lock in st.watch_set:\n            self._emit_watch_end(apply_idx, s, lock, \"superseded\")\n        self._clear_reversal_watch()\n        return meta\n"
@@ -128,8 +135,8 @@ MUT = [
     ("knowable_edge_is_the_last_lock", MS, SYNC, SYNC.replace("float(st.watch_set[0][1])", "float(st.watch_set[-1][1])")),
     ("watch_start_is_the_last_watch", MS, SYNC, SYNC.replace("int(st.watch_set[0][0])", "int(st.watch_set[-1][0])")),
     ("set_start_moves_with_every_watch", MS, SET_START, "        if True:\n            st.watch_set_start_idx = int(i)\n"),
-    ("watch_expiry_clamped_at_the_data_edge", MS, EXPIRES, '                    "expires_idx": min(int(i) + int(self.range_max_k), self._effective_end),\n'),
-    ("watch_expiry_one_candle_short", MS, EXPIRES, '                    "expires_idx": int(i) + int(self.range_max_k) - 1,\n'),
+    ("watch_expiry_clamped_at_the_data_edge", MS, EXPIRES, EXP_PRE + '                    "expires_idx": min(int(i) + int(self.range_max_k), self._effective_end),\n'),
+    ("watch_expiry_one_candle_short", MS, EXPIRES, EXP_PRE + '                    "expires_idx": int(i) + int(self.range_max_k) - 1,\n'),
     ("clear_keeps_the_tracker", MS, CLEAR, "        st.watch_set = []\n        st.watch_set_start_idx = None\n"),
     ("tracker_columns_swapped_off", MS, ROW, ROW.replace('float(st.watch_tracker) if st.watch_tracker is not None else float("nan")', 'float("nan")')),
     ("tracker_candle_column_off", MS, ROW, ROW.replace("int(st.watch_tracker_idx) if st.watch_tracker_idx is not None else -1", "-1")),
@@ -152,8 +159,8 @@ MUT = [
     ("tape_marks_the_candidate_of_a_new_save", TAPE, "    not_a_mark = CANDIDATE if watch_sets else WATCH\n", "    not_a_mark = WATCH\n"),
     ("tape_marks_every_watch_row_of_an_old_save", TAPE, "    not_a_mark = CANDIDATE if watch_sets else WATCH\n", "    not_a_mark = CANDIDATE\n"),
     ("tape_gives_every_decided_watch_the_winners_pattern", TAPE, 'if outcome == "reversed" else None', 'if outcome else None'),
-    ("tape_decides_a_watch_at_its_own_candle", TAPE, "end_k=None if end_idx is None else to_k(end_idx),", "end_k=None if end_idx is None else to_k(int(r.idx)),"),
-    ("tape_watch_without_its_outcome", TAPE, "                           outcome=outcome, outcome_pattern", "                           outcome=None, outcome_pattern"),
+    ("tape_decides_a_watch_at_its_own_candle", TAPE, 'reversal watch", end_k=None if end_idx is None else to_k(end_idx),', 'reversal watch", end_k=None if end_idx is None else to_k(int(r.idx)),'),
+    ("tape_watch_without_its_outcome", TAPE, "                           outcome=outcome, outcome_pattern=won_by", "                           outcome=None, outcome_pattern=won_by"),
     ("check_reads_an_outcome_a_step_late", CHECK, 'e.get("end_k") is not None and e["end_k"] <= k:', 'e.get("end_k") is not None and e["end_k"] < k:'),
     ("check_reads_an_outcome_before_its_step", CHECK, 'e.get("end_k") is not None and e["end_k"] <= k:', 'e.get("end_k") is not None:'),
     ("check_ignores_the_winners_pattern", CHECK, '[e["end_k"], e["outcome"], e.get("outcome_pattern")]', '[e["end_k"], e["outcome"]]'),

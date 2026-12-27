@@ -763,14 +763,15 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
   - Chart items it reported (LONG-TERM PARKED with every chart item): one purple X per watch on a multi-watch
     window, a non-winner's hover pattern "none", the Plotly reversal-candidate marker's stale comment.
 - **From the S9 build (2026-12-26; PLAN_Y §10.8.6 "S9 AS BUILT"; MARKET_STRUCTURE_SPEC "Trend-side watch sets") —
-  the trend-side watch sets are BUILT BEHIND A SWITCH, off (`ENGINE_V2_TREND_WATCH_SETS`); ASKED of the user as the
+  the trend-side watch sets, built behind the switch `ENGINE_V2_TREND_WATCH_SETS` and shown to the user as the
   case `stage2-s9-built`:**
-  - **The switch becomes the default** — on the user's yes: flip `TREND_WATCH_SETS`, re-pin the seven tests that
-    encode the switch-off step shape (listed in the spec section), `/compare` vs S_Y8, the user's chart review,
-    `/commit-save`. Measured on five windows: no decision changes; 39 CTS zone rows get their expansion steps on
+  - **The switch becomes the default — DONE 2026-12-26** (the user: "Yes: make it the default"; `TREND_WATCH_SETS`
+    flipped, the tests re-pinned, `/compare` vs S_Y8 = the measured switch-on run in every table; PLAN_Y §10.8.6
+    "S9 the default"). Measured on five windows: no decision changes; 39 CTS zone rows get their expansion steps on
     later candles (same final bounds); on four windows a few fib records hand over / switch off and on one or two
-    candles later; no POI / IC / WVMI / trigger / sub row moves.
-  - **The downstream dispatch in MOMENT order (not built; its own landing).** The downstream fib dispatch sorts by
+    candles later; no POI / IC / WVMI / trigger / sub row moves. Open: the user's chart review, then the save.
+  - **The downstream dispatch in MOMENT order (not built; its own landing; the user's answer to "leave the guarded
+    shape for its own change?" in `stage2-s9-built` is still open — the guard is live in the default engine).** The downstream fib dispatch sorts by
     `processing_order_key`, which stamps a `CTS_ESTABLISHED` at its ANCHOR; MS's embedded fib tracker takes events
     as they are emitted. A trend-side lock released on a candle strictly between the next cycle's CTS anchor and
     its apply candle would reach the two in different orders: `check_processing_order` raises (a loud stop, never

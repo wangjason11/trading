@@ -6,13 +6,15 @@ on the candle it fails; the scan asks no breakout from an active range; a frozen
 
     python engine_v2/plans/plan_e_inputs/review_scripts/mutant_runner.py engine_v2/plans/plan_y_inputs/mutants_s9.py --out DIR
 
-The switch is OFF by default, so only `tests/test_plan_y_s9_trend_watch_sets.py` (which switches it on per run) can
-kill a mutant of the rule itself; `switch_default_on` is killed by the existing tests of today's behaviour. The tape
-mutants at the end (the trend-side watch as one mark) are for `tests/test_replay_viewer_tape.py`.
+The switch is ON by default since 2026-12-26 (the user's yes), so every test of a whole run can kill a mutant of the
+rule; `switch_default_off` (was `switch_default_on`) is killed by the switch's own test and the re-pinned ones. The
+tape mutants at the end (the trend-side watch as one mark) are for `tests/test_replay_viewer_tape.py`.
 
 Result 2026-12-26 (`mutants_s9.txt`): 71 mutants, 69 KILLED; 2 survive, both equivalent - `breakout_step_stays_frozen`
 (a breakout always ends the range, so the rest of its candle's step is the same frozen or live) and
 `trend_expiry_assert_off` (an assert guarding an invariant). The first run left 8: five tests were added for six of them.
+
+Re-run 2026-12-26 with the switch ON by default (`mutants_s9_default.txt`): 71 mutants, 69 KILLED, the same 2 survive.
 """
 MS = "engine_v2/structure/market_structure.py"
 EF = "engine_v2/structure/event_fields.py"
@@ -67,13 +69,13 @@ END_ROW = ('                type="BREAKOUT_WATCH_END",\n                price=fl
 CLEAR = "        st.trend_watch_set = []\n        st.trend_watch_set_start_idx = None\n        st.trend_watch_tracker = None\n        st.trend_watch_tracker_idx = None\n"
 SYNC = "        if sync:\n            self._sync_thresholds_from_range(i)\n"
 EXPIRY = "        assert all(int(i) < s + int(self.range_max_k) for s, _ in st.trend_watch_set), (\n"
-DEFAULT = 'TREND_WATCH_SETS = os.environ.get("ENGINE_V2_TREND_WATCH_SETS", "0") == "1"\n'
+DEFAULT = 'TREND_WATCH_SETS = os.environ.get("ENGINE_V2_TREND_WATCH_SETS", "1") == "1"\n'
 CTOR = "        self.trend_watch_sets = TREND_WATCH_SETS if trend_watch_sets is None else bool(trend_watch_sets)\n"
 FEED_KW = "        if feed_fib:\n            self._feed_fib_tracker(\"on_cts_threshold_updated\", self.events[-1], self._resolver_df())\n"
 
 MUT = [
     # ---- the switch
-    ("switch_default_on", MS, DEFAULT, DEFAULT.replace('"0") == "1"', '"1") == "1"')),
+    ("switch_default_off", MS, DEFAULT, DEFAULT.replace('"1") == "1"', '"0") == "1"')),
     ("ctor_ignores_the_argument", MS, CTOR, "        self.trend_watch_sets = TREND_WATCH_SETS\n"),
     # ---- reading a watch
     ("beyond_trend_includes_equal", MS, BEYOND, "        return a >= b if self.struct_direction == 1 else a <= b\n"),

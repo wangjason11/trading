@@ -21,6 +21,7 @@ watch's reversal pattern. Written on 3291: `RANGE_UPDATED` (`pullback_expand`), 
 **The question it asks.** Is this what the user meant by "both"? Measured old engine against new on the whole window: PLAN_Y
 §10.8.5 "The three corners, answered".
 
-**Decisions it fed.** (none yet)
+**Decisions it fed.** The user's YES ("Yes: this is what I meant by both"): a pullback confirmation and a reversal that complete on one candle are both written, the pullback first - the engine as built in `7703cde` stays (MARKET_STRUCTURE_SPEC "Reversal watch sets"; PLAN_Y §10.8.5 "The three corners, answered").
 
 ## Filed
+- 20261227T045140Z-1 → PLAN_Y §10.8.5 "The three corners, answered" (the user's yes: this is what they meant by both; nothing to change) (2026-12-26)

@@ -165,14 +165,21 @@ def test_the_f16_candles_confirm_the_cts_known_at_the_confirmation():
     PLAN_Y stage 2 S4 (the first success in real time wins) changed what these candles read before 20: the breakout
     from 17 is `one_maru_continuous` on 18 (was `continuous` on 19), which frees 19 as an anchor — a range from 18
     (confirmed 22) and `one_maru_opposite` 19–20 breaking it, so the CTS as of 20 is 20 (was 19, 12:30). The shape the
-    test is about — the range candidate 20's look-ahead, the pullback applying at 23 — is unchanged."""
+    test is about — the range candidate 20's look-ahead, the pullback applying at 23 — is unchanged.
+
+    PLAN_Y stage 2 S9 (the trend-side watch sets, the default since 2026-12-26): candle 24 CLOSES at 0.57192, below
+    the range's breakout bound 0.5723, so it opens a breakout watch and the bound is HELD at its lock; the watch fails
+    on 25 and the threshold moves once, to the tracker 0.57182, AT 25 (was: 0.57191 at 24, then 0.57182 at 25)."""
     ms = _f16_ms()
     _quiet(ms.run)
     conf, = [e for e in ms.events if e.type == "CTS_CONFIRMED"]
     assert (int(conf.idx), ef.cts_anchor_idx(conf), conf.price, conf.meta["via"]) == (23, 21, 0.5723, "one_maru_continuous")
     assert not [e for e in ms.events if e.type == "CTS_UPDATED" and ef.stamped_idx(e) > 23]
     thr = [(int(e.idx), e.price) for e in ms.events if e.type == "CTS_THRESHOLD_UPDATED"]
-    assert thr[:2] == [(24, 0.57191), (25, 0.57182)]
+    assert thr[:1] == [(25, 0.57182)]
+    assert [(e.type, int(e.idx), e.price, e.meta.get("outcome")) for e in ms.events
+            if e.type in ("BREAKOUT_WATCH_START", "BREAKOUT_WATCH_END") and int(e.idx) >= 24][:2] == [
+        ("BREAKOUT_WATCH_START", 24, 0.5723, None), ("BREAKOUT_WATCH_END", 25, 0.5723, "failed")]
     rngs = [e for e in ms.events if e.type == "RANGE_STARTED"]
     assert [(e.meta["range_anchor_idx"], e.meta["confirmed_at"], e.meta["cts_anchor_idx"]) for e in rngs] == [
         (18, 22, 18), (20, 25, 20)]

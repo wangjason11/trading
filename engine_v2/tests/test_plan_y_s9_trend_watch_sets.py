@@ -1,5 +1,6 @@
 """PLAN_Y stage 2, S9 - the TREND-SIDE watch sets (PLAN_Y sec. 10.8.6 "S9 the build"; MARKET_STRUCTURE_SPEC
-"Trend-side watch sets"), BEHIND A SWITCH (`market_structure.TREND_WATCH_SETS`, off by default): the mirror of the
+"Trend-side watch sets"), behind the switch `market_structure.TREND_WATCH_SETS` (ON by default since 2026-12-26,
+the user's yes; `ENGINE_V2_TREND_WATCH_SETS=0` = the engine before S9): the mirror of the
 reversal watch sets (S8, `test_plan_y_s8_watch_sets.py`) on the active range's breakout bound.
 
   * a close beyond the bound, with a breakout pattern still possible from the candle, opens a watch that HOLDS the
@@ -142,8 +143,12 @@ def _lines(events, sd, offset=0):
 
 # --- the switch -------------------------------------------------------------------------------------------------
 
-def test_the_switch_is_off_unless_the_environment_turns_it_on_and_a_run_can_override_it(monkeypatch):
-    assert msmod.TREND_WATCH_SETS == (os.environ.get("ENGINE_V2_TREND_WATCH_SETS", "0") == "1")
+def test_the_switch_is_on_unless_the_environment_turns_it_off_and_a_run_can_override_it(monkeypatch):
+    """ON by default since 2026-12-26 (the user's yes after seeing the build); `ENGINE_V2_TREND_WATCH_SETS=0` is the
+    way back to the engine before S9 for a comparison run."""
+    assert msmod.TREND_WATCH_SETS == (os.environ.get("ENGINE_V2_TREND_WATCH_SETS", "1") == "1")
+    if "ENGINE_V2_TREND_WATCH_SETS" not in os.environ:
+        assert msmod.TREND_WATCH_SETS is True
     monkeypatch.setattr(msmod, "TREND_WATCH_SETS", False)
     assert RV._ms(1).trend_watch_sets is False
     monkeypatch.setattr(msmod, "TREND_WATCH_SETS", True)

@@ -1,0 +1,66 @@
+baseline artifacts/commits/week9-entries-decisions/20261226_144750_f1ed8c5/
+30 tables, 23 byte-equal, 7 differ:
+   final.csv
+   sd-1_eps0p0001_rk2-5_M15_confluence_kl_zones.csv
+   sd-1_eps0p0001_rk2-5_M15_confluence_structure_events.csv
+   sd-1_eps0p0001_rk2-5_M15_counter_kl_zones.csv
+   sd-1_eps0p0001_rk2-5_M15_counter_structure_events.csv
+   sd-1_eps0p0001_rk2-5_kl_zones.csv
+   sd-1_eps0p0001_rk2-5_structure_events.csv
+
+== the event tables ==
+
+sd-1_eps0p0001_rk2-5_M15_confluence_structure_events.csv: 1417 -> 1567 rows
+   BREAKOUT_WATCH_END: 0 -> 99
+   BREAKOUT_WATCH_START: 0 -> 99
+   CTS_THRESHOLD_UPDATED: 44 -> 38
+   RANGE_UPDATED: 613 -> 571
+   every row that is not a watch row or an edge move (760 rows): 0 gone, 0 new
+   breakout watches: 99 opened; ended: {'failed': 65, 'broke_out': 32, 'closed': 2}
+   RANGE_UPDATED: 613 -> 571 rows; 542 the same (candle + price), 71 only before, 29 only now
+   CTS_THRESHOLD_UPDATED: 44 -> 38 rows; 33 the same (candle + price), 11 only before, 5 only now
+
+sd-1_eps0p0001_rk2-5_M15_counter_structure_events.csv: 591 -> 669 rows
+   BREAKOUT_WATCH_END: 0 -> 54
+   BREAKOUT_WATCH_START: 0 -> 54
+   CTS_THRESHOLD_UPDATED: 13 -> 11
+   RANGE_UPDATED: 270 -> 242
+   every row that is not a watch row or an edge move (308 rows): 0 gone, 0 new
+   breakout watches: 54 opened; ended: {'failed': 39, 'broke_out': 14, 'closed': 1}
+   RANGE_UPDATED: 270 -> 242 rows; 226 the same (candle + price), 44 only before, 16 only now
+   CTS_THRESHOLD_UPDATED: 13 -> 11 rows; 10 the same (candle + price), 3 only before, 1 only now
+
+sd-1_eps0p0001_rk2-5_structure_events.csv: 333 -> 370 rows
+   BREAKOUT_WATCH_END: 0 -> 25
+   BREAKOUT_WATCH_START: 0 -> 25
+   CTS_THRESHOLD_UPDATED: 11 -> 7
+   RANGE_UPDATED: 169 -> 160
+   every row that is not a watch row or an edge move (153 rows): 0 gone, 0 new
+   breakout watches: 25 opened; ended: {'failed': 16, 'broke_out': 8, 'closed': 1}
+   RANGE_UPDATED: 169 -> 160 rows; 149 the same (candle + price), 20 only before, 11 only now
+   CTS_THRESHOLD_UPDATED: 11 -> 7 rows; 3 the same (candle + price), 8 only before, 4 only now
+
+== the KL zone tables ==
+
+sd-1_eps0p0001_rk2-5_M15_confluence_kl_zones.csv: 41 zones
+   zone {'side': 'sell', 'top': '0.57444', 'bottom': '0.57263', 'source_kind': 'CTS'}: differs in ['meta'] keys ['bounds_steps'] | steps 4 -> 4; final bounds equal: True; step candles [784, 934, 935, 973] -> [784, 934, 940, 973]
+   zone {'side': 'sell', 'top': '0.57572', 'bottom': '0.57452', 'source_kind': 'CTS'}: differs in ['meta'] keys ['bounds_steps'] | steps 6 -> 4; final bounds equal: True; step candles [1019, 1169, 1179, 1180, 1181, 1213] -> [1019, 1169, 1184, 1213]
+   zone {'side': 'sell', 'top': '0.58084', 'bottom': '0.57762', 'source_kind': 'CTS'}: differs in ['meta'] keys ['bounds_steps'] | steps 17 -> 16; final bounds equal: True; step candles [1245, 1288, 1289, 1381, 1405, 1406, 1407, 1408, 1452, 1454, 1501, 1581, 1606, 1716, 1717, 1718, 1719] -> [1245, 1288, 1289, 1382, 1405, 1406, 1407, 1408, 1452, 1454, 1501, 1582, 1606, 1717, 1718, 1719]
+   zone {'side': 'buy', 'top': '0.5773', 'bottom': '0.57582', 'source_kind': 'CTS'}: differs in ['meta'] keys ['bounds_steps'] | steps 4 -> 3; final bounds equal: True; step candles [1945, 2029, 2030, 2031] -> [1945, 2030, 2031]
+   zone {'side': 'buy', 'top': '0.58204', 'bottom': '0.58156', 'source_kind': 'CTS'}: differs in ['meta'] keys ['bounds_steps'] | steps 4 -> 3; final bounds equal: True; step candles [2736, 2816, 2817, 2820] -> [2736, 2817, 2820]
+   zone {'side': 'buy', 'top': '0.57935', 'bottom': '0.57844', 'source_kind': 'CTS'}: differs in ['meta'] keys ['bounds_steps'] | steps 6 -> 5; final bounds equal: True; step candles [2842, 2967, 2971, 2986, 2987, 2988] -> [2842, 2967, 2972, 2987, 2988]
+
+sd-1_eps0p0001_rk2-5_M15_counter_kl_zones.csv: 15 zones
+   zone {'side': 'buy', 'top': '0.58204', 'bottom': '0.58156', 'source_kind': 'CTS'}: differs in ['meta'] keys ['bounds_steps'] | steps 4 -> 3; final bounds equal: True; step candles [2736, 2816, 2817, 2820] -> [2736, 2817, 2820]
+   zone {'side': 'buy', 'top': '0.57935', 'bottom': '0.57844', 'source_kind': 'CTS'}: differs in ['meta'] keys ['bounds_steps'] | steps 6 -> 5; final bounds equal: True; step candles [2842, 2967, 2971, 2986, 2987, 2988] -> [2842, 2967, 2972, 2987, 2988]
+
+sd-1_eps0p0001_rk2-5_kl_zones.csv: 10 zones
+   zone {'side': 'sell', 'top': '0.58448', 'bottom': '0.58178', 'source_kind': 'CTS'}: differs in ['meta'] keys ['bounds_steps'] | steps 8 -> 4; final bounds equal: True; step candles [448, 634, 635, 636, 637, 638, 639, 650] -> [448, 639, 640, 650]
+   zone {'side': 'buy', 'top': '0.58044', 'bottom': '0.57856', 'source_kind': 'CTS'}: differs in ['meta'] keys ['bounds_steps'] | steps 4 -> 4; final bounds equal: True; step candles [710, 741, 742, 746] -> [710, 741, 743, 748]
+
+== the H1 candle table ==
+   range_hi: 31 of 1058 candles
+   range_lo: 6 of 1058 candles
+   breakout_th: 37 of 1058 candles
+   range_break_frac: 17 of 1058 candles
+   cts_threshold: 9 of 1058 candles

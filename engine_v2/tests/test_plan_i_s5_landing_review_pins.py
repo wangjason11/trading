@@ -136,7 +136,11 @@ _FIB_TYPES = ("CTS_ESTABLISHED", "CTS_UPDATED", "CTS_CONFIRMED", "CTS_THRESHOLD_
 
 def test_ms_feeds_every_threshold_update(embedded):
     """`test_fib_never_established_cap`'s climb: ~14 range-sync CTS_THRESHOLD_UPDATEDs after CTS_0 CONFIRMED, the first
-    pre-creating the cycle-1 cross (only a THR handler creates it) — the S5 agreement fixture has none."""
+    pre-creating the cycle-1 cross (only a THR handler creates it) — the S5 agreement fixture has none.
+
+    Since the trend-side watch sets are the default (PLAN_Y S9, 2026-12-26) the climb gives 8: a candle that closes
+    beyond the range's breakout bound opens a watch and the bound is held until the watch is decided, so several of
+    the per-candle moves fall together on the candle a watch fails."""
     from engine_v2.pipeline.orchestrator import _run_downstream_pipeline
     from engine_v2.tests.test_fib_never_established_cap import _rows as climb_rows
     from engine_v2.tests.test_plan_i_s5_ms_reads_the_fib import _sig
@@ -144,7 +148,7 @@ def test_ms_feeds_every_threshold_update(embedded):
     res = _quiet(se.compute_bounded_structure, _prepare_df(climb_rows()), 0, 1, timeframe="M15", cross_fib_limit=lim)
     ms_t, = embedded
     fed = [e for e in res.events if e.type in _FIB_TYPES]
-    assert sum(e.type == "CTS_THRESHOLD_UPDATED" for e in fed) >= 10
+    assert sum(e.type == "CTS_THRESHOLD_UPDATED" for e in fed) == 8
     assert [id(e) for e in ms_t._handled] == [id(e) for e in fed]
     assert (0, 1, "cross", 0) in ms_t._fibs
     ds_t = _quiet(_run_downstream_pipeline, res.df, res.events, 1, wvmi="off", cross_fib_limits={0: lim})["fib_tracker"]
