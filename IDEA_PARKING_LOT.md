@@ -767,8 +767,8 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
     produce on the tape; candle indices next to every time; notes — edit, delete, in the Script list, collapsible
     and resizable cards, a note on any candle, a click that keeps the viewing window, any candle selectable; the
     home page's created column + sort; an answer that reaches Claude by itself): `engine_v2/plans/
-    PLAN_Y_replay_viewer.md` §11. View-only; ONE dedicated session after the S10 build and before S11. Two readings
-    to confirm with the user first (§11.1 lens or relative direction; §11.4 part 6 what a selected candle shows).
+    PLAN_Y_replay_viewer.md` §11. View-only; ONE dedicated session after the S10 build and before S11. Both readings
+    confirmed by the user 2026-12-27 (§11.1 the filter is by lens; §11.4 part 6 a selected candle shows what was known at it).
   - **Cases beyond the reference window / on made-up candles** (a reminder): PLAN_Y §11.7 — shown, not described;
     still to build: one command from a hand-written candle list to a ready case, a tape for any window.
   - **Workflow proposals awaiting the user's decision** (speed vs accuracy): BUILD_REMINDERS "Addendum

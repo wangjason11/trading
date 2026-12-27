@@ -313,6 +313,11 @@ Claude's proposals, 2026-12-27 — each takes effect only where marked DECIDED (
    measure before proposing. Also: the repo lives inside OneDrive, whose sync is the known source of the replay's
    run-to-run variance (65 s vs 104 s for the same code) — pausing sync during a session, or moving the repo out
    (git is its backup), and a Defender exclusion for the repo and the Python environment. — the user's machine.
+   The machine (the user 2026-12-27: ROG Flow Z13 GZ302EA; read from it the same day): Ryzen AI Max+ 395, 16 cores /
+   32 threads, about 60 GB of memory, Windows power plan "Balanced", on mains. Hardware is not the limit: the
+   parallel suite uses 20 of the 32 threads, a replay is single-threaded. Settings worth trying, each to be
+   measured on one replay + one suite run before it is kept: Armoury Crate's Turbo / Performance mode while plugged
+   in, Windows power mode "Best performance", and the OneDrive / Defender items above.
 
 On their side (their Ex 1): sending specs while Claude works is fine and does not throw it off IF the message says
 what it is for — "file this for later" is filed in one step and costs little; an off-topic spec that must be

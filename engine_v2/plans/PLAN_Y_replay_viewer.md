@@ -3678,7 +3678,7 @@ reading, what exists today, what is open.
 "Additional Filters: conf & counter views (both selected by default)". **Reading (to confirm with the user):** two
 boxes, `confluence` and `counter`, both on; a sub's lines, zones, events and watch marks are drawn when at least one
 of the lenses it has a record on is ticked (every tape row already carries its lenses — the `lenses` hover field).
-**Open question for the user:** is it by LENS (the sub has a trigger record on that lens) or by the sub's direction
+**CONFIRMED by the user 2026-12-27 ("Your two readings are both correct"): by LENS.** The question asked was: is it by LENS (the sub has a trigger record on that lens) or by the sub's direction
 relative to the parent trend AT THE MOMENT (with / against — one sub can be both over its life)? Lens is what the
 engine's tables hold (the tape's zone hovers already name their lenses); the second needs the per-moment relative
 direction, which the tape does not carry today.
@@ -3718,7 +3718,7 @@ Their words in full in the source file. Six parts:
 5. add a note on ANY candle the user selects, past ones included (today: the clock's candle only);
 6. clicking a script row: go to its candle but KEEP the viewing window where it was (today the view re-centres with
    that candle as the last one); and "I should also be able to get relevant information from any candle I select
-   across the entire viewing window and not just from Scripts" — **reading (to confirm):** click any candle to
+   across the entire viewing window and not just from Scripts" — **reading, CONFIRMED by the user 2026-12-27 ("Your two readings are both correct"):** click any candle to
    select it; the sidebar then shows that candle's state (what changed on it, the zones live as of it) without
    moving the clock or the window. As-of rule: a selected PAST candle shows what was known AT that candle.
 
