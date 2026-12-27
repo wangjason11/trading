@@ -3680,7 +3680,8 @@ boxes, `confluence` and `counter`, both on; a sub's lines, zones, events and wat
 of the lenses it has a record on is ticked (every tape row already carries its lenses — the `lenses` hover field).
 **Open question for the user:** is it by LENS (the sub has a trigger record on that lens) or by the sub's direction
 relative to the parent trend AT THE MOMENT (with / against — one sub can be both over its life)? Lens is what the
-engine's tables hold; the second needs the per-moment relative direction (`relative_dir_segments`, already exported).
+engine's tables hold (the tape's zone hovers already name their lenses); the second needs the per-moment relative
+direction, which the tape does not carry today.
 
 ### 11.2 Proximity triggers on the tape (priority 2)
 "We should also add proximity triggers into the visualization as well. Those we would also need to double check in
@@ -3689,8 +3690,8 @@ information on the sub probe trigger that results from proximity triggers will a
 zone-proximity triggers (sd / opp_sd, with their reference zone, price and gap) as marks at their candle, known from
 their own moment; and for each the sub trigger it produced (type, `trigger_idx`, `created_idx`, the probe's input /
 start / finalize candle and condition, the sub it created or the pool hit, or why it is unresolved). Sources: the
-proximity trigger lists (`zones/zone_proximity.py`), `*_M15_{lens}_triggers.csv`, `*_M15_unresolved_triggers.csv`
-(the last two are on the tape's reading list already for `created_idx`). Scope rule D6 applies (a trigger changes
+proximity trigger lists (`zones/zone_proximity.py`), `*_M15_{lens}_triggers.csv` (the tape export reads it
+already), `*_M15_unresolved_triggers.csv` (not read by the tape yet). Scope rule D6 applies (a trigger changes
 when a sub can be acted on): each mark needs its known-from moment, and the no-look-ahead check must compare it.
 Do this BEFORE S11.
 

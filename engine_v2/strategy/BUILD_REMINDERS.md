@@ -289,11 +289,12 @@ handoff prompt is the LAST output — never attached to a mid-session status mes
 Claude's proposals, 2026-12-27 — each takes effect only where marked DECIDED (the user's answer is recorded here):
 
 1. *Less text loaded into every session* (fewer compactions): move the `/compare` skill's per-save history
-   (about 1,000 of its 1,400 lines, reloaded in full at every comparison) to a reference file beside it, and cut
+   (its "Key Files to Compare" section, about 740 of the skill's 1,410 lines, reloaded in full at every comparison) to a reference file beside it, and cut
    `engine_v2/CLAUDE.md`'s status paragraph to a few lines + a pointer to the memory status file. — PROPOSED.
 2. *Mutation runs, targeted first*: a mutant runs against the test files that cover its source file; the full
-   suite only for a mutant that survives that. Today every mutant runs the full suite (5–6 minutes each; the S8 +
-   S9 files took about 40 minutes). Same kills, a fraction of the time. — PROPOSED (a tool change, no rule change).
+   suite only for a mutant that survives that. Today every mutant runs the full suite (198 mutants across the
+   S0, S8 and S9 files in this session). The saving is to be measured on one file first; a mutant the targeted
+   run kills is killed, so no kill is lost. — PROPOSED (a tool change, no rule change).
 3. *A rule corner with 0 real cases on five windows*: Claude builds its recommended reading, records it in the
    spec and tells the user in one line; they can overturn it any time. Today each such corner is a viewer case, a
    question and a wait (three in the S8 review). A corner WITH real cases is still shown and asked. — PROPOSED,
