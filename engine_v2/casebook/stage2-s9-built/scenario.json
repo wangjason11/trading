@@ -1,0 +1,163 @@
+{
+ "id": "stage2-s9-built",
+ "title": "Stage 2, S9 built behind a switch: the trend-side edge is held by watches while a breakout forms (the same stretch as before, now the engine's own run)",
+ "tape": {
+  "kind": "save",
+  "save": "engine_v2/plans/plan_y_inputs/tapes/s9_switch_on_2025-11-15_2026-01-20",
+  "m15": "engine_v2/plans/thesis_oq_inputs/m15_candles_S_X1.csv"
+ },
+ "start": "2025-12-23 07:00",
+ "end": "2025-12-24 05:00",
+ "view": {
+  "tf": "H1",
+  "step": "tf",
+  "speed": 16,
+  "pause_on_notes": true,
+  "zoom": 26,
+  "layers": {
+   "M15": false
+  }
+ },
+ "cues": [
+  {
+   "id": "first-watch",
+   "kind": "note",
+   "clock": "2025-12-23 09:00",
+   "pin": [
+    {
+     "zone": "H1 s0 c0 CTS"
+    },
+    {
+     "price": 0.58314,
+     "label": "the top, held 0.58314 (the 08:00 watch's lock)"
+    }
+   ],
+   "title": "The 08:00 candle closes above the top: a watch opens, the top stays",
+   "text": "Settings (already set): Chart TF **H1**, Speed **16 / s**, the M15 sub layer off (the M15 structures get the same marks; tick **M15 sub layer** to see theirs). Press Space to go from note to note.\n\nThis is the same stretch as the case you answered (\"build it as the mirror of the reversal watches\"). Then the notes told you what your rule WOULD do. Now it is built: this replay is the engine's own run with the new rule switched ON. The switch is OFF in the saved baseline; nothing here is the default until you say so.\n\nA BUY structure. The top of the red CTS zone, 0.58314, is the trend-side edge. The 08:00 candle closes at 0.58316, above it, and a breakout pattern can still form from it.\n\n**Built:** a watch opens, locked on 0.58314. The grey dot labelled **bo watch** is its mark (hover it). The top stays at 0.58314.\n\n**The saved baseline:** the top has already moved to this candle's high, 0.58328, because the engine looked ahead and saw no pattern would complete."
+  },
+  {
+   "id": "second-watch",
+   "kind": "note",
+   "clock": "2025-12-23 10:00",
+   "pin": [
+    {
+     "price": 0.58314,
+     "label": "the top, still 0.58314"
+    },
+    {
+     "price": 0.58328,
+     "label": "the 09:00 watch's lock 0.58328"
+    }
+   ],
+   "title": "The 09:00 candle: a second watch with its own lock",
+   "text": "The 09:00 candle closes at 0.58380, above the highest wick so far (0.58328). A second watch opens, locked on 0.58328.\n\nThe first watch is still open, so the top stays at its lock, 0.58314: when watches overlap, the earliest one's lock is the edge (your rule from the reversal side)."
+  },
+  {
+   "id": "third-watch-fails",
+   "kind": "note",
+   "clock": "2025-12-23 12:00",
+   "pin": [
+    {
+     "price": 0.58314,
+     "label": "the top, still 0.58314"
+    },
+    {
+     "price": 0.58381,
+     "label": "the 10:00 watch's lock 0.58381: released"
+    }
+   ],
+   "title": "A third watch opened at 10:00 and fails on the 11:00 candle: nothing moves",
+   "text": "The 10:00 candle, a pinbar, closed above the highest wick again: a third watch (lock 0.58381). From a pinbar only one pattern can form, and the 11:00 candle ends it. Its mark turns lighter and reads **failed**.\n\nIts lock was not the edge (two earlier watches are still open), so the top does not move. A watch that ends changes nothing that came before; it only takes its lock out of the running."
+  },
+  {
+   "id": "first-watch-fails",
+   "kind": "note",
+   "clock": "2025-12-23 14:00",
+   "pin": [
+    {
+     "zone": "H1 s0 c0 CTS"
+    },
+    {
+     "price": 0.58314,
+     "label": "the first watch's lock 0.58314: released on this candle"
+    },
+    {
+     "price": 0.58328,
+     "label": "the top now 0.58328"
+    }
+   ],
+   "title": "The 13:00 candle: the first watch fails, the top moves to the next lock",
+   "text": "The 13:00 candle, a maru DOWN, is the first watch's last candle (08:00 + 5) and no confirming candle came: its patterns fail.\n\n**Built:** the first watch gives up its lock on this candle. The top moves to the next open lock, the second watch's 0.58328. For five hours it stood at 0.58314.\n\n**The saved baseline:** the top is at 0.58434 by now, after six moves, one on every candle since 08:00."
+  },
+  {
+   "id": "set-fails",
+   "kind": "note",
+   "clock": "2025-12-23 15:00",
+   "pin": [
+    {
+     "zone": "H1 s0 c0 CTS"
+    },
+    {
+     "price": 0.58434,
+     "label": "the top now 0.58434: the highest wick of the attempt"
+    }
+   ],
+   "title": "The 14:00 candle: the last watch fails, the attempt is over",
+   "text": "The second watch fails on its own last candle (09:00 + 5). No watch is left: the attempt has failed.\n\n**Built:** the top moves to the highest wick reached while the watches were open, 0.58434.\n\nThe same edge as the saved baseline in the end. The baseline got there in six steps from 08:00, each decided by looking ahead; built, in two steps, at 13:00 and 14:00, each on the candle the failure is known."
+  },
+  {
+   "id": "forming-breakout",
+   "kind": "note",
+   "clock": "2025-12-24 02:00",
+   "pin": [
+    {
+     "zone": "H1 s0 c0 CTS"
+    },
+    {
+     "price": 0.58448,
+     "label": "the top, held 0.58448 (the 01:00 watch's lock)"
+    }
+   ],
+   "title": "The other outcome: the 01:00 candle closes above the top, a watch opens",
+   "text": "Overnight a wick lifted the top to 0.58448 (no close above it: a wick alone moves the edge on its own candle, as before).\n\nThe 01:00 candle, a maru up, closes at 0.58488, above the top. A watch opens, locked on 0.58448; the top stays.\n\nThe picture is the same as the saved baseline's, where the top also stays here. The reason is different: the baseline holds it because it looked ahead and saw the breakout coming; built, it holds it because the watch is undecided. A run that stops at this hour now shows the same thing as the full replay."
+  },
+  {
+   "id": "make-it-default",
+   "kind": "question",
+   "clock": "2025-12-24 03:00",
+   "pin": [
+    {
+     "price": 0.58448,
+     "label": "the edge the breakout broke 0.58448"
+    }
+   ],
+   "title": "The breakout completes on the 02:00 candle. Make this the engine's behaviour?",
+   "text": "The 02:00 candle completes the pattern (one maru opposite). The watch's mark reads **broke out**; a new cycle starts. Same candle, same pattern, same edge as the saved baseline.\n\n**Measured on five windows, the engine with the switch off against the switch on** (H1 and every M15 structure):\n\n- No decision changes anywhere: every new high or low, every confirmation, every breakout, pullback and reversal is on the same candle with the same pattern. The only rows that differ in the event tables are the edge moves and the new watch rows.\n- 423 watches in all: 108 became the breakout, 299 failed, 14 were closed because another watch of their attempt broke out first, 2 were still open when their structure's life ended.\n- What moves is WHEN an edge moves. With it, a CTS zone's edge steps fall on later candles: 39 zone records differ, every one with the same final edges, most with fewer steps. And on four windows a few fib records (1 to 6 rows per table) hand over to the next record, or switch off and on, one or two candles later: a fib follows the edge move, which now comes on the candle the failure is known. No POI, no IC pick, no momentum reading, no trigger and no sub moves on any window. On this window not even a fib moves.\n- With the switch OFF the engine is byte for byte the saved baseline (30 tables and 3 charts identical).\n- The hour-by-hour check on this window (re-run the engine on the candles up to each hour, compare with the full replay), switch on: the three places where a forming breakout made the two disagree are gone, the one you just watched among them (the 12-24 01:00 candle; the other two are the 12-31 01:00 and the 01-19 04:00 candles). 315 of 998 hours still differ, all of kinds already on the list (the first-confluence probe, a sub's lens label); none is caused by the watches.\n\n**One thing I did differently from the reversal side, so you know.** Once on five windows (12-31 02:00 on this window, in a structure's back-dated history) a watch failed on the very candle another watch of its attempt broke out. As you decided for reversals, it fails first: its lock is released, then the breakout is written against the next lock. Same result as the baseline.\n\nIf you say yes, the next step is the usual one: the switch becomes the default, I compare the replay with the saved baseline, you review the chart, and it is saved.\n\n**Make it the default?**",
+   "options": [
+    "Yes: make it the default (then the usual comparison with the saved baseline, your chart review and a save)",
+    "Yes, but change the mark's label from 'bo watch' (I will say to what)",
+    "Not yet: something looks wrong (I will explain)"
+   ],
+   "recommend": {
+    "option": "Yes: make it the default (then the usual comparison with the saved baseline, your chart review and a save)",
+    "why": "it is your rule from the reversal side applied to the other edge; it changes no decision on five windows and removes a look-ahead the hourly check keeps finding"
+   }
+  },
+  {
+   "id": "rare-order-shape",
+   "kind": "question",
+   "clock": "2025-12-24 04:00",
+   "title": "One rare shape is guarded, not solved. Leave it for its own change?",
+   "text": "This is about something that did not happen on any of the five windows; I cannot show it on a chart.\n\nThe engine reads its own event list twice: once inside the structure logic as the candles come, and once afterwards, when zones and fibs are built. The second reading sorts the events, and it places a new cycle's start on the candle of the new high or low itself, which can be a candle or two BEFORE the candle the breakout pattern completes on.\n\nNow take a breakout whose pattern needs three candles, with the new high on its first candle. If ANOTHER watch of the same attempt fails on the middle candle, its lock is released there and the edge moves. The first reading takes that move before the new cycle; the second reading would take it after. The two must agree, and the engine has a guard for exactly that: the run stops with an error naming the events. It never carries on with a wrong result.\n\n- Seen: 0 times on five windows (423 watches).\n- With the switch off it cannot happen.\n- The real fix is to make the second reading take events in the order they happened. That touches every zone and fib, so it should be its own change with its own comparison, not a rider on this one.\n\n**How do you want to handle it?**",
+   "options": [
+    "Leave it guarded for now and fix it as its own change, before the backtest mode runs many windows",
+    "Fix it first, before the switch becomes the default",
+    "Explain it more first (I will say what is unclear)"
+   ],
+   "recommend": {
+    "option": "Leave it guarded for now and fix it as its own change, before the backtest mode runs many windows",
+    "why": "it stops loudly instead of giving a wrong result, it has not happened in 423 watches, and its fix is a wider change that deserves its own comparison"
+   }
+  }
+ ]
+}

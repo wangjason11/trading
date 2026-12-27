@@ -19,7 +19,7 @@ watch A opens on candle 6 (lock 0.60207), watch B on candle 7 (lock 0.60269); on
 **The question it asks.** When a failure and a success land on one candle: release the failed lock first (barrier 0.60269,
 A `failed`) or keep the edge as it stood going into the candle (as built)?
 
-**Decisions it fed.** (none yet)
+**Decisions it fed.** A watch that fails on the candle another watch reverses gives up its lock first; the reversal's barrier is the earliest lock still open (built 2026-12-26, `7703cde`; MARKET_STRUCTURE_SPEC "Reversal watch sets"). The same rule on the trend side (S9, `_trend_watch_read`).
 
 ## Filed
 - 20261226T234502Z-1 → MARKET_STRUCTURE_SPEC "Reversal watch sets" step 1 + PLAN_Y §10.8.5 "The three corners, answered" (fail first: built, zero change on the reference window) (2026-12-26)

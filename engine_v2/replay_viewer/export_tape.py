@@ -20,6 +20,10 @@ Recorded moments taken as given here (stage 2 verifies them against cut-off re-r
     neither. A save from BEFORE S8 (no watch row carries `set_start_idx`) keeps what it showed: the mark from its
     `REVERSAL_CANDIDATE`, stamped on the watch's first candle - a reversal decided up to five candles later, the
     look-ahead the casebook's stage 2 cases show;
+  * a trend-side (breakout) watch (PLAN_Y stage 2 S9; written only by a run with the trend-side switch on): the
+    same ONE mark per watch, from its `BREAKOUT_WATCH_START` (the candle that closed beyond the range's breakout
+    bound; `price` = its lock), decided by its `BREAKOUT_WATCH_END` (`outcome` failed / broke_out / closed /
+    superseded; the winner's `pattern` is on that row);
   * the market-structure lines (`tape["ms"]`, PLAN_Y §9.2): per structure and cycle the BOS, every CTS anchor
     (established, then each update), the confirmed CTS and every candidate for the next BOS, each with the step it is
     known from — the page draws them as of the clock.
@@ -49,8 +53,10 @@ HERE = Path(__file__).resolve().parent
 RAW = "NZD_USD_H1_2025-11-15_2026-01-20"
 PRE = RAW + "_sd-1_eps0p0001_rk2-5"
 WATCH, CANDIDATE = "REVERSAL_WATCH_START", "REVERSAL_CANDIDATE"
+TREND_WATCH = "BREAKOUT_WATCH_START"         # PLAN_Y stage 2 S9 (a run with the trend-side switch on)
 EVENT_TYPES = {"CTS_ESTABLISHED": "CTS est", "CTS_CONFIRMED": "CTS conf", "BOS_CONFIRMED": "BOS", WATCH: "Rev watch",
-               CANDIDATE: "Rev watch"}       # one of the two per save: `events` (the save's format)
+               CANDIDATE: "Rev watch",       # one of the two per save: `events` (the save's format)
+               TREND_WATCH: "BO watch"}
 # The viewer's own drawing values (the user, 2026-12-24 — PLAN_Y §8.2 1c-7), by ROLE, never by timeframe: `parent` = a
 # structure with a lower timeframe under it. Line width, dot radius and zone border in px; `light` = the opacity of a
 # segment touching an anchor that is not locked; `up` / `down` = the line colours (darker than the candles'). `fill` /
@@ -198,6 +204,12 @@ def events(df: pd.DataFrame, layer: str, clock: Clock, seen: set, exists: dict):
             continue
         end = (int(r.idx), m["outcome"])
         assert decided.setdefault(watch, end) == end, f"{watch}: decided twice, {decided[watch]} and {end}"
+    trend_decided = {}                  # a trend-side watch = (owner, its first candle): where it was decided, how, the winner's pattern
+    for r in df[df["type"] == "BREAKOUT_WATCH_END"].itertuples():
+        m = _meta(r.meta)
+        watch = (owner_of(m), int(m["pattern_anchor_idx"]))
+        end = (int(r.idx), m["outcome"], m.get("pattern") if m["outcome"] == "broke_out" else None)
+        assert trend_decided.setdefault(watch, end) == end, f"{watch}: decided twice, {trend_decided[watch]} and {end}"
     for r in df[df["type"].isin(EVENT_TYPES) & (df["type"] != not_a_mark)].itertuples():
         m = _meta(r.meta)
         owner = owner_of(m)
@@ -218,6 +230,10 @@ def events(df: pd.DataFrame, layer: str, clock: Clock, seen: set, exists: dict):
             end_idx, outcome = decided.get((owner, int(r.idx)), (None, None))
             out[-1].update(label=f"{owner} reversal watch", end_k=None if end_idx is None else to_k(end_idx),
                            outcome=outcome, outcome_pattern=won_by.get((owner, int(r.idx))) if outcome == "reversed" else None)
+        elif r.type == TREND_WATCH:
+            end_idx, outcome, pattern = trend_decided.get((owner, int(r.idx)), (None, None, None))
+            out[-1].update(label=f"{owner} breakout watch", end_k=None if end_idx is None else to_k(end_idx),
+                           outcome=outcome, outcome_pattern=pattern)
     return out
 
 

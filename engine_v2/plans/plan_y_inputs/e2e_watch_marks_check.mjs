@@ -12,7 +12,7 @@
 //   MUTANT='changesIn|||inR(Math.max(e.end_k, e.known_k)))|||inR(e.known_k))'      (the outcome line when the watch opens)
 //   MUTANT='drawLines|||eventHtml(e, k)|||eventHtml(e, N)'                          (the hover reads the tape's end)
 //   MUTANT='drawLines|||done ? "#999" : "#555"|||done ? "#555" : "#999"'            (the dot colours swapped)
-//   MUTANT='drawLines|||done ? " · " + WATCH_OUTCOME[e.outcome] : ""|||" · " + WATCH_OUTCOME[e.outcome]'   (the label)
+//   MUTANT='drawLines|||done ? " · " + (trend ? TREND_OUTCOME : WATCH_OUTCOME)[e.outcome] : ""|||" · " + (trend ? TREND_OUTCOME : WATCH_OUTCOME)[e.outcome]'   (the label; the text since S9's trend-side marks)
 // Run from the repo root:  node engine_v2/plans/plan_y_inputs/e2e_watch_marks_check.mjs > engine_v2/plans/plan_y_inputs/e2e_watch_marks_check.txt
 import { report, run } from "./e2e_browser.mjs";
 

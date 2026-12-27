@@ -191,6 +191,88 @@ read as a reversal anchor against the first frozen value. Measured before the bu
 and barrier; all 13 failed sets end on the same edge — on their LAST candle instead of their first; the edge is held
 on 58 candles. Pins `tests/test_plan_y_s8_watch_sets.py`, `tests/test_ms_reversal_on_expiry.py`.
 
+### Trend-side watch sets (the held breakout bound; PLAN_Y stage 2 S9, 2026-12-26 — BEHIND A SWITCH, off)
+The mirror of the reversal watch sets on the trend side (the user, 2026-12-26: "Yes: build it as the mirror of the
+reversal watches (behind a switch first; you see the build before it is committed)"; their design point 4 covers
+"the same on the CTS side"). **Off by default**: `market_structure.TREND_WATCH_SETS` (the environment variable
+`ENGINE_V2_TREND_WATCH_SETS=1` turns it on for a whole process tree; `MarketStructure(trend_watch_sets=...)` for one
+run). Off, the engine is byte for byte what it was. Everything below describes the engine with the switch ON.
+
+**What it replaces.** Off, a breakout from an active range is picked AHEAD: at the pattern's first candle the scan
+(`_best_bopb_pattern_at_anchor`) asks whether a pattern from it will complete, and if one will, the candles up to its
+apply are stepped frozen — the range's breakout bound stays although nothing has decided yet. A pattern that will
+NOT complete is never picked, so its first candle moves the bound to its wick at once. Both read the future. On,
+neither does: the bound is the **edge** of a watch set, decided candle by candle.
+
+- **The edge** = the active range's breakout bound (`range_hi` of an up structure, `range_lo` of a down one); the
+  CTS threshold mirrors it once the CTS is confirmed ("Threshold syncing from range"). The rule runs only while a
+  range is active — a breakout with no range (cycle 0, the first breakout) stays on the scan.
+- **No set open.** A candle whose WICK goes beyond the bound without a close beyond it moves the bound to the wick
+  (`RANGE_UPDATED`, as off). A candle that CLOSES beyond it — with a breakout pattern that can still form from it —
+  opens a watch: its **lock** = the bound, held from here; the set's tracker (`trend_watch_tracker`,
+  `trend_watch_tracker_idx`) = that candle's wick. One `BREAKOUT_WATCH_START` per watch (`lock`, `set_start_idx`,
+  `expires_idx` = its first candle + `range_max_k`, `pattern_anchor_idx`). A close beyond the bound from which NO
+  pattern can start opens no watch — the set has not started — and the bound moves to the wick at once
+  (`RANGE_UPDATED` with `reason` `close_break_no_pattern`, `prev`).
+- **A set open — on each candle `i`, in this order** (`_trend_watch_read`, first in the candle's step; then
+  `_trend_edge_step`, where the range is updated):
+  1. the open watches are read with the candles up to `i` (`status_at`, each against its OWN lock, in the
+     structure's direction). A `success` IS the breakout, applied on this candle — the earliest-started succeeding
+     watch, then the pattern order. **Fail first:** a watch whose patterns have all failed on that candle gives up
+     its lock before the breakout is written (`failed`, not `closed`; the bound moves to the next open lock). The
+     breakout is recorded against the knowable bound — the earliest lock still open (a new cycle's `cts_frozen`) —
+     while its pattern was read against its own lock; PLAN_J J2's re-detection has nothing to re-ask. The rest of
+     the candle is the live post-apply step;
+  2. else the candle opens a watch of its own when it closes beyond the TRACKER and a pattern can still form from
+     it; its lock = the tracker's value before it;
+  3. the tracker moves to the candle's wick when the wick is beyond it;
+  4. a watch whose patterns have all failed by `i` drops its lock (`BREAKOUT_WATCH_END`, `outcome` `failed`): the
+     earliest lock gone with another watch open → the bound moves to the next lock (`RANGE_UPDATED`, `reason`
+     `watch_lock_released`); none left → the set has failed and the bound moves to the tracker (`watch_set_failed`).
+     Both rows carry `prev` and `set_start_idx`; the CTS threshold follows (`CTS_THRESHOLD_UPDATED`, `range_sync`).
+- **`BREAKOUT_WATCH_END`** — one per watch, on the candle that decides it (`ev.idx` = the moment): `outcome`
+  `failed` | `broke_out` (with `pattern`) | `closed` (another watch of its set broke out) | `superseded` (the range
+  or the structure ended with it open: `_deactivate_range`, a reversal). The rows carry `pattern_anchor_idx` (the
+  watch's first candle), `lock` and `set_start_idx`, all shifted to the entity's clock by the sub mirror
+  (`_EVENT_META_IDX_KEYS`). A watch still open when its structure's lifecycle ends (a sub cut at its parent's end)
+  has no END row in that lens table - like a reversal watch open at a run's end.
+- **The scan.** `_best_bopb_pattern_at_anchor` asks no breakout while a range is active; pullbacks are picked as
+  before. The candles between a watch's first candle and its success are therefore ordinary anchors: each is
+  stepped live and can start a pullback. In a pullback winner's frozen back-fill the trend side is still read
+  candle by candle (`_update_active_range(trend_side_only=True)`), and a breakout applied there ends the back-fill:
+  it came first in real time, the pullback picked at the anchor is not applied.
+- **Independent processes** (the user, 2026-12-26): the reversal watches, the breakout watches and the pullback
+  confirmation run side by side on their own state; none writes over another. `_ensure_range_on_pullback` leaves
+  the breakout bound alone (every wick was read on its own candle); the pullback-side bound behaves as before.
+- **One row not fed to the embedded fib tracker.** When a lock is released on the very candle its set's breakout
+  starts the next cycle (fail first), the CTS threshold's row is written in real-time order (before the new
+  cycle's rows — the KL zone derivation expands the old cycle's CTS zone from it) but is not fed to MS's embedded
+  FibTracker: downstream that row is handled after the establishment (`processing_order_key` sorts a tied
+  `CTS_ESTABLISHED` first), where it asks nothing, and the embedded tracker must take the same decisions.
+  **Still guarded, not solved:** a lock released on a candle strictly between the next cycle's CTS anchor and its
+  apply would be handled in two different orders by the two trackers — `check_processing_order` raises on it
+  (0 cases on five windows; asked of the user as the case `stage2-s9-built`). Its real fix is the downstream
+  dispatch in moment order, its own landing (register §D.3).
+- **Measured, five windows, switch off vs on** (`plans/plan_y_inputs/s9_build_measure.txt`, `s9_build_fields.txt`):
+  no CTS / BOS / state / pattern / range-start row differs — only when the bound and the threshold move, and what
+  follows a threshold move: the expansion candles of a CTS zone's `bounds_steps` (39 zone rows, every one with the
+  same final bounds, most with fewer steps) and, on four windows, a few fib records whose hand-over to the next
+  record or whose off / on moments come one or two candles later (a cross fib starts on the source cycle's
+  threshold move). No POI, IC, WVMI, trigger or sub row moves. 423 watches: 108 broke out, 299 failed, 14 closed,
+  2 open at their sub's lifecycle end. The hourly no-look-ahead check on the reference window, switch on: 315 of
+  998 cuts differ (316 off) — the three forming-breakout differences (cuts 651, 747, 1038) are gone, none is new
+  (`plans/plan_y_inputs/check_tape_s9_switch_on_2025-11-15_2026-01-20.txt`).
+- **In the replay viewer** a trend-side watch is one mark, `bo watch`, decided on its END row's candle
+  (`replay_viewer/export_tape.TREND_WATCH`; PLAN_Y §10.8.6 "S9 AS BUILT").
+- **Tests that encode the switch-off step shape** (they pass off, differ on — to re-pin when the switch becomes
+  the default; none shows a decision change, PLAN_Y §10.8.6 "S9 AS BUILT"): `test_bounded_structure`'s frozen
+  first segment (+ the two watch rows), `test_ms_stop_after_cts` `TestQuiescence` ×2 (the breakout is applied in
+  its own candle's step, so the step log reads (9, 10), (10, 11) instead of (9, 11)),
+  `test_plan_i_s5_landing_review_pins::test_ms_feeds_every_threshold_update` and
+  `test_plan_i_s5_ms_reads_the_fib::test_the_f16_candles…` (fewer threshold moves), and two of
+  `test_plan_j_j2_new_cycle_break` (the void winner of 410 / 230 is pre-empted in real time: no `VOID` line, no
+  re-test; the same establishment on 26).
+
 ### A new cycle ends an open watch (2026-09-29)
 A watch freezes the CURRENT cycle's BOS. When a breakout establishes a new cycle (cycle >= 1) while a watch is open,
 the market made a new extreme instead of reversing, and the new cycle's `BOS_CONFIRMED` supersedes the barrier the

@@ -3276,6 +3276,74 @@ their gates — as built; the plan said the reverse), so every caller of either 
       moves inside pullback back-fills. Then the hourly check on the reference window (the cuts 651 / 747 / 1038
       expected to close), a watch mark on the trend side in the viewer, a case on the built tape, the user's yes
       → the switch flips, `/compare`, `/commit-save`.
+  - **S9 AS BUILT, 2026-12-26 — behind the switch, OFF by default; the switch-off engine is S_Y8 byte for byte.**
+    Canonical: MARKET_STRUCTURE_SPEC "Trend-side watch sets". What differs from the design above:
+    - *Names.* The step is two functions, not one `_trend_watch_step`: `_trend_watch_read(i)` (step 1: a success
+      is the breakout, applied on the candle; run first in `_replay_step_no_patterns`) and `_trend_edge_step(i,
+      edge0)` (steps 2–4, inside `_update_active_range`, which every step with a range runs — a frozen step with
+      `trend_side_only=True`). Also `trend_breakout_applied_idx` in the state: a breakout a watch applied inside a
+      scan winner's back-fill ends that back-fill (`_step_anchor`).
+    - *A finding of the build — the order downstream reads events in.* The downstream fib dispatch sorts by
+      `processing_order_key`, which stamps a `CTS_ESTABLISHED` at its ANCHOR; MS's embedded fib tracker takes
+      events as emitted, and `check_processing_order` raises when the two orders differ. "Fail first" on the
+      breakout's own candle writes a threshold move and then the next cycle's establishment: the row is written in
+      that real-time order (the KL walk expands the old CTS zone before it ends) and is NOT fed to the embedded
+      tracker (`_emit_cts_threshold_updated(feed_fib=False)`; downstream it comes after the establishment, where
+      it asks nothing). Once on five windows (reference window, H1 sid 1, the 748 breakout: the watch
+      from 746 fails on the candle the watch from 747 breaks out). **Guarded, not solved:** a lock released on a candle
+      strictly between the next cycle's CTS anchor and its apply candle → the guard raises (a loud stop, not a
+      wrong result); 0 in 423 watches. Its fix = the downstream dispatch in moment order, its own landing
+      (register §D.3) — asked of the user in the case.
+    - *Measured, five windows, switch off vs on* (`plan_y_inputs/s9_build_measure.py` → `.txt`, field level
+      `s9_build_fields.py` → `.txt`; 10 runs, 0 guard trips):
+
+      | | result |
+      |---|---|
+      | watches (once per structure) | 423: 108 broke out, 299 failed, 14 closed (another watch of the set broke out), 2 open at their sub's lifecycle end (Feb–Mar, sub 0 ends at 2059 with watches from 2058 / 2059) |
+      | decision rows (CTS / BOS / state / pattern / range start), every structure table | 0 only-off, 0 only-on |
+      | what differs | the watch rows; `RANGE_UPDATED` / `CTS_THRESHOLD_UPDATED` rows (fewer, later); `H1_final.csv` range columns |
+      | KL zones | 39 zone rows, all `meta.bounds_steps` only, all with the same final bounds |
+      | fib records | reference window none; Jun–Jul one hand-over 2564 → 2565 (both lenses); Aug–Sep 3299 → 3300 and an end 1762 → 1763; Oct–Nov one record's off / on moments; Feb–Mar ends 1991 → 1993, 3160 → 3162 + activation moments |
+      | POI, IC, WVMI, WVMI LPs, subs, triggers, unresolved | identical on all five |
+
+      The design's four "to measure" items: a pullback found inside a forming breakout that turns it into a new
+      cycle — 0 (no decision row differs); watches from candles the scan never read — included in the 423, none
+      changes an outcome; a proximity / pullback confirmation while a watch is open — the range ends, the watch
+      ends `superseded` (0 on five windows: every END is failed / broke_out / closed); edge moves inside
+      back-fills — the frozen step's trend-side read, in the edge-move rows above.
+    - *Switch off = unchanged:* the suite (2,917 passed at the commit: 2,864 + 51 S9 tests + 2 tape tests); the
+      reference replay 30 / 30 CSVs + 3 figures identical to S_Y8 (gate PASS, skip grep 33); five
+      windows, the committed engine vs the working tree with the switch off: 0 of 27 tables differ.
+    - *Seven existing tests encode the switch-off step shape* (pass off, differ on; none is a decision change —
+      `synth_diff` on their fixtures: only watch rows and edge moves): listed in the spec section; re-pin at the
+      flip.
+    - *The hourly check with the switch on* (reference window; `check_tape_s9_switch_on_2025-11-15_2026-01-20.txt`):
+      **315 of 998 cuts differ (316 after S8).** The three forming-breakout differences are gone — the CTS zone
+      of H1 sid 0 cycle 0 and of the sub from M15 2365 at cut 651, of the sub from M15 2639 at cut 747, of the sub
+      from M15 4027 at cut 1038 (a cut run moved the zone's edge on a candle whose breakout the full replay already
+      knew): 8 difference lines fewer (853 → 845), cut 651 is clean; cuts 747 and 1038 still differ by their other
+      kind (a sub's lens label). No new difference: every remaining line is one of S8's (the first_confluence
+      probe, the lens labels, one `ic_band`).
+    - *The viewer:* a trend-side watch is one mark like a reversal watch's — label `bo watch`, then `bo watch ·
+      failed / broke out / closed / ended` from the candle that decided it, on the far side of the bound; the
+      hover and the "what changed" line in a breakout's words (`export_tape.TREND_WATCH`, the page's `IS_TREND` /
+      `TREND_OUTCOME` / `TREND_SAYS`). The tape with the switch on: `plan_y_inputs/tapes/
+      s9_switch_on_2025-11-15_2026-01-20/`. Browser check `e2e_s9_built_check.mjs` (44 checks; two page mutants
+      fail it); `e2e_watch_marks_check.mjs` still 19 / 19.
+    - *The case for the user's yes: `stage2-s9-built`* — H1 sid 0 cycle 0, 2025-12-23 08:00 → 12-24 03:00 (the
+      stretch of the step-0 case, now the engine's own run): three watches, the third fails (nothing moves), the
+      first fails (the top moves to the second's lock, 0.58328), the second fails (the top → the tracker,
+      0.58434); next day the 01:00 candle opens a watch and the 02:00 candle completes the breakout on its own
+      candle. Two questions: make it the default; the guarded order shape. (The planned example of "fail first on
+      the breakout candle", H1 742–748, is in H1 sid 1's back-dated history — a post-reversal structure is built
+      at the reversal — so it cannot be watched live.)
+    - *Mutants:* `plan_y_inputs/mutants_s9.py` → `mutants_s9.txt`: 71 mutants (the rule, the step, the scan, the rows, the tape's mark), 69 KILLED; 2 survive, both equivalent (a `freeze_range = False` that
+      can change nothing because a breakout always ends the range; an assert guard). The first run left 8 — five
+      tests added (the constructor's argument, a breakout inside a scan winner's frozen back-fill on PLAN_J's
+      410 / 230 candles, a pullback applied while a watch holds the bound, a reversal ending open watches, the
+      rows' `ef.pattern_anchor_idx` role).
+    - **Next:** the user's yes → flip the default, re-pin the seven tests, `/compare` vs S_Y8, their chart review,
+      `/commit-save`.
 - **S10 a pattern from a later candle that succeeds first.** Today a breakout or pullback chosen at candle i (taking
   effect at a) hides every breakout / pullback that starts on i+1 … a (reversals are read on every candle). First
   count (`anchor_overlap.py`, five windows, all MS runs incl. the probes'): of 242 applied patterns, 96 take effect

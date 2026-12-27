@@ -18,7 +18,7 @@ outcomes" case (c)). The CTS zone is known and ended on the same step.
 
 **The question it asks.** On a candle that reverses the structure, is anything else confirmed for it?
 
-**Decisions it fed.** (none yet)
+**Decisions it fed.** A pullback confirmation and a reversal on one candle are both written, whichever candles their patterns start on - the user's design rule: the pullback confirmation and the reversal watch are two separate, independent processes, neither writes over the other (built 2026-12-26, `7703cde`; shown as the case `stage2-both-written`). The rule binds S9 / S10.
 
 ## Filed
 - 20261227T000420Z-1 → MARKET_STRUCTURE_SPEC "One candle, two outcomes" (b) + PLAN_Y §10.8.5 "The three corners, answered" (keep both; the same-first-candle pair writes both too — the user's two independent processes; the real case shown as `stage2-both-written`) (2026-12-26)

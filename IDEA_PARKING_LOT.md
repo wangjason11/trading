@@ -762,6 +762,23 @@ the planned M5 lens". The thesis's own parking lot is its §10 (not copied here 
     on five windows (the case `stage2-both-written`).
   - Chart items it reported (LONG-TERM PARKED with every chart item): one purple X per watch on a multi-watch
     window, a non-winner's hover pattern "none", the Plotly reversal-candidate marker's stale comment.
+- **From the S9 build (2026-12-26; PLAN_Y §10.8.6 "S9 AS BUILT"; MARKET_STRUCTURE_SPEC "Trend-side watch sets") —
+  the trend-side watch sets are BUILT BEHIND A SWITCH, off (`ENGINE_V2_TREND_WATCH_SETS`); ASKED of the user as the
+  case `stage2-s9-built`:**
+  - **The switch becomes the default** — on the user's yes: flip `TREND_WATCH_SETS`, re-pin the seven tests that
+    encode the switch-off step shape (listed in the spec section), `/compare` vs S_Y8, the user's chart review,
+    `/commit-save`. Measured on five windows: no decision changes; 39 CTS zone rows get their expansion steps on
+    later candles (same final bounds); on four windows a few fib records hand over / switch off and on one or two
+    candles later; no POI / IC / WVMI / trigger / sub row moves.
+  - **The downstream dispatch in MOMENT order (not built; its own landing).** The downstream fib dispatch sorts by
+    `processing_order_key`, which stamps a `CTS_ESTABLISHED` at its ANCHOR; MS's embedded fib tracker takes events
+    as they are emitted. A trend-side lock released on a candle strictly between the next cycle's CTS anchor and
+    its apply candle would reach the two in different orders: `check_processing_order` raises (a loud stop, never
+    a wrong result). 0 cases in 423 watches on five windows. The same-candle shape (a lock released on the
+    breakout's own candle; once, reference window H1 748) is handled: the threshold row is written in real-time
+    order and not fed to the embedded tracker. Fix = the dispatch in moment order (touches every zone and fib:
+    PLAN_I F16 / F17, LANDMINES "Event Sort Order Is a Dispatch Invariant"), before the backtest mode runs many
+    windows.
 - **From the S4–S7 landing review (2026-12-26; PLAN_Y §10.8.4 "The S4–S7 landing review", reports in
   `engine_v2/plans/plan_y_inputs/s4_s7_landing_review/`):**
   - **`continuous` shape 2 at EXACTLY 1.5 pips** — "the second candle closes within 1.5 pips of the first candle's

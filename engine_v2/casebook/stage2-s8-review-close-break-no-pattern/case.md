@@ -19,7 +19,7 @@ event at all (`market_structure._bos_barrier_step`, step 2).
 **The question it asks.** Record such a candle with no watch (the user's words of 12-24: "reversal watch does not start"),
 as built, or with a failed watch in both places.
 
-**Decisions it fed.** (none yet)
+**Decisions it fed.** A close beyond the edge from which no pattern can start opens no watch anywhere; on a set's first candle the set has not started and the edge moves at once with the reason `close_break_no_pattern` (built 2026-12-26, `7703cde`). The same rule on the trend side (S9, `_trend_edge_step`).
 
 ## Filed
 - 20261226T235238Z-1 → MARKET_STRUCTURE_SPEC "Reversal watch sets" (no watch where no pattern can start; the set has not started; reason `close_break_no_pattern`) + PLAN_Y §10.8.5 "The three corners, answered" (2026-12-26)

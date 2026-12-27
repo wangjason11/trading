@@ -21,7 +21,7 @@ fails on 13:00 and to 0.58434 when the set fails on 14:00 (`plans/plan_y_inputs/
 `plans/plan_y_inputs/s9_step0.py` / `.txt` / `s9_step0_totals.txt` - 308 sets on five windows, 0 outcomes differ, 0 failed
 sets end on another edge, the edge differs on 422 candles (151 on a drawn CTS zone edge).
 
-**Decisions it fed.** (none yet)
+**Decisions it fed.** YES to the trend-side watch sets as the mirror of the reversal watches, behind a switch first - built 2026-12-26 (PLAN_Y §10.8.6 "S9 AS BUILT"; MARKET_STRUCTURE_SPEC "Trend-side watch sets"); the built engine is shown, and the default asked, in the case `stage2-s9-built`.
 
 ## Filed
 - 20261227T000851Z-1 → PLAN_Y §10.8.6 "S9 the build" (the user's yes: the mirror of the reversal watches, behind a switch first) (2026-12-26)

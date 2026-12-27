@@ -374,7 +374,48 @@ def test_the_page_draws_a_watchs_outcome_only_from_the_candle_that_decided_it():
     `watchDone(e, k)` = the clock has reached `end_k`."""
     page = (Path(xt.__file__).parent / "viewer_template.html").read_text(encoding="utf-8")
     assert "const watchDone = (e, k) => e.end_k !== null && e.end_k !== undefined && e.end_k <= k;" in page
-    assert page.count("watchDone(e, k)") == 2 and 'done ? " · " + WATCH_OUTCOME[e.outcome] : ""' in page
-    assert '"open — not decided yet"' in page and "WATCH_SAYS[e.outcome]" in page
+    assert page.count("watchDone(e, k)") == 2 and 'done ? " · " + (trend ? TREND_OUTCOME : WATCH_OUTCOME)[e.outcome] : ""' in page
+    assert '"open — not decided yet"' in page and "const watchSays = e => (IS_TREND(e) ? TREND_SAYS : WATCH_SAYS)[e.outcome];" in page
+    assert page.count("watchSays(e)") == 2          # the hover's outcome line and the stretch list, both kinds of watch
     for outcome in ("failed", "reversed", "closed", "superseded"):
         assert re.search(rf"WATCH_OUTCOME = \{{[^}}]*\b{outcome}:", page) and re.search(rf"WATCH_SAYS = \{{[^}}]*\b{outcome}:", page)
+    for outcome in ("failed", "broke_out", "closed", "superseded"):      # PLAN_Y stage 2 S9: the trend-side watch's four outcomes
+        assert re.search(rf"TREND_OUTCOME = \{{[^}}]*\b{outcome}:", page) and re.search(rf"TREND_SAYS = \{{[^}}]*\b{outcome}:", page)
+    assert 'above = trend ? e.dir === 1 : e.dir === -1' in page and '${trend ? "bo" : "rev"} watch' in page
+
+
+# --- PLAN_Y stage 2 S9: a trend-side (breakout) watch on the tape - the same one mark per watch -----------------------
+
+_TREND_SET = [   # one set: the watch of 10 fails on 12, the watch of 11 breaks out on 14, the watch of 13 is closed by it
+    ("BREAKOUT_WATCH_START", 10, 1.50, dict(pattern_anchor_idx=10, lock=1.50, set_start_idx=10, expires_idx=15)),
+    ("BREAKOUT_WATCH_START", 11, 1.52, dict(pattern_anchor_idx=11, lock=1.52, set_start_idx=10, expires_idx=16)),
+    ("BREAKOUT_WATCH_END", 12, 1.50, dict(pattern_anchor_idx=10, lock=1.50, set_start_idx=10, outcome="failed", pattern=None)),
+    ("BREAKOUT_WATCH_START", 13, 1.53, dict(pattern_anchor_idx=13, lock=1.53, set_start_idx=10, expires_idx=18)),
+    ("BREAKOUT_WATCH_END", 14, 1.52, dict(pattern_anchor_idx=11, lock=1.52, set_start_idx=10, outcome="broke_out", pattern="double_maru")),
+    ("BREAKOUT_WATCH_END", 14, 1.53, dict(pattern_anchor_idx=13, lock=1.53, set_start_idx=10, outcome="closed", pattern="double_maru")),
+]
+
+
+def test_each_trend_watch_is_one_mark_with_the_candle_that_decided_it():
+    """The mark is the watch's own (its first candle, its lock as the price); the deciding candle and the outcome come
+    from its END row, the pattern only on the watch that broke out (a `closed` row's `pattern` names the winner's - not
+    this watch's - and is not shown)."""
+    assert _watch_marks(_TREND_SET) == [
+        ("BREAKOUT_WATCH_START", 10, 10, 1.50, 12, "failed", None),
+        ("BREAKOUT_WATCH_START", 11, 11, 1.52, 14, "broke_out", "double_maru"),
+        ("BREAKOUT_WATCH_START", 13, 13, 1.53, 14, "closed", None),
+    ]
+
+
+def test_a_trend_watch_and_a_reversal_watch_keep_their_own_outcomes():
+    """Both kinds in one table (a structure has both edges): each mark is decided by its own kind's END row, and the
+    label names the kind. An open trend-side watch (a sub that ends with it open) has no end."""
+    rows = _SET + _TREND_SET + [("BREAKOUT_WATCH_START", 20, 1.60, dict(pattern_anchor_idx=20, lock=1.60, set_start_idx=20, expires_idx=25))]
+    clock = _clock([2.0] * 40, [1.0] * 40)
+    out = xt.events(_event_rows(rows), "M15", clock, set(), {("M15", 4): 0})
+    got = sorted((e["label"], e["moment_k"], e.get("end_k"), e.get("outcome"), e.get("outcome_pattern")) for e in out)
+    assert got == sorted([
+        ("M15 sub 4 reversal watch", 10, 12, "failed", None), ("M15 sub 4 reversal watch", 11, 14, "reversed", "one_maru_opposite"),
+        ("M15 sub 4 reversal watch", 13, 14, "closed", None),
+        ("M15 sub 4 breakout watch", 10, 12, "failed", None), ("M15 sub 4 breakout watch", 11, 14, "broke_out", "double_maru"),
+        ("M15 sub 4 breakout watch", 13, 14, "closed", None), ("M15 sub 4 breakout watch", 20, None, None, None)])

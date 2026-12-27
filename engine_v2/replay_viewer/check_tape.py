@@ -216,7 +216,7 @@ def state_at(tape: dict, k: int) -> dict:
             st[key + ("known from step",)] = e["known_k"]
             st[key + ("price",)] = e["price"]
             st[key + ("hover",)] = e["hover"]
-            if e.get("end_k") is not None and e["end_k"] <= k:      # a reversal watch: decided, and how (PLAN_Y S8)
+            if e.get("end_k") is not None and e["end_k"] <= k:      # a watch (reversal S8, trend-side S9): decided, and how
                 st[key + ("decided",)] = [e["end_k"], e["outcome"], e.get("outcome_pattern")]
     for line in tape["ms"]:
         if line["known_k"] > k:
@@ -304,7 +304,7 @@ def sample_cuts(base: dict) -> list:
             ks.update(x for stretch in e["active"] for x in stretch if x is not None)
             if e["end_k"] is not None:
                 ks.add(e["end_k"])
-        elif e.get("end_k") is not None:          # a reversal watch: the step that decided it
+        elif e.get("end_k") is not None:          # a watch (reversal or trend-side): the step that decided it
             ks.add(e["end_k"])
     for line in base["ms"]:
         ks.update(x for x in (line["known_k"], line["end_k"]) if x is not None)

@@ -1,0 +1,25 @@
+===== 2025-06-01_2025-07-20
+  confluence_kl_zones.csv: 5 of 20 rows differ; by field: {'meta.bounds_steps (same final bounds; steps fewer)': 4, 'meta.bounds_steps (same final bounds; steps same count)': 1}
+  counter_kl_zones.csv: 3 of 14 rows differ; by field: {'meta.bounds_steps (same final bounds; steps fewer)': 2, 'meta.bounds_steps (same final bounds; steps same count)': 1}
+  confluence_fib_lifecycle.csv: 2 of 10 rows differ; by field: {'end_idx': 1, '   end_idx: 2564.0 -> 2565.0': 1, 'start_idx': 1, '   start_idx: 2564.0 -> 2565.0': 1, 'meta.activated_at': 1}
+  counter_fib_lifecycle.csv: 2 of 7 rows differ; by field: {'end_idx': 1, '   end_idx: 2564.0 -> 2565.0': 1, 'start_idx': 1, '   start_idx: 2564.0 -> 2565.0': 1, 'meta.activated_at': 1}
+===== 2025-08-01_2025-09-20
+  H1_kl_zones.csv: 2 of 6 rows differ; by field: {'meta.bounds_steps (same final bounds; steps fewer)': 2}
+  confluence_kl_zones.csv: 3 of 11 rows differ; by field: {'meta.bounds_steps (same final bounds; steps same count)': 2, 'meta.bounds_steps (same final bounds; steps fewer)': 1}
+  counter_kl_zones.csv: 3 of 7 rows differ; by field: {'meta.bounds_steps (same final bounds; steps fewer)': 2, 'meta.bounds_steps (same final bounds; steps same count)': 1}
+  confluence_fib_lifecycle.csv: 2 of 7 rows differ; by field: {'end_idx': 1, '   end_idx: 3299.0 -> 3300.0': 1, 'start_idx': 1, '   start_idx: 3299.0 -> 3300.0': 1, 'meta.activated_at': 1}
+  counter_fib_lifecycle.csv: 4 of 6 rows differ; by field: {'end_idx': 2, '   end_idx: 1762.0 -> 1763.0': 1, 'meta.activated_at': 2, '   end_idx: 3299.0 -> 3300.0': 1, 'start_idx': 1, '   start_idx: 3299.0 -> 3300.0': 1}
+===== 2025-10-01_2025-11-15
+  H1_kl_zones.csv: 1 of 4 rows differ; by field: {'meta.bounds_steps (same final bounds; steps fewer)': 1}
+  confluence_kl_zones.csv: 3 of 15 rows differ; by field: {'meta.bounds_steps (same final bounds; steps fewer)': 2, 'meta.bounds_steps (same final bounds; steps same count)': 1}
+  confluence_fib_lifecycle.csv: 1 of 8 rows differ; by field: {'meta.deactivated_at': 1, 'meta.deactivated_by': 1, 'meta.reactivated_at': 1}
+===== 2025-11-15_2026-01-20
+  H1_kl_zones.csv: 2 of 10 rows differ; by field: {'meta.bounds_steps (same final bounds; steps fewer)': 1, 'meta.bounds_steps (same final bounds; steps same count)': 1}
+  confluence_kl_zones.csv: 6 of 41 rows differ; by field: {'meta.bounds_steps (same final bounds; steps same count)': 1, 'meta.bounds_steps (same final bounds; steps fewer)': 5}
+  counter_kl_zones.csv: 2 of 15 rows differ; by field: {'meta.bounds_steps (same final bounds; steps fewer)': 2}
+===== 2026-02-01_2026-03-20
+  H1_kl_zones.csv: 1 of 4 rows differ; by field: {'meta.bounds_steps (same final bounds; steps fewer)': 1}
+  confluence_kl_zones.csv: 8 of 22 rows differ; by field: {'meta.bounds_steps (same final bounds; steps fewer)': 7, 'meta.bounds_steps (same final bounds; steps same count)': 1}
+  confluence_fib_lifecycle.csv: 6 of 13 rows differ; by field: {'end_idx': 3, '   end_idx: 1991.0 -> 1993.0': 2, 'meta.deactivated_at': 2, 'meta.activated_at': 2, 'meta.reactivated_at': 1, '   end_idx: 3160.0 -> 3162.0': 1}
+
+all five windows: {'start rows': 533} | counted once per structure: {'watches': 423, 'failed': 299, 'broke_out': 108, 'closed': 14}

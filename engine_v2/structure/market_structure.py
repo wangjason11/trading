@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import os
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Callable, Dict, List, Literal, Optional, Set, Tuple
@@ -249,6 +250,31 @@ class MarketStructureState:
     # `cts_frozen` WARNING (PLAN_I §9.3 D3). None for a pullback winner.
     winner_break_th: Optional[float] = None
 
+    # -------------------------------------------------
+    # The TREND-SIDE watch set (PLAN_Y stage 2 S9; only with `MarketStructure.trend_watch_sets`): the mirror of the
+    # reversal watch set on the active range's breakout bound (range_hi of a BUY structure, range_lo of a SELL one).
+    # A candle CLOSE beyond the bound, with a breakout pattern still possible from it, opens a watch that LOCKS the
+    # bound; the tracker follows the wicks; a later candle closing beyond the tracker opens its own watch; the first
+    # success IS the breakout, applied on that candle; a failed watch drops its lock (the bound moves to the next
+    # open lock, or to the tracker when the set has failed). Part of the state, so a frozen look-ahead's undo
+    # restores it.
+    # -------------------------------------------------
+    trend_watch_set: List[Tuple[int, float]] = field(default_factory=list)   # open watches (first candle, lock)
+    trend_watch_set_start_idx: Optional[int] = None      # the set's first candle
+    trend_watch_tracker: Optional[float] = None
+    trend_watch_tracker_idx: Optional[int] = None        # the candle whose wick the tracker is
+    trend_breakout_applied_idx: Optional[int] = None     # the last candle a watch's breakout was applied on
+
+
+# ---------------------------------------------------------------------
+# PLAN_Y stage 2 S9: the TREND-SIDE watch sets (the mirror of the reversal watch sets, on the active range's breakout
+# bound) are BEHIND A SWITCH until the user has seen the build: OFF = the engine as it was, byte for byte. The
+# environment variable turns it on for a whole process tree (the hourly check's cut runs are sub-processes); a
+# `MarketStructure(trend_watch_sets=...)` argument overrides it for one run. MARKET_STRUCTURE_SPEC "Trend-side
+# watch sets".
+# ---------------------------------------------------------------------
+TREND_WATCH_SETS = os.environ.get("ENGINE_V2_TREND_WATCH_SETS", "0") == "1"
+
 
 # ---------------------------------------------------------------------
 # Engine
@@ -291,6 +317,7 @@ class MarketStructure:
         fib_tracker: Optional[Any] = None,
         poi_inner_for_fib: Optional[PoiInnerForFib] = None,
         cycle0_proximity_blocked: bool = True,
+        trend_watch_sets: Optional[bool] = None,
     ):
         if struct_direction not in (1, -1):
             raise ValueError(f"[market_structure] struct_direction must be 1 or -1, got {struct_direction}")
@@ -427,6 +454,8 @@ class MarketStructure:
         # like every cycle k > 0. Production builds pass it (`_make_market_structure`, REQUIRED); the default =
         # the pre-PLAN_T rule, for direct construction.
         self.cycle0_proximity_blocked = bool(cycle0_proximity_blocked)
+        # PLAN_Y stage 2 S9 (None = the module switch, read when the run is built)
+        self.trend_watch_sets = TREND_WATCH_SETS if trend_watch_sets is None else bool(trend_watch_sets)
 
         self._ensure_output_cols()
 
@@ -558,6 +587,17 @@ class MarketStructure:
           - just persist current state (typically RANGE) and write the row
         """
         st = self.state
+        if self.trend_watch_sets and st.range_active and self._trend_watch_read(i):
+            # S9: a trend-side watch's breakout succeeded on this candle and is applied. The rest of the candle is
+            # the live post-apply step, whatever the caller asked for (as `_step_anchor` steps a winner's apply
+            # candle). Its post-apply range back-fill can meet a reversal: terminal, the row is already written.
+            if st.state == MarketState.REVERSAL:
+                return
+            freeze_range = False
+        elif self.trend_watch_sets and freeze_range and st.range_active:
+            # S9: a frozen step still reads the trend side candle by candle (a watch, the tracker, a wick probe);
+            # the pullback-side bound stays frozen.
+            self._update_active_range(i, trend_side_only=True)
         if not freeze_range:
             # If an active range exists, evolve it candle-by-candle (unless frozen).
             if st.range_active:
@@ -601,6 +641,8 @@ class MarketStructure:
         # Per watch (F3b): one still open after candle i's step has a later candle to be read on.
         assert all(int(i) < s + int(self.range_max_k) for s, _ in st.watch_set), (
             f"[market_structure] a watch of {st.watch_set} is still open at its expiry (candle {i})")
+        assert all(int(i) < s + int(self.range_max_k) for s, _ in st.trend_watch_set), (
+            f"[market_structure] a trend-side watch of {st.trend_watch_set} is still open at its expiry (candle {i})")
         self._write_df_row(i)
 
     # ----------------------------
@@ -889,6 +931,11 @@ class MarketStructure:
                 # ends on REVERSAL, so the returned index is never used.
                 if self.state.state == MarketState.REVERSAL:
                     return k + 1
+                # S9: a trend-side watch's breakout applied inside the back-fill (in candle k's own step) came
+                # first in real time: the winner picked at the anchor is not applied, and the scan goes on from
+                # the next candle with the state the breakout left.
+                if self.trend_watch_sets and st.trend_breakout_applied_idx == k:
+                    return k + 1
 
             # A pullback confirmation and a reversal on ONE candle are both written, whichever candles their
             # patterns started on (the user, 2026-12-26: two independent processes that run concurrently - neither
@@ -982,8 +1029,11 @@ class MarketStructure:
         # If state NONE: only breakout direction checks (no pullback)
         candidates = []
 
-        # Breakout
-        ev_b = self._bp.detect_best_for_anchor(i, self.struct_direction, breakout_th)
+        # Breakout. With the trend-side watch sets (S9) a breakout from an ACTIVE RANGE is the watch set's: it is
+        # read candle by candle in the per-candle step (`_trend_watch_read`), never picked ahead here. A breakout
+        # with no range active (no bound to hold) stays on this scan.
+        ev_b = (None if (self.trend_watch_sets and st.range_active)
+                else self._bp.detect_best_for_anchor(i, self.struct_direction, breakout_th))
 
         if ev_b is not None:
             apply_b = self._apply_idx(ev_b)
@@ -1094,10 +1144,15 @@ class MarketStructure:
         )
         self._set_state(MarketState.RANGE, confirm_idx, meta={"reason": "range_confirmed"})
 
-    def _update_active_range(self, i: int) -> None:
+    def _update_active_range(self, i: int, *, trend_side_only: bool = False) -> None:
         """
         Expand range_hi/lo using candle i.
         Emit RANGE_UPDATED when expanded.
+
+        With the trend-side watch sets (S9) the BREAKOUT bound is the watch rule's (`_trend_edge_step`): held while
+        a watch is open, moved by a wick probe / a close from which no pattern can start / a released lock / a
+        failed set; the pullback bound follows the wick as before - not at all in a frozen step
+        (`trend_side_only`).
         """
         st = self.state
         if not st.range_active:
@@ -1106,33 +1161,250 @@ class MarketStructure:
         hi0 = float(st.range_hi) if st.range_hi is not None else float("-inf")
         lo0 = float(st.range_lo) if st.range_lo is not None else float("inf")
 
-        hi1 = max(hi0, float(self._h[i]))
-        lo1 = min(lo0, float(self._l[i]))
+        why = None
+        if self.trend_watch_sets:
+            buy = self.struct_direction == 1
+            edge1, why = self._trend_edge_step(i, hi0 if buy else lo0)
+            hi1, lo1 = (edge1, lo0) if buy else (hi0, edge1)
+            if not trend_side_only:
+                if buy:
+                    lo1 = min(lo0, float(self._l[i]))
+                else:
+                    hi1 = max(hi0, float(self._h[i]))
+        else:
+            hi1 = max(hi0, float(self._h[i]))
+            lo1 = min(lo0, float(self._l[i]))
 
         if hi1 != hi0 or lo1 != lo0:
             st.range_hi = hi1
             st.range_lo = lo1
+            meta = {
+                "hi": hi1,
+                "lo": lo1,
+                "structure_id": int(st.structure_id),
+                "struct_direction": int(self.struct_direction),
+            }
+            meta.update(why or {})
             self.events.append(
                 StructureEvent(
                     idx=i,
                     category="RANGE",
                     type="RANGE_UPDATED",
-                    meta={
-                        "hi": hi1,
-                        "lo": lo1,
-                        "structure_id": int(st.structure_id),
-                        "struct_direction": int(self.struct_direction),
-                    },
+                    meta=meta,
                 )
             )
-            
+
         # keep thresholds aligned whenever range is active
         self._sync_thresholds_from_range(i)
+
+    # ----------------------------
+    # PLAN_Y stage 2 S9: the trend-side watch set (only with `self.trend_watch_sets`)
+    # ----------------------------
+
+    def _beyond_trend(self, a: float, b: float) -> bool:
+        """`a` is beyond `b` on the breakout side (above it in an up structure)."""
+        return a > b if self.struct_direction == 1 else a < b
+
+    def _trend_statuses(self, start: int, lock: float, k: int) -> Dict[str, str]:
+        """Each breakout pattern of the trend-side watch whose first candle is `start`, against its `lock`, read
+        with the candles up to `k` only, in the tie order."""
+        return {p: self._bp.status_at(p, start, self.struct_direction, lock, k) for p in PATTERN_ORDER}
+
+    def _trend_edge_step(self, i: int, edge0: float) -> Tuple[float, Optional[dict]]:
+        """The range's breakout bound after candle `i` (it is `edge0` before it), and - when a released lock or a
+        failed set moved it - the meta of that move. Steps (2) - (4) of the watch-set rule (step (1), a watch that
+        succeeds, is `_trend_watch_read`, run first in the candle's step). Reads no candle after `i`.
+
+        No set open: a close beyond the bound with a breakout pattern still possible from the candle opens the
+        set's first watch, locked on the bound (held); else a wick beyond the bound moves it to the wick - a wick
+        probe, or a close from which no pattern can start (no watch, the set has not started; reason
+        `close_break_no_pattern`).
+        A set open: (2) a close beyond the TRACKER with a pattern still possible opens the candle's own watch,
+        locked on the tracker's value before it; (3) the tracker follows the wick; (4) failed watches drop their
+        locks (`_release_failed_trend_watches`)."""
+        st = self.state
+        wick = float(self._h[i]) if self.struct_direction == 1 else float(self._l[i])
+        close = float(self._c[i])
+        if not st.trend_watch_set:
+            if self._beyond_trend(close, edge0):
+                if any(v != FAIL for v in self._trend_statuses(i, edge0, i).values()):
+                    self._open_trend_watch(i, lock=edge0)
+                    st.trend_watch_tracker, st.trend_watch_tracker_idx = wick, int(i)
+                    return edge0, None
+                # no pattern can start from this close: no watch, the set has not started (the user, 2026-12-26,
+                # on the reversal side) - the bound moves at once, with the reason
+                return wick, {"reason": "close_break_no_pattern", "prev": float(edge0)}
+            return (wick if self._beyond_trend(wick, edge0) else edge0), None
+        tracker = float(st.trend_watch_tracker)
+        if self._beyond_trend(close, tracker) and any(
+                v != FAIL for v in self._trend_statuses(i, tracker, i).values()):
+            self._open_trend_watch(i, lock=tracker)
+        if self._beyond_trend(wick, tracker):
+            st.trend_watch_tracker, st.trend_watch_tracker_idx = wick, int(i)
+        return self._release_failed_trend_watches(i, edge0)
+
+    def _release_failed_trend_watches(self, i: int, edge0: float) -> Tuple[float, Optional[dict]]:
+        """A trend-side watch whose patterns have all failed by `i` drops its lock (`BREAKOUT_WATCH_END`, outcome
+        `failed`). Returns the bound after it and the meta of its move: the earliest lock gone with another watch
+        open -> the next lock (`watch_lock_released`); none left -> the tracker (`watch_set_failed`)."""
+        st = self.state
+        kept = [(s, lock) for s, lock in st.trend_watch_set
+                if any(v != FAIL for v in self._trend_statuses(s, lock, i).values())]
+        if len(kept) == len(st.trend_watch_set):
+            return edge0, None
+        assert float(edge0) == float(st.trend_watch_set[0][1]), (
+            f"[market_structure] the range's breakout bound {edge0} is not the earliest lock of "
+            f"{st.trend_watch_set} (candle {i})")
+        for s, lock in st.trend_watch_set:
+            if (s, lock) not in kept:
+                self._emit_trend_watch_end(i, s, lock, "failed")
+        new_edge = float(kept[0][1]) if kept else float(st.trend_watch_tracker)
+        why = {"reason": "watch_lock_released" if kept else "watch_set_failed", "prev": float(edge0),
+               "set_start_idx": int(st.trend_watch_set_start_idx)}
+        st.trend_watch_set = kept
+        if not kept:
+            self._clear_trend_watch()
+        if new_edge == float(edge0):
+            return float(edge0), None
+        assert self._beyond_trend(new_edge, edge0), (
+            f"[market_structure] a released trend-side lock moves the bound back: {edge0} -> {new_edge} (candle {i})")
+        return new_edge, why
+
+    def _trend_watch_read(self, i: int) -> bool:
+        """Step (1) of the trend-side watch set on candle `i`: the open watches are read with the candles up to
+        `i`, each against its OWN lock. A success IS the breakout - from the earliest-started succeeding watch,
+        then the pattern order - and it is applied on this candle (True). A watch that fails on that same candle
+        gives up its lock first (the user's "fail first", 2026-12-26), so the threshold the breakout is recorded
+        against (`cts_frozen`) is the earliest lock still open."""
+        st = self.state
+        if not st.trend_watch_set:
+            return False
+        sd = self.struct_direction
+        if any(SUCCESS in self._trend_statuses(s, lock, i).values() for s, lock in st.trend_watch_set):
+            edge0 = self._range_breakout_threshold()
+            edge1, why = self._release_failed_trend_watches(i, edge0)
+            if edge1 != edge0:
+                # The bound and the CTS threshold move now, before the breakout (its `cts_frozen` reads the
+                # threshold). The threshold's row is NOT fed to the embedded fib tracker: the breakout starts the
+                # next cycle on this same candle, so downstream the row is handled after that cycle's
+                # establishment (`processing_order_key`), where it asks nothing (the next cycle is no longer
+                # pre-established) - and the embedded tracker must take the same decisions (`check_processing_order`).
+                self._set_trend_edge(i, edge1, why, sync=False)
+                if st.cts_threshold is not None and float(st.cts_threshold) != float(edge1):
+                    assert st.cts_phase == "CONFIRMED", (i, st.cts_phase)
+                    prev, st.cts_threshold = float(st.cts_threshold), float(edge1)
+                    self._emit_cts_threshold_updated(i, float(edge1), meta={"prev": prev, "reason": "range_sync"},
+                                                     feed_fib=False)
+        for start, lock in st.trend_watch_set:
+            won = next((p for p, s in self._trend_statuses(start, lock, i).items() if s == SUCCESS), None)
+            if won is None:
+                continue
+            ev = self._bp.detect_best_for_anchor(start, sd, lock)
+            assert ev is not None and ev.name == won and int(self._apply_idx(ev)) == int(i), (
+                f"[market_structure] trend-side watch {start} (lock {lock}): {won} succeeds on {i}, the watch's "
+                f"winner is {None if ev is None else (ev.name, self._apply_idx(ev))}")
+            self._dbg(f"[BO_APPLY] i={i} anchor={start} apply={i} pat={ev.name} lock={lock:.5f}")
+            for s2, lock2 in st.trend_watch_set:
+                self._emit_trend_watch_end(i, s2, lock2, "broke_out" if s2 == start else "closed",
+                                           pattern=ev.name if s2 == start else None)
+            self._clear_trend_watch()
+            # The breakout's recorded threshold = the knowable bound on this candle (the earliest lock still open;
+            # with the CTS confirmed, `cts_threshold` mirrors it) - the mirror of the reversal's `bos_frozen`. The
+            # winner was read against its own lock, so PLAN_J J2's re-detection has nothing to re-ask.
+            st.winner_break_th = (float(st.cts_threshold) if st.cts_phase == "CONFIRMED" and st.cts_threshold is not None
+                                  else float(lock))
+            void = self._apply_pattern_at_apply_idx(ev, i, "breakout")
+            assert not void, f"[market_structure] a trend-side watch's breakout was void (candle {i})"
+            st.winner_break_th = None
+            st.trend_breakout_applied_idx = int(i)
+            return True
+        return False
+
+    def _set_trend_edge(self, i: int, edge: float, why: Optional[dict], *, sync: bool = True) -> None:
+        """Move the range's breakout bound to `edge` on candle `i` (a `RANGE_UPDATED` + the threshold sync;
+        `sync=False`: the caller writes the threshold's move itself)."""
+        st = self.state
+        if self.struct_direction == 1:
+            st.range_hi = float(edge)
+        else:
+            st.range_lo = float(edge)
+        meta = {"hi": float(st.range_hi), "lo": float(st.range_lo), "structure_id": int(st.structure_id),
+                "struct_direction": int(self.struct_direction)}
+        meta.update(why or {})
+        self.events.append(StructureEvent(idx=int(i), category="RANGE", type="RANGE_UPDATED", meta=meta))
+        if sync:
+            self._sync_thresholds_from_range(i)
+
+    def _open_trend_watch(self, i: int, *, lock: float) -> None:
+        """Candle `i` opens a trend-side watch locked on `lock`. `BREAKOUT_WATCH_START` - one per watch;
+        `expires_idx` = the watch's last candle, `i + range_max_k`, not clamped at the run's data edge."""
+        st = self.state
+        if not st.trend_watch_set:
+            st.trend_watch_set_start_idx = int(i)
+        st.trend_watch_set.append((int(i), float(lock)))
+        self.events.append(
+            StructureEvent(
+                idx=int(i),
+                category="STRUCTURE",
+                type="BREAKOUT_WATCH_START",
+                price=float(lock),
+                meta={
+                    "pattern_anchor_idx": int(i),
+                    "lock": float(lock),
+                    "expires_idx": int(i) + int(self.range_max_k),
+                    "structure_id": int(st.structure_id),
+                    "struct_direction": int(self.struct_direction),
+                    "set_start_idx": int(st.trend_watch_set_start_idx),
+                },
+            )
+        )
+
+    def _emit_trend_watch_end(self, i: int, start: int, lock: float, outcome: str,
+                              pattern: Optional[str] = None) -> None:
+        """`BREAKOUT_WATCH_END`: the trend-side watch opened on `start` is decided on candle `i` (`ev.idx` = the
+        moment). `outcome`: `failed` (its patterns have all failed - its lock is dropped), `broke_out` (it IS the
+        breakout; `pattern` names it), `closed` (another watch of its set broke out), `superseded` (the range or
+        the structure ended with it open)."""
+        st = self.state
+        self.events.append(
+            StructureEvent(
+                idx=int(i),
+                category="STRUCTURE",
+                type="BREAKOUT_WATCH_END",
+                price=float(lock),
+                meta={
+                    "pattern_anchor_idx": int(start),
+                    "lock": float(lock),
+                    "outcome": outcome,
+                    "pattern": pattern,
+                    "structure_id": int(st.structure_id),
+                    "struct_direction": int(self.struct_direction),
+                    "set_start_idx": int(st.trend_watch_set_start_idx),
+                },
+            )
+        )
+
+    def _end_trend_watches(self, i: int, outcome: str) -> None:
+        """Every open trend-side watch ends on candle `i` with `outcome`; the set is cleared."""
+        st = self.state
+        for s, lock in st.trend_watch_set:
+            self._emit_trend_watch_end(i, s, lock, outcome)
+        self._clear_trend_watch()
+
+    def _clear_trend_watch(self) -> None:
+        st = self.state
+        st.trend_watch_set = []
+        st.trend_watch_set_start_idx = None
+        st.trend_watch_tracker = None
+        st.trend_watch_tracker_idx = None
 
     def _deactivate_range(self, i: int, meta: Optional[dict] = None) -> None:
         st = self.state
         if not st.range_active:
             return
+        # S9: the range ends -> a trend-side watch still open on its bound ends with it (the winner's set is
+        # already closed by `_trend_watch_read`; this is a range ended by anything else)
+        self._end_trend_watches(i, "superseded")
         m = dict(meta or {})
         m["structure_id"] = int(st.structure_id)
         m["struct_direction"] = int(self.struct_direction)
@@ -1225,6 +1497,13 @@ class MarketStructure:
 
         hi1 = max(hi0, hi_c)
         lo1 = min(lo0, lo_c)
+        if self.trend_watch_sets:
+            # S9: the breakout bound is the watch rule's - every candle's wick was read on its own candle
+            # (`_trend_edge_step`, frozen steps included), and a bound held by an open watch must stay held.
+            if self.struct_direction == 1:
+                hi1 = hi0
+            else:
+                lo1 = lo0
 
         if hi1 != hi0 or lo1 != lo0:
             st.range_hi = hi1
@@ -1297,6 +1576,7 @@ class MarketStructure:
                 },
             )
             self._clear_reversal_watch()
+            self._end_trend_watches(apply_idx, "superseded")   # S9: the structure is over
             return False
 
         if kind == "breakout":
@@ -2033,7 +2313,10 @@ class MarketStructure:
         # is preserved — both pullback and breakout patterns remain eligible for
         # subsequent candles (line ~992 buckets BREAKOUT and RANGE together).
 
-    def _emit_cts_threshold_updated(self, idx: int, price: float, meta: Optional[dict] = None) -> None:
+    def _emit_cts_threshold_updated(self, idx: int, price: float, meta: Optional[dict] = None, *,
+                                    feed_fib: bool = True) -> None:
+        # `feed_fib=False`: S9, `_trend_watch_read` - a lock released on the candle its set's breakout starts the
+        # next cycle
         meta2 = dict(meta or {})
         meta2["cycle_id"] = int(self.state.cts_cycle_id)
         meta2["structure_id"] = int(self.state.structure_id)
@@ -2041,7 +2324,8 @@ class MarketStructure:
         self.events.append(
             StructureEvent(idx=idx, category="STRUCTURE", type="CTS_THRESHOLD_UPDATED", price=float(price), meta=meta2)
         )
-        self._feed_fib_tracker("on_cts_threshold_updated", self.events[-1], self._resolver_df())
+        if feed_fib:
+            self._feed_fib_tracker("on_cts_threshold_updated", self.events[-1], self._resolver_df())
 
     def _emit_bos_threshold_updated(self, idx: int, price: float, meta: Optional[dict] = None) -> None:
         meta2 = dict(meta or {})

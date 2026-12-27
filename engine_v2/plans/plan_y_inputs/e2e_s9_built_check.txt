@@ -1,0 +1,47 @@
+== stage2-s9-built
+PASS  the chart timeframe is H1  -> "H1"
+PASS  the tape holds the trend-side watches  -> 131
+PASS  cue 1: the replay stops on it (Clock: M15 #2539 closed 2025-12-23 09:00 UTC · H1 #634 closed)  -> ["① 09:00 note · The 08:00 candle closes above the top: a watch opens, the top stays ×"]
+PASS  cue 1: its price lines are drawn  -> 1
+PASS  cue 1: the watches of this stretch read as decided so far  -> ["open"]
+PASS  cue 1: each mark's hover is a breakout watch's  -> 1
+PASS  cue 1: the labels read 'H1 s0 bo watch', the M15 layer is off  -> ["H1 s0 bo watch"]
+PASS  cue 2: the replay stops on it (Clock: M15 #2543 closed 2025-12-23 10:00 UTC · H1 #635 closed)  -> ["② 10:00 note · The 09:00 candle: a second watch with its own lock ×"]
+PASS  cue 2: its price lines are drawn  -> 2
+PASS  cue 2: the watches of this stretch read as decided so far  -> ["open","open"]
+PASS  cue 2: each mark's hover is a breakout watch's  -> 2
+PASS  cue 2: the labels read 'H1 s0 bo watch', the M15 layer is off  -> ["H1 s0 bo watch","H1 s0 bo watch"]
+PASS  cue 3: the replay stops on it (Clock: M15 #2551 closed 2025-12-23 12:00 UTC · H1 #637 closed)  -> ["③ 12:00 note · A third watch opened at 10:00 and fails on the 11:00 candle: nothing moves ×"]
+PASS  cue 3: its price lines are drawn  -> 2
+PASS  cue 3: the watches of this stretch read as decided so far  -> ["failed","open","open"]
+PASS  cue 3: each mark's hover is a breakout watch's  -> 3
+PASS  cue 3: the labels read 'H1 s0 bo watch', the M15 layer is off  -> ["H1 s0 bo watch","H1 s0 bo watch","H1 s0 bo watch · failed"]
+PASS  cue 4: the replay stops on it (Clock: M15 #2559 closed 2025-12-23 14:00 UTC · H1 #639 closed)  -> ["④ 14:00 note · The 13:00 candle: the first watch fails, the top moves to the next lock ×"]
+PASS  cue 4: its price lines are drawn  -> 2
+PASS  cue 4: the watches of this stretch read as decided so far  -> ["failed","failed","open"]
+PASS  cue 4: each mark's hover is a breakout watch's  -> 3
+PASS  cue 4: the labels read 'H1 s0 bo watch', the M15 layer is off  -> ["H1 s0 bo watch · failed","H1 s0 bo watch","H1 s0 bo watch · failed"]
+PASS  cue 5: the replay stops on it (Clock: M15 #2563 closed 2025-12-23 15:00 UTC · H1 #640 closed)  -> ["⑤ 15:00 note · The 14:00 candle: the last watch fails, the attempt is over ×"]
+PASS  cue 5: its price lines are drawn  -> 1
+PASS  cue 5: the watches of this stretch read as decided so far  -> ["failed","failed","failed"]
+PASS  cue 5: each mark's hover is a breakout watch's  -> 3
+PASS  cue 5: the labels read 'H1 s0 bo watch', the M15 layer is off  -> ["H1 s0 bo watch · failed","H1 s0 bo watch · failed","H1 s0 bo watch · failed"]
+PASS  cue 6: the replay stops on it (Clock: M15 #2607 closed 2025-12-24 02:00 UTC · H1 #651 closed)  -> ["⑥ 02:00 note · The other outcome: the 01:00 candle closes above the top, a watch opens ×"]
+PASS  cue 6: its price lines are drawn  -> 1
+PASS  cue 6: the watches of this stretch read as decided so far  -> ["failed","failed","failed","open"]
+PASS  cue 6: each mark's hover is a breakout watch's  -> 4
+PASS  cue 6: the labels read 'H1 s0 bo watch', the M15 layer is off  -> ["H1 s0 bo watch · failed","H1 s0 bo watch · failed","H1 s0 bo watch · failed","H1 s0 bo watch"]
+PASS  cue 7: the replay stops on it (Clock: M15 #2611 closed 2025-12-24 03:00 UTC · H1 #652 closed)  -> ["⑦ 03:00 question · The breakout completes on the 02:00 candle. Make this the engine's behaviour? ×"]
+PASS  cue 7: its price lines are drawn  -> 1
+PASS  cue 7: the watches of this stretch read as decided so far  -> ["broke out","failed","failed","failed"]
+PASS  cue 7: each mark's hover is a breakout watch's  -> 4
+PASS  cue 7: the labels read 'H1 s0 bo watch', the M15 layer is off  -> ["H1 s0 bo watch · failed","H1 s0 bo watch · failed","H1 s0 bo watch · failed","H1 s0 bo watch · broke out"]
+PASS  cue 7: the winning watch's label reads 'broke out'  -> ["H1 s0 bo watch · failed","H1 s0 bo watch · failed","H1 s0 bo watch · failed","H1 s0 bo watch · broke out"]
+PASS  cue 8: the replay stops on it (Clock: M15 #2615 closed 2025-12-24 04:00 UTC · H1 #653 closed)  -> ["⑧ 04:00 question · One rare shape is guarded, not solved. Leave it for its own change? ×"]
+PASS  cue 8: the watches of this stretch read as decided so far  -> ["broke out","failed","failed","failed"]
+PASS  cue 8: each mark's hover is a breakout watch's  -> 4
+PASS  cue 8: the labels read 'H1 s0 bo watch', the M15 layer is off  -> ["H1 s0 bo watch · failed","H1 s0 bo watch · failed","H1 s0 bo watch · failed","H1 s0 bo watch · broke out"]
+PASS  the last card is the second question  -> "⑧\n04:00\nquestion · One rare shape is guarded, not solved. Leave it for its own c"
+PASS  no page errors  -> []
+
+ALL 44 PASSED — screenshots in artifacts/replay/shots/
