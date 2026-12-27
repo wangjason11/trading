@@ -247,6 +247,82 @@ downstream output (the CSVs, the Plotly charts, the replay's tape) and goes thro
 `/commit-save`, as every engine change does. The viewer only ever reads a run's outputs. Every stage-1c item is
 view-only (`plans/PLAN_Y_replay_viewer.md` §8.2), except one possible engine-event fallback named there.
 
+## Addendum 2026-12-27 — session focus, speed vs accuracy, cases beyond the window (the user, verbatim)
+
+The full text, unedited: `engine_v2/strategy/inputs/requests_20261227_viewer_and_workflow.md` (items 7–9; items 1–6, the viewer requests, are `plans/PLAN_Y_replay_viewer.md` §11).
+
+**Session focus (their item 7: "Note this I think we should do immediately").**
+
+> "You should always actively assess if certain added requests, feedback, questions, specs, notes, investigations,
+> etc. coming from me should be addressed in the current session or noted and addressed in later sessions. The reason
+> is we don’t want to use up unnecessary context during the session and have too many compactions that may result in
+> certain details & nuances getting lost. Each session should be focused on specific things rather than getting
+> sidetracked. However, if in certain cases something off track should be addressed immediately because addressing it
+> later would take much more effort, then we should still address it. If my added asks are too vague for you to
+> determine, ask additional follow ups … Otherwise if we can and should defer it to preserve context, I need to know;
+> so always speak up."
+
+> "When you think a session should end and we should start a new session, you should automatically let me know, then
+> double check to wrap up any remaining outstanding items & loose ends in the current session, then provide the
+> handoff prompt for the next session to seamlessly transition. The handoff prompt going forward, will be the
+> delineation between a session’s start and end. It will be the last output you provide after ensuring you’ve done
+> everything you needed to do before ending the session. It will also be the first input I give in the next new
+> session."
+
+How it is applied (the root `CLAUDE.md` "Session focus"): every added ask gets a one-line triage SAID to the user —
+now (cheap, or costlier later), or filed for a named later session; plans and handoff prompts are sized so a session
+needs few or no compactions, split into more sessions when in doubt; Claude calls the session end, wraps up, and the
+handoff prompt is the LAST output — never attached to a mid-session status message.
+
+**Speed vs accuracy (their item 8).**
+
+> "A priority obviously is still to ensure everything is implemented correctly with no bugs, the logic is accurate and
+> works as intended, and we account for a wide range of extremes & exceptions. However, at the same time we need to
+> also account for development speed. … I have noticed recently that we’ve been slower at moving from one topic to the
+> next. … are there certain tasks/things that can be skipped? … Other than trimming / simplifying / skipping parts of
+> the workflow, are there other things we can add to speed it up (ie more agents? More things in parallel?)? I’m
+> typically using at most 40% of my total Max plan weekly limit, so I have a lot of room to spare if needed. … At the
+> end of the day, it is a delicate balance because the top priority of course is still accuracy. I leave it to you to
+> decide the best way to optimize our processes and workflows to balance accuracy & speed, but you can always raise it
+> up / ask me if you are not sure how to proceed".
+
+Claude's proposals, 2026-12-27 — each takes effect only where marked DECIDED (the user's answer is recorded here):
+
+1. *Less text loaded into every session* (fewer compactions): move the `/compare` skill's per-save history
+   (about 1,000 of its 1,400 lines, reloaded in full at every comparison) to a reference file beside it, and cut
+   `engine_v2/CLAUDE.md`'s status paragraph to a few lines + a pointer to the memory status file. — PROPOSED.
+2. *Mutation runs, targeted first*: a mutant runs against the test files that cover its source file; the full
+   suite only for a mutant that survives that. Today every mutant runs the full suite (5–6 minutes each; the S8 +
+   S9 files took about 40 minutes). Same kills, a fraction of the time. — PROPOSED (a tool change, no rule change).
+3. *A rule corner with 0 real cases on five windows*: Claude builds its recommended reading, records it in the
+   spec and tells the user in one line; they can overturn it any time. Today each such corner is a viewer case, a
+   question and a wait (three in the S8 review). A corner WITH real cases is still shown and asked. — PROPOSED,
+   the user's call.
+4. *Questions in one batch per landing*: one case with all of a landing's questions, asked once. — PROPOSED.
+5. *Long checks in the background* (the hourly check, five-window measures, mutation runs) while the next step is
+   measured; only the comparison and the save stay in sequence. Partly done already. — Claude's own practice.
+6. *Sub-agents for mechanical verification* (reading a mutation log, a five-window table diff, a browser check):
+   their output stays out of the main session's context, so the session compacts less; the user has budget to
+   spare. This widens the token rule ("multi-agent only for plan / landing reviews and measured audits"). —
+   PROPOSED, the user's call.
+7. *One landing per session*, a viewer / chart review at its end; view-only viewer work on the default model. —
+   Claude's own practice from 2026-12-27.
+8. *Replay time*: chart rendering is about 70 % of a replay (107 of 148 s); a replay that skips the charts would
+   serve every intermediate measure — the charts are needed only on the run that is compared and saved. To
+   measure before proposing. Also: the repo lives inside OneDrive, whose sync is the known source of the replay's
+   run-to-run variance (65 s vs 104 s for the same code) — pausing sync during a session, or moving the repo out
+   (git is its backup), and a Defender exclusion for the repo and the Python environment. — the user's machine.
+
+On their side (their Ex 1): sending specs while Claude works is fine and does not throw it off IF the message says
+what it is for — "file this for later" is filed in one step and costs little; an off-topic spec that must be
+ANALYSED now costs context and should wait for a session of its own (item 7's triage). Not advisable in the middle
+of a comparison or a save. What speeds the build most on their side: answers in one batch, and an early "decide it
+yourself" on corners that have no real cases.
+
+**Cases beyond the window (their item 9, a reminder — "you have already started doing which is great").** Filed as
+`plans/PLAN_Y_replay_viewer.md` §11.7: an example outside the reference window is shown in the viewer (another
+window's tape or made-up candles), not described.
+
 ## The living strategy thesis (the user, 2026-11-09)
 
 > "Let's ensure we maintain a living & updated copy of this that is always updated and can be referenced by the

@@ -3664,3 +3664,86 @@ second candle; that pattern needs a confirming candle and is confirmed on 08:45.
 direction of the other", the 08:30 candle IS up: `one_maru_opposite` no longer fits, and the pair is two candles in
 the direction with a maru = `one_maru_continuous`, complete on 08:30 — one candle earlier. Of the nine, 5 succeed 1 to 4
 candles earlier and 4 on the same candle. Under the strict reading the same nine stay `one_maru_opposite`.
+
+## 11. The user's viewer / casebook requests (2026-12-27), ranked by them — NOT BUILT; its own session
+
+The user's list, verbatim and unedited: `engine_v2/strategy/inputs/requests_20261227_viewer_and_workflow.md`. All six are VIEW-ONLY (the viewer, the tape export, the casebook
+server; BUILD_REMINDERS Addendum 2026-12-23: no `/compare`). Their words: "We don’t have to address all of these right
+now, and I leave it to you to decide when each is appropriate to address." Claude's placement: ONE dedicated viewer
+session AFTER the S10 build and BEFORE S11 — S11 is about a trigger's probe, which requests 2 and 3 make reviewable
+(the default model is enough for it; no engine change). Each request below: their words (the key sentence), Claude's
+reading, what exists today, what is open.
+
+### 11.1 Lens filters (their priority 1)
+"Additional Filters: conf & counter views (both selected by default)". **Reading (to confirm with the user):** two
+boxes, `confluence` and `counter`, both on; a sub's lines, zones, events and watch marks are drawn when at least one
+of the lenses it has a record on is ticked (every tape row already carries its lenses — the `lenses` hover field).
+**Open question for the user:** is it by LENS (the sub has a trigger record on that lens) or by the sub's direction
+relative to the parent trend AT THE MOMENT (with / against — one sub can be both over its life)? Lens is what the
+engine's tables hold; the second needs the per-moment relative direction (`relative_dir_segments`, already exported).
+
+### 11.2 Proximity triggers on the tape (priority 2)
+"We should also add proximity triggers into the visualization as well. Those we would also need to double check in
+live viewer where certain behaviors may not be apparent just from the replay charts we’ve been checking. Including
+information on the sub probe trigger that results from proximity triggers will also be helpful." **Reading:** the H1
+zone-proximity triggers (sd / opp_sd, with their reference zone, price and gap) as marks at their candle, known from
+their own moment; and for each the sub trigger it produced (type, `trigger_idx`, `created_idx`, the probe's input /
+start / finalize candle and condition, the sub it created or the pool hit, or why it is unresolved). Sources: the
+proximity trigger lists (`zones/zone_proximity.py`), `*_M15_{lens}_triggers.csv`, `*_M15_unresolved_triggers.csv`
+(the last two are on the tape's reading list already for `created_idx`). Scope rule D6 applies (a trigger changes
+when a sub can be acted on): each mark needs its known-from moment, and the no-look-ahead check must compare it.
+Do this BEFORE S11.
+
+### 11.3 Candle indices next to every time (priority 3)
+"wherever there are places referencing specific times / candles (hovers, sidebar, notes, bottom time hover that’s
+connected to the cross attached to the mouse position), it is always helpful to also include the idx (parent and sub)
+in addition to the specific times … if we are in parent chart TF, then sub idx may not make as much sense (since it
+would be a range), but when we are in sub TF, then both parent & sub idx should be included". **Reading:** on Chart
+TF M15 every time reads `time · m15 #k · h1 #j`; on Chart TF H1 `time · h1 #j` (the M15 range only where it is the
+point, e.g. the clock line already shows it). Places: the crosshair's time label, event / zone / mark hovers, the
+sidebar ("What changed this step", "Zones live now … since"), the script rows and cards, the feedback entries.
+Applies to Claude's NOTE TEXT too, from now on: a candle named in a note carries its idx. The Jump box already takes
+`m15:2992` / `h1:748`.
+
+### 11.4 Notes and script cards (priority 4)
+Their words in full in the source file. Six parts:
+1. edit and delete the user's own notes (today: add only). NOTE the standing rule "never edit `feedback.jsonl` or an
+   answered question's text" is CLAUDE's rule; the user editing their own note through the viewer is theirs to do —
+   write an edit / delete as a NEW line that supersedes the old one (`edits: <id>` / `deleted: <id>`), so the file
+   stays append-only and the history is kept; `casebook status` reads the latest state;
+2. a note appears in the Script list on the right as a collapsed row labelled "Your note" (a marker to jump back);
+3. every script card: close (×) AND collapse (−, header only), notes included;
+4. every card resizable;
+5. add a note on ANY candle the user selects, past ones included (today: the clock's candle only);
+6. clicking a script row: go to its candle but KEEP the viewing window where it was (today the view re-centres with
+   that candle as the last one); and "I should also be able to get relevant information from any candle I select
+   across the entire viewing window and not just from Scripts" — **reading (to confirm):** click any candle to
+   select it; the sidebar then shows that candle's state (what changed on it, the zones live as of it) without
+   moving the clock or the window. As-of rule: a selected PAST candle shows what was known AT that candle.
+
+### 11.5 The casebook home page (priority 5)
+"add a column to denote date / timestamp that the case was created. There should also be an ability to sort by the
+case creation time in the view." Today `case.md` holds `created: YYYY-MM-DD` (a date); add the time (new cases write
+a timestamp; old ones keep their date + the file's first commit time as the tiebreak) and a sortable column.
+
+### 11.6 An answer that reaches Claude by itself (priority 6, "This isn’t a high priority")
+"Is there a way for Submitting my response to automatically be sent to you as if I answered in claude code?"
+**Feasible within a running session:** a background watcher that ends when any `casebook/*/feedback.jsonl` gains a
+line re-invokes Claude, who then reads and files the answer. Limits to keep: (a) it works only while a session is
+open and idle-waiting; (b) an answer read this way is still the user's answer in their own file, but anything that
+needs their explicit go-ahead in chat (a save, a push, a landing review) still waits for the chat; (c) as they say,
+their chat follow-up often adds detail — so Claude files the answer and starts only what the answer alone settles.
+Try it in the viewer session; no engine or viewer code needed (a watcher script).
+
+### 11.7 Cases beyond the reference window, and on made-up candles (their item 9, a reminder)
+"We need to eventually graduate from only showing cases based on the current data pull window and currency … something
+light weight that can even just take a small set of arbitrarily made up data meant to demonstrate a specific rare
+scenario and run it through the viewer". **What exists (2026-12-26):** `plan_y_inputs/make_constructed_tape.py` — a
+tape from constructed candles (the cases `stage2-s8-review-*`); and tapes of OTHER windows built from the cached
+five-window data (`tapes/both_2025-08-01_2025-09-20`, the case `stage2-both-written`). **Rule from now on:** an
+example outside the reference window is SHOWN (its window's tape or a constructed one), not described — the three
+S10 cases on other windows were only described in `stage2-s10-later-candle`; the S10 build session shows them.
+**Still to build (with the viewer session or when first needed):** one command that takes a short hand-written
+candle list (CSV / inline) + a direction and writes a ready case folder (tape + a scenario stub); a tape for any
+window / pair straight from a replay of it (today: the five cached windows only; other pairs wait for the register's
+"other pairs" item). A constructed case always says its candles are not market candles.

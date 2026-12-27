@@ -32,6 +32,25 @@ Before any other work:
    escalation model (the most capable available) where a plan marks it. The current versions live in ONE place,
    memory `feedback_token_budget.md` point 8; if the session runs an older model than that, say so.
 
+## Session focus (standing rule, 2026-12-27)
+
+The user (2026-12-27; full text `engine_v2/strategy/inputs/requests_20261227_viewer_and_workflow.md`, item 7):
+
+> "You should always actively assess if certain added requests, feedback, questions, specs, notes, investigations,
+> etc. coming from me should be addressed in the current session or noted and addressed in later sessions. … Each
+> session should be focused on specific things rather than getting sidetracked. … Otherwise if we can and should
+> defer it to preserve context, I need to know; so always speak up."
+
+1. **Triage every added ask, out loud.** One line to the user: done now (cheap, or much costlier later), or filed
+   for a named later session (where it is filed). Too vague to triage → ask.
+2. **Plan for few compactions.** A session = one focused piece of work; when a plan or a handoff prompt would need
+   more than that, split it into more sessions.
+3. **Claude calls the session end.** Say so, wrap up every loose end, then give the handoff prompt as the LAST
+   output — it is the line between two sessions and the first input of the next. Never attach one to a status
+   message in the middle of a session.
+
+Detail + the speed-vs-accuracy proposals: `engine_v2/strategy/BUILD_REMINDERS.md` "Addendum 2026-12-27".
+
 ## Documentation cadence (standing rule, 2026-09-22)
 
 Capture learnings **as they happen**, not in one sweep at the end of the session — an end-of-session
